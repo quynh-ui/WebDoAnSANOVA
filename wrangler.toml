@@ -13,5 +13,5 @@ database_name = "sanova-db"
 database_id = "c1fd55cd-3dee-4b94-95a0-a11662c700ec"
 
 [[r2_buckets]]
-binding = "Storage"
+binding = "STORAGE"
 bucket_name = "sanova-storage"
