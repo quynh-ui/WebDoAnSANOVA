@@ -1,1186 +1,1146 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đóng gói & Bàn giao · SANOVA WMS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đóng gói &amp; Bàn giao - SANOVA WMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/js/role_common.js"></script>
+    <script src="/js/sanova_codes.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     <style>
         :root {
-            --sidebar-bg: #063b2c;
-            --sidebar-active: #167963;
-            --brand-mint: #79b49f;
-            --primary: #0f766e;
-            --primary-hover: #0d5c56;
-            --bg-main: #f4f7f6;
-            --card-bg: #ffffff;
-            --border: #e2e8f0;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
+            --sb-bg: #053829;
+            --sb-active: #0d7a61;
+            --brand: #066e56;
+            --brand-dark: #045643;
+            --brand-mint: #e8f5f0;
+            --bg: #f3f7f5;
+            --card: #ffffff;
+            --border: #dfe8e4;
+            --text: #0f172a;
+            --muted: #64748b;
             --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --warning: #d97706;
-            --warning-bg: #fffbeb;
-            --info: #0284c7;
-            --info-bg: #f0f9ff;
-            --success: #059669;
-            --success-bg: #ecfdf5;
+            --warn: #d97706;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { display: flex; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        body {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-        }
-
-        /* ================= 1. SIDEBAR CỐ ĐỊNH ================= */
+        /* SIDEBAR CHUẨN NHÂN VIÊN KHO */
         .sidebar {
-            width: 260px;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-            left: 0;
-            background-color: var(--sidebar-bg);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px;
-            flex-shrink: 0;
-            user-select: none;
+            width: 240px; min-height: 100vh; position: sticky; top: 0; height: 100vh;
+            background: var(--sb-bg); color: #fff; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 12px; flex-shrink: 0;
         }
-
-        .sidebar-top {
-            overflow-y: auto;
-            scrollbar-width: none;
+        .sb-brand { padding: 4px 10px 16px; }
+        .sb-logo { font-size: 22px; font-weight: 800; letter-spacing: 0.6px; color: #fff; }
+        .sb-role-pill {
+            display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px;
+            background: rgba(255,255,255,0.12); color: #c7f0e2; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
         }
-        .sidebar-top::-webkit-scrollbar { display: none; }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px 22px;
-        }
-
-        .brand-name {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-category {
-            font-size: 12.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--brand-mint);
-            letter-spacing: 0.6px;
-            padding: 0 10px 14px;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 14px;
-            color: #e2ece9;
-            text-decoration: none;
-            font-size: 14.5px;
-            font-weight: 500;
-            border-radius: 10px;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d7ebe4; text-decoration: none; font-size: 13.5px; font-weight: 600; transition: all 0.16s ease;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-link.active { background: var(--sb-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sb-footer { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .nav-link.logout-link { color: #fecaca; }
+
+        /* MAIN */
+        .main-wrap { flex: 1; min-width: 0; padding: 20px 26px 34px; display: flex; flex-direction: column; }
+        .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+        .page-title { font-size: 26px; font-weight: 800; color: #053829; letter-spacing: -0.4px; }
+        .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+        .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .mode-pill { font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: #d1fae5; color: #065f46; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .coord-pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px;
+            background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; font-weight: 800;
+        }
+        .btn-sync-green {
+            height: 36px; padding: 0 14px; border-radius: 10px; border: none;
+            background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 6px rgba(6,110,86,0.22); transition: all 0.15s ease;
+        }
+        .btn-sync-green:hover:not(:disabled) { background: var(--brand-dark); transform: translateY(-1px); }
+        .btn-sync-green:disabled { opacity: 0.65; cursor: wait; }
+        .icon-bell {
+            width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+            display: grid; place-items: center; color: #334155; text-decoration: none;
+        }
+        .user-pill {
+            display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border);
+            border-radius: 999px; padding: 4px 12px 4px 4px; text-decoration: none; color: var(--text);
+        }
+        .avatar-circle {
+            width: 30px; height: 30px; border-radius: 50%; background: #0d7a61; color: #fff;
+            font-size: 11.5px; font-weight: 800; display: grid; place-items: center;
         }
 
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
+        /* TOAST */
+        .toast-bar {
+            display: none; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 14px; border-radius: 11px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
         }
+        .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .toast-bar.warn { display: flex; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
 
-        .nav-link.active {
-            background-color: var(--sidebar-active);
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        /* 4 KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px;
+            display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; transition: all 0.15s;
         }
-
-        .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.14);
-            padding-top: 14px;
-            margin-top: 10px;
+        .kpi-card:hover { border-color: #9ed3c1; transform: translateY(-1px); }
+        .kpi-card.active { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(6,110,86,0.15); background: #f2fbf7; }
+        .kpi-ic {
+            width: 42px; height: 42px; border-radius: 12px; background: var(--brand-mint); color: var(--brand);
+            display: grid; place-items: center; flex-shrink: 0;
         }
+        .kpi-lbl { font-size: 12.5px; color: #475569; font-weight: 700; }
+        .kpi-val { font-size: 20px; font-weight: 800; color: #053829; margin-top: 2px; }
 
-        .logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
+        /* CARDS & TABLES */
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); margin-bottom: 16px; }
+        .filter-row { display: grid; grid-template-columns: 1fr 200px; gap: 10px; margin-bottom: 12px; }
+        .search-wrap { position: relative; }
+        .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        .inp-search, .sel-filter {
+            width: 100%; height: 37px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px;
+            background: #fff; color: var(--text); outline: none;
         }
+        .inp-search { padding: 0 12px 0 34px; }
+        .sel-filter { padding: 0 10px; }
 
-        /* ================= 2. VÙNG NỘI DUNG CHÍNH ================= */
-        .main-content {
-            flex-grow: 1;
-            height: 100vh;
-            overflow-y: auto;
-            padding: 24px 32px 48px;
+        .table-box { border: 1px solid #e6efeb; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { background: #f2f8f5; color: #334155; font-weight: 700; text-align: left; padding: 9px 11px; border-bottom: 1px solid #e2ece8; white-space: nowrap; }
+        td { padding: 10px 11px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr.dg-row { cursor: pointer; transition: background 0.12s; }
+        tr.dg-row:hover { background: #f8fcfa; }
+        tr.dg-row.selected { background: #e8f7f1; }
+
+        .st-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .st-wait { background: #fef3c7; color: #b45309; }
+        .st-proc { background: #d1fae5; color: #065f46; }
+        .st-ready { background: #dbeafe; color: #1d4ed8; }
+        .st-done { background: #059669; color: #ffffff; }
+        .st-err { background: #fee2e2; color: #b91c1c; }
+
+        .btn-act-sm {
+            padding: 6px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #0f172a;
+            font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
         }
-
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+        tr.dg-row.selected .btn-act-sm { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .btn-primary-full {
+            width: 100%; height: 42px; border-radius: 10px; border: none; background: var(--brand); color: #fff;
+            font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         }
-
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #063b2c;
-            letter-spacing: -0.3px;
+        .btn-primary-full:hover:not(:disabled) { background: var(--brand-dark); }
+        .btn-primary-full:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-soft {
+            padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155;
+            font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         }
+        .btn-soft:hover:not(:disabled) { background: #f8fafc; }
+        .btn-soft:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .page-sub {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-top: 4px;
+        /* WORKSPACE PANEL WITH DARK GREEN HEADER (IMAGE 1) */
+        .ws-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 3px 12px rgba(15,23,42,0.04); }
+        .ws-banner {
+            background: #053829; color: #fff; padding: 13px 18px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
         }
+        .ws-banner-title { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 800; }
+        .ws-sync-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ws-sync-tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.14); color: #d1fae5; }
+        .ws-inner { padding: 18px; }
 
-        .header-icons {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        /* 4-STEP HORIZONTAL STEPPER */
+        .h-stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 18px; position: relative; }
+        .h-stepper::before { content: ''; position: absolute; top: 15px; left: 12%; right: 12%; height: 2px; background: #dce7e2; z-index: 0; }
+        .h-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+        .h-circle {
+            width: 30px; height: 30px; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; color: #64748b;
+            font-size: 12.5px; font-weight: 800; display: grid; place-items: center; margin-bottom: 5px;
         }
+        .h-step.done .h-circle { background: #10b981; border-color: #10b981; color: #fff; }
+        .h-step.active .h-circle { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 0 0 4px rgba(6,110,86,0.16); }
+        .h-lbl { font-size: 12.5px; font-weight: 700; color: #475569; }
+        .h-sub { font-size: 10.5px; color: var(--muted); }
+        .h-step.active .h-lbl { color: #065f46; font-weight: 800; }
 
-        .circle-icon-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #334155;
-            text-decoration: none;
-            transition: all 0.15s;
+        .info-grid-2 { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; margin-bottom: 14px; }
+        .meta-box { background: #f8faf9; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+        .meta-kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 6px 0; border-bottom: 1px dashed #e2e8f0; }
+        .meta-kv:last-child { border-bottom: none; }
+        .meta-kv span { color: var(--muted); }
+
+        .fb-banner {
+            display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border-radius: 12px;
+            font-size: 12.5px; font-weight: 700; margin-bottom: 12px; line-height: 1.45;
         }
+        .fb-banner.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .fb-banner.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .fb-banner.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
 
-        .circle-icon-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
+        .scan-drop {
+            border: 1.5px dashed #7cc4ad; border-radius: 14px; background: #f7fcfa; padding: 14px;
+            text-align: center; margin-bottom: 12px;
         }
-
-        /* 4 THẺ KPI DẠNG LƯỚI 2x2 GIỐNG ẢNH MẪU */
-        .kpi-grid-2x2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            margin-bottom: 20px;
+        .scan-row { display: grid; grid-template-columns: 1fr 90px auto auto; gap: 8px; margin-top: 10px; }
+        .scan-row input { height: 40px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font-size: 13px; font-weight: 600; outline: none; }
+        .scan-row input:focus { border-color: var(--brand); }
+        #inlineCamBox {
+            display: none; max-width: 320px; width: 100%; margin: 12px auto 0;
+            border-radius: 12px; overflow: hidden; border: 1.5px solid #a7f3d0; background: #0f172a;
         }
+        #inlineCamBox video { width: 100% !important; max-height: 210px !important; object-fit: cover; display: block; }
 
-        .kpi-box {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 18px 20px;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
+        .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .stat-mini { background: #f2fbf7; border: 1px solid #cce8dc; border-radius: 12px; padding: 11px 13px; }
+        .stat-mini span { display: block; font-size: 11.5px; color: #475569; font-weight: 600; }
+        .stat-mini strong { display: block; font-size: 20px; font-weight: 800; color: #065f46; margin-top: 2px; }
+        .stat-mini.warn { background: #fef2f2; border-color: #fecaca; }
+        .stat-mini.warn strong { color: #b91c1c; }
 
-        .kpi-box:hover {
-            border-color: #99f6e4;
-            transform: translateY(-2px);
-        }
+        .f-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .f-field input, .f-field select { width: 100%; height: 38px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 10px; font-size: 13px; }
 
-        .kpi-box-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-
-        .kpi-box-label {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        .kpi-box-icon {
-            color: var(--primary);
-        }
-
-        .kpi-box-num {
-            font-size: 28px;
-            font-weight: 800;
-            color: #063b2c;
-            line-height: 1;
-        }
-
-        /* KHUNG DANH SÁCH ĐƠN CẦN XỬ LÝ */
-        .workspace-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px 24px 28px;
-            margin-bottom: 20px;
-        }
-
-        .section-head-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            gap: 12px;
-        }
-
-        .section-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: #063b2c;
-        }
-
-        .count-pill {
-            padding: 5px 12px;
-            border-radius: 99px;
-            background: #f1f5f9;
-            color: #334155;
-            font-size: 12.5px;
-            font-weight: 700;
-        }
-
-        .search-bar {
-            position: relative;
-            margin-bottom: 14px;
-        }
-
-        .search-bar svg {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-        }
-
-        .search-input {
-            width: 100%;
-            height: 44px;
-            border: 1px solid var(--border);
-            border-radius: 99px;
-            padding: 0 18px 0 42px;
-            font-size: 14px;
-            outline: none;
-        }
-
-        .search-input:focus { border-color: var(--primary); }
-
-        .filter-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .chip-btn {
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: #475569;
-            padding: 7px 15px;
-            border-radius: 99px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .chip-btn.active {
-            background: #eef2f1;
-            color: #063b2c;
-            border-color: #cbd5e1;
-        }
-
-        /* Danh sách thẻ đơn hàng giống ảnh mẫu */
-        .packing-cards-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .pk-card {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-            background: #ffffff;
-            transition: all 0.15s;
-        }
-
-        .pk-card:hover {
-            border-color: #99f6e4;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
-        }
-
-        .pk-card.selected-card {
-            border-color: var(--primary);
-            background: #f0fdf9;
-        }
-
-        .pk-card.returned-card {
-            border-left: 4px solid var(--danger);
-            background: #fffafa;
-        }
-
-        .pk-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 6px;
-        }
-
-        .pk-code {
-            font-size: 15.5px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .status-pill {
-            padding: 4px 12px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #f1f5f9;
-            color: #334155;
-        }
-
-        .st-doing { background: #e0f2fe; color: #0369a1; }
-        .st-handover { background: #fef3c7; color: #b45309; }
-        .st-returned { background: #fee2e2; color: #b91c1c; }
-        .st-done { background: #dcfce7; color: #15803d; }
-
-        .pk-summary {
-            font-size: 15px;
-            font-weight: 700;
-            color: #0f172a;
-            margin-bottom: 4px;
-        }
-
-        .pk-meta {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
-        .btn-full-detail {
-            width: 100%;
-            height: 40px;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: var(--text-dark);
-            border-radius: 99px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .btn-full-detail:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: #f0fdf9;
-        }
-
-        /* ================= PANEL CHI TIẾT ĐÓNG GÓI & BÀN GIAO ================= */
-        .detail-workspace {
-            background: #ffffff;
-            border: 1.5px solid #ccebe3;
-            border-radius: 16px;
-            padding: 22px 24px;
-            display: none;
-        }
-
-        .detail-workspace.open { display: block; }
-
-        .stage-block {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-            background: #f8fafc;
-            margin-bottom: 16px;
-        }
-
-        .stage-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .stage-badge {
-            background: #063b2c;
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 3px 9px;
-            border-radius: 6px;
-        }
-
-        .stage-title {
-            font-size: 15px;
-            font-weight: 800;
-            color: #063b2c;
-        }
-
-        .info-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 14px;
-        }
-
-        .info-cell {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-        }
-
-        .info-cell span { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
-        .info-cell strong { font-size: 14px; font-weight: 800; color: #0f172a; }
-
-        .inner-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .inner-table th {
-            background: #f1f5f9;
-            padding: 9px 12px;
-            text-align: left;
-            font-size: 12px;
-            color: #475569;
-        }
-
-        .inner-table td {
-            padding: 10px 12px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 13px;
-        }
-
-        .package-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-        }
-
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-        }
-
-        .form-field { margin-bottom: 10px; }
-        .form-field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-        .form-input, .form-select { width: 100%; height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font-size: 13.5px; background: #ffffff; }
-        .form-input:read-only { background: #f1f5f9; font-weight: 700; }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .btn-dark {
-            background: #0f172a;
-            color: #ffffff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-        .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .btn-outline {
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-danger-outline {
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
+        /* MODALS */
         .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
+            position: fixed; inset: 0; background: rgba(15,23,42,0.52); display: none;
+            align-items: center; justify-content: center; z-index: 9999; padding: 16px;
         }
         .modal-backdrop.open { display: flex; }
+        .modal-box { background: #fff; border-radius: 16px; max-width: 660px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+        .label-card { border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 14px 16px; background: #fff; margin-bottom: 12px; }
+        .label-head { text-align: center; font-size: 15px; font-weight: 800; color: #065f46; border-bottom: 1px solid #e2e8f0; padding-bottom: 7px; margin-bottom: 10px; }
+        .label-mid { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
 
-        .modal-card {
-            background: #ffffff;
-            border-radius: 16px;
-            width: 460px;
-            max-width: 94vw;
-            padding: 22px;
+        @media (max-width: 1080px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .info-grid-2 { grid-template-columns: 1fr; }
         }
-
-        @media (max-width: 960px) {
-            .kpi-grid-2x2, .info-grid-4, .form-grid-2 { grid-template-columns: 1fr; }
+        @media (max-width: 760px) {
+            .sidebar { display: none; }
+            .scan-row { grid-template-columns: 1fr; }
         }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-
-    <!-- 1. SIDEBAR NHÂN VIÊN KHO SANOVA CỐ ĐỊNH -->
+    <!-- SIDEBAR NHÂN VIÊN KHO ĐỒNG BỘ -->
     <aside class="sidebar">
-        <div class="sidebar-top">
-            <div class="brand-header">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path>
-                    <polyline points="7 5 12 8 17 5"></polyline>
-                    <line x1="12" y1="8" x2="12" y2="13"></line>
-                    <path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path>
-                    <polyline points="2 13 7 16 12 13"></polyline>
-                    <line x1="7" y1="16" x2="7" y2="21"></line>
-                    <path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path>
-                    <polyline points="12 13 17 16 22 13"></polyline>
-                    <line x1="17" y1="16" x2="17" y2="21"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+        <div>
+            <div class="sb-brand">
+                <div class="sb-logo">SANOVA</div>
+                <div class="sb-role-pill">NHÂN VIÊN KHO</div>
             </div>
-
-            <div class="nav-category">NHÂN VIÊN KHO</div>
-
             <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/dashboard" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/dashboard">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan công việc</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/inbound" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><line x1="16" y1="19" x2="22" y2="19"></line><line x1="19" y1="16" x2="19" y2="22"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/inbound">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span>Nhập kho &amp; lưu trữ</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/scan" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/scan">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
                         <span>Quét QR / Barcode</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/picking-returns" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/picking-returns">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Lấy hàng &amp; Trả hàng</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/prepacking" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path><path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/prepacking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                         <span>Pre-packing &amp; Combo</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/packing-handover" class="nav-link active">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><polyline points="16 16 18 18 22 14"></polyline></svg>
+                <li>
+                    <a class="nav-link active" href="/staff/packing-handover">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
                         <span>Đóng gói &amp; Bàn giao</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/stocktake" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/stocktake">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
                         <span>Kiểm kê kho</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/history" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/history">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <span>Lịch sử giao dịch</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/profile" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <span>Tài khoản cá nhân</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/logout" class="nav-link logout-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Đăng xuất</span>
-                    </a>
-                </li>
-            </ul>
+        <div class="sb-footer">
+            <a class="nav-link" href="/staff/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Tài khoản cá nhân</span>
+            </a>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Đăng xuất</span>
+            </a>
         </div>
     </aside>
 
-    <!-- 2. VÙNG NỘI DUNG ĐÓNG GÓI & BÀN GIAO -->
-    <main class="main-content">
-
+    <div class="main-wrap">
+        <!-- HEADER -->
         <header class="top-header">
             <div>
-                <h1 class="page-title">Đóng gói &amp; Bàn giao</h1>
-                <p class="page-sub">Quản lý đóng gói, kiện hàng và bàn giao đơn</p>
+                <div class="title-row">
+                    <h1 class="page-title">Đóng gói &amp; Bàn giao</h1>
+                    <span class="mode-pill" id="modeBadge">Dữ liệu minh họa · Sẵn sàng dữ liệu thật</span>
+                </div>
+                <p class="page-sub">Tiếp nhận nhiệm vụ từ Điều phối · Đồng bộ dữ liệu hai chiều với Quản lý kho &amp; Điều phối</p>
             </div>
-            <div class="header-icons">
-                <a href="/staff/dashboard" class="circle-icon-btn" title="Thông báo công việc">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <div class="header-right">
+                <span class="coord-pill">📋 Tiếp nhận nhiệm vụ từ Điều phối</span>
+                <button type="button" class="btn-sync-green" id="btnSyncPacking" onclick="syncPackingData()">↻ Đồng bộ</button>
+                <a class="icon-bell" href="/staff/dashboard" title="Tổng quan &amp; thông báo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 </a>
-                <a href="/staff/profile" class="circle-icon-btn" title="Tài khoản cá nhân">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <a class="user-pill" href="/staff/profile">
+                    <div class="avatar-circle" id="staffAvatar">NV</div>
+                    <span style="font-size:12.5px;font-weight:700;" id="staffTopName" data-sanova-user-name>Nhân viên kho</span>
                 </a>
             </div>
         </header>
 
-        <!-- 4 THẺ KPI 2x2 GIỐNG ẢNH MẪU -->
-        <section class="kpi-grid-2x2">
-            <div class="kpi-box" onclick="filterPackingByStatus('Chờ đóng gói')">
-                <div class="kpi-box-top">
-                    <span class="kpi-box-label">Chờ đóng gói</span>
-                    <span class="kpi-box-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                    </span>
-                </div>
-                <div class="kpi-box-num" id="kpiPkWait">00</div>
-            </div>
+        <div class="toast-bar" id="toastBar">
+            <span id="toastMsg"></span>
+            <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
+        </div>
 
-            <div class="kpi-box" onclick="filterPackingByStatus('Đang đóng gói')">
-                <div class="kpi-box-top">
-                    <span class="kpi-box-label">Đang đóng gói</span>
-                    <span class="kpi-box-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><polyline points="7 5 12 8 17 5"></polyline></svg>
-                    </span>
+        <!-- 4 KPI CARDS (THEO MẪU IMAGE 1) -->
+        <section class="kpi-grid">
+            <button type="button" class="kpi-card" id="kpiWait" onclick="toggleKpi('WAIT')">
+                <div class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Chờ đóng gói</div>
+                    <div class="kpi-val" id="kpiWaitVal">—</div>
                 </div>
-                <div class="kpi-box-num" id="kpiPkDoing">00</div>
-            </div>
-
-            <div class="kpi-box" onclick="filterPackingByStatus('Chờ bàn giao')">
-                <div class="kpi-box-top">
-                    <span class="kpi-box-label">Chờ bàn giao</span>
-                    <span class="kpi-box-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                    </span>
+            </button>
+            <button type="button" class="kpi-card" id="kpiPack" onclick="toggleKpi('PACK')">
+                <div class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Đang đóng gói</div>
+                    <div class="kpi-val" id="kpiPackVal">—</div>
                 </div>
-                <div class="kpi-box-num" id="kpiPkHandover">00</div>
-            </div>
-
-            <div class="kpi-box" onclick="filterPackingByStatus('Cần xử lý lại')">
-                <div class="kpi-box-top">
-                    <span class="kpi-box-label">Cần xử lý lại</span>
-                    <span class="kpi-box-icon" style="color:#dc2626;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    </span>
+            </button>
+            <button type="button" class="kpi-card" id="kpiReady" onclick="toggleKpi('READY')">
+                <div class="kpi-ic" style="background:#dbeafe;color:#1d4ed8;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Chờ bàn giao</div>
+                    <div class="kpi-val" id="kpiReadyVal">—</div>
                 </div>
-                <div class="kpi-box-num" id="kpiPkReturned">00</div>
-            </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpiDone" onclick="toggleKpi('DONE')">
+                <div class="kpi-ic" style="background:#d1fae5;color:#065f46;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Đã bàn giao</div>
+                    <div class="kpi-val" id="kpiDoneVal">—</div>
+                </div>
+            </button>
         </section>
 
-        <!-- DANH SÁCH ĐƠN CẦN XỬ LÝ -->
-        <section class="workspace-card">
-            <div class="section-head-row">
-                <h2 class="section-title">Danh sách đơn cần xử lý</h2>
-                <span class="count-pill" id="totalPackingCountBadge">0 phiếu</span>
-            </div>
-
-            <div class="search-bar">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" class="search-input" id="searchPackingInput" placeholder="Tìm mã đơn hàng, mã phiếu..." oninput="renderPackingCards()">
-            </div>
-
-            <div class="filter-chips" id="packingFilterChips">
-                <button type="button" class="chip-btn active" data-st="ALL" onclick="filterPackingByStatus('ALL')">Tất cả</button>
-                <button type="button" class="chip-btn" data-st="Chờ đóng gói" onclick="filterPackingByStatus('Chờ đóng gói')">Chờ đóng</button>
-                <button type="button" class="chip-btn" data-st="Đang đóng gói" onclick="filterPackingByStatus('Đang đóng gói')">Đang đóng</button>
-                <button type="button" class="chip-btn" data-st="Chờ bàn giao" onclick="filterPackingByStatus('Chờ bàn giao')">Bàn giao</button>
-                <button type="button" class="chip-btn" data-st="Cần xử lý lại" onclick="filterPackingByStatus('Cần xử lý lại')">Xử lý lại</button>
-                <button type="button" class="chip-btn" data-st="Hoàn thành" onclick="filterPackingByStatus('Hoàn thành')">Hoàn thành</button>
-            </div>
-
-            <div class="packing-cards-list" id="packingCardsContainer"></div>
-        </section>
-
-        <!-- PANEL CHI TIẾT 2 GIAI ĐOẠN: GIAI ĐOẠN 1 (ĐÓNG GÓI) & GIAI ĐOẠN 2 (BÀN GIAO) -->
-        <section class="detail-workspace" id="packingDetailWorkspace">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <h3 class="section-title" id="detPkCode">PK-0025</h3>
-                    <span class="status-pill" id="detPkStatusBadge">--</span>
+        <!-- DANH SÁCH PHIẾU ĐÓNG GÓI -->
+        <section class="card">
+            <div class="filter-row">
+                <div class="search-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input class="inp-search" id="searchInp" type="text" placeholder="Tìm theo mã phiếu, mã đơn, mã vận đơn, sản phẩm..." oninput="renderOrdersTable()" />
                 </div>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn-danger-outline" id="btnReportPkIssue" onclick="document.getElementById('pkIssueModal').classList.add('open')">Báo sai lệch / Lỗi</button>
-                    <button type="button" class="btn-outline" onclick="document.getElementById('packingDetailWorkspace').classList.remove('open')">Đóng</button>
-                </div>
-            </div>
-
-            <!-- Thông báo lý do nếu bị Manager trả phiếu -->
-            <div id="detRejectAlert" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-left:4px solid #dc2626; color:#991b1b; padding:12px 14px; border-radius:10px; font-size:13px; font-weight:600; margin-bottom:14px;"></div>
-
-            <div class="info-grid-4">
-                <div class="info-cell"><span>Mã đơn hàng</span><strong id="detOrderCode">--</strong></div>
-                <div class="info-cell"><span>Nền tảng</span><strong id="detPlatform">--</strong></div>
-                <div class="info-cell"><span>Loại đơn &amp; Nguồn</span><strong id="detTypeSource">--</strong></div>
-                <div class="info-cell"><span>Nhân viên phụ trách</span><strong id="detAssignee">--</strong></div>
-            </div>
-
-            <!-- ================= GIAI ĐOẠN 1: KIỂM TRA & ĐÓNG GÓI NHIỀU KIỆN ================= -->
-            <div class="stage-block">
-                <div class="stage-head">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="stage-badge">GIAI ĐOẠN 1</span>
-                        <span class="stage-title">Kiểm tra hàng &amp; Chia kiện đóng gói (Không trừ tồn kho)</span>
-                    </div>
-                    <button type="button" class="btn-primary" id="btnStartPacking" style="padding:7px 14px; font-size:12.5px;" onclick="startPackingOrder()">Bắt đầu đóng gói</button>
-                </div>
-
-                <!-- Bảng đối chiếu hàng cần đóng (Combo & Lẻ riêng biệt) -->
-                <div style="overflow-x:auto; margin-bottom:14px;">
-                    <table class="inner-table">
-                        <thead>
-                            <tr>
-                                <th>Hàng cần đóng (Combo / Sản phẩm lẻ)</th>
-                                <th>SL yêu cầu</th>
-                                <th>SL sẵn sàng</th>
-                                <th>Đã phân bổ vào kiện</th>
-                                <th>Còn lại</th>
-                            </tr>
-                        </thead>
-                        <tbody id="pkItemsVerifyTbody"></tbody>
-                    </table>
-                </div>
-
-                <!-- Quản lý nhiều kiện hàng (Packages) -->
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <strong style="font-size:13.5px; color:#063b2c;">Danh sách kiện hàng đã đóng (<span id="pkgCountLabel">0</span> kiện)</strong>
-                    <button type="button" class="btn-outline" id="btnAddPackage" onclick="createNewPackage()">+ Thêm kiện / thùng hàng mới</button>
-                </div>
-
-                <div id="packagesContainer"></div>
-
-                <div style="display:flex; justify-content:flex-end; margin-top:12px;">
-                    <button type="button" class="btn-primary" id="btnCompletePacking" onclick="completePackingStage()">Hoàn tất đóng gói → Chuyển sang Bàn giao</button>
-                </div>
-            </div>
-
-            <!-- ================= GIAI ĐOẠN 2: GHI NHẬN BÀN GIAO & GỬI MANAGER ================= -->
-            <div class="stage-block" style="background:#f0fdf9; border-color:#a7f3d0; margin-bottom:0;">
-                <div class="stage-head">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="stage-badge" style="background:#0f766e;">GIAI ĐOẠN 2</span>
-                        <span class="stage-title">Ghi nhận bàn giao &amp; Gửi Manager xác nhận</span>
-                    </div>
-                    <span id="handoverCodeLabel" style="font-size:12.5px; font-weight:800; color:#0f766e;">--</span>
-                </div>
-
-                <div class="form-grid-2">
-                    <div class="form-field">
-                        <label>Mã đơn hàng (Khóa theo đơn nguồn)</label>
-                        <input type="text" class="form-input" id="hoOrderCode" readonly>
-                    </div>
-                    <div class="form-field">
-                        <label>Nền tảng (Khóa theo đơn nguồn)</label>
-                        <input type="text" class="form-input" id="hoPlatform" readonly>
-                    </div>
-                    <div class="form-field">
-                        <label>Người / Đơn vị nhận bàn giao *</label>
-                        <input type="text" class="form-input" id="hoReceiverInput" placeholder="VD: Nguyễn Thị Lan (Shipper Shopee Express)">
-                    </div>
-                    <div class="form-field">
-                        <label>Số kiện &amp; Tổng PCS thực tế bàn giao</label>
-                        <input type="text" class="form-input" id="hoPkgSummary" readonly>
-                    </div>
-                </div>
-
-                <div class="form-field">
-                    <label>Danh sách mã kiện bàn giao &amp; Ghi chú</label>
-                    <input type="text" class="form-input" id="hoNoteInput" placeholder="VD: Bàn giao đầy đủ kiện nguyên vẹn, niêm phong đúng quy cách...">
-                </div>
-
-                <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:12px;">
-                    <button type="button" class="btn-dark" id="btnSubmitHandover" onclick="submitHandoverToManager()">Gửi Manager xác nhận bàn giao</button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- MODAL BÁO SAI LỆCH / LỖI ĐÓNG GÓI -->
-    <div class="modal-backdrop" id="pkIssueModal">
-        <div class="modal-card">
-            <h3 style="font-size:16px; font-weight:800; color:#991b1b; margin-bottom:8px;">Báo cáo sai lệch / Hàng lỗi khi đóng gói</h3>
-            <div class="form-field">
-                <label>Loại vấn đề *</label>
-                <select class="form-select" id="pkIssueType">
-                    <option value="Thiếu hàng khi đóng gói">Thiếu hàng khi đóng gói</option>
-                    <option value="Kiện / Sản phẩm bị hư hỏng">Kiện / Sản phẩm bị hư hỏng</option>
-                    <option value="Sai mã SKU / Combo">Sai mã SKU / Combo</option>
+                <select class="sel-filter" id="statusFilter" onchange="renderOrdersTable()">
+                    <option value="ALL">Tất cả trạng thái</option>
+                    <option value="WAIT">Chờ đóng gói / Tiếp nhận</option>
+                    <option value="PACK">Đang đóng gói</option>
+                    <option value="READY">Chờ bàn giao</option>
+                    <option value="DONE">Đã bàn giao</option>
+                    <option value="ISSUE">Có sai lệch</option>
                 </select>
             </div>
-            <div class="form-field">
-                <label>Chi tiết &amp; Lý do *</label>
-                <input type="text" class="form-input" id="pkIssueReason" placeholder="Mô tả chi tiết vấn đề phát sinh...">
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Mã phiếu đóng gói</th>
+                            <th>Sản phẩm / Đơn hàng</th>
+                            <th>Quy cách &amp; Nguồn</th>
+                            <th>Số lượng</th>
+                            <th>Trạng thái</th>
+                            <th>Thời gian nhận</th>
+                            <th style="text-align:right;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTbody"></tbody>
+                </table>
             </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-                <button type="button" class="btn-outline" onclick="document.getElementById('pkIssueModal').classList.remove('open')">Hủy</button>
-                <button type="button" class="btn-danger-outline" onclick="submitPackingIssue()">Gửi báo cáo</button>
+        </section>
+
+        <!-- KHUNG XỬ LÝ 4 BƯỚC (THEO MẪU IMAGE 1..5) -->
+        <section class="ws-card">
+            <div class="ws-banner">
+                <div class="ws-banner-title">
+                    <span>📦</span>
+                    <span id="wsTitle">Xử lý phiếu đóng gói</span>
+                </div>
+                <div class="ws-sync-tags" id="wsSyncTags"></div>
+            </div>
+            <div class="ws-inner">
+                <div class="h-stepper" id="stepperEl"></div>
+                <div id="stepBodyEl"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL XÁC NHẬN VƯỢT ĐỊNH MỨC KHI QUÉT -->
+    <div class="modal-backdrop" id="overScanModal" onclick="if(event.target.id==='overScanModal') closeOverScanModal()">
+        <div class="modal-box" style="max-width:450px;">
+            <h3 style="font-size:15.5px;font-weight:800;color:#92400e;margin-bottom:8px;">⚠ Hàng hóa đã kiểm đủ theo đơn</h3>
+            <div id="overScanMsg" style="font-size:13px;line-height:1.55;color:#1e293b;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;margin-bottom:14px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn-soft" onclick="closeOverScanModal()">✕ Hủy — Không thêm</button>
+                <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;background:#d97706;" onclick="confirmOverScan()">✓ Đồng ý cộng thêm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL BÁO SAI LỆCH / THIẾU HÀNG -->
+    <div class="modal-backdrop" id="issueModal" onclick="if(event.target.id==='issueModal') closeIssueModal()">
+        <div class="modal-box" style="max-width:460px;">
+            <h3 style="font-size:16px;font-weight:800;color:#b91c1c;margin-bottom:6px;">⚠ Báo sai lệch / Thiếu hàng</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Hệ thống sẽ chặn hoàn thành đóng gói/bàn giao và gửi ngay yêu cầu xử lý tới Điều phối &amp; Quản lý kho.</p>
+            <div class="f-field">
+                <label>Mô tả sai lệch / thiếu hàng *</label>
+                <input type="text" id="inpIssueReason" placeholder="VD: Thiếu 1 Pack Combo LPV, hộp móp méo, lệch số kiện bàn giao..." />
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-soft" onclick="closeIssueModal()">Hủy</button>
+                <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;background:#dc2626;" onclick="submitIssue()">Gửi Điều phối &amp; Quản lý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL IN TEM KIỆN HÀNG QR / BARCODE CHUẨN SANOVA — PACKING -->
+    <div class="modal-backdrop" id="labelModal" onclick="if(event.target.id==='labelModal') closeLabelModal()">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div>
+                    <h3 style="font-size:16px;font-weight:800;color:#065f46;">🖨 Tem Kiện Hàng QR / Barcode</h3>
+                    <div style="font-size:11.5px;color:var(--muted);" id="labelModalSub">Mỗi kiện có mã định danh duy nhất · In lại không tạo kiện mới</div>
+                </div>
+                <button type="button" onclick="closeLabelModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <div id="labelCardsWrap"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+                <button type="button" class="btn-soft" onclick="closeLabelModal()">Đóng</button>
+                <button type="button" class="btn-primary-full" style="width:auto;padding:0 18px;" onclick="printPkgLabels('ALL')">🖨 In toàn bộ tem kiện</button>
             </div>
         </div>
     </div>
 
     <script>
-        let pkState = {
+        const pkState = {
+            isDemo: true,
             orders: [],
-            statusFilter: 'ALL',
-            activeOrder: null
+            kpi: {},
+            kpiFilter: 'ALL',
+            activeId: null,
+            activeStep: 1,
+            scanInput: '',
+            scanQty: 1,
+            handoverScan: '',
+            recipientName: '',
+            pkgCount: 1,
+            weightKg: 1.0,
+            materialTxt: '',
+            trackingCode: '',
+            camRunning: false,
+            html5Qr: null
         };
+        let pendingOverScan = null;
 
-        function filterPackingByStatus(st) {
-            pkState.statusFilter = st;
-            document.querySelectorAll('#packingFilterChips .chip-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.st === st);
-            });
-            renderPackingCards();
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function showToast(msg, kind = 'ok') {
+            const b = document.getElementById('toastBar');
+            b.className = 'toast-bar ' + kind;
+            document.getElementById('toastMsg').textContent = msg;
+        }
+        function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
+
+        function bucketStatus(st) {
+            if (st === 'Chờ tiếp nhận' || st === 'Chờ đóng gói' || st === 'Chờ xử lý') return 'WAIT';
+            if (st === 'Chờ bàn giao') return 'READY';
+            if (st === 'Đã bàn giao' || st === 'Hoàn thành') return 'DONE';
+            if (st === 'Có sai lệch') return 'ISSUE';
+            return 'PACK';
+        }
+        function renderStatusBadge(st) {
+            const b = bucketStatus(st);
+            if (b === 'WAIT') return `<span class="st-pill st-wait">🕒 ${esc(st)}</span>`;
+            if (b === 'PACK') return `<span class="st-pill st-proc">📦 ${esc(st)}</span>`;
+            if (b === 'READY') return `<span class="st-pill st-ready">🚚 ${esc(st)}</span>`;
+            if (b === 'DONE') return `<span class="st-pill st-done">✓ ${esc(st)}</span>`;
+            return `<span class="st-pill st-err">⚠ ${esc(st)}</span>`;
         }
 
-        async function loadPackingOrders(selectId = null) {
-            try {
-                const res = await fetch('/api/staff/packing', { credentials: 'same-origin', cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                pkState.orders = data.orders || [];
+        function getActiveOrder() { return pkState.orders.find(x => x.id === pkState.activeId) || null; }
 
-                const stats = data.stats || {};
-                document.getElementById('kpiPkWait').textContent = String(stats.waiting ?? 0).padStart(2, '0');
-                document.getElementById('kpiPkDoing').textContent = String(stats.in_progress ?? 0).padStart(2, '0');
-                document.getElementById('kpiPkHandover').textContent = String(stats.waiting_handover ?? 0).padStart(2, '0');
-                document.getElementById('kpiPkReturned').textContent = String(stats.returned ?? 0).padStart(2, '0');
-                document.getElementById('totalPackingCountBadge').textContent = `${pkState.orders.length} phiếu`;
-
-                renderPackingCards();
-
-                const urlParams = new URLSearchParams(window.location.search);
-                const targetId = selectId || urlParams.get('ticket') || (pkState.activeOrder && pkState.activeOrder.id);
-                if (targetId) {
-                    const found = pkState.orders.find(x => x.id === targetId || x.handover_id === targetId);
-                    if (found) openPackingDetail(found.id);
-                }
-            } catch (e) {}
+        function syncDrafts(ord) {
+            if (!ord) return;
+            pkState.activeStep = Math.max(1, Math.min(4, Number(ord.current_step || 1)));
+            pkState.pkgCount = Number(ord.package_count || 1);
+            pkState.weightKg = Number(ord.weight_kg || 1.0);
+            pkState.materialTxt = ord.packaging_material || '';
+            pkState.trackingCode = ord.tracking_code || '';
+            pkState.recipientName = ord.recipient_name || '';
         }
 
-        function getPkBadgeClass(st) {
-            if (st === 'Đang đóng gói') return 'st-doing';
-            if (st === 'Chờ bàn giao' || st === 'Chờ Manager xác nhận') return 'st-handover';
-            if (st === 'Cần xử lý lại' || st === 'Có vấn đề') return 'st-returned';
-            if (st === 'Hoàn thành') return 'st-done';
-            return '';
+        function toggleKpi(f) {
+            pkState.kpiFilter = pkState.kpiFilter === f ? 'ALL' : f;
+            document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+            const m = { WAIT: 'kpiWait', PACK: 'kpiPack', READY: 'kpiReady', DONE: 'kpiDone' };
+            if (pkState.kpiFilter !== 'ALL' && m[pkState.kpiFilter]) document.getElementById(m[pkState.kpiFilter]).classList.add('active');
+            renderOrdersTable();
         }
 
-        function renderPackingCards() {
-            const container = document.getElementById('packingCardsContainer');
-            const kw = (document.getElementById('searchPackingInput').value || '').trim().toLowerCase();
+        function selectOrder(id) {
+            stopCam();
+            pkState.activeId = id;
+            syncDrafts(getActiveOrder());
+            renderOrdersTable();
+            renderWorkspace();
+        }
 
-            const filtered = pkState.orders.filter(o => {
-                if (pkState.statusFilter === 'Chờ bàn giao') {
-                    if (o.display_status !== 'Chờ bàn giao' && o.display_status !== 'Chờ Manager xác nhận') return false;
-                } else if (pkState.statusFilter !== 'ALL' && o.display_status !== pkState.statusFilter) {
-                    return false;
-                }
+        function setStep(st) {
+            const ord = getActiveOrder(); if (!ord) return;
+            if (st === 4 && ord.status !== 'Chờ bàn giao' && ord.status !== 'Đã bàn giao') {
+                return showToast('Phải hoàn tất Bước 3 (Tạo kiện & Xác nhận đóng kiện) trước khi sang Bước 4 Bàn giao.', 'warn');
+            }
+            stopCam();
+            pkState.activeStep = st;
+            renderWorkspace();
+        }
 
+        function renderKpis() {
+            const k = pkState.kpi || {};
+            document.getElementById('kpiWaitVal').textContent = `${fmtInt(k.waiting_pack)} phiếu`;
+            document.getElementById('kpiPackVal').textContent = `${fmtInt(k.packing_now)} phiếu`;
+            document.getElementById('kpiReadyVal').textContent = `${fmtInt(k.waiting_handover)} phiếu`;
+            document.getElementById('kpiDoneVal').textContent = `${fmtInt(k.handed_over)} phiếu`;
+            const mb = document.getElementById('modeBadge');
+            mb.textContent = pkState.isDemo ? 'Dữ liệu minh họa · Sẵn sàng dữ liệu thật' : 'Dữ liệu vận hành thực tế D1';
+            mb.style.background = pkState.isDemo ? '#d1fae5' : '#dbeafe';
+            mb.style.color = pkState.isDemo ? '#065f46' : '#1d4ed8';
+        }
+
+        function renderOrdersTable() {
+            const kw = (document.getElementById('searchInp').value || '').trim().toLowerCase();
+            const sf = document.getElementById('statusFilter').value;
+            const rows = pkState.orders.filter(o => {
+                const b = bucketStatus(o.status);
+                if (pkState.kpiFilter !== 'ALL' && b !== pkState.kpiFilter) return false;
+                if (sf !== 'ALL' && b !== sf) return false;
                 if (kw) {
-                    const hay = `${o.id} ${o.order_code} ${o.summary_text} ${o.platform}`.toLowerCase();
+                    const hay = `${o.id} ${o.order_code} ${o.product_title} ${o.tracking_code || ''} ${o.carrier || ''}`.toLowerCase();
                     if (!hay.includes(kw)) return false;
                 }
                 return true;
             });
+            const tbody = document.getElementById('ordersTbody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px;">Chưa có phiếu đóng gói phù hợp.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(o => `
+                <tr class="dg-row ${o.id === pkState.activeId ? 'selected' : ''}" onclick="selectOrder('${esc(o.id)}')">
+                    <td>
+                        <strong style="color:#066e56;">${esc(o.id)}</strong>
+                        ${o.is_demo_seed ? ' <span style="font-size:10px;background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:99px;font-weight:700;">Mẫu</span>' : ''}
+                        <div style="font-size:11px;color:#64748b;">Đơn: ${esc(o.order_code)}</div>
+                    </td>
+                    <td>
+                        <strong>${esc(o.product_title)}</strong>
+                        <div style="font-size:11px;color:#64748b;">${esc(o.carrier)} · ${o.tracking_code ? esc(o.tracking_code) : 'Chờ đồng bộ vận đơn'}</div>
+                    </td>
+                    <td>
+                        <div><strong>${esc(o.spec_label)}</strong></div>
+                        <div style="font-size:11px;color:#066e56;">Nguồn: ${esc(o.source_label)} (${esc(o.source_ref)})</div>
+                    </td>
+                    <td><strong>${esc(o.qty_summary)}</strong></td>
+                    <td>${renderStatusBadge(o.status)}</td>
+                    <td><strong>${esc(o.received_at)}</strong><div style="font-size:10.5px;color:#b45309;">Hạn: ${esc(o.deadline)}</div></td>
+                    <td style="text-align:right;"><button type="button" class="btn-act-sm" onclick="event.stopPropagation();selectOrder('${esc(o.id)}')">Xử lý &rsaquo;</button></td>
+                </tr>
+            `).join('');
+        }
 
-            if (filtered.length === 0) {
-                container.innerHTML = `<div style="text-align:center; padding:32px; color:#64748b; border:1px dashed #cbd5e1; border-radius:12px;">Chưa có đơn hàng nào đủ điều kiện đóng gói trong danh sách.</div>`;
+        function renderWorkspace() {
+            const ord = getActiveOrder();
+            const stEl = document.getElementById('stepperEl');
+            const body = document.getElementById('stepBodyEl');
+            const tagsEl = document.getElementById('wsSyncTags');
+
+            if (!ord) {
+                document.getElementById('wsTitle').textContent = 'Xử lý phiếu đóng gói';
+                tagsEl.innerHTML = ''; stEl.innerHTML = '';
+                body.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);">Chọn một phiếu từ danh sách phía trên để bắt đầu đóng gói &amp; bàn giao.</div>`;
                 return;
             }
 
-            container.innerHTML = filtered.map(o => {
-                const isReturned = o.display_status === 'Cần xử lý lại';
-                const isSelected = pkState.activeOrder && pkState.activeOrder.id === o.id;
+            const isDone = bucketStatus(ord.status) === 'DONE';
+            const progStep = isDone ? 5 : Number(ord.current_step || 1);
+            document.getElementById('wsTitle').textContent = `Xử lý phiếu ${ord.id} — ${ord.order_code}`;
+            tagsEl.innerHTML = `
+                <span class="ws-sync-tag">📣 Điều phối: ${esc(ord.coordinator_status)}</span>
+                <span class="ws-sync-tag">🏢 Quản lý kho: ${esc(ord.manager_sync_status)}</span>
+            `;
+
+            const steps = [
+                { t: 'Tiếp nhận', s: 'Nhận nhiệm vụ từ Điều phối' },
+                { t: 'Đối chiếu hàng', s: 'Kiểm tra đủ SL, đúng quy cách' },
+                { t: 'Đóng kiện & in tem', s: 'Tạo kiện, in tem nhãn' },
+                { t: 'Bàn giao', s: 'Bàn giao cho vận chuyển' }
+            ];
+            stEl.innerHTML = steps.map((sp, i) => {
+                const n = i + 1;
+                const done = n < progStep;
+                const act = n === pkState.activeStep;
                 return `
-                    <div class="pk-card ${isReturned ? 'returned-card' : ''} ${isSelected ? 'selected-card' : ''}">
-                        <div class="pk-top">
-                            <span class="pk-code">${o.id}</span>
-                            <span class="status-pill ${getPkBadgeClass(o.display_status)}">${o.display_status}</span>
+                    <div class="h-step ${done ? 'done' : ''} ${act ? 'active' : ''}" onclick="setStep(${n})">
+                        <span class="h-circle">${done && !act ? '✓' : n}</span>
+                        <span class="h-lbl">${sp.t}</span>
+                        <span class="h-sub">${sp.s}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // BƯỚC 1: TIẾP NHẬN NHIỆM VỤ TỪ ĐIỀU PHỐI
+            if (pkState.activeStep === 1) {
+                body.innerHTML = `
+                    <div class="info-grid-2">
+                        <div class="meta-box">
+                            <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:6px;">📋 Thông tin nhiệm vụ đóng gói</div>
+                            <div class="meta-kv"><span>Mã phiếu / Mã đơn hàng</span><strong>${esc(ord.id)} · ${esc(ord.order_code)}</strong></div>
+                            <div class="meta-kv"><span>Người giao nhiệm vụ</span><strong>${esc(ord.assigned_by)}</strong></div>
+                            <div class="meta-kv"><span>Thời gian nhận / Thời hạn</span><strong>${esc(ord.received_at)} · <span style="color:#b45309;">Hạn ${esc(ord.deadline)}</span></strong></div>
+                            <div class="meta-kv"><span>Nguồn hàng đã cấp</span><strong style="color:var(--brand);">${esc(ord.source_label)} (${esc(ord.source_ref)})</strong></div>
+                            <div class="meta-kv"><span>Số lượng cần xử lý 🔒</span><strong>${esc(ord.qty_summary)}</strong></div>
+                            <div class="meta-kv"><span>Đơn vị vận chuyển</span><strong>${esc(ord.carrier)}</strong></div>
+                            <div class="meta-kv"><span>Mã vận đơn (ĐVVC)</span><strong>${ord.tracking_code ? esc(ord.tracking_code) : '<span style="color:#64748b;">Chờ đồng bộ từ ĐVVC</span>'}</strong></div>
                         </div>
-                        <div class="pk-summary">${o.summary_text}</div>
-                        <div class="pk-meta">${o.order_code} · ${o.platform} · ${o.order_type} · Nguồn: ${o.source_label}</div>
-                        ${isReturned && o.reject_reason ? `
-                            <div style="font-size:12.5px; color:#b91c1c; background:#fee2e2; padding:6px 10px; border-radius:8px; margin-bottom:10px; font-weight:600;">
-                                Manager trả lại: ${o.reject_reason}
+                        <div class="meta-box">
+                            <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:6px;">📦 Danh sách sản phẩm / Combo cần đóng</div>
+                            <div class="table-box">
+                                <table>
+                                    <thead><tr><th>Sản phẩm / Combo</th><th>Yêu cầu</th><th>Đã cấp</th></tr></thead>
+                                    <tbody>
+                                        ${ord.items.map(it => `
+                                            <tr>
+                                                <td><strong>${esc(it.product_name)}</strong> (${esc(it.sku)})</td>
+                                                <td><strong>${it.is_combo ? `${it.required_packs} Pack / ` : ''}${it.required_pcs} PCS</strong></td>
+                                                <td style="font-weight:800;color:${it.is_enough_supplied ? '#065f46' : '#dc2626'};">${it.supplied_pcs} PCS ${it.is_enough_supplied ? '✓' : '⚠'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
                             </div>
-                        ` : ''}
-                        <button type="button" class="btn-full-detail" onclick="openPackingDetail('${o.id}')">Xem chi tiết →</button>
+                            <div style="font-size:11.5px;color:#475569;margin-top:8px;">
+                                • Combo đã đóng sẵn từ Pre-packing sẽ không tạo lại và <strong>không trừ tồn thành phần lần thứ 2</strong>.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fb-banner ${ord.all_supplied ? 'ok' : 'err'}">
+                        <span>${ord.all_supplied ? '✓' : '⚠'}</span>
+                        <span>${ord.all_supplied ? 'Hệ thống xác nhận hàng đã cấp đủ theo đơn hàng — sẵn sàng tiếp nhận và thông báo Điều phối.' : 'Hàng đã cấp chưa đủ theo đơn — vui lòng gửi yêu cầu bổ sung tới Điều phối.'}</span>
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="acceptPacking()" ${(!ord.all_supplied || isDone) ? 'disabled' : ''}>✓ Tiếp nhận nhiệm vụ &amp; sang Bước 2 (Đối chiếu hàng) →</button>
+                        <button type="button" class="btn-soft" style="color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="openIssueModal()">⚠ Báo thiếu / Sai lệch</button>
                     </div>
                 `;
-            }).join('');
-        }
-
-        async function openPackingDetail(pkId) {
-            const res = await fetch(`/api/staff/packing/${encodeURIComponent(pkId)}`, { credentials: 'same-origin', cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            const o = data.order;
-            pkState.activeOrder = o;
-
-            const panel = document.getElementById('packingDetailWorkspace');
-            panel.classList.add('open');
-
-            document.getElementById('detPkCode').textContent = o.id;
-            const badge = document.getElementById('detPkStatusBadge');
-            badge.textContent = o.display_status;
-            badge.className = `status-pill ${getPkBadgeClass(o.display_status)}`;
-
-            const rejAlert = document.getElementById('detRejectAlert');
-            if (o.display_status === 'Cần xử lý lại' && o.reject_reason) {
-                rejAlert.style.display = 'block';
-                rejAlert.textContent = `Phiếu bị Manager trả lại (${o.reviewed_by || 'Manager'}): ${o.reject_reason}`;
-            } else {
-                rejAlert.style.display = 'none';
+                return;
             }
 
-            document.getElementById('detOrderCode').textContent = o.order_code;
-            document.getElementById('detPlatform').textContent = o.platform;
-            document.getElementById('detTypeSource').textContent = `${o.order_type} (${o.source_label})`;
-            document.getElementById('detAssignee').textContent = o.assignee || 'Nhân viên kho';
+            // BƯỚC 2: QUÉT MÃ VÀ ĐỐI CHIẾU HÀNG HÓA (IMAGE 3)
+            if (pkState.activeStep === 2) {
+                const chips = ord.items.map(it => {
+                    const rem = it.is_combo ? (it.required_packs - it.checked_packs) : (it.required_pcs - it.checked_pcs);
+                    const uLbl = it.is_combo ? 'Pack' : 'PCS';
+                    if (rem <= 0) {
+                        return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;border-color:#a7f3d0;background:#ecfdf5;color:#065f46;" onclick="quickScanItem('${esc(it.sku)}', 1)">✓ Đủ ${esc(it.sku)} (${it.checked_pcs}/${it.required_pcs} PCS)</button>`;
+                    }
+                    return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;" onclick="quickScanItem('${esc(it.sku)}', ${rem})">Quét nhanh ${esc(it.product_name)} (+${rem} ${uLbl})</button>`;
+                }).join('');
 
-            const isPackingLocked = (o.packing_status === 'COMPLETED' && o.display_status !== 'Cần xử lý lại');
-            document.getElementById('btnStartPacking').disabled = (o.packing_status !== 'PENDING');
-            document.getElementById('btnAddPackage').disabled = isPackingLocked;
-            document.getElementById('btnCompletePacking').disabled = isPackingLocked;
+                body.innerHTML = `
+                    <div class="scan-drop">
+                        <div style="font-size:20px;color:var(--brand);margin-bottom:3px;">[ ||| ]</div>
+                        <div style="font-size:15px;font-weight:800;color:#0f172a;">Quét QR / Barcode sản phẩm hoặc Combo</div>
+                        <div style="font-size:12px;color:var(--muted);">Kiểm tra đúng hàng, đúng đơn và đúng số lượng · Chống quét trùng mã định danh</div>
+                        <div class="scan-row">
+                            <input id="inpItemScan" type="text" value="${esc(pkState.scanInput)}" placeholder="Quét mã Combo (CMB-...), mã Box hoặc SKU..." oninput="pkState.scanInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanItem();}" />
+                            <input id="inpItemQty" type="number" min="1" value="${pkState.scanQty}" oninput="pkState.scanQty=Math.max(1,Number(this.value||1))" />
+                            <button type="button" class="btn-soft" onclick="toggleCam('ITEM')">📷 Camera</button>
+                            <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanItem()" ${isDone ? 'disabled' : ''}>✓ Đối chiếu</button>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;">${chips}</div>
+                        <div id="inlineCamBox"></div>
+                    </div>
 
-            // Render bảng đối chiếu hàng cần đóng
-            const items = o.items || [];
-            const packages = o.packages || [];
-            document.getElementById('pkItemsVerifyTbody').innerHTML = items.map(it => {
-                const packedQty = packages.reduce((sum, pkg) => {
-                    const found = (pkg.items || []).find(x => x.sku === it.sku);
-                    return sum + (found ? Number(found.qty) : 0);
-                }, 0);
-                const rem = Math.max(0, Number(it.required_qty) - packedQty);
-                return `
-                    <tr>
-                        <td><strong>${it.sku}</strong> · ${it.name} <span style="font-size:11.5px; color:#64748b;">(${it.item_group})</span></td>
-                        <td><strong>${it.required_qty} ${it.unit}</strong></td>
-                        <td>${it.ready_qty} ${it.unit}</td>
-                        <td style="color:#0f766e; font-weight:700;">${packedQty} ${it.unit}</td>
-                        <td style="color:${rem > 0 ? '#d97706' : '#059669'}; font-weight:700;">${rem} ${it.unit}</td>
-                    </tr>
+                    <div class="table-box" style="margin-bottom:12px;">
+                        <table>
+                            <thead><tr><th>Sản phẩm / Combo</th><th>Yêu cầu</th><th>Đã kiểm</th><th>Kết quả</th></tr></thead>
+                            <tbody>
+                                ${ord.items.map(it => `
+                                    <tr>
+                                        <td><strong>${esc(it.product_name)}</strong> (${esc(it.sku)})</td>
+                                        <td><strong>${it.is_combo ? `${it.required_packs} Pack` : `${it.required_pcs} PCS`}</strong></td>
+                                        <td><strong>${it.is_combo ? `${it.checked_packs} Pack` : `${it.checked_pcs} PCS`}</strong></td>
+                                        <td>${it.is_enough_checked ? '<span class="st-pill st-proc">✓ Đủ</span>' : '<span class="st-pill st-wait">Chưa đủ</span>'}</td>
+                                    </tr>
+                                `).join('')}
+                                <tr style="background:#f8faf9;">
+                                    <td><strong>Tổng quy đổi</strong></td>
+                                    <td><strong>${fmtInt(ord.total_req_pcs)} PCS</strong></td>
+                                    <td><strong>${fmtInt(ord.total_chk_pcs)} PCS</strong></td>
+                                    <td>${ord.all_checked ? '<span class="st-pill st-proc">✓ Khớp 100%</span>' : '<span class="st-pill st-wait">Đang đối chiếu</span>'}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="fb-banner ${ord.all_checked ? 'ok' : 'warn'}">
+                        <span>${ord.all_checked ? '✓' : 'ℹ'}</span>
+                        <span>${ord.all_checked ? 'Đủ hàng theo yêu cầu đơn hàng — sẵn sàng xác nhận sang đóng kiện.' : 'Vui lòng quét đủ sản phẩm/Combo theo đơn. Nếu phát hiện thiếu hàng hoặc hỏng, gửi báo sai lệch tới Điều phối.'}</span>
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn-soft" onclick="setStep(1)">‹ Quay lại Bước 1</button>
+                        <button type="button" class="btn-soft" style="color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="openIssueModal()">⚠ Báo thiếu / Sai lệch</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmItems()" ${(!ord.all_checked || isDone) ? 'disabled' : ''}>✓ Xác nhận đủ hàng và đóng kiện →</button>
+                    </div>
                 `;
-            }).join('');
+                return;
+            }
 
-            // Render danh sách kiện hàng (Multi-package)
-            document.getElementById('pkgCountLabel').textContent = packages.length;
-            const pkgWrap = document.getElementById('packagesContainer');
-            if (packages.length === 0) {
-                pkgWrap.innerHTML = `<div style="font-size:13px; color:#64748b; padding:12px; background:#ffffff; border:1px dashed #cbd5e1; border-radius:10px;">Chưa tạo kiện hàng nào. Nhấn "+ Thêm kiện / thùng hàng mới" để bắt đầu đóng gói.</div>`;
-            } else {
-                pkgWrap.innerHTML = packages.map(pkg => `
-                    <div class="package-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                            <strong style="color:#063b2c; font-size:13.5px;">Kiện: ${pkg.package_code} · <span style="color:#059669;">${pkg.condition || 'Nguyên vẹn'}</span></strong>
-                            ${!isPackingLocked ? `
-                                <div style="display:flex; gap:6px; align-items:center;">
-                                    <select id="selSku-${pkg.package_code}" class="form-select" style="height:32px; font-size:12px; width:190px;">
-                                        ${items.map(it => `<option value="${it.sku}">${it.sku} · ${it.name}</option>`).join('')}
-                                    </select>
-                                    <input type="number" id="inpQty-${pkg.package_code}" class="form-input" style="height:32px; width:68px; font-size:12px;" min="1" value="1">
-                                    <button type="button" class="btn-primary" style="padding:5px 10px; font-size:12px;" onclick="addItemToPackage('${pkg.package_code}')">+ Bỏ vào kiện</button>
+            // BƯỚC 3: ĐÓNG KIỆN & IN TEM NHÃN (IMAGES 1 & 4)
+            if (pkState.activeStep === 3) {
+                const pkgs = ord.packages || [];
+                body.innerHTML = `
+                    <div class="info-grid-2">
+                        <div>
+                            <div style="background:#f2fbf7;border:1px solid #cce8dc;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <div>
+                                    <div style="font-size:14.5px;font-weight:800;color:#053829;">${esc(ord.product_title)}</div>
+                                    <div style="font-size:12.5px;color:#066e56;font-weight:700;margin-top:2px;">${esc(ord.spec_label)} · Nguồn: ${esc(ord.source_label)}</div>
                                 </div>
-                            ` : ''}
+                                <span class="st-pill st-proc">✓ Đã kiểm tra</span>
+                            </div>
+
+                            <div class="table-box">
+                                <table>
+                                    <thead><tr><th>Sản phẩm / Quy cách</th><th>Số lượng theo đơn</th><th>Đã đối chiếu</th><th>Kết quả</th></tr></thead>
+                                    <tbody>
+                                        ${ord.items.map(it => `
+                                            ${it.is_combo ? `<tr><td><strong>${esc(it.sku)} (Pack)</strong></td><td>${it.required_packs} Pack</td><td>${it.checked_packs} Pack</td><td><span class="st-pill st-proc">✓ Đủ</span></td></tr>` : ''}
+                                            <tr><td><strong>${esc(it.sku)} (PCS)</strong></td><td>${it.required_pcs} PCS</td><td>${it.checked_pcs} PCS</td><td><span class="st-pill st-proc">✓ Đủ</span></td></tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                        <div style="font-size:12.5px; color:#475569;">
-                            Nội dung kiện: ${(pkg.items || []).length ? pkg.items.map(x => `<strong>${x.name} (${x.qty} ${x.unit})</strong>`).join(', ') : '<em>Kiện trống</em>'}
+
+                        <div class="meta-box">
+                            <div style="font-size:13px;font-weight:800;color:#053829;margin-bottom:10px;">ℹ Thông tin kiện hàng</div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                                <div class="f-field">
+                                    <label>Số kiện (có thể nhiều kiện)</label>
+                                    <input type="number" id="inpPkgCnt" min="1" max="20" value="${pkState.pkgCount}" oninput="pkState.pkgCount=Math.max(1,Number(this.value||1))" ${isDone ? 'disabled' : ''} />
+                                </div>
+                                <div class="f-field">
+                                    <label>Khối lượng thực tế (kg)</label>
+                                    <input type="number" step="0.05" min="0.05" id="inpWeightKg" value="${pkState.weightKg}" oninput="pkState.weightKg=Number(this.value||1)" ${isDone ? 'disabled' : ''} />
+                                </div>
+                            </div>
+                            <div class="meta-kv"><span>Mã kiện nội bộ</span><strong>${pkgs.length ? pkgs.map(p => p.package_id).join(', ') : '<span style="color:#64748b;">Cấp tự động khi tạo kiện</span>'}</strong></div>
+                            <div class="f-field" style="margin:8px 0;">
+                                <label>Mã vận đơn (đồng bộ từ ĐVVC — không tự sinh giả)</label>
+                                <input type="text" id="inpTracking" value="${esc(pkState.trackingCode)}" placeholder="Chờ đồng bộ từ ĐVVC (VD: GHTK-...)" oninput="pkState.trackingCode=this.value" ${isDone ? 'disabled' : ''} />
+                            </div>
+                            <div class="f-field" style="margin-bottom:10px;">
+                                <label>Vật tư đóng gói theo quy cách</label>
+                                <input type="text" id="inpMaterial" value="${esc(pkState.materialTxt)}" oninput="pkState.materialTxt=this.value" ${isDone ? 'disabled' : ''} />
+                            </div>
+                            <button type="button" class="btn-soft" style="width:100%;border-color:#066e56;color:#065f46;height:40px;" onclick="createAndShowLabels()">
+                                🖨 ${pkgs.length ? `Xem & In lại tem ${pkgs.length} kiện (không tạo kiện mới)` : 'Tạo kiện & in tem nhãn QR / Barcode'}
+                            </button>
                         </div>
                     </div>
-                `).join('');
-            }
 
-            // Giai đoạn 2: Bàn giao
-            document.getElementById('handoverCodeLabel').textContent = o.handover_id ? `Phiếu bàn giao: ${o.handover_id}` : 'Chưa lập phiếu bàn giao';
-            document.getElementById('hoOrderCode').value = o.order_code;
-            document.getElementById('hoPlatform').value = o.platform;
-            document.getElementById('hoReceiverInput').value = o.receiver || '';
-            document.getElementById('hoNoteInput').value = o.handover_note || '';
+                    <div class="fb-banner ok">
+                        <span>✓</span>
+                        <span>Đủ hàng theo đơn · Xác nhận đóng kiện sẽ chuyển sang trạng thái <strong>Chờ bàn giao</strong> (giữ tồn tại khu vực chờ xuất, chưa đánh dấu đã giao cho ĐVVC).</span>
+                    </div>
 
-            const totalPcsPacked = packages.reduce((s, p) => s + (p.items || []).reduce((ss, it) => ss + Number(it.pcs_equiv || it.qty), 0), 0);
-            const pkgCodes = packages.map(p => p.package_code).join(', ');
-            document.getElementById('hoPkgSummary').value = `${packages.length} kiện (${pkgCodes || '--'}) · Tổng ${totalPcsPacked} PCS`;
-
-            const canSubmitHandover = (o.packing_status === 'COMPLETED' && o.display_status !== 'Chờ Manager xác nhận' && o.display_status !== 'Hoàn thành');
-            document.getElementById('btnSubmitHandover').disabled = !canSubmitHandover;
-
-            renderPackingCards();
-        }
-
-        async function startPackingOrder() {
-            const res = await fetch(`/api/staff/packing/${encodeURIComponent(pkState.activeOrder.id)}/start`, {
-                method: 'POST', credentials: 'same-origin'
-            });
-            if (res.ok) await loadPackingOrders(pkState.activeOrder.id);
-        }
-
-        async function createNewPackage() {
-            const res = await fetch(`/api/staff/packing/${encodeURIComponent(pkState.activeOrder.id)}/packages`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({})
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể tạo kiện mới');
-                return;
-            }
-            await loadPackingOrders(pkState.activeOrder.id);
-        }
-
-        async function addItemToPackage(pkgCode) {
-            const sku = document.getElementById(`selSku-${pkgCode}`).value;
-            const qty = Number(document.getElementById(`inpQty-${pkgCode}`).value || 0);
-            const res = await fetch(`/api/staff/packing/${encodeURIComponent(pkState.activeOrder.id)}/packages/${encodeURIComponent(pkgCode)}/items`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ sku: sku, qty: qty })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể phân bổ hàng vào kiện');
-                return;
-            }
-            await loadPackingOrders(pkState.activeOrder.id);
-        }
-
-        async function completePackingStage() {
-            const res = await fetch(`/api/staff/packing/${encodeURIComponent(pkState.activeOrder.id)}/complete`, {
-                method: 'POST', credentials: 'same-origin'
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Chưa đủ điều kiện hoàn tất đóng gói');
-                return;
-            }
-            alert('Đã hoàn tất đóng gói! Đơn hàng sẵn sàng ghi nhận bàn giao ở Giai đoạn 2.');
-            await loadPackingOrders(pkState.activeOrder.id);
-        }
-
-        async function submitPackingIssue() {
-            const payload = {
-                issue_type: document.getElementById('pkIssueType').value,
-                reason: document.getElementById('pkIssueReason').value.trim()
-            };
-            const res = await fetch(`/api/staff/packing/${encodeURIComponent(pkState.activeOrder.id)}/issues`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Lỗi gửi báo cáo');
-                return;
-            }
-            document.getElementById('pkIssueModal').classList.remove('open');
-            await loadPackingOrders(pkState.activeOrder.id);
-        }
-
-        async function submitHandoverToManager() {
-            const receiver = document.getElementById('hoReceiverInput').value.trim();
-            const note = document.getElementById('hoNoteInput').value.trim();
-            if (!receiver) {
-                alert('Bắt buộc nhập tên người hoặc đơn vị vận chuyển nhận bàn giao.');
+                    <div style="display:flex;gap:10px;">
+                        <button type="button" class="btn-soft" onclick="setStep(2)">‹ Quay lại Bước 2</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmPacked()" ${(pkgs.length === 0 || isDone) ? 'disabled' : ''}>
+                            ✓ Xác nhận đóng kiện → chuyển Chờ bàn giao
+                        </button>
+                    </div>
+                `;
                 return;
             }
 
-            const resCreate = await fetch('/api/staff/handovers', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
+            // BƯỚC 4: XÁC NHẬN BÀN GIAO VẬN CHUYỂN (IMAGE 5)
+            const pkgs = ord.packages || [];
+            const scannedSet = new Set((ord.scanned_handover_pkgs || []).map(x => String(x).toUpperCase()));
+            const matchedAll = ord.handover_diff_pkgs === 0 && ord.handover_need_pkgs > 0;
+            const pkgChips = pkgs.map(p => {
+                const ok = scannedSet.has(p.package_id.toUpperCase());
+                return `<button type="button" class="btn-soft" style="padding:4px 10px;font-size:11.5px;${ok ? 'border-color:#a7f3d0;background:#ecfdf5;color:#065f46;' : ''}" ${ok || isDone ? 'disabled' : ''} onclick="quickScanHandover('${esc(p.package_id)}')">${ok ? '✓ Đã quét ' : 'Quét kiện '}${esc(p.package_id)}</button>`;
+            }).join('');
+
+            body.innerHTML = `
+                <div class="stat-grid-3">
+                    <div class="stat-mini"><span>Cần giao</span><strong>${fmtInt(ord.handover_need_pkgs)} kiện</strong></div>
+                    <div class="stat-mini"><span>Đã quét</span><strong>${fmtInt(ord.handover_scanned_pkgs)} kiện</strong></div>
+                    <div class="stat-mini ${ord.handover_diff_pkgs === 0 ? '' : 'warn'}"><span>Chênh lệch</span><strong>${fmtInt(ord.handover_diff_pkgs)} kiện</strong></div>
+                </div>
+
+                ${!isDone ? `
+                    <div class="scan-drop" style="padding:12px;">
+                        <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Quét mã kiện (PKG-...) hoặc mã vận đơn để đối chiếu bàn giao</div>
+                        <div class="scan-row" style="grid-template-columns:1fr auto auto;">
+                            <input id="inpHandoverScan" type="text" value="${esc(pkState.handoverScan)}" placeholder="Quét mã kiện hoặc mã vận đơn..." oninput="pkState.handoverScan=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanHandover();}" />
+                            <button type="button" class="btn-soft" onclick="toggleCam('HANDOVER')">📷 Camera</button>
+                            <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanHandover()">✓ Quét kiện</button>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;">${pkgChips}</div>
+                        <div id="inlineCamBox"></div>
+                    </div>
+                ` : ''}
+
+                <div class="meta-box" style="margin-bottom:12px;">
+                    <div class="meta-kv"><span>Đơn vị vận chuyển</span><strong>${esc(ord.carrier)}</strong></div>
+                    <div class="meta-kv"><span>Mã vận đơn</span><strong>${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ đồng bộ từ ĐVVC'}</strong></div>
+                    <div class="meta-kv"><span>Số kiện bàn giao</span><strong>${fmtInt(ord.handover_scanned_pkgs)} / ${fmtInt(ord.handover_need_pkgs)} kiện (${ord.weight_kg} kg)</strong></div>
+                    <div class="meta-kv"><span>Thời gian bàn giao</span><strong>${ord.handover_at ? esc(ord.handover_at) : 'Hệ thống tự ghi nhận khi xác nhận'}</strong></div>
+                    <div class="f-field" style="margin-top:8px;">
+                        <label>Người nhận bàn giao thực tế (Tài xế / Nhân viên ĐVVC) *</label>
+                        <input type="text" id="inpRecipient" value="${esc(pkState.recipientName)}" placeholder="VD: Phạm Quốc Bảo (Tài xế GHTK)" oninput="pkState.recipientName=this.value" ${isDone ? 'disabled' : ''} />
+                    </div>
+                </div>
+
+                <div class="fb-banner ${matchedAll ? 'ok' : 'warn'}">
+                    <span>${matchedAll ? '✓' : '⚠'}</span>
+                    <span>${matchedAll ? 'Số kiện đã quét khớp với số kiện cần bàn giao. Xác nhận sẽ ghi nhận xuất kho và đồng bộ ngay về Điều phối &amp; Quản lý kho.' : `Còn thiếu ${ord.handover_diff_pkgs} kiện chưa quét đối chiếu — hệ thống chặn hoàn thành bàn giao cho tới khi quét đủ.`}</span>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button type="button" class="btn-soft" onclick="setStep(3)" ${isDone ? 'disabled' : ''}>‹ Xem lại kiện</button>
+                    <button type="button" class="btn-soft" style="color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="openIssueModal()" ${isDone ? 'disabled' : ''}>⚠ Báo sai lệch</button>
+                    <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmHandover()" ${(!matchedAll || isDone) ? 'disabled' : ''}>
+                        ${isDone ? '✓ Đã bàn giao vận chuyển & đồng bộ Điều phối + Quản lý kho' : '✓ Xác nhận bàn giao và gửi Điều phối'}
+                    </button>
+                </div>
+            `;
+        }
+
+        // API ACTIONS
+        async function acceptPacking() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/accept`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể tiếp nhận.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 2);
+        }
+
+        function closeOverScanModal() { pendingOverScan = null; document.getElementById('overScanModal').classList.remove('open'); }
+        async function confirmOverScan() {
+            if (!pendingOverScan) return;
+            const { code, qty } = pendingOverScan;
+            closeOverScanModal();
+            await submitScanItem(true, code, qty);
+        }
+        function quickScanItem(sku, qty) {
+            pkState.scanInput = sku; pkState.scanQty = qty;
+            const i1 = document.getElementById('inpItemScan'); const i2 = document.getElementById('inpItemQty');
+            if (i1) i1.value = sku; if (i2) i2.value = qty;
+            submitScanItem(false, sku, qty);
+        }
+        async function submitScanItem(confirmOver = false, ovCode = null, ovQty = null) {
+            const ord = getActiveOrder(); if (!ord) return;
+            const code = (ovCode !== null ? ovCode : (document.getElementById('inpItemScan')?.value || pkState.scanInput || '')).trim();
+            const qty = Math.max(1, Number(ovQty !== null ? ovQty : (document.getElementById('inpItemQty')?.value || pkState.scanQty || 1)));
+            if (!code) return showToast('Vui lòng quét QR/Barcode sản phẩm hoặc Combo.', 'err');
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/scan-item`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, qty, confirm_over: Boolean(confirmOver) })
+            });
+            const d = await res.json();
+            if (d.require_confirm_over) {
+                pendingOverScan = { code: d.code || code, qty: d.qty || qty };
+                document.getElementById('overScanMsg').textContent = d.message;
+                document.getElementById('overScanModal').classList.add('open');
+                return;
+            }
+            if (!res.ok || !d.success) return showToast(d.error || 'Lỗi đối chiếu hàng.', 'err');
+            pkState.scanInput = '';
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 2);
+        }
+
+        async function confirmItems() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/confirm-items`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Chưa đủ hàng.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 3);
+        }
+
+        async function createAndShowLabels() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/create-packages`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    packing_id: pkState.activeOrder.id,
-                    receiver: receiver,
-                    note: note
+                    package_count: Number(document.getElementById('inpPkgCnt')?.value || pkState.pkgCount || 1),
+                    weight_kg: Number(document.getElementById('inpWeightKg')?.value || pkState.weightKg || 1),
+                    tracking_code: (document.getElementById('inpTracking')?.value ?? pkState.trackingCode).trim(),
+                    packaging_material: (document.getElementById('inpMaterial')?.value || pkState.materialTxt).trim()
                 })
             });
-            const dCreate = await resCreate.json().catch(() => ({}));
-            if (!resCreate.ok) {
-                alert(dCreate.error || 'Không thể ghi nhận phiếu bàn giao');
-                return;
-            }
-
-            const resSub = await fetch(`/api/staff/handovers/${encodeURIComponent(dCreate.handover_id)}/submit`, {
-                method: 'POST', credentials: 'same-origin'
-            });
-            const dSub = await resSub.json().catch(() => ({}));
-            if (!resSub.ok) {
-                alert(dSub.error || 'Lỗi gửi phiếu bàn giao sang Manager');
-                return;
-            }
-
-            alert(`Đã gửi phiếu bàn giao ${dCreate.handover_id} sang Manager xác nhận thành công (Không trừ tồn kho lần hai).`);
-            await loadPackingOrders(pkState.activeOrder.id);
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể tạo kiện.', 'err');
+            showToast(d.message, 'ok');
+            await loadAllData(ord.id, 3);
+            openLabelModal(getActiveOrder());
         }
 
-        loadPackingOrders();
+        function openLabelModal(ord) {
+            if (!ord) return;
+            const pkgs = ord.packages || [];
+            document.getElementById('labelModalSub').textContent = `Tổng ${pkgs.length} kiện cho đơn ${ord.order_code} · Mã vận đơn từ ĐVVC · In lại không tạo kiện mới`;
+            document.getElementById('labelCardsWrap').innerHTML = pkgs.map((pk, idx) => {
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(pk.qr_payload || pk.package_id, { quietZone: 4 }) : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(pk.barcode || pk.package_id, { height: 48, showText: true }) : '';
+                return `
+                    <div class="label-card">
+                        <div class="label-head">SANOVA WMS — TEM KIỆN HÀNG (${idx + 1}/${pkgs.length})</div>
+                        <div class="label-mid">
+                            <div style="width:110px;height:110px;border:1px solid #e2e8f0;border-radius:8px;padding:3px;flex-shrink:0;">${qrSvg}</div>
+                            <div style="font-size:12.5px;line-height:1.6;">
+                                <div style="font-size:14.5px;font-weight:800;">${esc(ord.product_title)} (${esc(ord.qty_summary)})</div>
+                                <div><strong>Mã kiện nội bộ:</strong> ${esc(pk.package_id)}</div>
+                                <div><strong>Mã đơn / Phiếu:</strong> ${esc(ord.order_code)} (${esc(ord.id)})</div>
+                                <div><strong>ĐVVC / Vận đơn:</strong> ${esc(ord.carrier)} · ${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ đồng bộ'}</div>
+                                <div><strong>Khối lượng kiện:</strong> ${pk.weight_kg} kg · Lần in: ${pk.printed_count || 1}</div>
+                            </div>
+                            <button type="button" class="btn-soft" style="margin-left:auto;align-self:flex-start;" onclick="printPkgLabels(${idx})">🖨 In kiện này</button>
+                        </div>
+                        <div style="text-align:center;border-top:1px dashed #e2e8f0;padding-top:8px;">
+                            <div style="max-width:420px;margin:0 auto;">${barSvg}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('labelModal').classList.add('open');
+        }
+        function closeLabelModal() { document.getElementById('labelModal').classList.remove('open'); }
+        function printPkgLabels(targetIdx) {
+            const ord = getActiveOrder(); if (!ord) return;
+            const pkgs = ord.packages || [];
+            const idxs = targetIdx === 'ALL' ? pkgs.map((_, i) => i) : [targetIdx];
+            const blocks = idxs.map(i => {
+                const pk = pkgs[i];
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(pk.qr_payload || pk.package_id, { quietZone: 4 }) : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(pk.barcode || pk.package_id, { height: 50, showText: true }) : '';
+                return `
+                    <div style="border:1.5px solid #0f172a;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid;font-family:Arial,sans-serif;">
+                        <div style="text-align:center;font-weight:800;font-size:15px;color:#065f46;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">SANOVA WMS — TEM KIỆN HÀNG (${i + 1}/${pkgs.length})</div>
+                        <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;">
+                            <div style="width:108px;height:108px;flex-shrink:0;">${qrSvg}</div>
+                            <div style="font-size:12px;line-height:1.6;">
+                                <div style="font-size:14px;font-weight:800;">${esc(ord.product_title)} (${esc(ord.qty_summary)})</div>
+                                <div><b>Mã kiện:</b> ${esc(pk.package_id)}</div>
+                                <div><b>Đơn hàng:</b> ${esc(ord.order_code)} · <b>Phiếu:</b> ${esc(ord.id)}</div>
+                                <div><b>ĐVVC:</b> ${esc(ord.carrier)}</div>
+                                <div><b>Mã vận đơn:</b> ${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ đồng bộ ĐVVC'}</div>
+                                <div><b>Khối lượng:</b> ${pk.weight_kg} kg</div>
+                            </div>
+                        </div>
+                        <div style="text-align:center;border-top:1px dashed #cbd5e1;padding-top:8px;"><div style="max-width:420px;margin:0 auto;">${barSvg}</div></div>
+                    </div>
+                `;
+            }).join('');
+            const w = window.open('', '_blank', 'width=680,height=780');
+            if (!w) return showToast('Trình duyệt chặn cửa sổ in tem.', 'err');
+            w.document.write(`<!doctype html><html><head><title>In tem kiện ${esc(ord.id)}</title></head><body style="padding:16px;">${blocks}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
+        }
+
+        async function confirmPacked() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/confirm-packed`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Chưa thể xác nhận đóng kiện.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 4);
+        }
+
+        function quickScanHandover(pkgId) {
+            pkState.handoverScan = pkgId;
+            const inp = document.getElementById('inpHandoverScan');
+            if (inp) inp.value = pkgId;
+            submitScanHandover();
+        }
+        async function submitScanHandover() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const code = (document.getElementById('inpHandoverScan')?.value || pkState.handoverScan || '').trim();
+            if (!code) return showToast('Vui lòng quét mã kiện hoặc mã vận đơn.', 'err');
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/scan-handover`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi quét kiện bàn giao.', 'err');
+            pkState.handoverScan = '';
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 4);
+        }
+
+        async function confirmHandover() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const recipient = (document.getElementById('inpRecipient')?.value || pkState.recipientName || '').trim();
+            if (!recipient) return showToast('Vui lòng nhập tên người nhận bàn giao thực tế (tài xế / ĐVVC).', 'err');
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/handover`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ recipient_name: recipient, idempotency_key: `HANDOVER-DONE-${ord.id}` })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể hoàn tất bàn giao.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 4);
+        }
+
+        function openIssueModal() { document.getElementById('inpIssueReason').value = ''; document.getElementById('issueModal').classList.add('open'); }
+        function closeIssueModal() { document.getElementById('issueModal').classList.remove('open'); }
+        async function submitIssue() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const reason = document.getElementById('inpIssueReason').value.trim();
+            if (!reason) return showToast('Vui lòng nhập mô tả sai lệch.', 'err');
+            const res = await fetch(`/api/staff/packing/${encodeURIComponent(ord.id)}/report-issue`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi gửi báo cáo.', 'err');
+            closeIssueModal(); showToast(d.message, 'warn'); await loadAllData(ord.id);
+        }
+
+        // COMPACT CAMERA (320px)
+        async function toggleCam(mode) {
+            if (pkState.camRunning) { await stopCam(); return; }
+            if (typeof Html5Qrcode === 'undefined') return showToast('Trình duyệt chưa tải thư viện camera.', 'err');
+            const el = document.getElementById('inlineCamBox');
+            if (!el) return;
+            el.style.display = 'block';
+            try {
+                pkState.html5Qr = new Html5Qrcode('inlineCamBox');
+                await pkState.html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 175, height: 100 }, aspectRatio: 1.5 }, (txt) => {
+                    stopCam();
+                    if (mode === 'HANDOVER') {
+                        pkState.handoverScan = txt;
+                        const inp = document.getElementById('inpHandoverScan'); if (inp) inp.value = txt;
+                        submitScanHandover();
+                    } else {
+                        pkState.scanInput = txt;
+                        const inp = document.getElementById('inpItemScan'); if (inp) inp.value = txt;
+                        submitScanItem();
+                    }
+                }, () => {});
+                pkState.camRunning = true;
+            } catch (err) {
+                el.style.display = 'none';
+                showToast('Không mở được camera: ' + (err?.message || 'Chưa cấp quyền'), 'err');
+            }
+        }
+        async function stopCam() {
+            if (pkState.html5Qr && pkState.camRunning) {
+                try { await pkState.html5Qr.stop(); await pkState.html5Qr.clear(); } catch (_) {}
+            }
+            pkState.camRunning = false;
+            const el = document.getElementById('inlineCamBox');
+            if (el) el.style.display = 'none';
+        }
+
+        async function syncPackingData() {
+            const btn = document.getElementById('btnSyncPacking');
+            if (btn) { btn.disabled = true; btn.textContent = '↻ Đang đồng bộ...'; }
+            try {
+                await loadAllData(pkState.activeId, pkState.activeStep);
+                showToast('✓ Đã đồng bộ dữ liệu Đóng gói & Bàn giao với Quản lý kho và Điều phối.', 'ok');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '↻ Đồng bộ'; }
+            }
+        }
+
+        async function loadAllData(preferId = null, forceStep = null) {
+            try {
+                const res = await fetch('/api/staff/packing', { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                const d = await res.json();
+                if (!d.success) throw new Error(d.error || 'Lỗi tải dữ liệu Đóng gói & Bàn giao');
+                pkState.isDemo = Boolean(d.is_demo_seed);
+                pkState.orders = Array.isArray(d.orders) ? d.orders : [];
+                pkState.kpi = d.kpi || {};
+
+                if (d.staff && d.staff.name) {
+                    document.getElementById('staffTopName').textContent = d.staff.name;
+                    const w = d.staff.name.trim().split(/\s+/);
+                    document.getElementById('staffAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : d.staff.name.slice(0, 2).toUpperCase();
+                }
+
+                if (preferId && pkState.orders.some(x => x.id === preferId)) pkState.activeId = preferId;
+                else if (!pkState.activeId || !pkState.orders.some(x => x.id === pkState.activeId)) {
+                    const def = pkState.orders.find(x => bucketStatus(x.status) === 'PACK') || pkState.orders[0];
+                    pkState.activeId = def ? def.id : null;
+                }
+                syncDrafts(getActiveOrder());
+                if (forceStep) pkState.activeStep = forceStep;
+                renderKpis(); renderOrdersTable(); renderWorkspace();
+            } catch (err) {
+                showToast(err.message || 'Lỗi kết nối máy chủ', 'err');
+            }
+        }
+
+        (function init() {
+            const qs = new URLSearchParams(window.location.search);
+            loadAllData(qs.get('ticket') || null);
+        })();
     </script>
 </body>
 </html>

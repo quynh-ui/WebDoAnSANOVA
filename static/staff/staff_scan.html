@@ -1,836 +1,565 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quét QR / Barcode · SANOVA WMS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="/js/role_common.js"></script>
+    <script src="/js/sanova_codes.js"></script>
     <style>
         :root {
-            --sidebar-bg: #063b2c;
-            --sidebar-active: #167963;
-            --brand-mint: #79b49f;
-            --primary: #0f766e;
-            --primary-hover: #0d5c56;
-            --bg-main: #f4f7f6;
-            --card-bg: #ffffff;
-            --border: #e2e8f0;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
+            --sb-bg: #032e22;
+            --sb-active: #0c7c69;
+            --sb-text: #d1fae5;
+            --brand: #066e56;
+            --brand-hover: #045441;
+            --brand-soft: #e6f5ef;
+            --bg: #f3f6f5;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e5ecea;
             --danger: #dc2626;
             --danger-bg: #fef2f2;
-            --warning: #d97706;
-            --warning-bg: #fffbeb;
-            --info: #0284c7;
+            --warn: #b45309;
+            --warn-bg: #fffbeb;
+            --info: #0369a1;
             --info-bg: #f0f9ff;
-            --success: #059669;
-            --success-bg: #ecfdf5;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        body {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-        }
-
-        /* ================= 1. SIDEBAR CỐ ĐỊNH ================= */
+        /* SIDEBAR CHUẨN NHÂN VIÊN KHO SANOVA */
         .sidebar {
-            width: 260px;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-            left: 0;
-            background-color: var(--sidebar-bg);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px;
-            flex-shrink: 0;
-            user-select: none;
+            width: 248px; min-width: 248px; background: var(--sb-bg); color: var(--sb-text);
+            position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 14px 16px; z-index: 40;
         }
-
-        .sidebar-top {
-            overflow-y: auto;
-            scrollbar-width: none;
+        .brand-wrap { padding: 2px 10px 16px; }
+        .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.8px; color: #ffffff; line-height: 1.1; }
+        .role-pill {
+            display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12); color: #d1fae5;
+            font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
         }
-        .sidebar-top::-webkit-scrollbar { display: none; }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px 22px;
-        }
-
-        .brand-name {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-category {
-            font-size: 12.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--brand-mint);
-            letter-spacing: 0.6px;
-            padding: 0 10px 14px;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
         .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 14px;
-            color: #e2ece9;
-            text-decoration: none;
-            font-size: 14.5px;
-            font-weight: 500;
-            border-radius: 10px;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d1fae5; text-decoration: none; font-size: 13px; font-weight: 500; transition: all 0.15s ease;
+        }
+        .nav-link svg { flex-shrink: 0; opacity: 0.85; }
+        .nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .nav-link.active { background: var(--sb-active); color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16); }
+        .nav-link.active svg { opacity: 1; }
+        .sb-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .logout-link:hover { background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+
+        /* MAIN */
+        .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 20px 28px 34px; gap: 16px; }
+
+        /* HEADER */
+        .top-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .page-title { font-size: 26px; font-weight: 800; color: #052e22; letter-spacing: -0.4px; line-height: 1.15; }
+        .page-sub { font-size: 13px; color: var(--muted); font-weight: 500; margin-top: 4px; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .db-pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+            font-size: 12px; font-weight: 700; background: #e6f5ef; color: #066e56; border: 1px solid #b7e4d3;
+        }
+        .db-pill.offline { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+        .icon-bell {
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+            background: #ffffff; color: #334155; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+        }
+        .user-pill {
+            display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #0f172a;
+            background: #ffffff; border: 1px solid var(--border); padding: 4px 12px 4px 5px; border-radius: 999px;
+        }
+        .avatar-circle {
+            width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0; color: #334155;
+            font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center;
         }
 
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
+        /* DB OFFLINE / TOAST BANNER */
+        .toast-bar {
+            display: none; padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+            justify-content: space-between; align-items: center; gap: 12px;
         }
+        .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 
-        .nav-link.active {
-            background-color: var(--sidebar-active);
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        /* 2-COLUMN WORKSPACE */
+        .scan-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; align-items: start; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .card-title { font-size: 16.5px; font-weight: 800; color: #052e22; display: inline-flex; align-items: center; gap: 9px; }
+        .card-title svg { color: var(--brand); flex-shrink: 0; }
+
+        /* MODE SEGMENTED TABS */
+        .mode-tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+            background: #f4f7f6; border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 14px;
         }
-
-        .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.14);
-            padding-top: 14px;
-            margin-top: 10px;
+        .mode-tab {
+            border: none; background: transparent; padding: 9px 10px; border-radius: 9px;
+            font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.14s ease;
         }
+        .mode-tab:hover { color: #0f172a; }
+        .mode-tab.active { background: #ffffff; color: var(--brand); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); }
 
-        .logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
+        /* VIEWPORT */
+        .scanner-viewport {
+            position: relative; width: 100%; min-height: 224px; border-radius: 14px; overflow: hidden;
+            background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0f172a 100%);
+            border: 1px solid #cbd5e1; display: flex; align-items: center; justify-content: center; margin-bottom: 12px;
         }
-
-        /* ================= 2. VÙNG NỘI DUNG CHÍNH ================= */
-        .main-content {
-            flex-grow: 1;
-            height: 100vh;
-            overflow-y: auto;
-            padding: 24px 32px 48px;
+        #cameraReader { width: 100%; display: none; }
+        .scanner-idle-overlay {
+            width: 100%; padding: 24px 18px; text-align: center; color: #e2e8f0;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
         }
-
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
+        .reticle-frame {
+            position: relative; width: 210px; height: 120px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 6px;
         }
-
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #063b2c;
-            letter-spacing: -0.3px;
+        .reticle-corner { position: absolute; width: 22px; height: 22px; border-color: #ffffff; border-style: solid; opacity: 0.9; }
+        .rc-tl { top: 0; left: 0; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+        .rc-tr { top: 0; right: 0; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+        .rc-bl { bottom: 0; left: 0; border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+        .rc-br { bottom: 0; right: 0; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+        .laser-line {
+            position: absolute; left: 6px; right: 6px; height: 2px;
+            background: linear-gradient(90deg, transparent, #22c55e 25%, #86efac 50%, #22c55e 75%, transparent);
+            box-shadow: 0 0 12px #22c55e; animation: scanPulse 2.4s ease-in-out infinite;
         }
+        @keyframes scanPulse { 0%, 100% { top: 22%; } 50% { top: 76%; } }
 
-        .page-sub {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-top: 4px;
+        /* BUTTONS & INPUTS */
+        .btn-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .btn-primary {
+            height: 40px; border-radius: 10px; border: none; background: var(--brand); color: #ffffff;
+            font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            transition: all 0.15s ease; text-decoration: none;
         }
-
-        .header-icons {
-            display: flex;
-            align-items: center;
-            gap: 10px;
+        .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+        .btn-primary:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
+        .btn-soft {
+            height: 40px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a;
+            font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            transition: all 0.15s ease; text-decoration: none;
         }
-
-        .circle-icon-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #334155;
-            text-decoration: none;
-            transition: all 0.15s;
+        .btn-soft:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); background: #f8faf9; }
+        .btn-danger {
+            height: 40px; border-radius: 10px; border: 1px solid #fecaca; background: #fef2f2; color: #dc2626;
+            font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         }
+        .btn-danger:hover { background: #fee2e2; }
 
-        .circle-icon-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
+        .lookup-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+        .lookup-inp {
+            flex: 1; height: 40px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+            padding: 0 12px; font-size: 13.5px; font-weight: 700; color: #0f172a; outline: none; background: #ffffff;
         }
+        .lookup-inp:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(6, 110, 86, 0.12); }
 
-        /* CARD CHUNG */
-        .panel-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px 24px;
-            margin-bottom: 18px;
+        .context-toggle {
+            border: none; background: transparent; color: var(--brand); font-size: 12px; font-weight: 700;
+            cursor: pointer; text-decoration: underline; display: inline-block; margin-bottom: 6px;
         }
-
-        .panel-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 14px;
-            gap: 12px;
+        .context-box {
+            display: none; background: #f8faf9; border: 1px solid var(--border); border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 10px;
         }
+        .context-box.open { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .context-box label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+        .context-box input { width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 7px; padding: 0 9px; font-size: 12px; }
 
-        .panel-title {
-            font-size: 17px;
-            font-weight: 800;
-            color: #063b2c;
+        .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+        .q-chip {
+            border: 1px solid var(--border); background: #f8faf9; color: #334155; font-size: 11px; font-weight: 700;
+            padding: 4px 9px; border-radius: 999px; cursor: pointer;
         }
+        .q-chip:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
 
-        .panel-desc {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 3px;
+        /* RESULT PANEL */
+        .res-status-badge {
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px;
+            font-size: 12px; font-weight: 800;
         }
+        .rb-ok { background: #dcfce7; color: #15803d; }
+        .rb-warn { background: #fef3c7; color: #b45309; }
+        .rb-err { background: #fee2e2; color: #dc2626; }
+        .rb-idle { background: #f1f5f9; color: #475569; }
 
-        /* NÚT CAMERA GÓC PHẢI KHỐI QUÉT */
-        .camera-trigger-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            border: 1px solid #ccebe3;
-            background: #f0fdf9;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.15s;
-            flex-shrink: 0;
+        .hero-box {
+            display: flex; align-items: center; gap: 14px; padding-bottom: 14px;
+            border-bottom: 1px solid var(--border); margin-bottom: 12px;
         }
-
-        .camera-trigger-btn:hover {
-            background: var(--primary);
-            color: #ffffff;
+        .hero-ic {
+            width: 68px; height: 68px; border-radius: 14px; background: var(--brand-soft); color: var(--brand);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
+        .hero-lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+        .hero-name { font-size: 21px; font-weight: 800; color: #052e22; line-height: 1.2; margin: 2px 0; }
+        .hero-sub { font-size: 13px; color: #334155; font-weight: 700; }
 
-        .camera-trigger-btn.active {
-            background: var(--danger);
-            border-color: var(--danger);
-            color: #ffffff;
+        .kv-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+        .kv-item { display: grid; grid-template-columns: 150px 1fr; align-items: start; gap: 10px; font-size: 13px; }
+        .kv-k { display: inline-flex; align-items: center; gap: 8px; color: #475569; font-weight: 600; }
+        .kv-k svg { color: #64748b; flex-shrink: 0; }
+        .kv-v { font-weight: 800; color: #0f172a; }
+        .slot-highlight {
+            display: inline-block; padding: 4px 12px; border-radius: 8px; background: #dff5ea;
+            color: #066e56; font-size: 15px; font-weight: 800;
         }
+        .loc-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 3px; }
 
-        /* Ô NHẬP MÃ QUÉT */
-        .scan-label {
-            display: block;
-            font-size: 13.5px;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 8px;
-        }
+        /* 7 LIFECYCLE STATUS PILLS */
+        .lc-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        .lc-PENDING_PUTAWAY { background: #e0f2fe; color: #0369a1; }
+        .lc-PENDING_APPROVAL { background: #ede9fe; color: #6d28d9; }
+        .lc-STORED { background: #dcfce7; color: #15803d; }
+        .lc-PICKING { background: #fef3c7; color: #b45309; }
+        .lc-PENDING_RETURN { background: #ffedd5; color: #c2410c; }
+        .lc-DEPLETED { background: #f1f5f9; color: #475569; }
+        .lc-LOCKED { background: #fee2e2; color: #dc2626; }
 
-        .scan-input {
-            width: 100%;
-            height: 48px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 14px;
-            padding: 0 18px;
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--text-dark);
-            outline: none;
-            margin-bottom: 12px;
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
+        /* WARNINGS */
+        .warn-stack { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
+        .warn-item { padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; display: flex; align-items: flex-start; gap: 7px; }
+        .warn-item.danger { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .warn-item.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .warn-item.info { background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; }
 
-        .scan-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
-        }
+        .actions-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .actions-bar > * { flex: 1; min-width: 150px; }
+        .readonly-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; text-align: center; font-weight: 600; }
 
-        .scan-btn-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
+        /* HISTORY TABLE */
+        .table-box { border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { text-align: left; padding: 10px 14px; background: #f8faf9; color: #475569; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr.hist-row { cursor: pointer; }
+        tbody tr.hist-row:hover { background: #f8faf9; }
+        .st-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+        .st-ok { background: #dcfce7; color: #15803d; }
+        .st-warn { background: #fef3c7; color: #b45309; }
+        .st-error { background: #fee2e2; color: #dc2626; }
 
-        .btn-search-dark {
-            flex: 1;
-            height: 44px;
-            background: #0f172a;
-            color: #ffffff;
-            border: none;
-            border-radius: 99px;
-            font-size: 14.5px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background 0.15s;
-        }
+        /* MODAL */
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 520px; background: #ffffff; border-radius: 16px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 22px 48px rgba(15, 23, 42, 0.22); }
+        .tl-row { padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 7px; font-size: 12px; }
 
-        .btn-search-dark:hover { background: #1e293b; }
-
-        .btn-clear-pill {
-            height: 44px;
-            padding: 0 22px;
-            border-radius: 99px;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: var(--text-dark);
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-clear-pill:hover {
-            border-color: #94a3b8;
-            background: #f8fafc;
-        }
-
-        .scanner-hint {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            margin-bottom: 14px;
-        }
-
-        /* KHUNG CAMERA QUÉT TRỰC TIẾP */
-        .camera-reader-box {
-            display: none;
-            border: 1.5px dashed var(--primary);
-            border-radius: 14px;
-            padding: 14px;
-            background: #f8fafc;
-            margin-bottom: 16px;
-            text-align: center;
-        }
-
-        .camera-reader-box.open { display: block; }
-
-        #qrCameraRegion {
-            max-width: 420px;
-            margin: 0 auto;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        /* CHIP TRUY CẬP NHANH DỮ LIỆU THỰC TẾ */
-        .quick-samples-label {
-            font-size: 11.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .sample-chips-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .sample-chip {
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: #334155;
-            padding: 6px 14px;
-            border-radius: 99px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .sample-chip:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: #f0fdf9;
-        }
-
-        /* ================= 3. KẾT QUẢ TRA CỨU ================= */
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #ecfdf5;
-            color: #059669;
-        }
-
-        .st-waiting { background: #fef3c7; color: #b45309; }
-        .st-placing { background: #e0f2fe; color: #0369a1; }
-        .st-danger { background: #fee2e2; color: #b91c1c; }
-        .st-out { background: #f3e8ff; color: #7e22ce; }
-
-        .result-hero-box {
-            background: #f0fdf9;
-            border: 1px solid #d1fae5;
-            border-radius: 14px;
-            padding: 16px 18px;
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .hero-qr-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 12px;
-            background: #ffffff;
-            border: 1px solid #ccebe3;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .hero-code {
-            font-size: 19px;
-            font-weight: 800;
-            color: #063b2c;
-            margin-bottom: 3px;
-            word-break: break-all;
-        }
-
-        .hero-sub {
-            font-size: 13px;
-            color: #475569;
-            line-height: 1.4;
-        }
-
-        .meta-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px 24px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 16px;
-        }
-
-        .meta-cell span {
-            display: block;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-bottom: 3px;
-        }
-
-        .meta-cell strong {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .actions-bar-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .actions-bar-head span {
-            font-size: 14px;
-            font-weight: 700;
-            color: #334155;
-        }
-
-        .action-buttons-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .btn-action-primary {
-            background: #0f172a;
-            color: #ffffff;
-            text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 99px;
-            font-size: 13.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn-action-primary:hover { background: #1e293b; }
-
-        .btn-action-secondary {
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 1px solid var(--border);
-            text-decoration: none;
-            padding: 10px 16px;
-            border-radius: 99px;
-            font-size: 13.5px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-
-        .btn-action-secondary:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-            background: #f0fdf9;
-        }
-
-        /* Bảng danh sách nhiều lựa chọn (khi Barcode trùng nhiều SKU) hoặc Box trong kệ */
-        .sub-items-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .sub-items-table th {
-            background: #f8fafc;
-            padding: 9px 12px;
-            text-align: left;
-            font-size: 12px;
-            color: #475569;
-        }
-
-        .sub-items-table td {
-            padding: 10px 12px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 13px;
-        }
-
-        /* ================= 4. LỊCH SỬ QUÉT GẦN ĐÂY ================= */
-        .history-filter-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .history-select {
-            flex: 1;
-            height: 40px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0 12px;
-            font-size: 13.5px;
-            color: var(--text-dark);
-            background: #ffffff;
-        }
-
-        .history-count-pill {
-            padding: 6px 12px;
-            border-radius: 99px;
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .history-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .history-item {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .history-item:hover {
-            border-color: #99f6e4;
-            background: #f8fafc;
-        }
-
-        .hi-code {
-            font-size: 14px;
-            font-weight: 800;
-            color: #063b2c;
-        }
-
-        .hi-meta {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .alert-error-box {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-left: 4px solid var(--danger);
-            color: #991b1b;
-            padding: 14px 16px;
-            border-radius: 12px;
-            font-size: 13.5px;
-            font-weight: 600;
-            display: none;
-            margin-bottom: 16px;
-        }
-
-        .alert-error-box.show { display: block; }
+        @media (max-width: 1120px) { .scan-grid { grid-template-columns: 1fr; } }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-
-    <!-- 1. SIDEBAR NHÂN VIÊN KHO SANOVA CỐ ĐỊNH -->
     <aside class="sidebar">
-        <div class="sidebar-top">
-            <div class="brand-header">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path>
-                    <polyline points="7 5 12 8 17 5"></polyline>
-                    <line x1="12" y1="8" x2="12" y2="13"></line>
-                    <path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path>
-                    <polyline points="2 13 7 16 12 13"></polyline>
-                    <line x1="7" y1="16" x2="7" y2="21"></line>
-                    <path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path>
-                    <polyline points="12 13 17 16 22 13"></polyline>
-                    <line x1="17" y1="16" x2="17" y2="21"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+        <div>
+            <div class="brand-wrap">
+                <div class="brand-title">SANOVA</div>
+                <div class="role-pill">NHÂN VIÊN KHO</div>
             </div>
-
-            <div class="nav-category">NHÂN VIÊN KHO</div>
-
             <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/dashboard" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/dashboard">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan công việc</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/inbound" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><line x1="16" y1="19" x2="22" y2="19"></line><line x1="19" y1="16" x2="19" y2="22"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/inbound">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span>Nhập kho &amp; lưu trữ</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/scan" class="nav-link active">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                <li>
+                    <a class="nav-link active" href="/staff/scan">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
                         <span>Quét QR / Barcode</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/picking-returns" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/picking-returns">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Lấy hàng &amp; Trả hàng</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/prepacking" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path><path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/prepacking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                         <span>Pre-packing &amp; Combo</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/packing-handover" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><polyline points="16 16 18 18 22 14"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/packing-handover">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
                         <span>Đóng gói &amp; Bàn giao</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/stocktake" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/stocktake">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
                         <span>Kiểm kê kho</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/history" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/history">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <span>Lịch sử giao dịch</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/profile" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <span>Tài khoản cá nhân</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/logout" class="nav-link logout-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Đăng xuất</span>
-                    </a>
-                </li>
-            </ul>
+        <div class="sb-footer">
+            <a class="nav-link" href="/staff/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Tài khoản cá nhân</span>
+            </a>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Đăng xuất</span>
+            </a>
         </div>
     </aside>
 
-    <!-- 2. VÙNG NỘI DUNG QUÉT QR / BARCODE -->
-    <main class="main-content">
-
+    <div class="main-wrap">
+        <!-- HEADER -->
         <header class="top-header">
             <div>
                 <h1 class="page-title">Quét QR / Barcode</h1>
-                <p class="page-sub">Tra cứu thông tin hàng hóa và vị trí lưu trữ</p>
+                <p class="page-sub">Tra cứu hàng hóa và vị trí lưu trữ · Tự động đề xuất nghiệp vụ theo trạng thái</p>
             </div>
-            <div class="header-icons">
-                <a href="/staff/dashboard" class="circle-icon-btn" title="Thông báo công việc">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <div class="header-right">
+                <a class="icon-bell" href="/staff/dashboard" title="Tổng quan & thông báo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 </a>
-                <a href="/staff/profile" class="circle-icon-btn" title="Tài khoản cá nhân">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <a class="user-pill" href="/staff/profile">
+                    <div class="avatar-circle" id="staffAvatar">NV</div>
+                    <span style="font-size:12.5px;font-weight:700;" id="staffTopName" data-sanova-user-name>Nhân viên kho</span>
                 </a>
             </div>
         </header>
 
-        <!-- KHỐI 1: QUÉT MÃ ĐỂ TRA CỨU -->
-        <section class="panel-card">
-            <div class="panel-head">
-                <div>
-                    <h2 class="panel-title">Quét mã để tra cứu</h2>
-                    <p class="panel-desc">Sử dụng máy quét USB/HID, camera hoặc nhập mã thủ công</p>
+        <div class="toast-bar" id="toastBar">
+            <span id="toastMsg"></span>
+            <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
+        </div>
+
+        <!-- TOP 2-COLUMN WORKSPACE -->
+        <section class="scan-grid">
+            <!-- LEFT: KHU VỰC QUÉT MÃ -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                        <span>Khu vực quét mã</span>
+                    </div>
                 </div>
-                <button type="button" class="camera-trigger-btn" id="toggleCameraBtn" onclick="toggleCameraScanner()" title="Bật / Tắt Camera quét mã QR & Barcode">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg>
-                </button>
-            </div>
 
-            <!-- Vùng hiển thị Camera khi người dùng bật -->
-            <div class="camera-reader-box" id="cameraReaderBox">
-                <div style="font-size:13px; font-weight:700; color:#063b2c; margin-bottom:10px;">
-                    Đưa mã QR hoặc Barcode vào khung hình bên dưới để tự động nhận diện
+                <!-- CHẾ ĐỘ NHẬN DIỆN: TỰ ĐỘNG / BOX / VỊ TRÍ -->
+                <div class="mode-tabs" id="modeTabs">
+                    <button type="button" class="mode-tab active" data-mode="AUTO" onclick="setScanMode('AUTO')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        <span>Tự động</span>
+                    </button>
+                    <button type="button" class="mode-tab" data-mode="BOX" onclick="setScanMode('BOX')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                        <span>Box</span>
+                    </button>
+                    <button type="button" class="mode-tab" data-mode="SLOT" onclick="setScanMode('SLOT')">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        <span>Vị trí</span>
+                    </button>
                 </div>
-                <div id="qrCameraRegion"></div>
-                <button type="button" class="btn-clear-pill" style="margin-top:10px; height:36px;" onclick="stopCameraScanner()">Tắt Camera</button>
+
+                <!-- CAMERA / SCANNER VIEWPORT -->
+                <div class="scanner-viewport">
+                    <div id="cameraReader"></div>
+                    <div class="scanner-idle-overlay" id="scannerIdleView">
+                        <div class="reticle-frame">
+                            <span class="reticle-corner rc-tl"></span>
+                            <span class="reticle-corner rc-tr"></span>
+                            <span class="reticle-corner rc-bl"></span>
+                            <span class="reticle-corner rc-br"></span>
+                            <div class="laser-line"></div>
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"></path></svg>
+                            <span style="font-size:11.5px;color:#cbd5e1;font-weight:600;" id="idleModeHint">Sẵn sàng quét QR / Barcode (Chế độ Tự động)</span>
+                        </div>
+                        <div style="font-size:11px;color:#94a3b8;">Hỗ trợ Camera điện thoại, máy quét Barcode USB/Bluetooth hoặc nhập mã bên dưới</div>
+                    </div>
+                </div>
+
+                <!-- 2 NÚT ĐIỀU KHIỂN -->
+                <div class="btn-row-2">
+                    <button type="button" class="btn-primary" id="btnToggleCamera" onclick="toggleCameraScanner()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        <span id="btnCamLabel">Bật camera</span>
+                    </button>
+                    <button type="button" class="btn-soft" onclick="focusManualInput()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"></path></svg>
+                        <span>Nhập mã thủ công</span>
+                    </button>
+                </div>
+
+                <!-- Ô NHẬP / MÁY QUÉT BARCODE -->
+                <div class="lookup-bar">
+                    <input class="lookup-inp" id="scanCodeInput" type="text" placeholder="Quét QR / Barcode hoặc nhập mã Box, vị trí..." onkeydown="if(event.key==='Enter'){event.preventDefault();performLookup();}" />
+                    <button type="button" class="btn-primary" style="padding:0 16px;" onclick="performLookup()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <span>Tra cứu</span>
+                    </button>
+                </div>
+
+                <!-- TÙY CHỌN ĐỐI CHIẾU NGHIỆP VỤ (KIỂM SOÁT SAI PHIẾU / SAI VỊ TRÍ) -->
+                <button type="button" class="context-toggle" onclick="toggleContextBox()">+ Đối chiếu phiếu / vị trí đang xử lý (tùy chọn)</button>
+                <div class="context-box" id="contextBox">
+                    <div>
+                        <label>Phiếu đang xử lý (VD: NK-20261209-001)</label>
+                        <input type="text" id="ctxTicketId" placeholder="Để trống nếu tra cứu tự do" />
+                    </div>
+                    <div>
+                        <label>Vị trí đang đứng (VD: A1-007)</label>
+                        <input type="text" id="ctxSlotCode" placeholder="Cảnh báo nếu Box lệch kệ" />
+                    </div>
+                </div>
+
+                <div class="quick-chips" id="quickSamplesBar"></div>
             </div>
 
-            <label class="scan-label" for="scanCodeInput">QR / Barcode</label>
-            <input type="text" class="scan-input" id="scanCodeInput" placeholder="Quét hoặc nhập mã Box (QR-SANOVA-...), vị trí kệ (A1-010) hoặc mã SKU..." autofocus onkeydown="if(event.key==='Enter'){ event.preventDefault(); executeLookup(); }">
+            <!-- RIGHT: KẾT QUẢ NHẬN DIỆN -->
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                        <span>Kết quả nhận diện</span>
+                    </div>
+                    <span class="res-status-badge rb-idle" id="resultStatusBadge">Chờ quét mã</span>
+                </div>
 
-            <div class="scan-btn-row">
-                <button type="button" class="btn-search-dark" onclick="executeLookup()">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <span>Tra cứu</span>
-                </button>
-                <button type="button" class="btn-clear-pill" onclick="clearScanInput()">Xóa</button>
-            </div>
-
-            <div class="scanner-hint">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                <span>Máy quét USB/HID sẽ tự động gửi Enter để tra cứu ngay sau khi bắn mã. Chức năng này chỉ tra cứu, không làm thay đổi tồn kho.</span>
-            </div>
-
-            <div class="quick-samples-label">MÃ DỮ LIỆU THỰC TẾ TRONG KHO (NHẤN ĐỂ TRA CỨU NHANH)</div>
-            <div class="sample-chips-row" id="realQuickSamplesRow">
-                <span style="font-size:12.5px; color:#94a3b8;">Đang nạp mã thực tế từ hệ thống...</span>
+                <div id="resultPanelBody">
+                    <div style="text-align:center;padding:44px 18px;color:var(--muted);">
+                        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin-bottom:10px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        <div style="font-size:14px;font-weight:700;color:#334155;">Chưa có dữ liệu quét</div>
+                        <div style="font-size:12.5px;margin-top:4px;">Bật camera, quét bằng máy Barcode hoặc nhập mã Box / vị trí để kiểm tra thông tin &amp; nghiệp vụ phù hợp.</div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- THÔNG BÁO LỖI KHI MÃ KHÔNG TỒN TẠI / MẤT KẾT NỐI -->
-        <div class="alert-error-box" id="scanErrorAlert"></div>
-
-        <!-- KHỐI 2: KẾT QUẢ TRA CỨU -->
-        <section class="panel-card" id="lookupResultCard" style="display:none;">
-            <div class="panel-head" style="align-items:center;">
-                <h2 class="panel-title" id="resultCardHeading">Kết quả tra cứu</h2>
-                <span class="status-badge" id="resultStatusBadge">--</span>
-            </div>
-
-            <div class="result-hero-box">
-                <div class="hero-qr-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        <!-- BOTTOM: LỊCH SỬ QUÉT GẦN ĐÂY -->
+        <section class="card">
+            <div class="card-head" style="margin-bottom:12px;">
+                <div class="card-title">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>Lịch sử quét gần đây</span>
                 </div>
-                <div>
-                    <div class="hero-code" id="resultHeroCode">--</div>
-                    <div class="hero-sub" id="resultHeroSub">--</div>
-                </div>
+                <button type="button" class="btn-soft" style="height:32px;padding:0 12px;font-size:12px;" onclick="loadScanHistory()">↻ Làm mới</button>
             </div>
-
-            <div class="meta-grid-2" id="resultMetaGrid"></div>
-
-            <!-- Danh sách lựa chọn SKU (nếu 1 Barcode trùng nhiều sản phẩm) hoặc Box đang lưu trong kệ -->
-            <div id="resultSubTableWrapper" style="display:none; margin-bottom:16px;"></div>
-
-            <div class="actions-bar-head">
-                <span>Thao tác phù hợp</span>
-                <span style="font-size:12px; font-weight:500; color:#64748b;">Điều hướng theo trạng thái &amp; quyền STAFF</span>
-            </div>
-            <div class="action-buttons-row" id="resultActionsRow"></div>
-        </section>
-
-        <!-- KHỐI 3: LỊCH SỬ QUÉT GẦN ĐÂY -->
-        <section class="panel-card">
-            <div class="panel-head" style="align-items:center;">
-                <h2 class="panel-title">Lịch sử quét gần đây</h2>
-                <button type="button" class="btn-clear-pill" style="height:32px; padding:0 12px; font-size:12px;" onclick="toggleHistoryCollapse()" id="toggleHistoryBtn">Thu gọn ▲</button>
-            </div>
-
-            <div id="historyBodyWrapper">
-                <div class="history-filter-row">
-                    <select class="history-select" id="historyTypeFilter" onchange="renderScanHistory()">
-                        <option value="ALL">Tất cả loại mã</option>
-                        <option value="BOX">Box nội bộ</option>
-                        <option value="SHELF">Vị trí kệ</option>
-                        <option value="PRODUCT">Sản phẩm (SKU)</option>
-                    </select>
-                    <span class="history-count-pill" id="historyCountBadge">0 lượt</span>
-                </div>
-
-                <div class="history-list" id="scanHistoryList">
-                    <div style="text-align:center; padding:20px; color:#94a3b8; font-size:13px;">Chưa có lượt quét nào trong phiên làm việc.</div>
-                </div>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Mã Box / Mã quét</th>
+                            <th>Loại mã</th>
+                            <th>Sản phẩm / Đối tượng</th>
+                            <th>Số lượng</th>
+                            <th>Vị trí đích</th>
+                            <th>Phiếu liên quan</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTbody">
+                        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px;">Chưa có lịch sử quét.</td></tr>
+                    </tbody>
+                </table>
             </div>
         </section>
+    </div>
 
-    </main>
+    <!-- MODAL LỊCH SỬ BOX / NGUYÊN NHÂN KHÓA -->
+    <div class="modal-backdrop" id="infoModal" onclick="if(event.target.id==='infoModal') closeInfoModal()">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <h3 style="font-size:16px;font-weight:800;" id="infoModalTitle">Chi tiết Box</h3>
+                <button type="button" onclick="closeInfoModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <div id="infoModalBody" style="max-height:320px;overflow-y:auto;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-soft" style="height:36px;padding:0 14px;" onclick="closeInfoModal()">Đóng</button>
+            </div>
+        </div>
+    </div>
 
     <script>
-        let html5QrScanner = null;
-        let isCameraRunning = false;
-        let scanHistoryData = [];
-        let historyCollapsed = false;
+        const scanState = {
+            mode: 'AUTO',
+            dbConnected: true,
+            cameraRunning: false,
+            html5Qr: null,
+            lastResult: null,
+            history: [],
+            quickSamples: []
+        };
+
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function showToast(msg, isErr = false) {
+            const bar = document.getElementById('toastBar');
+            bar.className = 'toast-bar ' + (isErr ? 'err' : 'ok');
+            document.getElementById('toastMsg').textContent = msg;
+        }
+        function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
+        function openInfoModal(title, html) {
+            document.getElementById('infoModalTitle').textContent = title;
+            document.getElementById('infoModalBody').innerHTML = html;
+            document.getElementById('infoModal').classList.add('open');
+        }
+        function closeInfoModal() { document.getElementById('infoModal').classList.remove('open'); }
+        function toggleContextBox() { document.getElementById('contextBox').classList.toggle('open'); }
+
+        function setDbStatus(connected) {
+            scanState.dbConnected = Boolean(connected);
+            const el = document.getElementById('dbStatusBadge');
+            if (!el) return;
+            el.className = 'db-pill' + (connected ? '' : ' offline');
+            el.textContent = connected ? '● Đã kết nối CSDL' : '⚠ Mất kết nối CSDL — Khóa xác nhận';
+        }
+
+        function setScanMode(mode) {
+            scanState.mode = mode;
+            document.querySelectorAll('#modeTabs .mode-tab').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+            const labels = {
+                AUTO: 'Sẵn sàng quét QR / Barcode (Chế độ Tự động)',
+                BOX: 'Chỉ nhận diện mã Box (cảnh báo nếu quét nhầm vị trí)',
+                SLOT: 'Chỉ nhận diện mã Vị trí kệ (cảnh báo nếu quét nhầm Box)'
+            };
+            const hint = document.getElementById('idleModeHint');
+            if (hint) hint.textContent = labels[mode] || labels.AUTO;
+        }
+
+        function focusManualInput() {
+            const inp = document.getElementById('scanCodeInput');
+            if (inp) { inp.focus(); inp.select(); }
+        }
 
         function normalizeRawInput(raw) {
             let val = (raw || '').trim();
+            if (window.SanovaCodes && (val.includes('SANOVA WMS') || /BOX\s*:/i.test(val))) {
+                return val; // Giữ nguyên chuỗi đa dòng để backend kiểm tra chéo cả mã Box lẫn VI TRI!
+            }
             if (val.includes('/staff/box-info/')) {
                 val = decodeURIComponent(val.split('/staff/box-info/').pop().trim());
             } else if (val.includes('/q/')) {
@@ -839,16 +568,8 @@
             return val;
         }
 
-        function clearScanInput() {
-            const inp = document.getElementById('scanCodeInput');
-            inp.value = '';
-            document.getElementById('scanErrorAlert').classList.remove('show');
-            inp.focus();
-        }
-
-        // Bật / Tắt Camera quét mã QR & Barcode
         async function toggleCameraScanner() {
-            if (isCameraRunning) {
+            if (scanState.cameraRunning) {
                 await stopCameraScanner();
             } else {
                 await startCameraScanner();
@@ -856,332 +577,407 @@
         }
 
         async function startCameraScanner() {
-            const box = document.getElementById('cameraReaderBox');
-            const btn = document.getElementById('toggleCameraBtn');
             if (typeof Html5Qrcode === 'undefined') {
-                showScanError('Trình duyệt chưa nạp được bộ giải mã Camera. Vui lòng kiểm tra kết nối mạng hoặc dùng máy quét USB.');
-                return;
+                return showToast('Trình duyệt chưa tải được thư viện camera. Vui lòng dùng máy quét Barcode hoặc nhập mã thủ công.', true);
             }
-            box.classList.add('open');
-            btn.classList.add('active');
-
+            const readerEl = document.getElementById('cameraReader');
+            const idleEl = document.getElementById('scannerIdleView');
+            readerEl.style.display = 'block';
+            idleEl.style.display = 'none';
             try {
-                html5QrScanner = new Html5Qrcode('qrCameraRegion');
-                await html5QrScanner.start(
+                scanState.html5Qr = new Html5Qrcode('cameraReader');
+                await scanState.html5Qr.start(
                     { facingMode: 'environment' },
-                    { fps: 10, qrbox: { width: 240, height: 240 } },
-                    async (decodedText) => {
-                        const clean = normalizeRawInput(decodedText);
-                        document.getElementById('scanCodeInput').value = clean;
-                        await stopCameraScanner();
-                        executeLookup(clean);
+                    { fps: 10, qrbox: { width: 220, height: 150 } },
+                    (decodedText) => {
+                        if (!decodedText) return;
+                        document.getElementById('scanCodeInput').value = decodedText;
+                        stopCameraScanner();
+                        performLookup(decodedText);
                     },
                     () => {}
                 );
-                isCameraRunning = true;
+                scanState.cameraRunning = true;
+                document.getElementById('btnCamLabel').textContent = 'Tắt camera';
             } catch (err) {
-                box.classList.remove('open');
-                btn.classList.remove('active');
-                showScanError('Không thể truy cập Camera (chưa cấp quyền hoặc thiết bị không có camera). Bạn có thể quét bằng máy quét USB hoặc nhập mã thủ công.');
+                readerEl.style.display = 'none';
+                idleEl.style.display = 'flex';
+                showToast('Không thể mở camera (' + (err?.message || 'Chưa cấp quyền camera') + '). Bạn vẫn có thể dùng máy quét Barcode hoặc nhập mã thủ công.', true);
             }
         }
 
         async function stopCameraScanner() {
-            const box = document.getElementById('cameraReaderBox');
-            const btn = document.getElementById('toggleCameraBtn');
-            if (html5QrScanner && isCameraRunning) {
-                try {
-                    await html5QrScanner.stop();
-                    html5QrScanner.clear();
-                } catch (e) {}
+            if (scanState.html5Qr && scanState.cameraRunning) {
+                try { await scanState.html5Qr.stop(); await scanState.html5Qr.clear(); } catch (_) {}
             }
-            isCameraRunning = false;
-            box.classList.remove('open');
-            btn.classList.remove('active');
+            scanState.cameraRunning = false;
+            document.getElementById('cameraReader').style.display = 'none';
+            document.getElementById('scannerIdleView').style.display = 'flex';
+            document.getElementById('btnCamLabel').textContent = 'Bật camera';
         }
 
-        function showScanError(msg) {
-            const alertBox = document.getElementById('scanErrorAlert');
-            alertBox.textContent = `⚠ ${msg}`;
-            alertBox.classList.add('show');
-            document.getElementById('lookupResultCard').style.display = 'none';
+        function quickScanCode(code) {
+            document.getElementById('scanCodeInput').value = code;
+            performLookup(code);
         }
 
-        // Gửi yêu cầu tra cứu lên Backend POST /api/staff/scan/lookup
-        async function executeLookup(forcedCode = null, selectedSku = null) {
-            const inputEl = document.getElementById('scanCodeInput');
-            const raw = forcedCode !== null ? forcedCode : inputEl.value;
-            const code = normalizeRawInput(raw);
-            inputEl.value = code;
-
-            if (!code) {
-                showScanError('Vui lòng quét hoặc nhập mã QR / Barcode / vị trí kệ cần tra cứu.');
-                inputEl.focus();
-                return;
+        async function performLookup(overrideRaw = null) {
+            const inp = document.getElementById('scanCodeInput');
+            const rawVal = normalizeRawInput(overrideRaw !== null ? overrideRaw : (inp ? inp.value : ''));
+            if (!rawVal) {
+                return showToast('Vui lòng quét hoặc nhập mã QR / Barcode cần tra cứu.', true);
             }
+
+            const expectedTicket = (document.getElementById('ctxTicketId')?.value || '').trim().toUpperCase();
+            const expectedSlot = (document.getElementById('ctxSlotCode')?.value || '').trim().toUpperCase();
 
             try {
                 const res = await fetch('/api/staff/scan/lookup', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    credentials: 'same-origin',
-                    body: JSON.stringify({ code: code, selected_sku: selectedSku })
+                    body: JSON.stringify({
+                        raw_code: rawVal,
+                        mode: scanState.mode,
+                        expected_ticket_id: expectedTicket,
+                        expected_slot: expectedSlot
+                    })
                 });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                if (res.status >= 500) throw new Error('DB_SERVER_ERROR');
 
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    showScanError(data.error || `Không tìm thấy dữ liệu cho mã "${code}".`);
-                    loadScanHistory();
-                    inputEl.select();
-                    return;
+                const data = await res.json();
+                setDbStatus(true);
+                scanState.lastResult = data;
+                if (Array.isArray(data.history)) {
+                    scanState.history = data.history;
+                    renderHistory();
                 }
-
-                document.getElementById('scanErrorAlert').classList.remove('show');
-                renderLookupResult(data);
-                loadScanHistory();
-                inputEl.select();
+                renderResultPanel(data);
             } catch (err) {
-                showScanError('Mất kết nối tới máy chủ SANOVA. Vui lòng kiểm tra mạng và thử lại.');
+                setDbStatus(false);
+                renderDbOfflineState();
+                showToast('Mất kết nối cơ sở dữ liệu — không xác nhận giao dịch khi chưa kiểm chứng.', true);
             }
         }
 
-        // Hiển thị kết quả tra cứu theo đúng loại mã (BOX | SHELF | PRODUCT | MULTI_PRODUCT)
-        function renderLookupResult(data) {
-            const card = document.getElementById('lookupResultCard');
-            const heading = document.getElementById('resultCardHeading');
+        function renderDbOfflineState() {
             const badge = document.getElementById('resultStatusBadge');
-            const heroCode = document.getElementById('resultHeroCode');
-            const heroSub = document.getElementById('resultHeroSub');
-            const metaGrid = document.getElementById('resultMetaGrid');
-            const subTableWrap = document.getElementById('resultSubTableWrapper');
-            const actionsRow = document.getElementById('resultActionsRow');
+            badge.className = 'res-status-badge rb-err';
+            badge.textContent = '✕ Mất kết nối CSDL';
+            document.getElementById('resultPanelBody').innerHTML = `
+                <div class="warn-stack">
+                    <div class="warn-item danger">
+                        <span>⚠</span>
+                        <div>
+                            <div>Mất kết nối cơ sở dữ liệu</div>
+                            <div style="font-weight:500;margin-top:3px;">Hệ thống tạm khóa toàn bộ thao tác xác nhận giao dịch khi chưa kiểm chứng được dữ liệu từ CSDL.</div>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-primary" style="width:100%;" onclick="loadScanHistory()">↻ Kiểm tra kết nối lại</button>
+            `;
+        }
 
-            card.style.display = 'block';
-            subTableWrap.style.display = 'none';
-            subTableWrap.innerHTML = '';
-            badge.className = 'status-badge';
+        function renderActionButtons(actions, disabledAll = false) {
+            if (!Array.isArray(actions) || !actions.length) return '';
+            return `
+                <div class="actions-bar">
+                    ${actions.map(act => {
+                        const cls = act.kind === 'primary' ? 'btn-primary' : (act.kind === 'danger' ? 'btn-danger' : 'btn-soft');
+                        if (disabledAll) {
+                            return `<button type="button" class="${cls}" disabled>${esc(act.label)}</button>`;
+                        }
+                        if (act.type === 'link') {
+                            return `<a class="${cls}" href="${esc(act.url)}">${esc(act.label)}</a>`;
+                        }
+                        if (act.type === 'modal_history') {
+                            return `<button type="button" class="${cls}" onclick="openBoxHistoryModal()">${esc(act.label)}</button>`;
+                        }
+                        if (act.type === 'modal_lock') {
+                            return `<button type="button" class="${cls}" onclick="openLockReasonModal()">${esc(act.label)}</button>`;
+                        }
+                        if (act.type === 'report_manager') {
+                            return `<button type="button" class="${cls}" onclick="reportIssueToManager()">${esc(act.label)}</button>`;
+                        }
+                        return `<button type="button" class="${cls}">${esc(act.label)}</button>`;
+                    }).join('')}
+                </div>
+            `;
+        }
 
-            // TRƯỜNG HỢP 1: MÃ BOX NỘI BỘ
-            if (data.type === 'BOX') {
+        function renderResultPanel(data) {
+            const badge = document.getElementById('resultStatusBadge');
+            const body = document.getElementById('resultPanelBody');
+
+            if (!data || data.entity_type === 'ERROR' || !data.success) {
+                const isWrongType = data?.error_code === 'WRONG_CODE_TYPE';
+                badge.className = 'res-status-badge ' + (isWrongType ? 'rb-warn' : 'rb-err');
+                badge.textContent = isWrongType ? '⚠ Sai loại mã' : (data?.error_code === 'INVALID_BARCODE' ? '⚠ Mã không hợp lệ' : '✕ Không tìm thấy');
+                body.innerHTML = `
+                    <div class="warn-stack">
+                        <div class="warn-item ${isWrongType ? 'warn' : 'danger'}">
+                            <span>⚠</span>
+                            <div>
+                                <div>${esc(data?.error_code || 'LỖI KIỂM SOÁT')}</div>
+                                <div style="font-weight:500;margin-top:3px;">${esc(data?.message || 'Không nhận diện được mã.')}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="actions-bar">
+                        ${isWrongType ? `<button type="button" class="btn-primary" onclick="setScanMode('AUTO');performLookup();">Chuyển Tự động &amp; tra cứu lại</button>` : ''}
+                        <button type="button" class="btn-soft" onclick="focusManualInput()">Quét / nhập lại mã</button>
+                    </div>
+                    <div class="readonly-note">ⓘ Tra cứu không ghi nhận giao dịch khi mã chưa hợp lệ.</div>
+                `;
+                return;
+            }
+
+            const warningsHtml = (data.warnings || []).length ? `
+                <div class="warn-stack">
+                    ${data.warnings.map(w => `
+                        <div class="warn-item ${esc(w.level || 'warn')}">
+                            <span>${w.level === 'danger' ? '⚠' : (w.level === 'info' ? 'ⓘ' : '⚠')}</span>
+                            <span>${esc(w.message)}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            ` : '';
+
+            // 1. NHẬN DIỆN BOX
+            if (data.entity_type === 'BOX' && data.box) {
                 const b = data.box;
-                const r = data.receipt || {};
-                const p = data.product || {};
-                const st = b.box_status || 'Đang lưu trữ';
+                const hasDangerWarn = (data.warnings || []).some(w => w.level === 'danger');
+                badge.className = 'res-status-badge ' + (hasDangerWarn ? 'rb-warn' : 'rb-ok');
+                badge.textContent = hasDangerWarn ? '⚠ Nhận diện Box · Có cảnh báo' : '✓ Đã nhận diện Box';
 
-                heading.textContent = 'Kết quả tra cứu Box';
-                badge.textContent = st;
-                if (st === 'Chờ xếp kệ' || st === 'Đã xếp kệ, chờ duyệt') badge.classList.add('st-waiting');
-                else if (st === 'Hư hỏng / Cách ly') badge.classList.add('st-danger');
-                else if (st === 'Đã OUT') badge.classList.add('st-out');
+                body.innerHTML = `
+                    ${warningsHtml}
+                    <div class="hero-box">
+                        <div class="hero-ic">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="hero-lbl">Sản phẩm</div>
+                            <div class="hero-name">${esc((b.product_name || b.sku || '').toUpperCase())}</div>
+                            <div class="hero-sub">Mã Box: <span style="color:var(--brand);">${esc(b.box_id)}</span></div>
+                        </div>
+                    </div>
 
-                heroCode.textContent = b.box_id;
-                heroSub.innerHTML = `Mã QR nội bộ: <strong>${b.internal_qr}</strong><br>Phiếu nhập: <strong>${r.id || b.receipt_id || '--'}</strong>`;
+                    <div class="kv-list">
+                        <div class="kv-item">
+                            <span class="kv-k">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline></svg>
+                                <span>Số lượng khả dụng</span>
+                            </span>
+                            <span class="kv-v" style="color:${b.quantity <= 0 ? '#dc2626' : '#0f172a'};">${fmtInt(b.quantity)} PCS</span>
+                        </div>
+                        <div class="kv-item">
+                            <span class="kv-k">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                                <span>Quy cách</span>
+                            </span>
+                            <span class="kv-v">${fmtInt(b.pcs_per_box)} PCS/Box</span>
+                        </div>
+                        <div class="kv-item">
+                            <span class="kv-k">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                <span>Vị trí lưu trữ</span>
+                            </span>
+                            <div>
+                                <span class="slot-highlight">${esc(b.slot_code)}</span>
+                                <div class="loc-sub">${esc(b.location_text)}</div>
+                            </div>
+                        </div>
+                        <div class="kv-item">
+                            <span class="kv-k">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                                <span>Phiếu nhập</span>
+                            </span>
+                            <span class="kv-v" style="color:var(--brand);">${esc(b.receipt_id)}</span>
+                        </div>
+                        <div class="kv-item">
+                            <span class="kv-k">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                                <span>Trạng thái</span>
+                            </span>
+                            <div><span class="lc-pill lc-${esc(b.status_key)}">• ${esc(b.status_label)}</span></div>
+                        </div>
+                    </div>
 
-                const isDamaged = st === 'Hư hỏng / Cách ly';
-                metaGrid.innerHTML = `
-                    <div class="meta-cell"><span>Sản phẩm</span><strong>${b.sku} · ${p.name || b.product_name}</strong></div>
-                    <div class="meta-cell"><span>Số lượng hiện tại</span><strong style="color:#0f766e;">${b.quantity} ${p.unit || 'PCS'}</strong></div>
-                    <div class="meta-cell"><span>Vị trí</span><strong>${b.shelf_position_id || 'Chưa xếp lên kệ'}</strong></div>
-                    <div class="meta-cell"><span>Tình trạng</span><strong style="color:${isDamaged ? '#dc2626' : '#0f172a'};">${isDamaged ? 'Hư hỏng / Cách ly' : 'Bình thường'}</strong></div>
-                    <div class="meta-cell"><span>Ngày tiếp nhận</span><strong>${r.created_at || '--'}</strong></div>
-                    <div class="meta-cell"><span>Nguồn hàng</span><strong>${r.supplier || '--'} (${r.vehicle_code || 'NCC'})</strong></div>
-                `;
-
-                // Quy tắc hiển thị nút hành động theo đúng trạng thái Box
-                let btns = '';
-                if (st === 'Chờ xếp kệ') {
-                    btns += `<a href="/staff/inbound?ticket=${encodeURIComponent(b.receipt_id)}&box=${encodeURIComponent(b.internal_qr)}" class="btn-action-primary">Xếp kệ lưu trữ →</a>`;
-                } else if (st === 'Đã xếp kệ, chờ duyệt') {
-                    btns += `<a href="/staff/inbound?ticket=${encodeURIComponent(b.receipt_id)}" class="btn-action-primary">Theo dõi xác nhận phiếu</a>`;
-                } else if (st === 'Đang lưu trữ') {
-                    btns += `<a href="/staff/picking-returns?tab=OUT&box=${encodeURIComponent(b.internal_qr)}" class="btn-action-primary">Lấy hàng</a>`;
-                } else if (st === 'Đã OUT') {
-                    btns += `<a href="/staff/picking-returns?tab=RETURNED&box=${encodeURIComponent(b.internal_qr)}" class="btn-action-primary">Tiếp nhận trả hàng (RETURNED)</a>`;
-                } else if (isDamaged) {
-                    btns += `<a href="/staff/inbound?ticket=${encodeURIComponent(b.receipt_id)}" class="btn-action-primary" style="background:#dc2626;">Xử lý hàng cách ly / lỗi</a>`;
-                }
-                btns += `<a href="/staff/history?q=${encodeURIComponent(b.box_id)}" class="btn-action-secondary">Lịch sử Box</a>`;
-                actionsRow.innerHTML = btns;
-                return;
-            }
-
-            // TRƯỜNG HỢP 2: MÃ VỊ TRÍ KỆ
-            if (data.type === 'SHELF') {
-                const s = data.shelf;
-                const boxes = data.boxes_in_slot || [];
-                heading.textContent = 'Kết quả tra cứu Vị trí kệ';
-                badge.textContent = s.status || 'Đang sử dụng';
-                if (s.status !== 'Đang sử dụng') badge.classList.add('st-danger');
-
-                heroCode.textContent = s.slot_code;
-                heroSub.innerHTML = `Khu vực ${s.zone_id} (${s.zone_name}) · Kệ ${s.rack_id} · Tầng ${s.floor_no}`;
-
-                metaGrid.innerHTML = `
-                    <div class="meta-cell"><span>Sức chứa Box</span><strong>${s.current_boxes} / ${s.max_boxes} Box (Còn trống ${s.rem_boxes})</strong></div>
-                    <div class="meta-cell"><span>Tải trọng hiện tại</span><strong>${s.current_weight} / ${s.max_weight} kg</strong></div>
-                    <div class="meta-cell"><span>Kích thước ô kệ</span><strong>${s.dimensions} cm</strong></div>
-                    <div class="meta-cell"><span>Trạng thái lưu trữ</span><strong>${s.status}</strong></div>
-                `;
-
-                if (boxes.length > 0) {
-                    subTableWrap.style.display = 'block';
-                    subTableWrap.innerHTML = `
-                        <div style="font-size:13px; font-weight:700; color:#063b2c; margin-bottom:6px;">Danh sách Box đang lưu tại vị trí ${s.slot_code} (${boxes.length} Box):</div>
-                        <table class="sub-items-table">
-                            <thead><tr><th>BoxId</th><th>Sản phẩm</th><th>Số PCS</th><th>Trạng thái</th><th></th></tr></thead>
-                            <tbody>
-                                ${boxes.map(bx => `
-                                    <tr>
-                                        <td><strong>${bx.box_id}</strong></td>
-                                        <td>${bx.sku} · ${bx.product_name}</td>
-                                        <td>${bx.quantity} PCS</td>
-                                        <td>${bx.box_status}</td>
-                                        <td><button type="button" class="sample-chip" style="padding:3px 10px; font-size:12px;" onclick="executeLookup('${bx.internal_qr}')">Xem Box</button></td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    `;
-                }
-
-                actionsRow.innerHTML = `
-                    <a href="/staff/inbound" class="btn-action-primary">Xếp Box vào kệ này</a>
-                    <a href="/staff/stocktake" class="btn-action-secondary">Kiểm kê vị trí</a>
+                    ${renderActionButtons(data.actions, !scanState.dbConnected)}
+                    <div class="readonly-note">ⓘ Đề xuất thao tác theo trạng thái Box — quét tra cứu không tự cộng hoặc trừ tồn kho.</div>
                 `;
                 return;
             }
 
-            // TRƯỜNG HỢP 3: MÃ SẢN PHẨM (SKU)
-            if (data.type === 'PRODUCT') {
-                const p = data.product;
-                const locs = data.locations || [];
-                heading.textContent = 'Kết quả tra cứu Sản phẩm (SKU)';
-                badge.textContent = p.status || 'Đang sử dụng';
+            // 2. NHẬN DIỆN VỊ TRÍ
+            if (data.entity_type === 'SLOT' && data.slot) {
+                const s = data.slot;
+                const boxesIn = data.boxes_in_slot || [];
+                badge.className = 'res-status-badge rb-ok';
+                badge.textContent = '✓ Đã nhận diện Vị trí';
 
-                heroCode.textContent = `${p.sku} · ${p.name}`;
-                heroSub.innerHTML = `Nhóm: <strong>${p.category}</strong> · Đơn vị tính: <strong>${p.unit}</strong> · Quy cách: ${p.spec || 'Tiêu chuẩn'}`;
+                body.innerHTML = `
+                    <div class="hero-box">
+                        <div class="hero-ic">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                        </div>
+                        <div style="min-width:0;">
+                            <div class="hero-lbl">Vị trí lưu trữ</div>
+                            <div class="hero-name">${esc(s.slot_code)}</div>
+                            <div class="hero-sub">${esc(s.warehouse_name)} · Khu ${esc(s.zone_id)} – ${esc(s.zone_name)} · Kệ ${esc(s.rack_id)} / Tầng ${String(s.floor_no).padStart(2, '0')}</div>
+                        </div>
+                    </div>
 
-                metaGrid.innerHTML = `
-                    <div class="meta-cell"><span>Tổng tồn khả dụng trên kệ</span><strong style="color:#0f766e;">${data.available_pcs ?? 0} ${p.unit}</strong></div>
-                    <div class="meta-cell"><span>Số Box đang lưu trữ</span><strong>${locs.length} Box</strong></div>
-                    <div class="meta-cell"><span>Kích thước sản phẩm</span><strong>${p.length_cm || 0}×${p.width_cm || 0}×${p.height_cm || 0} cm</strong></div>
-                    <div class="meta-cell"><span>Trọng lượng đơn vị</span><strong>${p.weight_g || 0} g</strong></div>
+                    <div class="kv-list">
+                        <div class="kv-item"><span class="kv-k">Sức chứa</span><span class="kv-v">${fmtInt(s.current_boxes)} / ${fmtInt(s.max_boxes)} Box (Còn ${fmtInt(s.rem_boxes)} Box khả dụng)</span></div>
+                        <div class="kv-item"><span class="kv-k">Tải trọng</span><span class="kv-v">${s.current_weight} / ${s.max_weight} kg</span></div>
+                        <div class="kv-item"><span class="kv-k">Ngưỡng cảnh báo đầy</span><span class="kv-v">${s.warn_threshold_pct || 90}% (≥ ${s.warn_threshold_boxes || s.max_boxes}/${s.max_boxes} Box)</span></div>
+                        <div class="kv-item"><span class="kv-k">Trạng thái vị trí</span><span class="kv-v">${esc(s.status)} (${esc(s.cap_state)})</span></div>
+                    </div>
+
+                    <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:6px;">Box đang gán tại vị trí ${esc(s.slot_code)} (${boxesIn.length})</div>
+                    <div style="max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+                        ${boxesIn.length ? boxesIn.map(bx => `
+                            <div onclick="quickScanCode('${esc(bx.box_id)}')" style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid var(--border);border-radius:9px;cursor:pointer;font-size:12px;background:#fbfdfc;">
+                                <div><strong style="color:var(--brand);">${esc(bx.box_id)}</strong> · ${esc(bx.product_name)} (${fmtInt(bx.quantity)} PCS)</div>
+                                <span style="font-size:11px;color:#475569;font-weight:700;">${esc(bx.box_status)} ›</span>
+                            </div>
+                        `).join('') : '<div style="font-size:12px;color:var(--muted);padding:8px 0;">Vị trí hiện chưa có Box nào.</div>'}
+                    </div>
+
+                    ${renderActionButtons(data.actions, !scanState.dbConnected)}
                 `;
-
-                if (locs.length > 0) {
-                    subTableWrap.style.display = 'block';
-                    subTableWrap.innerHTML = `
-                        <div style="font-size:13px; font-weight:700; color:#063b2c; margin-bottom:6px;">Các vị trí &amp; Box đang lưu sản phẩm ${p.sku}:</div>
-                        <table class="sub-items-table">
-                            <thead><tr><th>Vị trí kệ</th><th>BoxId</th><th>Số lượng</th><th>Trạng thái</th></tr></thead>
-                            <tbody>
-                                ${locs.map(l => `
-                                    <tr>
-                                        <td><strong style="color:#0f766e;">${l.shelf_position_id || 'Khu tiếp nhận'}</strong></td>
-                                        <td>${l.box_id}</td>
-                                        <td>${l.quantity} ${p.unit}</td>
-                                        <td>${l.box_status}</td>
-                                    </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    `;
-                }
-
-                actionsRow.innerHTML = `
-                    <a href="/staff/picking-returns?tab=OUT&sku=${encodeURIComponent(p.sku)}" class="btn-action-primary">Lấy hàng theo SKU</a>
-                    <a href="/staff/inbound" class="btn-action-secondary">Nhập thêm hàng</a>
-                `;
-                return;
-            }
-
-            // TRƯỜNG HỢP 4: MỘT BARCODE LIÊN KẾT NHIỀU SẢN PHẨM -> BẮT BUỘC CHỌN ĐÚNG SKU
-            if (data.type === 'MULTI_PRODUCT') {
-                const candidates = data.candidates || [];
-                heading.textContent = 'Phát hiện nhiều sản phẩm trùng Barcode';
-                badge.textContent = 'Cần chọn đúng SKU';
-                badge.classList.add('st-waiting');
-
-                heroCode.textContent = data.code;
-                heroSub.textContent = 'Mã vạch này đang liên kết với nhiều sản phẩm khác nhau. Vui lòng chọn đúng sản phẩm cần tra cứu:';
-                metaGrid.innerHTML = '';
-
-                subTableWrap.style.display = 'block';
-                subTableWrap.innerHTML = `
-                    <table class="sub-items-table">
-                        <thead><tr><th>Mã SKU</th><th>Tên sản phẩm</th><th>Nhóm hàng</th><th>Thao tác</th></tr></thead>
-                        <tbody>
-                            ${candidates.map(c => `
-                                <tr>
-                                    <td><strong>${c.sku}</strong></td>
-                                    <td>${c.name}</td>
-                                    <td>${c.category}</td>
-                                    <td><button type="button" class="btn-action-primary" style="padding:6px 14px; font-size:12px;" onclick="executeLookup('${c.sku}', '${c.sku}')">Chọn sản phẩm này</button></td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                `;
-                actionsRow.innerHTML = '';
             }
         }
 
-        // Nạp lịch sử quét & danh sách mã thực tế để bấm thử nhanh
+        function openBoxHistoryModal() {
+            const b = scanState.lastResult?.box;
+            if (!b) return;
+            const tl = b.timeline || [];
+            openInfoModal(`Lịch sử vòng đời Box · ${b.box_id}`, tl.length ? tl.map(t => `
+                <div class="tl-row">
+                    <div style="display:flex;justify-content:space-between;gap:8px;">
+                        <strong>${esc(t.action)}</strong>
+                        <span style="color:var(--muted);font-size:11px;">${esc(t.time)}</span>
+                    </div>
+                    <div style="color:#475569;margin-top:3px;">${esc(t.actor)}${t.detail ? ` · ${esc(t.detail)}` : ''}</div>
+                </div>
+            `).join('') : '<div style="color:var(--muted);font-size:13px;">Chưa có lịch sử giao dịch chi tiết cho Box này.</div>');
+        }
+
+        function openLockReasonModal() {
+            const b = scanState.lastResult?.box;
+            if (!b) return;
+            openInfoModal(`Nguyên nhân tạm khóa · ${b.box_id}`, `
+                <div class="warn-item danger" style="margin-bottom:10px;">
+                    <span>⚠</span>
+                    <div>
+                        <strong>Box đang ở trạng thái Tạm khóa</strong>
+                        <div style="font-weight:500;margin-top:4px;">${esc(b.lock_reason || 'Đang cách ly kiểm tra chất lượng / khóa vị trí.')}</div>
+                    </div>
+                </div>
+                <div style="font-size:12.5px;color:#475569;">Vui lòng không xuất hoặc di chuyển Box này khi chưa có phê duyệt mở khóa từ Quản lý kho.</div>
+            `);
+        }
+
+        async function reportIssueToManager() {
+            const b = scanState.lastResult?.box;
+            if (!b) return;
+            try {
+                const res = await fetch('/api/staff/scan/report-issue', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        code: b.box_id,
+                        message: `Nhân viên báo sự cố Box ${b.box_id} (${b.status_label} · vị trí ${b.slot_code}): ${b.lock_reason || 'Cần Quản lý kho kiểm tra.'}`
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) return showToast(data.error || 'Không gửi được báo cáo tới Quản lý kho.', true);
+                showToast(data.message || `Đã báo sự cố ${b.box_id} tới Quản lý kho.`);
+            } catch (_) {
+                setDbStatus(false);
+                showToast('Mất kết nối cơ sở dữ liệu — không thể gửi báo cáo lúc này.', true);
+            }
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('historyTbody');
+            const rows = scanState.history || [];
+            if (!rows.length) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px;">Chưa có lịch sử quét gần đây.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = rows.map(h => {
+                const cls = h.status_type === 'ok' ? 'st-ok' : (h.status_type === 'warn' ? 'st-warn' : 'st-error');
+                const ic = h.status_type === 'ok' ? '✓' : (h.status_type === 'warn' ? '⚠' : '✕');
+                return `
+                    <tr class="hist-row" onclick="quickScanCode('${esc(h.code)}')">
+                        <td style="white-space:nowrap;color:#475569;">${esc(h.time)}</td>
+                        <td><strong style="color:#0f172a;">${esc(h.code)}</strong></td>
+                        <td style="color:#475569;">${esc(h.code_type || '—')}</td>
+                        <td><strong>${esc(h.product)}</strong></td>
+                        <td style="white-space:nowrap;">${esc(h.quantity)}</td>
+                        <td><strong>${esc(h.slot)}</strong></td>
+                        <td><strong style="color:var(--brand);">${esc(h.receipt_id)}</strong></td>
+                        <td><span class="st-tag ${cls}">${ic} ${esc(h.status_label)}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderQuickSamples() {
+            const bar = document.getElementById('quickSamplesBar');
+            if (!bar) return;
+            const list = scanState.quickSamples || [];
+            if (!list.length) { bar.innerHTML = ''; return; }
+            bar.innerHTML = `<span style="font-size:11px;color:#64748b;font-weight:700;">Thử nhanh:</span>` + list.map(s =>
+                `<button type="button" class="q-chip" onclick="quickScanCode('${esc(s.code)}')">${esc(s.code)}</button>`
+            ).join('');
+        }
+
         async function loadScanHistory() {
             try {
-                const res = await fetch('/api/staff/scan/history', { credentials: 'same-origin', cache: 'no-store' });
-                if (!res.ok) return;
+                const res = await fetch('/api/staff/scan/history', { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
                 const data = await res.json();
-                scanHistoryData = data.history || [];
-                renderScanHistory();
-
-                // Nạp các chip dữ liệu thực tế từ hệ thống
-                const samples = data.real_samples || [];
-                const sampleRow = document.getElementById('realQuickSamplesRow');
-                if (samples.length > 0) {
-                    sampleRow.innerHTML = samples.map(s =>
-                        `<button type="button" class="sample-chip" onclick="executeLookup('${s.code}')">${s.label}</button>`
-                    ).join('');
+                setDbStatus(Boolean(data.db_connected !== false));
+                if (data.staff && data.staff.name) {
+                    document.getElementById('staffTopName').textContent = data.staff.name;
+                    const words = data.staff.name.trim().split(/\s+/);
+                    document.getElementById('staffAvatar').textContent = words.length >= 2
+                        ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase()
+                        : data.staff.name.slice(0, 2).toUpperCase();
                 }
-            } catch (e) {}
-        }
-
-        function renderScanHistory() {
-            const filterType = document.getElementById('historyTypeFilter').value;
-            const filtered = scanHistoryData.filter(h => filterType === 'ALL' || h.code_type === filterType);
-
-            document.getElementById('historyCountBadge').textContent = `${filtered.length} lượt`;
-            const listEl = document.getElementById('scanHistoryList');
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `<div style="text-align:center; padding:20px; color:#94a3b8; font-size:13px;">Không có lượt quét nào phù hợp bộ lọc.</div>`;
-                return;
+                scanState.history = Array.isArray(data.history) ? data.history : [];
+                scanState.quickSamples = Array.isArray(data.quick_samples) ? data.quick_samples : [];
+                renderHistory();
+                renderQuickSamples();
+            } catch (_) {
+                setDbStatus(false);
+                showToast('Mất kết nối cơ sở dữ liệu — không xác nhận giao dịch khi chưa kiểm chứng.', true);
             }
-
-            listEl.innerHTML = filtered.map(item => `
-                <div class="history-item" onclick="executeLookup('${item.code}')">
-                    <div>
-                        <div class="hi-code">${item.code}</div>
-                        <div class="hi-meta">${item.type_label} · ${item.summary} · Nhân viên: ${item.staff_name}</div>
-                        <div class="hi-meta" style="margin-top:4px;">${item.time}</div>
-                    </div>
-                    <span class="status-badge ${item.found ? '' : 'st-danger'}">${item.found ? 'Hợp lệ' : 'Không tìm thấy'}</span>
-                </div>
-            `).join('');
         }
 
-        function toggleHistoryCollapse() {
-            historyCollapsed = !historyCollapsed;
-            document.getElementById('historyBodyWrapper').style.display = historyCollapsed ? 'none' : 'block';
-            document.getElementById('toggleHistoryBtn').textContent = historyCollapsed ? 'Mở rộng ▼' : 'Thu gọn ▲';
-        }
-
-        // Khởi chạy
-        loadScanHistory();
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.get('code')) {
-            executeLookup(urlParams.get('code'));
-        }
+        // Khởi tạo từ URL nếu được điều hướng từ phiếu nghiệp vụ (?code=...&ticket=...&slot=...)
+        (async function initPage() {
+            const qs = new URLSearchParams(window.location.search);
+            if (qs.get('ticket')) {
+                document.getElementById('ctxTicketId').value = qs.get('ticket');
+                document.getElementById('contextBox').classList.add('open');
+            }
+            if (qs.get('slot')) {
+                document.getElementById('ctxSlotCode').value = qs.get('slot');
+                document.getElementById('contextBox').classList.add('open');
+            }
+            await loadScanHistory();
+            if (qs.get('code')) {
+                document.getElementById('scanCodeInput').value = qs.get('code');
+                await performLookup(qs.get('code'));
+            }
+        })();
     </script>
 </body>
 </html>

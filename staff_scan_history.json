@@ -1,0 +1,28 @@
+[
+  {
+    "id": "SC-71577B3B",
+    "time": "09/12/2026 22:38",
+    "code": "BOX-20261209-004-01",
+    "code_type": "Mã Box",
+    "product": "Gentlement",
+    "quantity": "50 PCS",
+    "slot": "A1-003",
+    "receipt_id": "NK-20261209-004",
+    "status_label": "Hợp lệ",
+    "status_type": "ok",
+    "actor": "Nguyên Văn C"
+  },
+  {
+    "id": "SC-3A427CE8",
+    "time": "09/12/2026 22:36",
+    "code": "BOX-20261209-004-01",
+    "code_type": "Mã Box",
+    "product": "Gentlement",
+    "quantity": "50 PCS",
+    "slot": "A1-003",
+    "receipt_id": "NK-20261209-004",
+    "status_label": "Hợp lệ",
+    "status_type": "ok",
+    "actor": "Nguyên Văn C"
+  }
+]

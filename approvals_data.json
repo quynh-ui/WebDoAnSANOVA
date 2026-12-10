@@ -52,7 +52,8 @@
           "label": "Không còn vấn đề thiếu hàng chưa xử lý",
           "passed": true
         }
-      ]
+      ],
+      "version": 1
     },
     {
       "id": "NK-0018",
@@ -99,7 +100,8 @@
           "label": "Sản phẩm ở trạng thái Đang sử dụng",
           "passed": true
         }
-      ]
+      ],
+      "version": 1
     },
     {
       "id": "NK-0017",
@@ -135,7 +137,8 @@
           "label": "Vị trí kệ đáp ứng giới hạn sức chứa",
           "passed": true
         }
-      ]
+      ],
+      "version": 1
     }
   ],
   "processed_tickets": [
@@ -176,7 +179,76 @@
       ],
       "reviewed_by": "Nguyên Văn C",
       "reviewed_at": "13/11/2026 18:03",
-      "reject_reason": "thiếu hàng"
+      "reject_reason": "thiếu hàng",
+      "version": 1
     }
-  ]
+  ],
+  "tickets": [
+    {
+      "id": "NK-20261209-001",
+      "category": "INBOUND",
+      "category_label": "Nhập kho",
+      "warehouse_id": "KHO-01",
+      "warehouse_label": "KHO-01 - Kho chính",
+      "partner": "Nhà cung cấp",
+      "doc_ref": "PO-20261209-01",
+      "vehicle_code": "",
+      "qty_primary": "1 Box · 50 PCS",
+      "total_boxes": 1,
+      "total_pcs": 50,
+      "sender": "Nguyên Văn C",
+      "receiver_staff": "Nguyên Văn C",
+      "putaway_staff": "Nguyên Văn C",
+      "sent_at": "09/12/2026 16:41",
+      "deadline": "",
+      "priority": "Bình thường",
+      "status": "Chờ xác nhận",
+      "inbound_stage": "Đã lên kệ chờ xác nhận",
+      "discrepancy_status": "Có sai lệch",
+      "discrepancy_resolved": false,
+      "doc_status": "Đầy đủ",
+      "notes": "Đã hoàn tất kiểm đếm và lưu trữ lên kệ.",
+      "items": [
+        {
+          "sku": "GENTLEMENT",
+          "product_name": "Gentlement",
+          "pack_spec": "50 PCS/Box",
+          "pcs_per_box": 50,
+          "expected_boxes": 5,
+          "expected_pcs": 250,
+          "received_boxes": 1,
+          "received_pcs": 50,
+          "damaged_boxes": 0,
+          "shortage_pcs": 200,
+          "surplus_pcs": 0,
+          "suggested_location": "A1-019"
+        }
+      ],
+      "boxes": [
+        {
+          "box_id": "BOX-20261209-001-01",
+          "internal_qr": "QR-SANOVA-20261209-001-01-08FB",
+          "sku": "GENTLEMENT",
+          "quantity": 5,
+          "location": "A1-019",
+          "box_status": "Đã xếp kệ, chờ duyệt"
+        }
+      ],
+      "attachments": [],
+      "stock_applied": false,
+      "version": 1,
+      "history": [
+        {
+          "time": "09/12/2026 16:41",
+          "actor": "Nguyên Văn C",
+          "action": "Gửi phiếu nhập kho",
+          "from_status": "Nháp",
+          "to_status": "Chờ xác nhận",
+          "reason": "Đã hoàn tất kiểm đếm và lưu trữ lên kệ."
+        }
+      ]
+    }
+  ],
+  "is_demo_seed": false,
+  "demo_seed_version": 2
 }

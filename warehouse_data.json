@@ -1,183 +1,1625 @@
 {
-    "inventory": [
-        {
-            "sku": "BN500",
-            "name": "Bình nước 500ml",
-            "unit": "bình",
-            "pack_ratio": 1,
-            "on_shelf": 456,
-            "off_shelf_processing": 12,
-            "returned_pending": 12,
-            "total_system": 480,
-            "min_threshold": 150,
-            "note": "12 bình hàng trả chờ kiểm định phân loại"
-        },
-        {
-            "sku": "CS320",
-            "name": "Cốc sứ 320ml",
-            "unit": "cái",
-            "pack_ratio": 1,
-            "on_shelf": 90,
-            "off_shelf_processing": 4,
-            "returned_pending": 0,
-            "total_system": 94,
-            "min_threshold": 100,
-            "note": "Cảnh báo: Dưới ngưỡng tồn tối thiểu (Min: 100)"
-        },
-        {
-            "sku": "TT3",
-            "name": "Túi tote canvas",
-            "unit": "túi",
-            "pack_ratio": 1,
-            "on_shelf": 400,
-            "off_shelf_processing": 20,
-            "returned_pending": 0,
-            "total_system": 420,
-            "min_threshold": 200,
-            "note": "-2 PCS chờ duyệt điều chỉnh từ kiểm kê"
-        },
-        {
-            "sku": "NL1",
-            "name": "Nắp ly silicon",
-            "unit": "hộp",
-            "pack_ratio": 48,
-            "on_shelf": 340,
-            "off_shelf_processing": 16,
-            "returned_pending": 4,
-            "total_system": 360,
-            "min_threshold": 100,
-            "note": "40 nắp (lô mới) đang chờ xếp lên kệ"
-        },
-        {
-            "sku": "HS6",
-            "name": "Hộp quà 6 ngăn",
-            "unit": "hộp",
-            "pack_ratio": 1,
-            "on_shelf": 207,
-            "off_shelf_processing": 18,
-            "returned_pending": 8,
-            "total_system": 233,
-            "min_threshold": 80,
-            "note": "Theo dõi 8 hộp hàng hoàn"
-        }
-    ],
-    "pending_queue": [
-        {
-            "id": "DC-1026-03",
-            "type": "Điều chỉnh",
-            "priority": "Khẩn cấp",
-            "sku": "TT3",
-            "product_name": "Túi tote canvas",
-            "batch_code": "LOT-TT3-019",
-            "source_location": "Vị trí B-02",
-            "source_current_qty": 400,
-            "target_location": "B-02-T1-V02",
-            "location": "B-02-T1-V02",
-            "created_by": "Trần Quốc Huy",
-            "created_by_role": "Nhân viên kho",
-            "created_at": "16:05 (26/10/2026)",
-            "wait_time_text": "Chờ 25 phút",
-            "is_overdue": false,
-            "unit_raw": "túi",
-            "diff_raw": -2,
-            "pack_ratio": 1,
-            "diff_pcs": -2,
-            "theoretical_pcs": 400,
-            "counted_pcs": 398,
-            "reason": "Thiếu 2 túi khi kiểm kê thực tế vị trí B-02. Đã đếm lại cùng ca trưởng; yêu cầu cập nhật tồn ghi nhận.",
-            "evidence_doc": "Biên bản KK-1026-04.pdf",
-            "history_flow": "Quét kiểm kê QR → Đếm chênh lệch → Lập phiếu 16:05",
-            "status": "Chờ duyệt"
-        },
-        {
-            "id": "DC-1026-02",
-            "type": "Điều chỉnh",
-            "priority": "Cao",
-            "sku": "BN500",
-            "product_name": "Bình nước 500ml",
-            "batch_code": "LOT-BN500-015",
-            "source_location": "Khu hàng trả",
-            "source_current_qty": 12,
-            "target_location": "A-01-T2-V03",
-            "location": "A-01-T2-V03",
-            "created_by": "Lê Thu Hà",
-            "created_by_role": "Nhân viên kho",
-            "created_at": "14:10 (26/10/2026)",
-            "wait_time_text": "Quá hạn (2 giờ)",
-            "is_overdue": true,
-            "unit_raw": "bình",
-            "diff_raw": -1,
-            "pack_ratio": 1,
-            "diff_pcs": -1,
-            "theoretical_pcs": 457,
-            "counted_pcs": 456,
-            "reason": "Hàng trả bị móp vỏ, không đạt điều kiện hoàn kệ.",
-            "evidence_doc": "BB-KiemDinh-BN500.pdf",
-            "history_flow": "Tiếp nhận hàng trả → Lập biên bản loại trừ",
-            "status": "Chờ bổ sung"
-        },
-        {
-            "id": "NK-1026-09",
-            "type": "Nhập lên kệ",
-            "priority": "Bình thường",
-            "sku": "NL1",
-            "product_name": "Nắp ly silicon",
-            "batch_code": "LOT-NL1-088",
-            "source_location": "Khu vực tiếp nhận",
-            "source_current_qty": 40,
-            "target_location": "B-01-T2-V01",
-            "location": "B-01-T2-V01",
-            "created_by": "Trần Quốc Huy",
-            "created_by_role": "Nhân viên kho",
-            "created_at": "15:12 (26/10/2026)",
-            "wait_time_text": "Chờ 78 phút",
-            "is_overdue": false,
-            "unit_raw": "hộp",
-            "diff_raw": 40,
-            "pack_ratio": 48,
-            "diff_pcs": 1920,
-            "theoretical_pcs": 340,
-            "counted_pcs": 2260,
-            "reason": "Nhập kho theo lô PO-2026-889. Quy cách: 48 PCS/hộp.",
-            "evidence_doc": "PO-2026-889.pdf",
-            "history_flow": "Nhập hàng bến bãi → Quét QR kiểm vị trí",
-            "status": "Chờ xác nhận"
-        },
-        {
-            "id": "NK-1026-10",
-            "type": "Nhập lên kệ",
-            "priority": "Bình thường",
-            "sku": "BN500",
-            "product_name": "Bình nước 500ml",
-            "batch_code": "LOT-BN500-026",
-            "source_location": "Khu vực đệm",
-            "source_current_qty": 30,
-            "target_location": "A-01-T1-V01",
-            "location": "A-01-T1-V01",
-            "created_by": "Vũ Thanh Tâm",
-            "created_by_role": "Nhân viên kho",
-            "created_at": "15:18 (26/10/2026)",
-            "wait_time_text": "Chờ 72 phút",
-            "is_overdue": false,
-            "unit_raw": "bình",
-            "diff_raw": 30,
-            "pack_ratio": 1,
-            "diff_pcs": 30,
-            "theoretical_pcs": 456,
-            "counted_pcs": 486,
-            "reason": "Bổ sung hàng từ khu đệm lên kệ chính.",
-            "evidence_doc": "PhieuChuyen-09.pdf",
-            "history_flow": "Kiểm hàng đệm → Quét đưa lên tầng 1",
-            "status": "Chờ xác nhận"
-        }
-    ],
-    "operations_summary": {
-        "confirmed_inbound_pcs": 240,
-        "confirmed_inbound_tickets": 8,
-        "recorded_outbound_pcs": 253,
-        "recorded_outbound_orders": 28,
-        "discrepancy_orders": 2,
-        "pending_outbound_orders": 8,
-        "rollover_orders_allowed": true
+  "inventory": [
+    {
+      "sku": "BN500",
+      "name": "Bình nước 500ml",
+      "unit": "bình",
+      "pack_ratio": 1,
+      "on_shelf": 456,
+      "off_shelf_processing": 12,
+      "returned_pending": 12,
+      "total_system": 480,
+      "min_threshold": 150,
+      "note": "12 bình hàng trả chờ kiểm định phân loại"
+    },
+    {
+      "sku": "CS320",
+      "name": "Cốc sứ 320ml",
+      "unit": "cái",
+      "pack_ratio": 1,
+      "on_shelf": 90,
+      "off_shelf_processing": 4,
+      "returned_pending": 0,
+      "total_system": 94,
+      "min_threshold": 100,
+      "note": "Cảnh báo: Dưới ngưỡng tồn tối thiểu (Min: 100)"
+    },
+    {
+      "sku": "TT3",
+      "name": "Túi tote canvas",
+      "unit": "túi",
+      "pack_ratio": 1,
+      "on_shelf": 400,
+      "off_shelf_processing": 20,
+      "returned_pending": 0,
+      "total_system": 420,
+      "min_threshold": 200,
+      "note": "-2 PCS chờ duyệt điều chỉnh từ kiểm kê"
+    },
+    {
+      "sku": "NL1",
+      "name": "Nắp ly silicon",
+      "unit": "hộp",
+      "pack_ratio": 48,
+      "on_shelf": 340,
+      "off_shelf_processing": 16,
+      "returned_pending": 4,
+      "total_system": 360,
+      "min_threshold": 100,
+      "note": "40 nắp (lô mới) đang chờ xếp lên kệ"
+    },
+    {
+      "sku": "HS6",
+      "name": "Hộp quà 6 ngăn",
+      "unit": "hộp",
+      "pack_ratio": 1,
+      "on_shelf": 207,
+      "off_shelf_processing": 18,
+      "returned_pending": 8,
+      "total_system": 233,
+      "min_threshold": 80,
+      "note": "Theo dõi 8 hộp hàng hoàn"
+    },
+    {
+      "sku": "PEACH",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 29082,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LAVENDER",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 38439,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OCEAN",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 31470,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VANILLA",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 28806,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LEMONGRASS",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 21735,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MELON",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 25569,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE001",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE013",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE025",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE036",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE049",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE065",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE093",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "180826PE129",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC176",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC206",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC001",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC031",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC055",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC079",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC103",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC127",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC139",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OC175",
+      "name": "Ocean",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 001",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 025",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 049",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 085",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 121",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 141",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 153",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 177",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 201",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 237",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OLD GOODS",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA001",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME001",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME025",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME049",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME061",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME073",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MOTION",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 2014,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GENTLEMENT",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 1666,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE001",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE025",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE049",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE061",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE097",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE121",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE001",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE025",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE049",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE061",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE097",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE121",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE145",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE157",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE193",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE205",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE241",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE253",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME097",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME121",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME133",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME169",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "ME205",
+      "name": "Melon",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA025",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA049",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA061",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA085",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA001",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA025",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA049",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA061",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA097",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA121",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA145",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA157",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA193",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA217",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA241",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA253",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA289",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA313",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA335",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA337",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA349",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE01",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LE25",
+      "name": "Lemongrass",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA01",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA25",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA49",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VA61",
+      "name": "Vanilla",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE01",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE33",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE65",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO01",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO33",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO65",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO97",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO129",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE97",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE129",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE161",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO161",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MO193",
+      "name": "Motion",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 1007,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GE193",
+      "name": "Gentlement",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 833,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 1",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 25",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 49",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 73",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 85",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 97",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 121",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 145",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 169",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 193",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 217",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 229",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 253",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 265",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 289",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 313",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 325",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 349",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 373",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 385",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 421",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 445",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 469",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 481",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 517",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 541",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 565",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE 577",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 01",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 25",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 49",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 73",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 97",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 133",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 157",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 181",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 193",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 217",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 229",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 253",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 265",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 289",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 313",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 325",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 361",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA01",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA037",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA073",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA109",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA133",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA 169",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA205",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA229",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA265",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA301",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA385",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA409",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA433",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LA445",
+      "name": "Lavender",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE01",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE085",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE109",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE133",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "PE169",
+      "name": "Peach",
+      "on_shelf": 0,
+      "total_system": 0,
+      "off_shelf_processing": 0,
+      "min_threshold": 2500
     }
+  ],
+  "pending_queue": [
+    {
+      "id": "DC-1026-03",
+      "type": "Điều chỉnh",
+      "priority": "Khẩn cấp",
+      "sku": "TT3",
+      "product_name": "Túi tote canvas",
+      "batch_code": "LOT-TT3-019",
+      "source_location": "Vị trí B-02",
+      "source_current_qty": 400,
+      "target_location": "B-02-T1-V02",
+      "location": "B-02-T1-V02",
+      "created_by": "Trần Quốc Huy",
+      "created_by_role": "Nhân viên kho",
+      "created_at": "16:05 (26/10/2026)",
+      "wait_time_text": "Chờ 25 phút",
+      "is_overdue": false,
+      "unit_raw": "túi",
+      "diff_raw": -2,
+      "pack_ratio": 1,
+      "diff_pcs": -2,
+      "theoretical_pcs": 400,
+      "counted_pcs": 398,
+      "reason": "Thiếu 2 túi khi kiểm kê thực tế vị trí B-02. Đã đếm lại cùng ca trưởng; yêu cầu cập nhật tồn ghi nhận.",
+      "evidence_doc": "Biên bản KK-1026-04.pdf",
+      "history_flow": "Quét kiểm kê QR → Đếm chênh lệch → Lập phiếu 16:05",
+      "status": "Chờ duyệt"
+    },
+    {
+      "id": "DC-1026-02",
+      "type": "Điều chỉnh",
+      "priority": "Cao",
+      "sku": "BN500",
+      "product_name": "Bình nước 500ml",
+      "batch_code": "LOT-BN500-015",
+      "source_location": "Khu hàng trả",
+      "source_current_qty": 12,
+      "target_location": "A-01-T2-V03",
+      "location": "A-01-T2-V03",
+      "created_by": "Lê Thu Hà",
+      "created_by_role": "Nhân viên kho",
+      "created_at": "14:10 (26/10/2026)",
+      "wait_time_text": "Quá hạn (2 giờ)",
+      "is_overdue": true,
+      "unit_raw": "bình",
+      "diff_raw": -1,
+      "pack_ratio": 1,
+      "diff_pcs": -1,
+      "theoretical_pcs": 457,
+      "counted_pcs": 456,
+      "reason": "Hàng trả bị móp vỏ, không đạt điều kiện hoàn kệ.",
+      "evidence_doc": "BB-KiemDinh-BN500.pdf",
+      "history_flow": "Tiếp nhận hàng trả → Lập biên bản loại trừ",
+      "status": "Chờ bổ sung"
+    },
+    {
+      "id": "NK-1026-09",
+      "type": "Nhập lên kệ",
+      "priority": "Bình thường",
+      "sku": "NL1",
+      "product_name": "Nắp ly silicon",
+      "batch_code": "LOT-NL1-088",
+      "source_location": "Khu vực tiếp nhận",
+      "source_current_qty": 40,
+      "target_location": "B-01-T2-V01",
+      "location": "B-01-T2-V01",
+      "created_by": "Trần Quốc Huy",
+      "created_by_role": "Nhân viên kho",
+      "created_at": "15:12 (26/10/2026)",
+      "wait_time_text": "Chờ 78 phút",
+      "is_overdue": false,
+      "unit_raw": "hộp",
+      "diff_raw": 40,
+      "pack_ratio": 48,
+      "diff_pcs": 1920,
+      "theoretical_pcs": 340,
+      "counted_pcs": 2260,
+      "reason": "Nhập kho theo lô PO-2026-889. Quy cách: 48 PCS/hộp.",
+      "evidence_doc": "PO-2026-889.pdf",
+      "history_flow": "Nhập hàng bến bãi → Quét QR kiểm vị trí",
+      "status": "Chờ xác nhận"
+    },
+    {
+      "id": "NK-1026-10",
+      "type": "Nhập lên kệ",
+      "priority": "Bình thường",
+      "sku": "BN500",
+      "product_name": "Bình nước 500ml",
+      "batch_code": "LOT-BN500-026",
+      "source_location": "Khu vực đệm",
+      "source_current_qty": 30,
+      "target_location": "A-01-T1-V01",
+      "location": "A-01-T1-V01",
+      "created_by": "Vũ Thanh Tâm",
+      "created_by_role": "Nhân viên kho",
+      "created_at": "15:18 (26/10/2026)",
+      "wait_time_text": "Chờ 72 phút",
+      "is_overdue": false,
+      "unit_raw": "bình",
+      "diff_raw": 30,
+      "pack_ratio": 1,
+      "diff_pcs": 30,
+      "theoretical_pcs": 456,
+      "counted_pcs": 486,
+      "reason": "Bổ sung hàng từ khu đệm lên kệ chính.",
+      "evidence_doc": "PhieuChuyen-09.pdf",
+      "history_flow": "Kiểm hàng đệm → Quét đưa lên tầng 1",
+      "status": "Chờ xác nhận"
+    }
+  ],
+  "operations_summary": {
+    "confirmed_inbound_pcs": 240,
+    "confirmed_inbound_tickets": 8,
+    "recorded_outbound_pcs": 253,
+    "recorded_outbound_orders": 28,
+    "discrepancy_orders": 2,
+    "pending_outbound_orders": 8,
+    "rollover_orders_allowed": true
+  },
+  "items": [
+    {
+      "sku": "PEACH",
+      "name": "Peach",
+      "pack_size_pcs": 48,
+      "box_count": 812,
+      "total_pcs": 38974,
+      "available_pcs": 38974,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LAVENDER",
+      "name": "Lavender",
+      "pack_size_pcs": 48,
+      "box_count": 774,
+      "total_pcs": 37189,
+      "available_pcs": 37189,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "GENTLEMENT",
+      "name": "Gentlement",
+      "pack_size_pcs": 50,
+      "box_count": 709,
+      "total_pcs": 35450,
+      "available_pcs": 35450,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MOTION",
+      "name": "Motion",
+      "pack_size_pcs": 50,
+      "box_count": 704,
+      "total_pcs": 35200,
+      "available_pcs": 35200,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "VANILLA",
+      "name": "Vanilla",
+      "pack_size_pcs": 48,
+      "box_count": 51,
+      "total_pcs": 2450,
+      "available_pcs": 2450,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "LEMONGRASS",
+      "name": "Lemongrass",
+      "pack_size_pcs": 48,
+      "box_count": 12,
+      "total_pcs": 576,
+      "available_pcs": 576,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "MELON",
+      "name": "Melon",
+      "pack_size_pcs": 48,
+      "box_count": 108,
+      "total_pcs": 5182,
+      "available_pcs": 5182,
+      "min_threshold": 2500
+    },
+    {
+      "sku": "OCEAN",
+      "name": "Ocean",
+      "pack_size_pcs": 48,
+      "box_count": 0,
+      "total_pcs": 0,
+      "available_pcs": 0,
+      "min_threshold": 2500
+    }
+  ]
 }

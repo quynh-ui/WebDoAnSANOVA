@@ -1,1506 +1,775 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tổng quan công việc · SANOVA WMS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/js/role_common.js"></script>
     <style>
         :root {
-            --sidebar-bg: #063b2c;
-            --sidebar-active: #167963;
-            --brand-mint: #79b49f;
-            --primary: #0f766e;
-            --primary-hover: #0d5c56;
-            --bg-main: #f4f7f6;
-            --card-bg: #ffffff;
-            --border: #e2e8f0;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --warning: #d97706;
-            --warning-bg: #fffbeb;
-            --info: #0284c7;
-            --info-bg: #f0f9ff;
-            --success: #059669;
-            --success-bg: #ecfdf5;
+            --sb-bg: #032e22;
+            --sb-active: #0c7c69;
+            --brand: #066e56;
+            --brand-dark: #045643;
+            --bg: #f3f7f5;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #dfe8e4;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        body {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-        }
-
-        /* ================= 1. SIDEBAR CỐ ĐỊNH ================= */
+        /* SIDEBAR CHUẨN NHÂN VIÊN KHO */
         .sidebar {
-            width: 260px;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-            left: 0;
-            background-color: var(--sidebar-bg);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px;
-            flex-shrink: 0;
-            user-select: none;
+            width: 248px; min-width: 248px; background: var(--sb-bg); color: #d1fae5;
+            position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 14px 16px; z-index: 40;
         }
-
-        .sidebar-top {
-            overflow-y: auto;
-            scrollbar-width: none;
+        .brand-wrap { padding: 2px 10px 16px; }
+        .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.8px; color: #ffffff; line-height: 1.1; }
+        .role-pill {
+            display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12); color: #d1fae5;
+            font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
         }
-        .sidebar-top::-webkit-scrollbar { display: none; }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px 22px;
-        }
-
-        .brand-name {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-category {
-            font-size: 12.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--brand-mint);
-            letter-spacing: 0.6px;
-            padding: 0 10px 14px;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
         .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 14px;
-            color: #e2ece9;
-            text-decoration: none;
-            font-size: 14.5px;
-            font-weight: 500;
-            border-radius: 10px;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d1fae5; text-decoration: none; font-size: 13px; font-weight: 600; transition: all 0.15s ease;
+        }
+        .nav-link svg { flex-shrink: 0; opacity: 0.85; }
+        .nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .nav-link.active { background: var(--sb-active); color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16); }
+        .nav-link.active svg { opacity: 1; }
+        .sb-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .logout-link { color: #fecaca; }
+        .logout-link:hover { background: rgba(239, 68, 68, 0.16); color: #fee2e2; }
+
+        /* MAIN */
+        .main-wrap { flex: 1; min-width: 0; padding: 16px 24px 36px; display: flex; flex-direction: column; gap: 14px; }
+
+        /* HEADER */
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .page-title { font-size: 24px; font-weight: 800; color: #053829; letter-spacing: -0.4px; }
+        .header-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+        .date-chip {
+            height: 36px; padding: 0 12px; border-radius: 10px; background: #fff; border: 1px solid var(--border);
+            display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; color: #334155;
+        }
+        .mode-pill {
+            height: 32px; padding: 0 11px; border-radius: 999px; display: inline-flex; align-items: center;
+            font-size: 11.5px; font-weight: 800; background: #dcfce7; color: #065f46; border: 1px solid #a7f3d0;
+        }
+        .bell-wrap { position: relative; }
+        .bell-btn {
+            width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+            display: grid; place-items: center; color: #334155; cursor: pointer; position: relative;
+        }
+        .bell-badge {
+            position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+            border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 800;
+            display: none; align-items: center; justify-content: center; border: 2px solid #fff;
+        }
+        .bell-dd {
+            display: none; position: absolute; right: 0; top: 44px; width: 370px; max-width: 92vw;
+            background: #fff; border: 1px solid var(--border); border-radius: 14px;
+            box-shadow: 0 16px 40px rgba(15,23,42,0.16); z-index: 200; overflow: hidden;
+        }
+        .bell-dd.open { display: block; }
+        .user-pill {
+            display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border);
+            border-radius: 999px; padding: 3px 12px 3px 4px; text-decoration: none; color: var(--text);
+        }
+        .avatar-sm {
+            width: 29px; height: 29px; border-radius: 50%; background: #0d7a61; color: #fff;
+            font-size: 11px; font-weight: 800; display: grid; place-items: center;
         }
 
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
+        /* BANNER CHÀO + SỨC CHỨA KHO ĐỒNG BỘ QUẢN LÝ KHO */
+        .hero-banner {
+            background: linear-gradient(90deg, #f0faf5 0%, #f8fbf9 100%);
+            border: 1px solid #d5e8df; border-radius: 16px; padding: 14px 18px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
         }
-
-        .nav-link.active {
-            background-color: var(--sidebar-active);
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+        .hero-left { display: flex; align-items: center; gap: 13px; }
+        .hero-avatar {
+            width: 46px; height: 46px; border-radius: 50%; background: #d1fae5; border: 2px solid #fff;
+            color: #065f46; font-size: 20px; display: grid; place-items: center; box-shadow: 0 2px 8px rgba(6,110,86,0.12);
         }
-
-        .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.14);
-            padding-top: 14px;
-            margin-top: 10px;
+        .hero-greet { font-size: 17px; font-weight: 800; color: #053829; }
+        .hero-sub { font-size: 12.5px; color: #475569; margin-top: 2px; font-weight: 600; }
+        .hero-wh {
+            display: flex; align-items: center; gap: 12px; padding-left: 18px; border-left: 1px solid #d5e8df;
         }
-
-        .logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
+        .hero-wh-ic {
+            width: 40px; height: 40px; border-radius: 11px; background: #e8f5f0; color: #066e56;
+            display: grid; place-items: center; font-size: 19px; flex-shrink: 0;
         }
+        .hero-wh-main { font-size: 14px; font-weight: 800; color: #053829; }
+        .hero-wh-sub { font-size: 11.5px; color: #64748b; margin-top: 2px; }
 
-        /* ================= 2. VÙNG NỘI DUNG CHÍNH ================= */
-        .main-content {
-            flex-grow: 1;
-            height: 100vh;
-            overflow-y: auto;
-            padding: 24px 32px 40px;
+        /* SCOPE TABS: CA HIỆN TẠI | VIỆC TỒN */
+        .scope-tabs { display: flex; gap: 6px; align-items: center; }
+        .scope-tab {
+            border: 1px solid var(--border); background: #e9f0ed; color: #475569;
+            padding: 7px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
         }
+        .scope-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+        .carry-cnt { background: #dc2626; color: #fff; padding: 1px 6px; border-radius: 999px; font-size: 10.5px; font-weight: 800; }
 
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-        }
-
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--text-dark);
-            letter-spacing: -0.3px;
-        }
-
-        .page-date {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-top: 4px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .sync-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #10b981;
-            display: inline-block;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            position: relative;
-        }
-
-        .icon-circle-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            position: relative;
-            color: #334155;
-            transition: all 0.15s;
-        }
-
-        .icon-circle-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .noti-badge {
-            position: absolute;
-            top: -3px;
-            right: -3px;
-            min-width: 19px;
-            height: 19px;
-            padding: 0 5px;
-            border-radius: 99px;
-            background: var(--danger);
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #ffffff;
-        }
-
-        .staff-pill {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            padding: 6px 14px 6px 8px;
-            border-radius: 99px;
-            text-decoration: none;
-            color: var(--text-dark);
-        }
-
-        .staff-avatar {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: #e6f4f1;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            font-size: 13px;
-        }
-
-        .staff-meta {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.2;
-        }
-
-        .staff-meta strong { font-size: 13px; font-weight: 700; }
-        .staff-meta span { font-size: 11px; color: var(--text-muted); }
-
-        .noti-dropdown {
-            position: absolute;
-            top: 52px;
-            right: 0;
-            width: 390px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
-            z-index: 100;
-            display: none;
-            overflow: hidden;
-        }
-
-        .noti-dropdown.open { display: block; }
-
-        .noti-head {
-            padding: 14px 16px;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .noti-head h4 { font-size: 14.5px; font-weight: 800; }
-
-        .btn-mark-read {
-            background: none;
-            border: none;
-            color: var(--primary);
-            font-size: 12px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .noti-list {
-            max-height: 340px;
-            overflow-y: auto;
-        }
-
-        .noti-item {
-            padding: 12px 16px;
-            border-bottom: 1px solid #f1f5f9;
-            display: flex;
-            gap: 12px;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .noti-item:hover { background: #f8fafc; }
-        .noti-item.unread { background: #f0fdf9; }
-
-        .noti-dot-type {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            margin-top: 5px;
-            flex-shrink: 0;
-        }
-
-        .noti-content { flex: 1; }
-        .noti-title { font-size: 13px; font-weight: 700; color: var(--text-dark); margin-bottom: 3px; }
-        .noti-desc { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
-        .noti-time { font-size: 11px; color: #94a3b8; margin-top: 4px; }
-
-        .welcome-banner {
-            background: linear-gradient(135deg, #ffffff 0%, #f0fdf9 100%);
-            border: 1px solid #ccebe3;
-            border-radius: 16px;
-            padding: 20px 24px;
-            margin-bottom: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        .welcome-title {
-            font-size: 19px;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin-bottom: 4px;
-        }
-
-        .welcome-sub {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-bottom: 12px;
-        }
-
-        .shift-info-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .shift-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #e6f4f1;
-            color: var(--primary);
-            padding: 5px 12px;
-            border-radius: 99px;
-            font-size: 12.5px;
-            font-weight: 700;
-        }
-
-        .warehouse-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            color: #334155;
-            padding: 5px 12px;
-            border-radius: 99px;
-            font-size: 12.5px;
-            font-weight: 600;
-        }
-
-        .scope-switcher {
-            display: inline-flex;
-            background: #e2e8f0;
-            padding: 4px;
-            border-radius: 10px;
-            gap: 4px;
-        }
-
-        .scope-btn {
-            border: none;
-            background: transparent;
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #475569;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .scope-btn.active {
-            background: #ffffff;
-            color: var(--primary);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        }
-
-        .urgent-alert-strip {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-left: 4px solid var(--danger);
-            border-radius: 12px;
-            padding: 13px 18px;
-            margin-bottom: 20px;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .urgent-alert-strip.visible { display: flex; }
-
-        .urgent-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #991b1b;
-            font-size: 13.5px;
-        }
-
-        .btn-urgent-fix {
-            background: var(--danger);
-            color: #ffffff;
-            border: none;
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-size: 12.5px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
+        /* 5 THẺ KPI */
+        .kpi-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; }
         .kpi-card {
-            background: var(--card-bg);
-            border: 1.5px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 20px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
+            border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 12px;
+            border: 1.5px solid var(--border); background: #fff; cursor: pointer; transition: all 0.15s;
         }
+        .kpi-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(6,110,86,0.08); }
+        .kpi-card.active { box-shadow: 0 0 0 2px rgba(6,110,86,0.22); border-color: var(--brand); }
+        .kpi-card.c-blue { background: #eff6ff; border-color: #bfdbfe; }
+        .kpi-card.c-amber { background: #fff7ed; border-color: #fed7aa; }
+        .kpi-card.c-green { background: #ecfdf5; border-color: #a7f3d0; }
+        .kpi-ic { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; background: rgba(255,255,255,0.85); }
+        .kpi-lbl { font-size: 12px; font-weight: 700; color: #475569; }
+        .kpi-val { font-size: 24px; font-weight: 800; color: #053829; line-height: 1.1; margin-top: 2px; }
 
-        .kpi-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-            border-color: #99f6e4;
+        /* ROW 2: NHIỆM VỤ ƯU TIÊN + TIẾN ĐỘ TRONG CA */
+        .mid-grid { display: grid; grid-template-columns: 1fr 1.12fr; gap: 14px; }
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 15px 17px; box-shadow: 0 2px 8px rgba(15,23,42,0.025); }
+        .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 11px; flex-wrap: wrap; }
+        .card-title { font-size: 15px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+
+        .prio-list { display: flex; flex-direction: column; gap: 9px; }
+        .prio-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 12px; border-radius: 12px; background: #f8faf9; border: 1px solid #e2ece8;
         }
-
-        .kpi-card.active-filter {
-            border-color: var(--primary);
-            background: #f0fdf9;
+        .prio-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .prio-ic { width: 34px; height: 34px; border-radius: 9px; background: #fff; border: 1px solid #dce8e3; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+        .prio-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .btn-green-sm {
+            height: 30px; padding: 0 12px; border-radius: 8px; border: none; background: var(--brand); color: #fff;
+            font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
         }
-
-        .kpi-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
+        .btn-green-sm:hover { background: var(--brand-dark); }
+        .btn-out-sm {
+            height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155;
+            font-size: 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap;
         }
+        .btn-out-sm:hover { background: #f8fafc; }
 
-        .kpi-label {
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text-muted);
+        .prog-track { height: 11px; background: #e2ece8; border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+        .prog-fill { height: 100%; background: linear-gradient(90deg, #066e56, #10b981); border-radius: 999px; transition: width 0.3s ease; }
+        .cat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .cat-mini {
+            background: #f8faf9; border: 1px solid #e2ece8; border-radius: 10px; padding: 8px 10px;
+            display: flex; align-items: center; gap: 8px;
         }
+        .cat-mini-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+        .cat-mini-val { font-size: 14px; font-weight: 800; color: #053829; }
 
-        .kpi-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        /* 8 NÚT THAO TÁC NHANH */
+        .quick-strip-8 { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+        .q-btn {
+            background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 10px 8px;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            text-decoration: none; color: #0f172a; font-size: 12.5px; font-weight: 700; transition: all 0.14s; white-space: nowrap;
         }
+        .q-btn:hover { border-color: var(--brand); background: #f0fdf8; color: #065f46; transform: translateY(-1px); }
 
-        .kpi-num-row {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
+        /* BOTTOM SPLIT: CÔNG VIỆC CỦA TÔI | THÔNG BÁO + HOẠT ĐỘNG */
+        .bottom-grid { display: grid; grid-template-columns: 1.72fr 1fr; gap: 14px; align-items: start; }
+        .right-stack { display: flex; flex-direction: column; gap: 14px; }
+
+        .toolbar-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+        .ctrl {
+            height: 33px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 0 10px;
+            font-size: 12px; font-weight: 600; background: #fff; color: #0f172a; outline: none;
         }
-
-        .kpi-val {
-            font-size: 30px;
-            font-weight: 800;
-            color: var(--text-dark);
-            line-height: 1;
+        .ctrl:focus { border-color: var(--brand); }
+        .pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 11px; }
+        .st-tab {
+            border: 1px solid var(--border); background: #f8faf9; color: #475569;
+            padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
         }
+        .st-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
-        .kpi-unit {
-            font-size: 13.5px;
-            font-weight: 500;
-            color: var(--text-muted);
+        .table-box { border: 1px solid #e2ece8; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { background: #f2f7f5; color: #334155; font-weight: 700; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2ece8; white-space: nowrap; }
+        td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafcfb; }
+
+        .mini-bar { width: 100%; max-width: 115px; height: 6px; background: #e2ece8; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+        .mini-fill { height: 100%; background: #10b981; border-radius: 999px; }
+
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .b-urgent { background: #fef2f2; color: #dc2626; }
+        .b-high { background: #fef3c7; color: #b45309; }
+        .b-norm { background: #f1f5f9; color: #475569; }
+        .b-prog { background: #dbeafe; color: #1d4ed8; }
+        .b-wait { background: #fef3c7; color: #b45309; }
+        .b-pend { background: #f1f5f9; color: #334155; }
+        .b-ret { background: #fef2f2; color: #dc2626; }
+        .b-done { background: #dcfce7; color: #166534; }
+        .src-disp { color: #066e56; font-weight: 700; }
+        .src-mgr { color: #1d4ed8; font-weight: 700; }
+
+        /* NOTI & ACTIVITY */
+        .new-pill { background: #ef4444; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+        .noti-card {
+            display: flex; gap: 9px; align-items: flex-start; padding: 9px 10px; border-radius: 11px;
+            background: #f8faf9; border: 1px solid #e2ece8; margin-bottom: 8px; cursor: pointer; text-decoration: none; color: inherit;
         }
-
-        .progress-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 22px;
-            margin-bottom: 22px;
+        .noti-card.unread { background: #f0fdf8; border-color: #bce5d5; }
+        .noti-card:hover { background: #ecfdf5; }
+        .noti-card:last-child { margin-bottom: 0; }
+        .noti-dot { width: 7px; height: 7px; border-radius: 50%; background: #2563eb; margin-top: 6px; flex-shrink: 0; }
+        .act-row {
+            display: flex; gap: 9px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #f1f5f9; font-size: 12px;
         }
+        .act-row:last-child { border-bottom: none; padding-bottom: 0; }
 
-        .progress-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
+        @media (max-width: 1280px) {
+            .quick-strip-8 { grid-template-columns: repeat(4, 1fr); }
+            .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
         }
-
-        .progress-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .progress-ratio {
-            font-size: 15px;
-            font-weight: 800;
-            color: var(--primary);
-        }
-
-        .progress-track {
-            width: 100%;
-            height: 9px;
-            background: #e2e8f0;
-            border-radius: 99px;
-            overflow: hidden;
-            margin-bottom: 8px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #0f766e 0%, #10b981 100%);
-            border-radius: 99px;
-            transition: width 0.4s ease;
-        }
-
-        .progress-sub {
-            font-size: 12.5px;
-            color: var(--text-muted);
-        }
-
-        .section-heading {
-            font-size: 16.5px;
-            font-weight: 800;
-            color: var(--text-dark);
-            margin-bottom: 12px;
-        }
-
-        .quick-actions-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-
-        .quick-btn {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            text-decoration: none;
-            color: var(--text-dark);
-            transition: all 0.2s ease;
-        }
-
-        .quick-btn:hover {
-            border-color: var(--primary);
-            background: #f0fdf9;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
-        }
-
-        .quick-icon-box {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: #ecfdf5;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .quick-btn span {
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .tasks-panel {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px 24px;
-        }
-
-        .tasks-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-        }
-
-        .tasks-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .tasks-count-pill {
-            background: #f1f5f9;
-            color: #475569;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 3px 10px;
-            border-radius: 99px;
-        }
-
-        .btn-view-all {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            padding: 6px 14px;
-            border-radius: 99px;
-            font-size: 13px;
-            font-weight: 700;
-            color: var(--text-dark);
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .btn-view-all:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        .search-bar {
-            position: relative;
-            margin-bottom: 14px;
-        }
-
-        .search-bar svg {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-        }
-
-        .search-input {
-            width: 100%;
-            height: 42px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0 16px 0 40px;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.15s;
-        }
-
-        .search-input:focus { border-color: var(--primary); }
-
-        .filter-tabs {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .filter-chip {
-            border: 1px solid var(--border);
-            background: #f8fafc;
-            color: #475569;
-            padding: 7px 14px;
-            border-radius: 99px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .filter-chip:hover {
-            border-color: #cbd5e1;
-            background: #f1f5f9;
-        }
-
-        .filter-chip.active {
-            background: #0f766e;
-            color: #ffffff;
-            border-color: #0f766e;
-        }
-
-        .task-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .task-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 15px 18px;
-            border: 1px solid #edf2f7;
-            border-radius: 12px;
-            background: #ffffff;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.15s ease;
-            gap: 14px;
-        }
-
-        .task-row:hover {
-            border-color: #99f6e4;
-            background: #f8fafc;
-            transform: translateX(3px);
-        }
-
-        .task-row.row-returned {
-            border-left: 4px solid var(--danger);
-            background: #fffafa;
-        }
-
-        .task-row.row-priority {
-            border-left: 4px solid var(--warning);
-        }
-
-        .task-left {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            flex: 1;
-        }
-
-        .task-type-icon {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: #ecfdf5;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-
-        .task-main-info { flex: 1; }
-
-        .task-title-line {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 14.5px;
-            font-weight: 700;
-            color: var(--text-dark);
-            margin-bottom: 4px;
-        }
-
-        .priority-tag {
-            font-size: 11px;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 6px;
-            background: #fef3c7;
-            color: #b45309;
-        }
-
-        .carryover-tag {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 6px;
-            background: #e0e7ff;
-            color: #3730a3;
-        }
-
-        .task-sub-meta {
-            font-size: 12.5px;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-        }
-
-        .rejection-note {
-            font-size: 12.5px;
-            color: #b91c1c;
-            background: #fee2e2;
-            padding: 6px 10px;
-            border-radius: 8px;
-            margin-bottom: 8px;
-            display: inline-block;
-            font-weight: 600;
-        }
-
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 11px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .st-pending { background: #f1f5f9; color: #334155; }
-        .st-inprogress { background: #e0f2fe; color: #0369a1; }
-        .st-waiting { background: #fef3c7; color: #b45309; }
-        .st-returned { background: #fee2e2; color: #b91c1c; }
-        .st-completed { background: #dcfce7; color: #15803d; }
-
-        .task-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #94a3b8;
-        }
-
-        .btn-open-task {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--primary);
-            background: #f0fdf9;
-            padding: 6px 12px;
-            border-radius: 8px;
-            white-space: nowrap;
-        }
-
-        .state-box {
-            text-align: center;
-            padding: 42px 20px;
-            color: var(--text-muted);
-            border: 1px dashed var(--border);
-            border-radius: 12px;
-        }
-
-        .conn-error-banner {
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            color: #991b1b;
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 16px;
-            font-size: 13.5px;
-            font-weight: 600;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .conn-error-banner.show { display: flex; }
-
-        @media (max-width: 1024px) {
-            .kpi-grid, .quick-actions-grid { grid-template-columns: repeat(2, 1fr); }
+        @media (max-width: 900px) {
+            .sidebar { display: none; }
+            .kpi-grid-5 { grid-template-columns: repeat(2, 1fr); }
+            .cat-grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .hero-wh { border-left: none; padding-left: 0; }
         }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-
-    <!-- 1. SIDEBAR NHÂN VIÊN KHO SANOVA CỐ ĐỊNH -->
+    <!-- SIDEBAR CHUẨN NHÂN VIÊN KHO -->
     <aside class="sidebar">
-        <div class="sidebar-top">
-            <div class="brand-header">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path>
-                    <polyline points="7 5 12 8 17 5"></polyline>
-                    <line x1="12" y1="8" x2="12" y2="13"></line>
-                    <path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path>
-                    <polyline points="2 13 7 16 12 13"></polyline>
-                    <line x1="7" y1="16" x2="7" y2="21"></line>
-                    <path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path>
-                    <polyline points="12 13 17 16 22 13"></polyline>
-                    <line x1="17" y1="16" x2="17" y2="21"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+        <div>
+            <div class="brand-wrap">
+                <div class="brand-title">SANOVA</div>
+                <div class="role-pill">NHÂN VIÊN KHO</div>
             </div>
-
-            <div class="nav-category">NHÂN VIÊN KHO</div>
-
             <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/dashboard" class="nav-link active">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <li>
+                    <a class="nav-link active" href="/staff/dashboard">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan công việc</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/inbound" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><line x1="16" y1="19" x2="22" y2="19"></line><line x1="19" y1="16" x2="19" y2="22"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/inbound">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span>Nhập kho &amp; lưu trữ</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/scan" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/scan">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
                         <span>Quét QR / Barcode</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/picking-returns" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/picking-returns">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Lấy hàng &amp; Trả hàng</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/prepacking" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path><path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/prepacking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                         <span>Pre-packing &amp; Combo</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/packing-handover" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><polyline points="16 16 18 18 22 14"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/packing-handover">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
                         <span>Đóng gói &amp; Bàn giao</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/stocktake" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/stocktake">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
                         <span>Kiểm kê kho</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/history" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/history">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <span>Lịch sử giao dịch</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/profile" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <span>Tài khoản cá nhân</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/logout" class="nav-link logout-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Đăng xuất</span>
-                    </a>
-                </li>
-            </ul>
+        <div class="sb-footer">
+            <a class="nav-link" href="/staff/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Tài khoản cá nhân</span>
+            </a>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Đăng xuất</span>
+            </a>
         </div>
     </aside>
 
-    <!-- 2. VÙNG NỘI DUNG TỔNG QUAN STAFF -->
-    <main class="main-content">
-
-        <div class="conn-error-banner" id="connErrorBanner">
-            <span>⚠ Mất kết nối tới máy chủ SANOVA. Dữ liệu tạm dừng tự động cập nhật.</span>
-            <button type="button" class="btn-urgent-fix" onclick="loadStaffDashboard(true)">Thử kết nối lại</button>
-        </div>
-
+    <div class="main-wrap">
         <!-- HEADER -->
         <header class="top-header">
-            <div>
-                <h1 class="page-title">Tổng quan công việc</h1>
-                <div class="page-date">
-                    <span id="currentDateText">Đang tải ngày làm việc...</span>
-                    <span>·</span>
-                    <span class="sync-dot" title="Đồng bộ tự động theo thời gian thực"></span>
-                    <span id="lastSyncText" style="font-size: 12px;">Tự động đồng bộ</span>
-                </div>
-            </div>
-
-            <div class="header-actions">
-                <button type="button" class="icon-circle-btn" id="notiBellBtn" onclick="toggleNotiDropdown()" title="Thông báo công việc">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    <span class="noti-badge" id="notiUnreadCount" style="display:none;">0</span>
-                </button>
-
-                <div class="noti-dropdown" id="notiDropdown">
-                    <div class="noti-head">
-                        <h4>Thông báo công việc</h4>
-                        <button type="button" class="btn-mark-read" onclick="markAllNotificationsRead()">Đánh dấu đã đọc</button>
-                    </div>
-                    <div class="noti-list" id="notiListContainer">
-                        <div style="padding:20px; text-align:center; color:#94a3b8; font-size:13px;">Đang tải thông báo...</div>
+            <h1 class="page-title">Tổng quan công việc</h1>
+            <div class="header-right">
+                <div class="date-chip"><span>📅</span><span id="liveDateClock">--/--/---- · --:--:--</span></div>
+                <span class="mode-pill" id="modeBadge">Đang đồng bộ...</span>
+                <div class="bell-wrap">
+                    <button type="button" class="bell-btn" onclick="toggleBell()" title="Thông báo công việc">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span class="bell-badge" id="bellBadge">0</span>
+                    </button>
+                    <div class="bell-dd" id="bellDd">
+                        <div style="padding:11px 14px;border-bottom:1px solid #e2ece8;display:flex;justify-content:space-between;align-items:center;">
+                            <strong style="font-size:13px;color:#053829;">🔔 Thông báo công việc</strong>
+                            <button type="button" onclick="markAllNotisRead()" style="border:none;background:none;color:var(--brand);font-size:11.5px;font-weight:700;cursor:pointer;">Đánh dấu đã đọc</button>
+                        </div>
+                        <div id="bellDdList" style="max-height:320px;overflow-y:auto;padding:9px;"></div>
                     </div>
                 </div>
-
-                <a href="/staff/profile" class="staff-pill" title="Xem hồ sơ nhân viên">
-                    <div class="staff-avatar" id="staffAvatarInitial">NV</div>
-                    <div class="staff-meta">
-                        <strong id="staffFullName">Đang tải...</strong>
-                        <span id="staffCodeRole">STAFF · --</span>
-                    </div>
+                <a class="user-pill" href="/staff/profile">
+                    <div class="avatar-sm" id="topAvatar">NV</div>
+                    <span style="font-size:12.5px;font-weight:700;" id="topUserName" data-sanova-user-name>Nhân viên kho</span>
                 </a>
             </div>
         </header>
 
-        <!-- BANNER CHÀO & CA LÀM VIỆC -->
-        <section class="welcome-banner">
-            <div>
-                <h2 class="welcome-title" id="welcomeGreeting">Xin chào, nhân viên kho!</h2>
-                <p class="welcome-sub">Chào mừng quay trở lại. Theo dõi và xử lý các phiếu được giao trong ca.</p>
-                <div class="shift-info-row">
-                    <span class="shift-pill">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        <span id="shiftNameDisplay">Ca làm việc hiện tại</span>
-                    </span>
-                    <span class="warehouse-pill">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path></svg>
-                        <span id="warehouseDisplay">Kho chính SANOVA</span>
-                    </span>
+        <!-- BANNER CHÀO + SỨC CHỨA KHO ĐỒNG BỘ QUẢN LÝ KHO -->
+        <section class="hero-banner">
+            <div class="hero-left">
+                <div class="hero-avatar">👷</div>
+                <div>
+                    <div class="hero-greet" id="heroGreet">Xin chào, Nhân viên kho!</div>
+                    <div class="hero-sub" id="heroShift">📍 Kho chính SANOVA • Ca hiện tại</div>
                 </div>
             </div>
-
-            <div class="scope-switcher">
-                <button type="button" class="scope-btn active" data-scope="CURRENT" onclick="switchShiftScope('CURRENT', this)">Ca hiện tại</button>
-                <button type="button" class="scope-btn" data-scope="CARRYOVER" onclick="switchShiftScope('CARRYOVER', this)">Việc tồn (<span id="carryoverCountBadge">0</span>)</button>
+            <div class="hero-wh">
+                <div class="hero-wh-ic">🏭</div>
+                <div>
+                    <div class="hero-wh-main" id="heroWhMain">— vị trí trống • — Box đang lưu • — Box giữ chỗ</div>
+                    <div class="hero-wh-sub" id="heroWhSub">Đồng bộ trực tiếp Cấu hình kho Quản lý kho &amp; Khu PRE</div>
+                </div>
             </div>
         </section>
 
-        <!-- CẢNH BÁO PHIẾU BỊ MANAGER TRẢ LẠI -->
-        <div class="urgent-alert-strip" id="urgentAlertStrip">
-            <div class="urgent-left">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                <span id="urgentAlertText">Có phiếu bị Manager trả lại và yêu cầu xử lý bổ sung.</span>
-            </div>
-            <button type="button" class="btn-urgent-fix" onclick="filterTasksByStatus('Cần xử lý lại')">Xem phiếu cần xử lý lại</button>
+        <!-- TABS CA HIỆN TẠI | VIỆC TỒN -->
+        <div class="scope-tabs">
+            <button type="button" class="scope-tab active" id="tabShift" onclick="setScope('current_shift')">Ca hiện tại</button>
+            <button type="button" class="scope-tab" id="tabCarry" onclick="setScope('carryover')">Việc tồn <span class="carry-cnt" id="carryBadge" style="display:none;">0</span></button>
         </div>
 
-        <!-- 4 THẺ THỐNG KÊ CÔNG VIỆC -->
-        <section class="kpi-grid">
-            <div class="kpi-card" id="kpiCardPending" onclick="filterTasksByStatus('Chờ thực hiện')">
-                <div class="kpi-top">
-                    <span class="kpi-label">Chờ thực hiện</span>
-                    <div class="kpi-icon" style="background:#f1f5f9; color:#475569;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    </div>
+        <!-- 5 THẺ KPI -->
+        <section class="kpi-grid-5" id="kpiGrid5"></section>
+
+        <!-- HÀNG 2: NHIỆM VỤ CẦN ƯU TIÊN + TIẾN ĐỘ TRONG CA -->
+        <section class="mid-grid">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title"><span style="color:#059669;">⚑</span><span>Nhiệm vụ cần ưu tiên</span></div>
+                    <span style="font-size:11.5px;color:var(--muted);font-weight:600;">Từ Điều phối &amp; Quản lý kho</span>
                 </div>
-                <div class="kpi-num-row">
-                    <span class="kpi-val" id="statPending">0</span>
-                    <span class="kpi-unit">phiếu</span>
-                </div>
+                <div class="prio-list" id="priorityTasksWrap"></div>
             </div>
 
-            <div class="kpi-card" id="kpiCardInProgress" onclick="filterTasksByStatus('Đang thực hiện')">
-                <div class="kpi-top">
-                    <span class="kpi-label">Đang thực hiện</span>
-                    <div class="kpi-icon" style="background:#e0f2fe; color:#0284c7;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
-                    </div>
+            <div class="card">
+                <div class="card-head" style="margin-bottom:4px;">
+                    <div class="card-title"><span style="color:#066e56;">📊</span><span>Tiến độ trong ca</span></div>
+                    <span style="font-size:13px;font-weight:800;color:#053829;" id="shiftPctText">0%</span>
                 </div>
-                <div class="kpi-num-row">
-                    <span class="kpi-val" id="statInProgress">0</span>
-                    <span class="kpi-unit">phiếu</span>
-                </div>
-            </div>
-
-            <div class="kpi-card" id="kpiCardWaiting" onclick="filterTasksByStatus('Chờ xác nhận')">
-                <div class="kpi-top">
-                    <span class="kpi-label">Chờ xác nhận</span>
-                    <div class="kpi-icon" style="background:#fef3c7; color:#d97706;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    </div>
-                </div>
-                <div class="kpi-num-row">
-                    <span class="kpi-val" id="statWaiting">0</span>
-                    <span class="kpi-unit">phiếu</span>
-                </div>
-            </div>
-
-            <div class="kpi-card" id="kpiCardReturned" onclick="filterTasksByStatus('Cần xử lý lại')">
-                <div class="kpi-top">
-                    <span class="kpi-label">Cần xử lý lại</span>
-                    <div class="kpi-icon" style="background:#fee2e2; color:#dc2626;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                    </div>
-                </div>
-                <div class="kpi-num-row">
-                    <span class="kpi-val" id="statReturned" style="color:#dc2626;">0</span>
-                    <span class="kpi-unit">phiếu</span>
-                </div>
+                <div style="font-size:15px;font-weight:800;color:#053829;" id="shiftDoneText">0/0 phiếu hoàn thành</div>
+                <div class="prog-track"><div class="prog-fill" id="shiftProgFill" style="width:0%;"></div></div>
+                <div class="cat-grid-4" id="shiftCatGrid4"></div>
             </div>
         </section>
 
-        <!-- TIẾN ĐỘ CÔNG VIỆC TRONG CA -->
-        <section class="progress-card">
-            <div class="progress-head">
-                <span class="progress-title">Tiến độ công việc trong ca</span>
-                <span class="progress-ratio" id="progressRatioText">0/0</span>
-            </div>
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFillBar" style="width: 0%;"></div>
-            </div>
-            <div class="progress-sub" id="progressSubText">0 công việc đã hoàn thành · 0 công việc chưa hoàn thành</div>
+        <!-- 8 NÚT THAO TÁC NHANH -->
+        <section class="quick-strip-8">
+            <a class="q-btn" href="/staff/inbound">📦 Nhập kho</a>
+            <a class="q-btn" href="/staff/scan">📱 Quét mã</a>
+            <a class="q-btn" href="/staff/picking-returns">🛒 Lấy hàng</a>
+            <a class="q-btn" href="/staff/picking-returns?tab=RETURN">↩ Trả hàng</a>
+            <a class="q-btn" href="/staff/prepacking">🧩 Đóng Combo</a>
+            <a class="q-btn" href="/staff/packing-handover">📦 Đóng gói</a>
+            <a class="q-btn" href="/staff/packing-handover">🚚 Bàn giao</a>
+            <a class="q-btn" href="/staff/stocktake">📋 Kiểm kê</a>
         </section>
 
-        <!-- THAO TÁC NHANH -->
-        <h3 class="section-heading">Thao tác nhanh</h3>
-        <section class="quick-actions-grid">
-            <a href="/staff/inbound?action=new" class="quick-btn">
-                <div class="quick-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><line x1="16" y1="19" x2="22" y2="19"></line><line x1="19" y1="16" x2="19" y2="22"></line></svg>
+        <!-- HÀNG DƯỚI: CÔNG VIỆC CỦA TÔI | THÔNG BÁO + HOẠT ĐỘNG GẦN ĐÂY -->
+        <section class="bottom-grid">
+            <div class="card">
+                <div class="card-head" style="margin-bottom:8px;">
+                    <div class="card-title"><span>☰</span><span>Công việc của tôi</span></div>
+                    <div class="toolbar-row">
+                        <input type="text" class="ctrl" style="min-width:190px;" id="searchTaskInp" placeholder="🔍 Tìm theo mã phiếu, công việc..." oninput="st.page=1;renderTasksTable();" />
+                        <select class="ctrl" id="catFilterSel" onchange="st.page=1;renderTasksTable();">
+                            <option value="ALL">Tất cả nghiệp vụ</option>
+                            <option value="INBOUND">Nhập kho</option>
+                            <option value="PICKING">Lấy hàng</option>
+                            <option value="PREPACKING">Pre-packing</option>
+                            <option value="PACKING">Đóng gói</option>
+                            <option value="STOCK_COUNT">Kiểm kê</option>
+                        </select>
+                        <select class="ctrl" id="sortTaskSel" onchange="renderTasksTable();">
+                            <option value="PRIORITY">Ưu tiên trước</option>
+                            <option value="DEADLINE">Thời hạn gần nhất</option>
+                            <option value="PROGRESS">Tiến độ cao nhất</option>
+                        </select>
+                    </div>
                 </div>
-                <span>Nhập kho</span>
-            </a>
+                <div class="pill-row" id="statusPillsRow"></div>
+                <div class="table-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Công việc / Mã phiếu</th>
+                                <th>Nguồn giao</th>
+                                <th>Tiến độ</th>
+                                <th>Ưu tiên</th>
+                                <th>Thời hạn</th>
+                                <th>Trạng thái</th>
+                                <th style="text-align:right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksTbody"></tbody>
+                    </table>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);" id="tasksPager"></div>
+            </div>
 
-            <a href="/staff/scan" class="quick-btn">
-                <div class="quick-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+            <div class="right-stack">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><span>🔔</span><span>Thông báo công việc</span></div>
+                        <span class="new-pill" id="notiNewPill" style="display:none;">0 mới</span>
+                    </div>
+                    <div id="notiCardList"></div>
                 </div>
-                <span>Quét mã</span>
-            </a>
 
-            <a href="/staff/picking-returns?tab=OUT" class="quick-btn">
-                <div class="quick-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title"><span>🕒</span><span>Hoạt động gần đây</span></div>
+                        <a href="/staff/history" style="font-size:12px;font-weight:700;color:var(--brand);text-decoration:none;">Lịch sử ›</a>
+                    </div>
+                    <div id="recentActList"></div>
                 </div>
-                <span>Lấy hàng</span>
-            </a>
-
-            <a href="/staff/picking-returns?tab=RETURNED" class="quick-btn">
-                <div class="quick-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
-                </div>
-                <span>Trả hàng</span>
-            </a>
+            </div>
         </section>
-
-        <!-- CÔNG VIỆC CỦA TÔI -->
-        <section class="tasks-panel">
-            <div class="tasks-header">
-                <div class="tasks-title-wrap">
-                    <h3 class="section-heading" style="margin-bottom:0;">Công việc của tôi</h3>
-                    <span class="tasks-count-pill" id="displayedTaskCount">0 phiếu hiển thị</span>
-                </div>
-                <button type="button" class="btn-view-all" onclick="filterTasksByStatus('ALL')">Xem tất cả</button>
-            </div>
-
-            <div class="search-bar">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" class="search-input" id="taskSearchInput" placeholder="Tìm mã phiếu, tên công việc, đơn hàng..." oninput="renderTaskList()">
-            </div>
-
-            <div class="filter-tabs" id="statusFilterTabs">
-                <button type="button" class="filter-chip active" data-status="ALL" onclick="filterTasksByStatus('ALL')">Tất cả</button>
-                <button type="button" class="filter-chip" data-status="Chờ thực hiện" onclick="filterTasksByStatus('Chờ thực hiện')">Chờ làm</button>
-                <button type="button" class="filter-chip" data-status="Đang thực hiện" onclick="filterTasksByStatus('Đang thực hiện')">Đang làm</button>
-                <button type="button" class="filter-chip" data-status="Chờ xác nhận" onclick="filterTasksByStatus('Chờ xác nhận')">Chờ duyệt</button>
-                <button type="button" class="filter-chip" data-status="Cần xử lý lại" onclick="filterTasksByStatus('Cần xử lý lại')">Xử lý lại</button>
-                <button type="button" class="filter-chip" data-status="Hoàn thành" onclick="filterTasksByStatus('Hoàn thành')">Hoàn thành</button>
-            </div>
-
-            <div class="task-list" id="taskListContainer">
-                <div class="state-box">Đang tải danh sách công việc được giao...</div>
-            </div>
-        </section>
-
-    </main>
+    </div>
 
     <script>
-        let dashboardState = {
-            tasks: [],
-            notifications: [],
-            currentStatusFilter: 'ALL',
-            currentShiftScope: 'CURRENT'
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const st = {
+            data: null,
+            scope: 'current_shift',
+            statusFilter: 'ALL',
+            page: 1,
+            pageSize: 6
         };
-        let lastStateHash = '';
-        let pollingTimer = null;
 
-        function formatVietnameseDate() {
-            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-            const now = new Date();
-            const d = String(now.getDate()).padStart(2, '0');
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const y = now.getFullYear();
-            return `${days[now.getDay()]}, ${d}/${m}/${y}`;
+        function updateClock() {
+            const el = document.getElementById('liveDateClock');
+            if (!el) return;
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            el.textContent = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        function taskIcon(ttype) {
+            if (ttype === 'PREPACKING') return '🧩';
+            if (ttype === 'PICKING') return '🛒';
+            if (ttype === 'INBOUND') return '📥';
+            if (ttype === 'PACKING') return '📦';
+            return '📋';
+        }
+        function prioBadge(p) {
+            if (p === 'Khẩn cấp') return `<span class="badge b-urgent">Khẩn cấp</span>`;
+            if (p === 'Cao') return `<span class="badge b-high">Cao</span>`;
+            return `<span class="badge b-norm">Thường</span>`;
+        }
+        function statusBadge(s) {
+            if (s === 'Đang thực hiện') return `<span class="badge b-prog">▶ Đang làm</span>`;
+            if (s === 'Chờ xác nhận') return `<span class="badge b-wait">🕒 Chờ xác nhận</span>`;
+            if (s === 'Cần xử lý lại') return `<span class="badge b-ret">⚠ Cần xử lý lại</span>`;
+            if (s === 'Hoàn thành') return `<span class="badge b-done">✓ Hoàn thành</span>`;
+            return `<span class="badge b-pend">○ Chờ thực hiện</span>`;
         }
 
-        function getTaskTargetUrl(task) {
-            const ref = encodeURIComponent(task.reference_id || task.task_id);
-            switch (task.task_type) {
-                case 'INBOUND':
-                    return `/staff/inbound?ticket=${ref}`;
-                case 'OUT':
-                    return `/staff/picking-returns?tab=OUT&ticket=${ref}`;
-                case 'RETURNED':
-                    return `/staff/picking-returns?tab=RETURNED&ticket=${ref}`;
-                case 'PREPACK':
-                    return `/staff/prepacking?ticket=${ref}`;
-                case 'HANDOVER':
-                    return `/staff/packing-handover?ticket=${ref}`;
-                case 'STOCK_COUNT':
-                    return `/staff/stocktake?ticket=${ref}`;
-                default:
-                    return `/staff/inbound?ticket=${ref}`;
-            }
+        function setScope(sc) {
+            st.scope = sc;
+            st.page = 1;
+            document.getElementById('tabShift').classList.toggle('active', sc === 'current_shift');
+            document.getElementById('tabCarry').classList.toggle('active', sc === 'carryover');
+            loadDashboard();
         }
 
-        function getTaskTypeIcon(type) {
-            if (type === 'STOCK_COUNT') {
-                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>`;
-            }
-            if (type === 'HANDOVER') {
-                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>`;
-            }
-            if (type === 'PREPACK') {
-                return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path><path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path></svg>`;
-            }
-            return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`;
+        function setStatusFilter(val) {
+            st.statusFilter = st.statusFilter === val && val !== 'ALL' ? 'ALL' : val;
+            st.page = 1;
+            renderKpis();
+            renderStatusPills();
+            renderTasksTable();
         }
 
-        function getStatusBadgeClass(status) {
-            switch (status) {
-                case 'Đang thực hiện': return 'st-inprogress';
-                case 'Chờ xác nhận': return 'st-waiting';
-                case 'Cần xử lý lại': return 'st-returned';
-                case 'Hoàn thành': return 'st-completed';
-                default: return 'st-pending';
+        function renderKpis() {
+            const k = st.data?.stats || {};
+            const cards = [
+                { key: 'Chờ thực hiện', val: k.pending, lbl: 'Chờ thực hiện', cls: '', ic: '📋', icCol: '#475569' },
+                { key: 'Đang thực hiện', val: k.in_progress, lbl: 'Đang thực hiện', cls: 'c-blue', ic: '▶', icCol: '#2563eb' },
+                { key: 'Chờ xác nhận', val: k.waiting_approval, lbl: 'Chờ xác nhận', cls: 'c-amber', ic: '🕒', icCol: '#d97706' },
+                { key: 'Cần xử lý lại', val: k.returned, lbl: 'Cần xử lý lại', cls: '', ic: '↻', icCol: '#dc2626' },
+                { key: 'Hoàn thành', val: k.completed, lbl: 'Hoàn thành', cls: 'c-green', ic: '✓', icCol: '#059669' }
+            ];
+            document.getElementById('kpiGrid5').innerHTML = cards.map(c => `
+                <div class="kpi-card ${c.cls} ${st.statusFilter === c.key ? 'active' : ''}" onclick="setStatusFilter('${c.key}')">
+                    <div class="kpi-ic" style="color:${c.icCol};">${c.ic}</div>
+                    <div>
+                        <div class="kpi-lbl">${c.lbl}</div>
+                        <div class="kpi-val" style="color:${c.val > 0 ? c.icCol : '#053829'};">${fmtInt(c.val)}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPriorityTasks() {
+            const list = st.data?.priority_tasks || [];
+            const wrap = document.getElementById('priorityTasksWrap');
+            if (!list.length) {
+                wrap.innerHTML = `<div style="padding:18px;text-align:center;color:#64748b;font-size:12.5px;">✓ Không có nhiệm vụ ưu tiên đang tồn đọng.</div>`;
+                return;
             }
+            wrap.innerHTML = list.slice(0, 3).map(t => `
+                <div class="prio-item">
+                    <div class="prio-left">
+                        <div class="prio-ic">${taskIcon(t.task_type)}</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:13.5px;font-weight:800;color:#053829;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(t.title)}</div>
+                            <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(t.progress_text)} • Hạn ${esc(t.deadline)} • <strong style="color:#066e56;">${esc(t.source_dept)}</strong></div>
+                        </div>
+                    </div>
+                    <div class="prio-right">
+                        ${prioBadge(t.priority)}
+                        <a class="btn-green-sm" href="${esc(t.target_url)}">Tiếp tục ›</a>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function switchShiftScope(scope, btnEl) {
-            dashboardState.currentShiftScope = scope;
-            document.querySelectorAll('.scope-btn').forEach(b => b.classList.remove('active'));
-            btnEl.classList.add('active');
-            renderTaskList();
+        function renderShiftProgress() {
+            const k = st.data?.stats || {};
+            const bd = st.data?.shift_breakdown || {};
+            const pct = Number(k.completion_pct || 0);
+            document.getElementById('shiftPctText').textContent = `${pct}%`;
+            document.getElementById('shiftDoneText').textContent = `${fmtInt(k.completed)}/${fmtInt(k.total)} phiếu hoàn thành`;
+            document.getElementById('shiftProgFill').style.width = `${pct}%`;
+
+            const cats = [
+                { ic: '📥', lbl: 'Nhập kho', d: bd.inbound || { done: 0, total: 0 } },
+                { ic: '🛒', lbl: 'Lấy hàng', d: bd.picking || { done: 0, total: 0 } },
+                { ic: '🧩', lbl: 'Pre-packing', d: bd.prepacking || { done: 0, total: 0 } },
+                { ic: '📦', lbl: 'Đóng gói', d: bd.packing || { done: 0, total: 0 } }
+            ];
+            document.getElementById('shiftCatGrid4').innerHTML = cats.map(c => `
+                <div class="cat-mini">
+                    <span style="font-size:16px;">${c.ic}</span>
+                    <div>
+                        <div class="cat-mini-lbl">${c.lbl}</div>
+                        <div class="cat-mini-val">${fmtInt(c.d.done)}/${fmtInt(c.d.total)}</div>
+                    </div>
+                </div>
+            `).join('');
         }
 
-        function filterTasksByStatus(status) {
-            dashboardState.currentStatusFilter = status;
-
-            document.querySelectorAll('.filter-chip').forEach(chip => {
-                chip.classList.toggle('active', chip.dataset.status === status);
-            });
-
-            const kpiMap = {
-                'Chờ thực hiện': 'kpiCardPending',
-                'Đang thực hiện': 'kpiCardInProgress',
-                'Chờ xác nhận': 'kpiCardWaiting',
-                'Cần xử lý lại': 'kpiCardReturned'
-            };
-            document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active-filter'));
-            if (kpiMap[status]) {
-                document.getElementById(kpiMap[status]).classList.add('active-filter');
-            }
-
-            renderTaskList();
+        function renderStatusPills() {
+            const k = st.data?.stats || {};
+            const pills = [
+                { key: 'ALL', lbl: `Tất cả (${fmtInt(k.total)})` },
+                { key: 'Đang thực hiện', lbl: `Đang làm (${fmtInt(k.in_progress)})` },
+                { key: 'Chờ xác nhận', lbl: `Chờ xác nhận (${fmtInt(k.waiting_approval)})` },
+                { key: 'Chờ thực hiện', lbl: `Chờ thực hiện (${fmtInt(k.pending)})` },
+                { key: 'Cần xử lý lại', lbl: `Cần xử lý lại (${fmtInt(k.returned)})` },
+                { key: 'Hoàn thành', lbl: `Hoàn thành (${fmtInt(k.completed)})` }
+            ];
+            document.getElementById('statusPillsRow').innerHTML = pills.map(p => `
+                <button type="button" class="st-tab ${st.statusFilter === p.key ? 'active' : ''}" onclick="setStatusFilter('${p.key}')">${p.lbl}</button>
+            `).join('');
         }
 
-        function renderTaskList() {
-            const container = document.getElementById('taskListContainer');
-            const keyword = (document.getElementById('taskSearchInput').value || '').trim().toLowerCase();
+        function renderTasksTable() {
+            const all = st.data?.tasks || [];
+            const kw = (document.getElementById('searchTaskInp').value || '').trim().toLowerCase();
+            const cat = document.getElementById('catFilterSel').value;
+            const sortBy = document.getElementById('sortTaskSel').value;
 
-            let filtered = dashboardState.tasks.filter(t => {
-                if (dashboardState.currentShiftScope === 'CARRYOVER') {
-                    if (!t.is_carryover) return false;
-                } else {
-                    if (t.is_carryover && t.status === 'Hoàn thành') return false;
-                }
-
-                if (dashboardState.currentStatusFilter !== 'ALL' && t.status !== dashboardState.currentStatusFilter) {
-                    return false;
-                }
-
-                if (keyword) {
-                    const hay = `${t.reference_id} ${t.title} ${t.category_label} ${t.quantity_text}`.toLowerCase();
-                    if (!hay.includes(keyword)) return false;
+            let rows = all.filter(t => {
+                if (st.statusFilter !== 'ALL' && t.status !== st.statusFilter) return false;
+                if (cat !== 'ALL' && t.task_type !== cat) return false;
+                if (kw) {
+                    const hay = `${t.reference_id} ${t.title} ${t.category_label} ${t.source_dept} ${t.order_code}`.toLowerCase();
+                    if (!hay.includes(kw)) return false;
                 }
                 return true;
             });
 
-            document.getElementById('displayedTaskCount').textContent = `${filtered.length} phiếu hiển thị`;
+            if (sortBy === 'DEADLINE') rows = rows.slice().sort((a, b) => String(a.deadline || '99:99').localeCompare(String(b.deadline || '99:99')));
+            else if (sortBy === 'PROGRESS') rows = rows.slice().sort((a, b) => Number(b.progress_pct || 0) - Number(a.progress_pct || 0));
 
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="state-box">
-                        <div style="font-size:15px; font-weight:700; color:#334155; margin-bottom:4px;">Không có công việc phù hợp</div>
-                        <div style="font-size:13px;">Hiện tại không có phiếu nào khớp với bộ lọc đang chọn.</div>
-                    </div>
-                `;
-                return;
-            }
+            const totalPages = Math.max(1, Math.ceil(rows.length / st.pageSize));
+            if (st.page > totalPages) st.page = totalPages;
+            const pageRows = rows.slice((st.page - 1) * st.pageSize, st.page * st.pageSize);
 
-            container.innerHTML = filtered.map(task => {
-                const isReturned = task.status === 'Cần xử lý lại';
-                const isHighPriority = task.priority === 'HIGH' && task.status !== 'Hoàn thành';
-                const rowClass = isReturned ? 'row-returned' : (isHighPriority ? 'row-priority' : '');
-                const url = getTaskTargetUrl(task);
-
-                return `
-                    <a href="${url}" class="task-row ${rowClass}">
-                        <div class="task-left">
-                            <div class="task-type-icon">${getTaskTypeIcon(task.task_type)}</div>
-                            <div class="task-main-info">
-                                <div class="task-title-line">
-                                    <span>${task.reference_id} · ${task.title}</span>
-                                    ${isHighPriority ? '<span class="priority-tag">Ưu tiên xử lý</span>' : ''}
-                                    ${task.is_carryover ? '<span class="carryover-tag">Việc tồn ca trước</span>' : ''}
-                                </div>
-                                <div class="task-sub-meta">
-                                    ${task.category_label} · ${task.quantity_text} · ${task.time_label}
-                                </div>
-                                ${isReturned && task.rejection_reason ? `
-                                    <div class="rejection-note">Lý do trả lại: ${task.rejection_reason}</div>
-                                ` : ''}
-                                <div>
-                                    <span class="status-pill ${getStatusBadgeClass(task.status)}">${task.status}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="task-right">
-                            <span class="btn-open-task">${task.status === 'Hoàn thành' ? 'Xem phiếu' : 'Xử lý ngay'}</span>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                        </div>
-                    </a>
-                `;
-            }).join('');
-        }
-
-        function renderNotifications() {
-            const listEl = document.getElementById('notiListContainer');
-            const badgeEl = document.getElementById('notiUnreadCount');
-            const notis = dashboardState.notifications;
-            const unreadCount = notis.filter(n => !n.is_read).length;
-
-            if (unreadCount > 0) {
-                badgeEl.style.display = 'flex';
-                badgeEl.textContent = unreadCount;
+            const tb = document.getElementById('tasksTbody');
+            if (!pageRows.length) {
+                tb.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">Không có công việc nào khớp bộ lọc hiện tại.</td></tr>`;
             } else {
-                badgeEl.style.display = 'none';
+                tb.innerHTML = pageRows.map(t => {
+                    const isViewOnly = t.status === 'Chờ xác nhận' || t.status === 'Hoàn thành';
+                    const srcCls = t.source_dept === 'Điều phối' ? 'src-disp' : 'src-mgr';
+                    return `
+                        <tr>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span>${taskIcon(t.task_type)}</span>
+                                    <div>
+                                        <strong style="color:#053829;">${esc(t.title)}</strong>
+                                        <div style="font-size:11px;color:#64748b;">${esc(t.reference_id)}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="${srcCls}">${esc(t.source_dept || 'Quản lý')}</span></td>
+                            <td>
+                                <div style="font-weight:700;color:#0f172a;font-size:12px;">${esc(t.progress_text)} (${fmtInt(t.progress_pct)}%)</div>
+                                <div class="mini-bar"><div class="mini-fill" style="width:${Number(t.progress_pct || 0)}%;"></div></div>
+                            </td>
+                            <td>${prioBadge(t.priority)}</td>
+                            <td style="font-weight:700;color:#334155;">${esc(t.deadline || '—')}</td>
+                            <td>${statusBadge(t.status)}</td>
+                            <td style="text-align:right;">
+                                <a class="${isViewOnly ? 'btn-out-sm' : 'btn-green-sm'}" href="${esc(t.target_url)}">${isViewOnly ? 'Xem kết quả ›' : 'Tiếp tục ›'}</a>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
             }
 
-            if (notis.length === 0) {
-                listEl.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:13px;">Không có thông báo mới.</div>`;
-                return;
-            }
+            const btns = Array.from({ length: totalPages }, (_, i) => i + 1)
+                .map(n => `<button type="button" onclick="st.page=${n};renderTasksTable();" style="min-width:26px;height:26px;border-radius:7px;border:1px solid ${n === st.page ? '#066e56' : '#cbd5e1'};background:${n === st.page ? '#066e56' : '#fff'};color:${n === st.page ? '#fff' : '#334155'};font-weight:700;cursor:pointer;margin-left:4px;">${n}</button>`).join('');
+            document.getElementById('tasksPager').innerHTML = `<span>📄 Hiển thị ${pageRows.length}/${rows.length} phiếu</span><div>${btns}</div>`;
+        }
 
-            listEl.innerHTML = notis.map(n => {
-                const dotColor = n.level === 'DANGER' ? '#dc2626' : (n.level === 'WARNING' ? '#d97706' : '#0f766e');
-                return `
-                    <div class="noti-item ${n.is_read ? '' : 'unread'}" onclick="openNotification('${n.id}', '${n.target_url}')">
-                        <span class="noti-dot-type" style="background:${dotColor};"></span>
-                        <div class="noti-content">
-                            <div class="noti-title">${n.title}</div>
-                            <div class="noti-desc">${n.message}</div>
-                            <div class="noti-time">${n.time}</div>
+        function renderNotificationsAndActivities() {
+            const notis = st.data?.notifications || [];
+            const unread = Number(st.data?.unread_notifications || 0);
+            const badge = document.getElementById('bellBadge');
+            badge.textContent = unread > 99 ? '99+' : String(unread);
+            badge.style.display = unread > 0 ? 'flex' : 'none';
+            const pill = document.getElementById('notiNewPill');
+            pill.textContent = `${unread} mới`;
+            pill.style.display = unread > 0 ? 'inline-block' : 'none';
+
+            const renderItem = (n) => `
+                <a class="noti-card ${n.is_read ? '' : 'unread'}" href="${esc(n.target_url || '/staff/dashboard')}" onclick="markOneRead('${esc(n.id)}')">
+                    ${n.is_read ? '' : '<span class="noti-dot"></span>'}
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
+                            <strong style="font-size:12.5px;color:#053829;">${esc(n.title)}</strong>
+                            <span style="font-size:10.5px;color:#94a3b8;white-space:nowrap;">${esc(n.time)}</span>
                         </div>
+                        <div style="font-size:11.5px;color:#475569;margin-top:2px;line-height:1.4;">${esc(n.message)}</div>
                     </div>
-                `;
-            }).join('');
+                </a>
+            `;
+            const htmlList = notis.length ? notis.slice(0, 5).map(renderItem).join('') : `<div style="text-align:center;color:#64748b;font-size:12px;padding:16px;">Chưa có thông báo công việc mới.</div>`;
+            document.getElementById('notiCardList').innerHTML = htmlList;
+            document.getElementById('bellDdList').innerHTML = notis.length ? notis.map(renderItem).join('') : `<div style="text-align:center;color:#64748b;font-size:12px;padding:16px;">Chưa có thông báo mới.</div>`;
+
+            const acts = st.data?.recent_activities || [];
+            document.getElementById('recentActList').innerHTML = acts.length ? acts.slice(0, 5).map(a => `
+                <div class="act-row">
+                    <span style="font-size:15px;">✓</span>
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:flex;justify-content:space-between;gap:6px;">
+                            <strong style="color:#053829;">${esc(a.action)}</strong>
+                            <span style="font-size:10.5px;color:#94a3b8;white-space:nowrap;">${esc(a.time)}</span>
+                        </div>
+                        <div style="color:#475569;margin-top:2px;">${esc(a.detail || a.target)}</div>
+                    </div>
+                </div>
+            `).join('') : `<div style="text-align:center;color:#64748b;font-size:12px;padding:16px;">Chưa có hoạt động nào trong ca.</div>`;
         }
 
-        function toggleNotiDropdown() {
-            document.getElementById('notiDropdown').classList.toggle('open');
-        }
-
-        async function openNotification(notiId, targetUrl) {
-            try {
-                await fetch(`/api/staff/notifications/${encodeURIComponent(notiId)}/read`, {
-                    method: 'PATCH',
-                    credentials: 'same-origin'
-                });
-            } catch (e) {}
-            if (targetUrl) {
-                window.location.href = targetUrl;
-            }
-        }
-
-        async function markAllNotificationsRead() {
-            for (const n of dashboardState.notifications) {
-                if (!n.is_read) {
-                    await fetch(`/api/staff/notifications/${encodeURIComponent(n.id)}/read`, {
-                        method: 'PATCH',
-                        credentials: 'same-origin'
-                    }).catch(() => {});
-                }
-            }
-            loadStaffDashboard(true);
-        }
-
-        document.addEventListener('click', function (e) {
-            const btn = document.getElementById('notiBellBtn');
-            const drop = document.getElementById('notiDropdown');
-            if (!btn.contains(e.target) && !drop.contains(e.target)) {
-                drop.classList.remove('open');
-            }
+        function toggleBell() { document.getElementById('bellDd').classList.toggle('open'); }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.bell-wrap')) document.getElementById('bellDd').classList.remove('open');
         });
+        async function markOneRead(id) {
+            try { await fetch('/api/staff/notifications/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); } catch (_) {}
+        }
+        async function markAllNotisRead() {
+            const ids = (st.data?.notifications || []).map(x => x.id);
+            try { await fetch('/api/staff/notifications/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, all: true }) }); } catch (_) {}
+            if (st.data) {
+                (st.data.notifications || []).forEach(x => { x.is_read = true; });
+                st.data.unread_notifications = 0;
+                renderNotificationsAndActivities();
+            }
+            document.getElementById('bellDd').classList.remove('open');
+        }
 
-        async function loadStaffDashboard(forceRender = false) {
+        async function loadDashboard() {
             try {
-                const res = await fetch('/api/staff/dashboard', {
-                    credentials: 'same-origin',
-                    cache: 'no-store'
-                });
-                if (res.status === 401) {
-                    window.location.href = '/login';
-                    return;
-                }
-                if (!res.ok) throw new Error('Network response error');
-                const data = await res.json();
+                const res = await fetch(`/api/staff/dashboard?scope=${encodeURIComponent(st.scope)}`, { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                const d = await res.json();
+                if (!d.success) return;
+                st.data = d;
 
-                document.getElementById('connErrorBanner').classList.remove('show');
+                const name = d.staff?.full_name || 'Nhân viên kho';
+                document.getElementById('topUserName').textContent = name;
+                const w = name.trim().split(/\s+/);
+                document.getElementById('topAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : name.slice(0, 2).toUpperCase();
+                document.getElementById('heroGreet').textContent = `Xin chào, ${name}!`;
+                document.getElementById('heroShift').textContent = `📍 ${d.staff?.warehouse_name || 'Kho chính SANOVA'} • ${d.shift?.shift_name || 'Ca hiện tại'} ${d.shift?.time_range || ''}`;
 
-                const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                document.getElementById('lastSyncText').textContent = `Đồng bộ lúc ${nowStr}`;
+                const wh = d.warehouse_summary || {};
+                document.getElementById('heroWhMain').textContent = `${fmtInt(wh.empty_slots)}/${fmtInt(wh.total_slots)} vị trí trống • ${fmtInt(wh.used_boxes)} Box đang lưu • ${fmtInt(wh.reserved_boxes)} Box giữ chỗ`;
+                document.getElementById('heroWhSub').textContent = `Đồng bộ Cấu hình kho Quản lý kho · Khu PRE: ${fmtInt(wh.pre_available_packs)} Pack Combo khả dụng`;
 
-                if (!forceRender && data.state_hash && data.state_hash === lastStateHash) {
-                    return;
-                }
-                lastStateHash = data.state_hash || '';
+                const mb = document.getElementById('modeBadge');
+                mb.textContent = d.is_demo_mode ? 'Dữ liệu minh họa' : 'Dữ liệu thực tế D1';
+                mb.style.background = d.is_demo_mode ? '#dcfce7' : '#dbeafe';
+                mb.style.color = d.is_demo_mode ? '#065f46' : '#1d4ed8';
 
-                const staff = data.staff || {};
-                const fullName = staff.full_name || 'Nhân viên kho';
-                const empCode = staff.employee_code || 'STAFF';
-                document.getElementById('staffFullName').textContent = fullName;
-                document.getElementById('staffCodeRole').textContent = `${empCode} · ${staff.role || 'STAFF'}`;
-                document.getElementById('welcomeGreeting').textContent = `Xin chào, ${fullName}!`;
-                document.getElementById('warehouseDisplay').textContent = staff.warehouse_name || 'Kho chính SANOVA';
+                const carry = Number(d.carryover_count || 0);
+                const cb = document.getElementById('carryBadge');
+                cb.textContent = String(carry);
+                cb.style.display = carry > 0 ? 'inline-block' : 'none';
 
-                const initials = fullName.trim().split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
-                document.getElementById('staffAvatarInitial').textContent = initials || 'NV';
-
-                const shift = data.shift || {};
-                document.getElementById('shiftNameDisplay').textContent =
-                    `${shift.shift_name || 'Ca hiện tại'} (${shift.time_range || ''})`;
-
-                const stats = data.stats || {};
-                document.getElementById('statPending').textContent = stats.pending ?? 0;
-                document.getElementById('statInProgress').textContent = stats.in_progress ?? 0;
-                document.getElementById('statWaiting').textContent = stats.waiting_approval ?? 0;
-                document.getElementById('statReturned').textContent = stats.returned ?? 0;
-                document.getElementById('carryoverCountBadge').textContent = stats.carryover_count ?? 0;
-
-                const completed = stats.completed ?? 0;
-                const totalShift = stats.total_shift_tasks ?? 0;
-                const remaining = Math.max(0, totalShift - completed);
-                const pct = totalShift > 0 ? Math.round((completed / totalShift) * 100) : 0;
-
-                document.getElementById('progressRatioText').textContent = `${completed}/${totalShift}`;
-                document.getElementById('progressFillBar').style.width = `${pct}%`;
-                document.getElementById('progressSubText').textContent =
-                    `${completed} công việc đã hoàn thành · ${remaining} công việc chưa hoàn thành`;
-
-                const urgentStrip = document.getElementById('urgentAlertStrip');
-                if ((stats.returned ?? 0) > 0) {
-                    document.getElementById('urgentAlertText').textContent =
-                        `Có ${stats.returned} phiếu bị Manager trả lại và yêu cầu bổ sung thông tin.`;
-                    urgentStrip.classList.add('visible');
-                } else {
-                    urgentStrip.classList.remove('visible');
-                }
-
-                dashboardState.tasks = data.tasks || [];
-                dashboardState.notifications = data.notifications || [];
-
-                renderNotifications();
-                renderTaskList();
-            } catch (err) {
-                document.getElementById('connErrorBanner').classList.add('show');
-            }
+                renderKpis();
+                renderPriorityTasks();
+                renderShiftProgress();
+                renderStatusPills();
+                renderTasksTable();
+                renderNotificationsAndActivities();
+            } catch (_) {}
         }
 
-        function startSmartPolling() {
-            if (pollingTimer) clearInterval(pollingTimer);
-            pollingTimer = setInterval(() => {
-                if (!document.hidden) {
-                    loadStaffDashboard(false);
-                }
-            }, 5000);
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (!document.hidden) {
-                loadStaffDashboard(false);
-            }
-        });
-
-        const syncEl = document.getElementById('lastSyncText');
-        if (syncEl) {
-            syncEl.style.cursor = 'pointer';
-            syncEl.title = 'Nhấn để đồng bộ ngay';
-            syncEl.addEventListener('click', () => loadStaffDashboard(true));
-        }
-
-        document.getElementById('currentDateText').textContent = formatVietnameseDate();
-        loadStaffDashboard(true);
-        startSmartPolling();
+        loadDashboard();
+        setInterval(loadDashboard, 20000);
     </script>
 </body>
 </html>

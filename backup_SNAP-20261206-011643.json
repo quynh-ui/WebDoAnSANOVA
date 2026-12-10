@@ -1,0 +1,1787 @@
+{
+  "users": {
+    "admin": {
+      "password": "Admin21102005@",
+      "name": "Phạm Đức Long",
+      "email": "long.pham@sanova.vn",
+      "role": "Quản trị viên",
+      "status": "Hoạt động",
+      "last_login": "05/12/2026 · 23:59",
+      "scope": "Kho chính - SANOVA",
+      "staff_code": "",
+      "preferences": {
+        "lang": "vi",
+        "date_format": "DD/MM/YYYY",
+        "time_format": "24 giờ (HH:mm)",
+        "timezone": "UTC+07:00 – Việt Nam"
+      }
+    },
+    "nguyen.van.a": {
+      "password": "123",
+      "name": "Nguyễn Văn A",
+      "email": "a.nguyen@sonova.vn",
+      "role": "Nhân viên kho",
+      "status": "Tạm khóa",
+      "last_login": "14/11/2026 · 22:35",
+      "scope": "Kho chính - SANOVA",
+      "staff_code": "NV001012",
+      "lock_type": "manual",
+      "lock_reason": "Khóa thủ công bởi quản trị viên"
+    },
+    "nguyen.van.b": {
+      "password": "123a@",
+      "name": "Nguyễn Văn B",
+      "email": "b.nguyen@sonova.vn",
+      "role": "Quản lý kho",
+      "status": "Tạm khóa",
+      "last_login": "12/11/2026 · 22:10",
+      "created_at": "05/11/2026 · 11:05",
+      "created_by": "Phạm Đức Long",
+      "scope": "Kho chính - SANOVA",
+      "staff_code": "NV001013",
+      "lock_type": "manual",
+      "lock_reason": "Khóa thủ công bởi quản trị viên"
+    },
+    "staffC": {
+      "staff_code": "NV001001",
+      "name": "Nguyên Văn C",
+      "email": "cnguyen01@sanova.vn",
+      "role": "Nhân viên kho (Staff)",
+      "scope": "Kho chính - SANOVA",
+      "password": "scrypt:32768:8:1$lBvHEZkoJbkeMuD5$50602fa445f381f3c3b439aee57d709d64907f56ab804cd4ea9c72c789cb562c87e9562096b908da004bae78133fe94122fcdf9a09c2e9e1dbe7e3766da80aae",
+      "status": "Hoạt động",
+      "last_login": "16/11/2026 · 17:47",
+      "created_at": "12/11/2026 · 23:16",
+      "created_by": "Phạm Đức Long"
+    },
+    "staffD": {
+      "staff_code": "NV001010",
+      "name": "Nguyên Văn D",
+      "email": "nguyen.van.d05@sanova.vn",
+      "role": "Điều phối / Kế toán kho",
+      "scope": "Kho chính - SANOVA",
+      "password": "scrypt:32768:8:1$Gy7Ps8BnRjybk14x$f84f1422a319a4caf6b52df6f304748e849095607532f7b893e2c26c882bd355ef08fe080db3a65928a6462eaedb792d9804e93e0520144771c4155d4e0351b0",
+      "status": "Hoạt động",
+      "last_login": "24/11/2026 · 14:34",
+      "created_at": "16/11/2026 · 20:14",
+      "created_by": "Phạm Đức Long"
+    },
+    "E Nguyễn": {
+      "staff_code": "NV001011",
+      "name": "Nguyễn Văn E",
+      "email": "e.nguyen@sanova.vn",
+      "phone": "0987124356",
+      "role": "Quản lý kho",
+      "scope": "Kho chính (KHO-01)",
+      "password": "sha256i$2000$f24fcf342c36df8fa007eb6b$201e10e1155d4afa4dca8acf6d564497ab13d6293bbdc29894f72cc3ce60a133",
+      "status": "Hoạt động",
+      "last_login": "24/11/2026 · 15:17",
+      "created_at": "24/11/2026 · 14:42",
+      "created_by": "Phạm Đức Long"
+    }
+  },
+  "roles": {
+    "ADMIN": {
+      "id": "ADMIN",
+      "role_code": "ADMIN",
+      "name": "Quản trị viên (Admin)",
+      "role_name": "Quản trị viên (Admin)",
+      "desc": "Quản trị toàn bộ hệ thống",
+      "description": "Quản trị toàn bộ hệ thống",
+      "icon": "👑",
+      "is_system": true,
+      "permissions": {
+        "wh_locations": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "disable": false
+        },
+        "wh_products": {
+          "view": false,
+          "create": false,
+          "edit": false,
+          "import_excel": false
+        },
+        "wh_inbound": {
+          "create_receipt": false,
+          "receive": false,
+          "scan_box": false,
+          "approve": false
+        },
+        "wh_outbound": {
+          "create_request": false,
+          "issue_ticket": false,
+          "pick": false,
+          "return_goods": false
+        },
+        "wh_prepacking": {
+          "receive": false,
+          "process": false,
+          "confirm": false
+        },
+        "wh_packing": {
+          "pack": false,
+          "confirm": false,
+          "approve_handover": false
+        },
+        "wh_inventory": {
+          "view": false,
+          "lookup": false
+        },
+        "wh_stocktake": {
+          "count": false,
+          "propose_adj": false,
+          "approve_adj": false
+        },
+        "wh_closing": {
+          "view": false,
+          "execute_close": false
+        },
+        "wh_reports": {
+          "view": false,
+          "reconcile": false,
+          "export": false
+        }
+      },
+      "status": "Hoạt động",
+      "created_by": "Hệ thống SANOVA",
+      "created_at": "01/01/2026 08:00",
+      "updated_at": "01/01/2026 08:00",
+      "data_scope": "ALL"
+    },
+    "WAREHOUSE_MANAGER": {
+      "id": "WAREHOUSE_MANAGER",
+      "role_code": "WAREHOUSE_MANAGER",
+      "name": "Quản lý kho (Manager)",
+      "role_name": "Quản lý kho (Manager)",
+      "desc": "Quản lý nghiệp vụ kho và vận hành hệ thống kho.",
+      "description": "Quản lý nghiệp vụ kho và vận hành hệ thống kho.",
+      "icon": "📚",
+      "is_system": true,
+      "permissions": {
+        "wh_locations": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "disable": true
+        },
+        "wh_products": {
+          "view": true,
+          "create": true,
+          "edit": true,
+          "import_excel": true
+        },
+        "wh_inbound": {
+          "create_receipt": false,
+          "receive": false,
+          "scan_box": false,
+          "approve": true
+        },
+        "wh_outbound": {
+          "create_request": false,
+          "issue_ticket": true,
+          "pick": false,
+          "return_goods": false
+        },
+        "wh_prepacking": {
+          "receive": false,
+          "process": false,
+          "confirm": false
+        },
+        "wh_packing": {
+          "pack": false,
+          "confirm": false,
+          "approve_handover": true
+        },
+        "wh_inventory": {
+          "view": true,
+          "lookup": true
+        },
+        "wh_stocktake": {
+          "count": false,
+          "propose_adj": false,
+          "approve_adj": true
+        },
+        "wh_closing": {
+          "view": true,
+          "execute_close": true
+        },
+        "wh_reports": {
+          "view": true,
+          "reconcile": true,
+          "export": true
+        }
+      },
+      "detail_permissions": {
+        "locations": [
+          "view",
+          "create",
+          "edit"
+        ],
+        "products": [
+          "view",
+          "create",
+          "edit"
+        ],
+        "inbound": [
+          "view",
+          "approve"
+        ],
+        "outbound": [
+          "view"
+        ],
+        "stocktake": [
+          "view",
+          "approve"
+        ],
+        "reports": [
+          "view"
+        ]
+      },
+      "status": "Hoạt động",
+      "created_by": "Hệ thống SANOVA",
+      "created_at": "01/01/2026 08:00",
+      "updated_at": "01/01/2026 08:00",
+      "data_scope": "ASSIGNED"
+    },
+    "WAREHOUSE_STAFF": {
+      "id": "WAREHOUSE_STAFF",
+      "role_code": "WAREHOUSE_STAFF",
+      "name": "Nhân viên kho (Staff)",
+      "role_name": "Nhân viên kho (Staff)",
+      "desc": "Thực hiện hoạt động nhập, lấy, đóng gói",
+      "description": "Thực hiện hoạt động nhập, lấy, đóng gói",
+      "icon": "👤",
+      "is_system": true,
+      "permissions": {
+        "wh_locations": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "disable": false
+        },
+        "wh_products": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "import_excel": false
+        },
+        "wh_inbound": {
+          "create_receipt": true,
+          "receive": true,
+          "scan_box": true,
+          "approve": false
+        },
+        "wh_outbound": {
+          "create_request": false,
+          "issue_ticket": false,
+          "pick": true,
+          "return_goods": true
+        },
+        "wh_prepacking": {
+          "receive": true,
+          "process": true,
+          "confirm": true
+        },
+        "wh_packing": {
+          "pack": true,
+          "confirm": true,
+          "approve_handover": false
+        },
+        "wh_inventory": {
+          "view": true,
+          "lookup": true
+        },
+        "wh_stocktake": {
+          "count": true,
+          "propose_adj": true,
+          "approve_adj": false
+        },
+        "wh_closing": {
+          "view": false,
+          "execute_close": false
+        },
+        "wh_reports": {
+          "view": false,
+          "reconcile": false,
+          "export": false
+        }
+      },
+      "status": "Hoạt động",
+      "created_by": "Hệ thống SANOVA",
+      "created_at": "01/01/2026 08:00",
+      "updated_at": "01/01/2026 08:00",
+      "data_scope": "ASSIGNED"
+    },
+    "COORDINATOR": {
+      "id": "COORDINATOR",
+      "role_code": "COORDINATOR",
+      "name": "Điều phối / Kế toán kho",
+      "role_name": "Điều phối / Kế toán kho",
+      "desc": "Theo dõi, đối soát và hỗ trợ nghiệp vụ kho",
+      "description": "Theo dõi, đối soát và hỗ trợ nghiệp vụ kho",
+      "icon": "📋",
+      "is_system": true,
+      "permissions": {
+        "wh_locations": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "disable": false
+        },
+        "wh_products": {
+          "view": true,
+          "create": false,
+          "edit": false,
+          "import_excel": false
+        },
+        "wh_inbound": {
+          "create_receipt": false,
+          "receive": false,
+          "scan_box": false,
+          "approve": false
+        },
+        "wh_outbound": {
+          "create_request": true,
+          "issue_ticket": false,
+          "pick": false,
+          "return_goods": false
+        },
+        "wh_prepacking": {
+          "receive": false,
+          "process": false,
+          "confirm": false
+        },
+        "wh_packing": {
+          "pack": false,
+          "confirm": false,
+          "approve_handover": false
+        },
+        "wh_inventory": {
+          "view": true,
+          "lookup": true
+        },
+        "wh_stocktake": {
+          "count": false,
+          "propose_adj": false,
+          "approve_adj": false
+        },
+        "wh_closing": {
+          "view": true,
+          "execute_close": false
+        },
+        "wh_reports": {
+          "view": true,
+          "reconcile": true,
+          "export": true
+        }
+      },
+      "status": "Hoạt động",
+      "created_by": "Hệ thống SANOVA",
+      "created_at": "01/01/2026 08:00",
+      "updated_at": "01/01/2026 08:00",
+      "data_scope": "ASSIGNED"
+    }
+  },
+  "system_settings": {
+    "security": {
+      "session_timeout": 30,
+      "session_warning_enabled": true,
+      "session_warning_minutes": 5,
+      "max_failed_logins": 5,
+      "lockout_duration": 15,
+      "log_failed_logins": true,
+      "single_session_only": false
+    },
+    "password": {
+      "min_length": 8,
+      "require_uppercase": true,
+      "require_number": true,
+      "require_special": false,
+      "force_change_first_login": true,
+      "prevent_common_passwords": true,
+      "password_expiry_days": 90
+    },
+    "backup": {
+      "auto_backup_enabled": true,
+      "backup_frequency": "daily",
+      "retention_count": 7,
+      "last_backup_time": "12/11/2026 – 02:00:00",
+      "history": [
+        {
+          "id": "BK-20261112-0200",
+          "filename": "sanova_backup_20261112.zip",
+          "created_at": "12/11/2026 – 02:00:00",
+          "size": "148 KB",
+          "type": "Tự động",
+          "by": "Hệ thống"
+        }
+      ]
+    },
+    "notifications": {
+      "alert_failed_login": true,
+      "alert_account_locked": true,
+      "alert_system_error": true,
+      "alert_stock_discrepancy": true
+    },
+    "general": {
+      "system_name": "SANOVA WMS",
+      "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+      "date_format": "DD/MM/YYYY",
+      "log_retention_days": 90
+    }
+  },
+  "products_catalog": [
+    {
+      "sku": "SP0001",
+      "name": "Sữa rửa mặt dịu nhẹ 150ml",
+      "category": "Chăm sóc da",
+      "unit": "Chai",
+      "length_cm": 5.5,
+      "width_cm": 4.2,
+      "height_cm": 16.5,
+      "weight_g": 185,
+      "spec": "1 chai / 150 ml · 24 chai / thùng",
+      "status": "Đang sử dụng",
+      "combo_items": []
+    },
+    {
+      "sku": "SP0002",
+      "name": "Kem dưỡng ẩm phục hồi 50g",
+      "category": "Chăm sóc da",
+      "unit": "Hũ",
+      "length_cm": 6.5,
+      "width_cm": 6.5,
+      "height_cm": 5.8,
+      "weight_g": 120,
+      "spec": "1 hũ / 50 g · 36 hũ / thùng",
+      "status": "Đang sử dụng",
+      "combo_items": []
+    },
+    {
+      "sku": "CB0001",
+      "name": "Combo Skincare cơ bản",
+      "category": "Combo",
+      "unit": "Bộ",
+      "length_cm": 18.0,
+      "width_cm": 12.0,
+      "height_cm": 8.0,
+      "weight_g": 410,
+      "spec": "1 combo (2 sản phẩm thành phần)",
+      "status": "Đang sử dụng",
+      "combo_items": [
+        {
+          "sku": "SP0001",
+          "qty": 1,
+          "unit": "Chai"
+        },
+        {
+          "sku": "SP0003",
+          "qty": 1,
+          "unit": "Chai"
+        }
+      ]
+    },
+    {
+      "sku": "SP0003",
+      "name": "Toner cân bằng da 200ml",
+      "category": "Chăm sóc da",
+      "unit": "Chai",
+      "length_cm": 5.2,
+      "width_cm": 5.2,
+      "height_cm": 17.8,
+      "weight_g": 235,
+      "spec": "1 chai / 200 ml",
+      "status": "Đang sử dụng",
+      "combo_items": []
+    },
+    {
+      "sku": "SP0004",
+      "name": "Serum Vitamin C 30ml",
+      "category": "Chăm sóc da",
+      "unit": "Chai",
+      "length_cm": 0,
+      "width_cm": 0,
+      "height_cm": 0,
+      "weight_g": 0,
+      "spec": "1 chai / 30 ml",
+      "status": "Đang sử dụng",
+      "combo_items": []
+    },
+    {
+      "sku": "SP0005",
+      "name": "Mặt nạ dưỡng ẩm (hộp 10 miếng)",
+      "category": "Chăm sóc da",
+      "unit": "Hộp",
+      "length_cm": 14.5,
+      "width_cm": 3.5,
+      "height_cm": 16.0,
+      "weight_g": 310,
+      "spec": "1 hộp / 10 miếng",
+      "status": "Ngừng sử dụng",
+      "combo_items": []
+    }
+  ],
+  "warehouse_config": {
+    "default_rules": {
+      "max_boxes": 10,
+      "max_weight_kg": 200,
+      "length_cm": 50,
+      "width_cm": 40,
+      "height_cm": 40,
+      "warn_threshold_pct": 90
+    },
+    "warehouses": [
+      {
+        "warehouse_id": "KHO-01",
+        "warehouse_name": "Kho chính (KHO-01)",
+        "zones": [
+          {
+            "zone_id": "A",
+            "zone_name": "Mỹ phẩm",
+            "racks": [
+              {
+                "rack_id": "A1",
+                "floors": [
+                  {
+                    "floor_no": "01",
+                    "slots": [
+                      {
+                        "slot_code": "A1-010",
+                        "current_boxes": 6,
+                        "max_boxes": 15,
+                        "current_weight": 115,
+                        "max_weight": 200.0,
+                        "length_cm": 50.0,
+                        "width_cm": 40.0,
+                        "height_cm": 40.0,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-009",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-008",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-007",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-006",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-005",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-004",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-003",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-002",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-001",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-041",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-042",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  },
+                  {
+                    "floor_no": "02",
+                    "slots": [
+                      {
+                        "slot_code": "A1-020",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-019",
+                        "current_boxes": 9,
+                        "max_boxes": 10,
+                        "current_weight": 185,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-018",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-017",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-016",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-015",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-014",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-013",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-012",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-011",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  },
+                  {
+                    "floor_no": "03",
+                    "slots": [
+                      {
+                        "slot_code": "A1-030",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-029",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-028",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-027",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-026",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-025",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-024",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-023",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-022",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-021",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-043",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  },
+                  {
+                    "floor_no": "04",
+                    "slots": [
+                      {
+                        "slot_code": "A1-040",
+                        "current_boxes": 6,
+                        "max_boxes": 15,
+                        "current_weight": 115,
+                        "max_weight": 200.0,
+                        "length_cm": 50.0,
+                        "width_cm": 40.0,
+                        "height_cm": 40.0,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-039",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-038",
+                        "current_boxes": 9,
+                        "max_boxes": 10,
+                        "current_weight": 185,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-037",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-036",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-035",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-034",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-033",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-032",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A1-031",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "rack_id": "A2",
+                "floors": [
+                  {
+                    "floor_no": "01",
+                    "slots": [
+                      {
+                        "slot_code": "A2-010",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-009",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-008",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-007",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-006",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-005",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-004",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-003",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-002",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-001",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  },
+                  {
+                    "floor_no": "02",
+                    "slots": [
+                      {
+                        "slot_code": "A2-020",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-019",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-018",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-017",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-016",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-015",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-014",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-013",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-012",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A2-011",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "rack_id": "A3",
+                "floors": [
+                  {
+                    "floor_no": "01",
+                    "slots": [
+                      {
+                        "slot_code": "A3-010",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-009",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-008",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-007",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-006",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-005",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-004",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-003",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-002",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "A3-001",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "zone_id": "B",
+            "zone_name": "Chăm sóc da",
+            "racks": [
+              {
+                "rack_id": "B1",
+                "floors": [
+                  {
+                    "floor_no": "01",
+                    "slots": [
+                      {
+                        "slot_code": "B1-010",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-009",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-008",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-007",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-006",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-005",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-004",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-003",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-002",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "B1-001",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "zone_id": "C",
+            "zone_name": "Hàng tổng hợp",
+            "racks": [
+              {
+                "rack_id": "C1",
+                "floors": [
+                  {
+                    "floor_no": "01",
+                    "slots": [
+                      {
+                        "slot_code": "C1-010",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-009",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-008",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-007",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-006",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-005",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-004",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-003",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-002",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "C1-001",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "warehouse_id": "KHO-RT",
+        "warehouse_name": "Kho trả hàng (KHO-RT)",
+        "zones": [
+          {
+            "zone_id": "RT-A",
+            "zone_name": "Khu tiếp nhận & kiểm định hoàn",
+            "racks": [
+              {
+                "rack_id": "RT1",
+                "floors": [
+                  {
+                    "floor_no": "01",
+                    "slots": [
+                      {
+                        "slot_code": "RT1-010",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-009",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-008",
+                        "current_boxes": 6,
+                        "max_boxes": 10,
+                        "current_weight": 115,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-007",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-006",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-005",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-004",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-003",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-002",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      },
+                      {
+                        "slot_code": "RT1-001",
+                        "current_boxes": 0,
+                        "max_boxes": 10,
+                        "current_weight": 0,
+                        "max_weight": 200,
+                        "length_cm": 50,
+                        "width_cm": 40,
+                        "height_cm": 40,
+                        "status": "Đang sử dụng"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

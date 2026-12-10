@@ -9,63 +9,64 @@
     "icon": "👑",
     "is_system": true,
     "permissions": {
-      "users": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_locations": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "disable": false
       },
-      "locations": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_products": {
+        "view": false,
+        "create": false,
+        "edit": false,
+        "import_excel": false
       },
-      "products": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_inbound": {
+        "create_receipt": false,
+        "receive": false,
+        "scan_box": false,
+        "approve": false
       },
-      "inbound": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_outbound": {
+        "create_request": false,
+        "issue_ticket": false,
+        "pick": false,
+        "return_goods": false
       },
-      "outbound": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_prepacking": {
+        "receive": false,
+        "process": false,
+        "confirm": false
       },
-      "stocktake": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_packing": {
+        "pack": false,
+        "confirm": false,
+        "approve_handover": false
       },
-      "reports": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_inventory": {
+        "view": false,
+        "lookup": false
       },
-      "settings": {
-        "view": true,
-        "create": true,
-        "edit": true,
-        "delete": true,
-        "approve": true
+      "wh_stocktake": {
+        "count": false,
+        "propose_adj": false,
+        "approve_adj": false
+      },
+      "wh_closing": {
+        "view": false,
+        "execute_close": false
+      },
+      "wh_reports": {
+        "view": false,
+        "reconcile": false,
+        "export": false
       }
-    }
+    },
+    "status": "Hoạt động",
+    "created_by": "Hệ thống SANOVA",
+    "created_at": "01/01/2026 08:00",
+    "updated_at": "01/01/2026 08:00",
+    "data_scope": "ALL"
   },
   "WAREHOUSE_MANAGER": {
     "id": "WAREHOUSE_MANAGER",
@@ -77,61 +78,57 @@
     "icon": "📚",
     "is_system": true,
     "permissions": {
-      "users": {
-        "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "locations": {
+      "wh_locations": {
         "view": true,
         "create": true,
         "edit": true,
-        "delete": false,
-        "approve": false
+        "disable": true
       },
-      "products": {
+      "wh_products": {
         "view": true,
         "create": true,
         "edit": true,
-        "delete": false,
-        "approve": false
+        "import_excel": true
       },
-      "inbound": {
-        "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
+      "wh_inbound": {
+        "create_receipt": false,
+        "receive": false,
+        "scan_box": false,
         "approve": true
       },
-      "outbound": {
-        "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
-        "approve": false
+      "wh_outbound": {
+        "create_request": false,
+        "issue_ticket": true,
+        "pick": false,
+        "return_goods": false
       },
-      "stocktake": {
-        "view": true,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": true
+      "wh_prepacking": {
+        "receive": false,
+        "process": false,
+        "confirm": false
       },
-      "reports": {
-        "view": true,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
+      "wh_packing": {
+        "pack": false,
+        "confirm": false,
+        "approve_handover": true
       },
-      "settings": {
-        "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
+      "wh_inventory": {
+        "view": true,
+        "lookup": true
+      },
+      "wh_stocktake": {
+        "count": false,
+        "propose_adj": false,
+        "approve_adj": true
+      },
+      "wh_closing": {
+        "view": true,
+        "execute_close": true
+      },
+      "wh_reports": {
+        "view": true,
+        "reconcile": true,
+        "export": true
       }
     },
     "detail_permissions": {
@@ -160,7 +157,11 @@
         "view"
       ]
     },
-    "status": "Hoạt động"
+    "status": "Hoạt động",
+    "created_by": "Hệ thống SANOVA",
+    "created_at": "01/01/2026 08:00",
+    "updated_at": "01/01/2026 08:00",
+    "data_scope": "ASSIGNED"
   },
   "WAREHOUSE_STAFF": {
     "id": "WAREHOUSE_STAFF",
@@ -172,63 +173,64 @@
     "icon": "👤",
     "is_system": true,
     "permissions": {
-      "users": {
+      "wh_locations": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "disable": false
+      },
+      "wh_products": {
+        "view": true,
+        "create": false,
+        "edit": false,
+        "import_excel": false
+      },
+      "wh_inbound": {
+        "create_receipt": true,
+        "receive": true,
+        "scan_box": true,
+        "approve": false
+      },
+      "wh_outbound": {
+        "create_request": false,
+        "issue_ticket": false,
+        "pick": true,
+        "return_goods": true
+      },
+      "wh_prepacking": {
+        "receive": true,
+        "process": true,
+        "confirm": true
+      },
+      "wh_packing": {
+        "pack": true,
+        "confirm": true,
+        "approve_handover": false
+      },
+      "wh_inventory": {
+        "view": true,
+        "lookup": true
+      },
+      "wh_stocktake": {
+        "count": true,
+        "propose_adj": true,
+        "approve_adj": false
+      },
+      "wh_closing": {
         "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
+        "execute_close": false
       },
-      "locations": {
-        "view": true,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "products": {
-        "view": true,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "inbound": {
-        "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "outbound": {
-        "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "stocktake": {
-        "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "reports": {
+      "wh_reports": {
         "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "settings": {
-        "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
+        "reconcile": false,
+        "export": false
       }
-    }
+    },
+    "status": "Hoạt động",
+    "created_by": "Hệ thống SANOVA",
+    "created_at": "01/01/2026 08:00",
+    "updated_at": "01/01/2026 08:00",
+    "data_scope": "ASSIGNED"
   },
   "COORDINATOR": {
     "id": "COORDINATOR",
@@ -240,134 +242,63 @@
     "icon": "📋",
     "is_system": true,
     "permissions": {
-      "users": {
-        "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "locations": {
-        "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "products": {
+      "wh_locations": {
         "view": true,
         "create": false,
         "edit": false,
-        "delete": false,
-        "approve": false
+        "disable": false
       },
-      "inbound": {
+      "wh_products": {
         "view": true,
         "create": false,
         "edit": false,
-        "delete": false,
+        "import_excel": false
+      },
+      "wh_inbound": {
+        "create_receipt": false,
+        "receive": false,
+        "scan_box": false,
         "approve": false
       },
-      "outbound": {
+      "wh_outbound": {
+        "create_request": true,
+        "issue_ticket": false,
+        "pick": false,
+        "return_goods": false
+      },
+      "wh_prepacking": {
+        "receive": false,
+        "process": false,
+        "confirm": false
+      },
+      "wh_packing": {
+        "pack": false,
+        "confirm": false,
+        "approve_handover": false
+      },
+      "wh_inventory": {
         "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
-        "approve": false
+        "lookup": true
       },
-      "stocktake": {
+      "wh_stocktake": {
+        "count": false,
+        "propose_adj": false,
+        "approve_adj": false
+      },
+      "wh_closing": {
         "view": true,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
+        "execute_close": false
       },
-      "reports": {
+      "wh_reports": {
         "view": true,
-        "create": true,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      },
-      "settings": {
-        "view": false,
-        "create": false,
-        "edit": false,
-        "delete": false,
-        "approve": false
-      }
-    }
-  },
-  "HELLO": {
-    "id": "HELLO",
-    "role_code": "HELLO",
-    "name": "Chaò",
-    "role_name": "Chaò",
-    "desc": "hakjskfsfdg",
-    "description": "hakjskfsfdg",
-    "icon": "🛡️",
-    "status": "Ngừng sử dụng",
-    "is_system": false,
-    "created_at": "12/11/2026 · 22:48",
-    "created_by": "Phạm Đức Long",
-    "permissions": {
-      "reports": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
-      },
-      "users": {
-        "delete": false,
-        "edit": false,
-        "view": true,
-        "create": false,
-        "approve": false
-      },
-      "products": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
-      },
-      "inbound": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
-      },
-      "locations": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
-      },
-      "stocktake": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
-      },
-      "outbound": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
-      },
-      "settings": {
-        "delete": false,
-        "edit": false,
-        "view": false,
-        "create": false,
-        "approve": false
+        "reconcile": true,
+        "export": true
       }
     },
-    "detail_permissions": {}
+    "status": "Hoạt động",
+    "created_by": "Hệ thống SANOVA",
+    "created_at": "01/01/2026 08:00",
+    "updated_at": "01/01/2026 08:00",
+    "data_scope": "ASSIGNED"
   }
 }

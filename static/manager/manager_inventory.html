@@ -1,885 +1,796 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giám sát tồn kho · SANOVA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --sidebar-bg: #033928;
-            --sidebar-active: #067a6f;
-            --sidebar-hover: rgba(255, 255, 255, 0.07);
-            --bg-page: #f4f7f6;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --emerald: #059669;
-            --emerald-dark: #044e39;
-            --blue: #2563eb;
-            --amber: #d97706;
-            --red: #dc2626;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giám sát tồn kho · SANOVA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sidebar-bg: #033928;
+      --sidebar-active: #067a6f;
+      --sidebar-hover: rgba(255, 255, 255, 0.07);
+      --primary: #065f46;
+      --bg-page: #f4f7f6;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background: var(--bg-page); color: var(--text-main); display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
+    /* ================= SIDEBAR ĐỒNG BỘ TỔNG QUAN (KHÔNG BADGE THÔNG BÁO) ================= */
+    .sidebar {
+      width: 252px; height: 100vh; background-color: var(--sidebar-bg); color: #ffffff;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 20px 14px 16px; flex-shrink: 0; position: sticky; top: 0; left: 0; z-index: 100;
+    }
+    .sidebar-top { display: flex; flex-direction: column; overflow-y: auto; }
+    .sidebar-top::-webkit-scrollbar { width: 0; }
+    .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 20px; }
+    .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+    .nav-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #10b981; font-weight: 800; padding: 0 12px 9px; }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .nav-link { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; color: #e2e8f0; text-decoration: none; border-radius: 10px; transition: all 0.16s ease; }
+    .nav-link:hover { background-color: var(--sidebar-hover); color: #ffffff; }
+    .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+    .nav-link-left { display: flex; align-items: center; gap: 11px; }
+    .nav-icon { flex-shrink: 0; color: #cbd5e1; }
+    .nav-link.active .nav-icon, .nav-link:hover .nav-icon { color: #ffffff; }
+    .nav-text-group { display: flex; flex-direction: column; }
+    .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+    .nav-link.active .nav-title { font-weight: 700; }
+    .nav-subtitle { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+    .nav-link.active .nav-subtitle { color: #ccfbf1; }
+    .sidebar-bottom { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+    .logout-link:hover { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
 
-        body {
-            background-color: var(--bg-page);
-            color: var(--text-main);
-            display: flex;
-            height: 100vh;
-            max-height: 100vh;
-            overflow: hidden;
-        }
+    /* ================= MAIN CONTENT ================= */
+    .main-wrap { flex: 1; padding: 20px 26px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .top-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .top-header h1 { font-size: 23px; font-weight: 800; color: var(--text-main); letter-spacing: -0.35px; }
+    .top-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ctrl-pill {
+      height: 38px; border: 1px solid var(--border); background: #fff; border-radius: 10px;
+      padding: 0 12px; font-size: 13px; font-weight: 700; color: var(--text-main); display: inline-flex; align-items: center; gap: 7px;
+    }
+    .ctrl-pill select { border: none; outline: none; background: transparent; font-size: 13px; font-weight: 700; color: var(--text-main); cursor: pointer; }
+    .bell-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: #fff;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; color: #334155;
+    }
+    .user-pill {
+      display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--border);
+      padding: 4px 12px 4px 5px; border-radius: 999px; text-decoration: none; color: inherit;
+    }
+    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #065f46; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 
-        /* ================= SIDEBAR CỐ ĐỊNH ĐỒNG BỘ ================= */
-        .sidebar {
-            width: 260px;
-            height: 100vh;
-            background-color: var(--sidebar-bg);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px 18px;
-            flex-shrink: 0;
-            position: sticky;
-            top: 0;
-            left: 0;
-            z-index: 100;
-        }
-        .sidebar-top { display: flex; flex-direction: column; overflow-y: auto; }
-        .sidebar-top::-webkit-scrollbar { width: 0; }
-        .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 22px; }
-        .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
-        .nav-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #10b981; font-weight: 800; padding: 0 12px 10px; }
-        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-        .nav-link { display: flex; align-items: center; justify-content: space-between; padding: 10px 13px; color: #e2e8f0; text-decoration: none; border-radius: 10px; transition: all 0.18s ease; }
-        .nav-link:hover { background-color: var(--sidebar-hover); color: #ffffff; }
-        .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
-        .nav-link-left { display: flex; align-items: center; gap: 11px; }
-        .nav-icon { flex-shrink: 0; color: #cbd5e1; }
-        .nav-link.active .nav-icon, .nav-link:hover .nav-icon { color: #ffffff; }
-        .nav-text-group { display: flex; flex-direction: column; }
-        .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
-        .nav-link.active .nav-title { font-weight: 700; }
-        .nav-subtitle { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-        .nav-link.active .nav-subtitle { color: #ccfbf1; }
-        .badge-count { background-color: #ef4444; color: #ffffff; font-size: 11px; font-weight: 700; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; }
-        .sidebar-bottom { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
-        .logout-link:hover { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+    /* 6 KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+    .kpi-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px;
+      display: flex; align-items: flex-start; gap: 12px;
+    }
+    .kpi-ic { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .kpi-unit { font-size: 12px; font-weight: 700; color: #475569; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
 
-        /* ================= MAIN CONTENT ================= */
-        .main-wrapper { flex-grow: 1; height: 100vh; overflow-y: auto; padding: 20px 26px 34px; }
-        .main-wrapper::-webkit-scrollbar { width: 6px; }
-        .main-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    /* Middle Row: Chart + Alerts */
+    .mid-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
+    .seg-group { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 9px; gap: 2px; }
+    .seg-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+    .seg-btn.active { background: var(--primary); color: #fff; }
+    .chart-legend { display: flex; justify-content: center; gap: 18px; font-size: 12px; font-weight: 600; color: #475569; margin-top: 8px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 50%; }
 
-        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 16px; }
-        .header-title-area h1 { font-size: 24px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
-        .header-title-area p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
-        .header-right { display: flex; align-items: center; gap: 12px; }
-        .bell-btn { width: 38px; height: 38px; border-radius: 50%; background: #ffffff; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: #334155; position: relative; cursor: pointer; }
-        .bell-dot { position: absolute; top: 8px; right: 9px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; border: 1.5px solid #ffffff; }
-        .profile-pill { display: flex; align-items: center; gap: 10px; background: #ffffff; border: 1px solid var(--border); padding: 5px 14px 5px 6px; border-radius: 999px; text-decoration: none; color: var(--text-main); }
-        .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #d1fae5; color: #065f46; font-weight: 800; font-size: 12.5px; display: flex; align-items: center; justify-content: center; }
-        .profile-info { display: flex; flex-direction: column; }
-        .profile-name { font-size: 13px; font-weight: 700; line-height: 1.2; }
-        .profile-role { font-size: 11px; color: var(--text-muted); }
+    .alert-list { display: flex; flex-direction: column; gap: 9px; }
+    .alert-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .alert-item:hover { background: #f8fafc; }
+    .alert-item.crit { background: #fffafa; border-color: #fecaca; }
 
-        /* ================= 4 THẺ KPI ================= */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-        @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-        .kpi-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 15px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .kpi-left { display: flex; align-items: center; gap: 12px; }
-        .kpi-icon {
-            width: 42px; height: 42px; border-radius: 12px;
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .ic-blue { background: #eff6ff; color: #2563eb; }
-        .ic-amber { background: #fffbeb; color: #d97706; }
-        .ic-red { background: #fef2f2; color: #ef4444; }
-        .ic-green { background: #ecfdf5; color: #059669; }
+    /* Bottom Workspace: Table + Right Detail Panel */
+    .bottom-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+    .f-input, .f-select, .btn-export {
+      height: 37px; border: 1px solid var(--border); border-radius: 9px; padding: 0 11px; font-size: 12.5px; font-weight: 600; background: #fff; color: var(--text-main);
+    }
+    .f-input { flex: 1; min-width: 190px; }
+    .btn-export { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-export:hover { background: #f8fafc; }
 
-        .kpi-label { font-size: 12px; font-weight: 600; color: #475569; }
-        .kpi-val-row { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; }
-        .kpi-val { font-size: 21px; font-weight: 800; color: #0f172a; }
-        .kpi-unit { font-size: 12px; font-weight: 700; color: #475569; }
-        .kpi-trend { font-size: 11.5px; font-weight: 700; margin-top: 3px; display: inline-block; }
-        .trend-up { color: #059669; }
-        .trend-link { color: #dc2626; text-decoration: none; cursor: pointer; }
-        .trend-link:hover { text-decoration: underline; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; padding: 10px 10px; background: #f8fafc; color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tbody tr { cursor: pointer; transition: 0.12s; }
+    tbody tr:hover { background: #f8fafc; }
+    tbody tr.selected { background: #ecfdf5; }
 
-        .cap-bar-wrap { width: 100%; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-        .cap-bar-fill { height: 100%; background: #059669; border-radius: 999px; transition: width 0.35s ease; }
+    .badge { display: inline-flex; align-items: center; padding: 3.5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .st-ok { background: #dcfce7; color: #15803d; }
+    .st-watch { background: #fef3c7; color: #b45309; }
+    .st-warn { background: #ffedd5; color: #c2410c; }
+    .st-crit { background: #fee2e2; color: #dc2626; }
+    .st-muted { background: #f1f5f9; color: #475569; }
 
-        /* ================= BỐ CỤC 2 CỘT CHÍNH: TRÁI (BIỂU ĐỒ + BẢNG) / PHẢI (CẢNH BÁO + CHI TIẾT) ================= */
-        .main-split {
-            display: grid;
-            grid-template-columns: 1.75fr 1fr;
-            gap: 18px;
-            align-items: start;
-        }
-        @media (max-width: 1280px) { .main-split { grid-template-columns: 1fr; } }
+    .table-footer { padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-muted); }
 
-        .card-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 18px 20px;
-            margin-bottom: 18px;
-        }
-        .card-head {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .card-title {
-            font-size: 15.5px;
-            font-weight: 800;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    /* Right Detail Panel */
+    .detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .detail-head h3 { font-size: 16px; font-weight: 800; }
+    .detail-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 10px; margin-bottom: 14px; }
+    .d-tab { border: none; background: transparent; padding: 7px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
+    .d-tab.active { background: var(--primary); color: #fff; }
+    .stat-5-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 12px 0; }
+    .mini-stat { border: 1px solid var(--border); border-radius: 10px; padding: 8px 4px; text-align: center; }
+    .mini-stat strong { display: block; font-size: 14px; font-weight: 800; margin-top: 3px; }
+    .mini-stat span { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .d-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
+    .loc-chip {
+      display: inline-flex; align-items: center; gap: 5px; background: #ecfdf5; border: 1px solid #a7f3d0;
+      color: #065f46; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 8px; cursor: pointer; margin: 3px 4px 3px 0;
+    }
+    .loc-chip:hover { background: #d1fae5; }
 
-        /* Nút chọn mốc biểu đồ 7 / 30 / 90 ngày */
-        .range-group {
-            display: inline-flex;
-            background: #f1f5f9;
-            padding: 3px;
-            border-radius: 9px;
-            gap: 2px;
-        }
-        .range-btn {
-            border: none;
-            background: transparent;
-            padding: 5px 12px;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            cursor: pointer;
-        }
-        .range-btn.active {
-            background: var(--emerald-dark);
-            color: #ffffff;
-        }
+    .state-box { padding: 38px 20px; text-align: center; color: var(--text-muted); }
+    .state-box h4 { font-size: 14.5px; color: var(--text-main); margin-bottom: 5px; }
 
-        .chart-legend {
-            display: flex;
-            justify-content: flex-end;
-            gap: 18px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 6px;
-        }
-        .lg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
+    /* Modal xem chi tiết vị trí kệ */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 500px; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.18); }
 
-        /* Thanh tìm kiếm & bộ lọc bảng tồn kho */
-        .filter-toolbar {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 14px;
-        }
-        .search-inp-box {
-            position: relative;
-            flex: 1;
-            min-width: 220px;
-        }
-        .search-inp-box svg {
-            position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8;
-        }
-        .search-inp-box input {
-            width: 100%; padding: 8px 12px 8px 34px; border: 1px solid var(--border);
-            border-radius: 9px; font-size: 12.5px; outline: none;
-        }
-        .search-inp-box input:focus { border-color: var(--emerald); }
-
-        .filter-sel {
-            padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
-            font-size: 12.5px; font-weight: 600; color: #334155; background: #ffffff; outline: none; cursor: pointer;
-        }
-        .btn-export {
-            padding: 8px 13px; border: 1px solid #cbd5e1; border-radius: 9px;
-            background: #ffffff; color: #0f172a; font-size: 12.5px; font-weight: 700;
-            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-        }
-        .btn-export:hover { background: #f8fafc; border-color: #94a3b8; }
-
-        /* Bảng tồn kho */
-        .inv-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .inv-table th {
-            text-align: left;
-            padding: 11px 10px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #475569;
-            background: #f8fafc;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-        .inv-table td {
-            padding: 12px 10px;
-            font-size: 12.5px;
-            border-bottom: 1px solid #f1f5f9;
-            vertical-align: middle;
-        }
-        .inv-row { cursor: pointer; transition: background 0.14s; }
-        .inv-row:hover { background: #f8fafc; }
-        .inv-row.selected { background: #ecfdf5; }
-        .inv-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--emerald); }
-
-        .st-badge {
-            padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-        }
-        .sb-danger { background: #fee2e2; color: #b91c1c; }
-        .sb-warn { background: #fef3c7; color: #b45309; }
-        .sb-ok { background: #dcfce7; color: #15803d; }
-
-        .btn-detail-sm {
-            padding: 5px 11px;
-            border-radius: 7px;
-            border: 1px solid #bfdbfe;
-            background: #eff6ff;
-            color: #2563eb;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-        .btn-detail-sm:hover { background: #dbeafe; }
-
-        .pagination-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-top: 14px;
-            font-size: 12px;
-            color: #64748b;
-        }
-        .page-btns { display: flex; gap: 5px; }
-        .page-btn {
-            min-width: 28px; height: 28px; padding: 0 8px;
-            border: 1px solid var(--border); background: #ffffff; border-radius: 7px;
-            font-size: 12px; font-weight: 700; cursor: pointer; color: #334155;
-        }
-        .page-btn.active { background: var(--emerald-dark); color: #ffffff; border-color: var(--emerald-dark); }
-
-        /* ================= CỘT PHẢI: CẢNH BÁO TỒN KHO + CHI TIẾT TỒN KHO ================= */
-        .alert-list { display: flex; flex-direction: column; gap: 10px; }
-        .alert-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 10px 12px;
-            border: 1px solid #f1f5f9;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: background 0.14s, border-color 0.14s;
-        }
-        .alert-item:hover { background: #fffbeb; border-color: #fde68a; }
-        .sku-thumb {
-            width: 38px; height: 38px; border-radius: 9px;
-            background: #f1f5f9; color: #0f172a; font-weight: 800; font-size: 11px;
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .alert-info { flex: 1; min-width: 0; }
-        .alert-name { font-size: 12.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .alert-sub { font-size: 11.5px; margin-top: 2px; }
-
-        /* Chi tiết tồn kho */
-        .detail-hero {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding-bottom: 14px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 14px;
-        }
-        .hero-box-icon {
-            width: 56px; height: 56px; border-radius: 12px;
-            background: #eff6ff; color: #2563eb;
-            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;
-        }
-        .kv-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
-        .kv-row { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
-        .kv-k { color: #64748b; }
-        .kv-v { font-weight: 700; color: #0f172a; }
-
-        .mini-4-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-            margin-bottom: 14px;
-            text-align: center;
-        }
-        .mini-stat {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
-            padding: 7px 4px;
-        }
-        .mini-stat small { display: block; font-size: 10px; font-weight: 700; color: #64748b; }
-        .mini-stat strong { font-size: 13.5px; font-weight: 800; color: #0f172a; }
-
-        .btn-history-full {
-            width: 100%;
-            padding: 10px;
-            border-radius: 10px;
-            border: 1px solid #bfdbfe;
-            background: #f8fafc;
-            color: #2563eb;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 7px;
-            transition: all 0.15s;
-        }
-        .btn-history-full:hover { background: #eff6ff; }
-
-        /* Modal lịch sử nhập - xuất của SKU */
-        .modal-overlay {
-            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
-            z-index: 500; align-items: center; justify-content: center; padding: 20px;
-        }
-        .modal-overlay.show { display: flex; }
-        .modal-box {
-            background: #ffffff; border-radius: 16px; width: 620px; max-width: 100%;
-            overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-        }
-        .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .modal-body { padding: 18px 20px; max-height: 70vh; overflow-y: auto; }
-    </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
+    @media (max-width: 1360px) {
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="/js/role_common.js"></script>
 </head>
 <body>
-
-    <!-- ================= SIDEBAR CỐ ĐỊNH ================= -->
-    <aside class="sidebar">
-        <div class="sidebar-top">
-            <div class="brand-header">
-                <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                <span class="brand-name">SANOVA</span>
-            </div>
-
-            <div class="nav-category">QUẢN LÝ KHO</div>
-
-            <ul class="nav-list">
-                <li><a href="/manager" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><div class="nav-text-group"><span class="nav-title">Tổng quan</span></div></div></a></li>
-                <li><a href="/manager/products" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Danh mục sản phẩm</span></div></div></a></li>
-                <li><a href="/manager/warehouse-config" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="12"></rect></svg><div class="nav-text-group"><span class="nav-title">Cấu hình kho</span></div></div></a></li>
-                <li><a href="/manager/approvals" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Duyệt &amp; xác nhận</span><span class="nav-subtitle">Nhập kho · Bàn giao</span></div></div><span class="badge-count" id="sbBadgeApprovals" style="display:none;">0</span></a></li>
-                <li><a href="/manager/inventory" class="nav-link active"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><div class="nav-text-group"><span class="nav-title">Giám sát tồn kho</span><span class="nav-subtitle">Box · PCS · OUT · RETURNED</span></div></div></a></li>
-                <li><a href="/manager/stocktake" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Kiểm kê &amp; điều chỉnh</span></div></div><span class="badge-count" id="sbBadgeStocktake" style="display:none;">0</span></a></li>
-                <li><a href="/manager/daily-closing" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Chốt tồn cuối ngày</span></div></div></a></li>
-                <li><a href="/manager/reports" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><div class="nav-text-group"><span class="nav-title">Báo cáo &amp; đối soát</span></div></div></a></li>
-            </ul>
-        </div>
-
-        <div class="sidebar-bottom">
-            <a href="/manager/profile" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><div class="nav-text-group"><span class="nav-title">Tài khoản cá nhân</span></div></div></a>
-            <a href="/logout" class="nav-link logout-link"><div class="nav-link-left"><svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Đăng xuất</span></div></div></a>
-        </div>
-    </aside>
-
-    <!-- ================= MAIN CONTENT ================= -->
-    <main class="main-wrapper">
-        <header class="top-header">
-            <div class="header-title-area">
-                <h1>Giám sát tồn kho</h1>
-                <p>Theo dõi tồn kho theo thời gian thực (Box · PCS · OUT · RETURNED), quản lý cảnh báo và tra cứu chi tiết.</p>
-            </div>
-            <div class="header-right">
-                <button type="button" class="bell-btn" title="Thông báo">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                    <span class="bell-dot"></span>
-                </button>
-                <a href="/manager/profile" class="profile-pill">
-                    <div class="avatar-circle">MN</div>
-                    <div class="profile-info">
-                        <span class="profile-name"><span data-sanova-user-name>Nguyễn Minh Nam</span></span>
-                        <span class="profile-role">Manager</span>
-                    </div>
-                </a>
-            </div>
-        </header>
-
-        <!-- 4 THẺ KPI -->
-        <section class="kpi-grid">
-            <!-- KPI 1: Tổng tồn kho -->
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon ic-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
-                    <div>
-                        <div class="kpi-label">Tổng tồn kho</div>
-                        <div class="kpi-val-row"><span class="kpi-val" id="kpiTotalStock">0</span><span class="kpi-unit">PCS</span></div>
-                        <span class="kpi-trend trend-up" id="kpiStockGrowth">▲ +2.5%</span>
-                    </div>
-                </div>
-                <svg width="64" height="32" viewBox="0 0 64 32"><path d="M2 26 Q 16 14, 28 20 T 48 12 T 62 16" fill="none" stroke="#10b981" stroke-width="2.2"/></svg>
-            </div>
-
-            <!-- KPI 2: Tồn khả dụng -->
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon ic-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg></div>
-                    <div>
-                        <div class="kpi-label">Tồn khả dụng</div>
-                        <div class="kpi-val-row"><span class="kpi-val" id="kpiAvailableStock">0</span><span class="kpi-unit">PCS</span></div>
-                        <span class="kpi-trend trend-up" id="kpiAvailGrowth">▲ +1.8%</span>
-                    </div>
-                </div>
-                <svg width="64" height="32" viewBox="0 0 64 32"><path d="M2 24 Q 18 28, 30 18 T 50 15 T 62 12" fill="none" stroke="#2563eb" stroke-width="2.2"/></svg>
-            </div>
-
-            <!-- KPI 3: Cảnh báo tồn thấp -->
-            <div class="kpi-card">
-                <div class="kpi-left">
-                    <div class="kpi-icon ic-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                    <div>
-                        <div class="kpi-label">Cảnh báo tồn thấp</div>
-                        <div class="kpi-val-row"><span class="kpi-val" id="kpiLowAlertCount">0</span><span class="kpi-unit">SKU</span></div>
-                        <a class="kpi-trend trend-link" onclick="filterOnlyLowStock()">Xem chi tiết &rarr;</a>
-                    </div>
-                </div>
-                <svg width="64" height="32" viewBox="0 0 64 32"><path d="M2 26 Q 16 18, 28 24 T 48 12 T 62 18" fill="none" stroke="#ef4444" stroke-width="2.2"/></svg>
-            </div>
-
-            <!-- KPI 4: Sức chứa kho -->
-            <div class="kpi-card" style="display:block;">
-                <div style="display:flex; align-items:center; gap:12px;">
-                    <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><rect x="6" y="10" width="12" height="12"></rect></svg></div>
-                    <div>
-                        <div class="kpi-label">Sức chứa kho</div>
-                        <div class="kpi-val-row"><span class="kpi-val" id="kpiCapacityPct">0%</span></div>
-                    </div>
-                </div>
-                <div class="cap-bar-wrap"><div class="cap-bar-fill" id="kpiCapacityBar" style="width:0%;"></div></div>
-            </div>
-        </section>
-
-        <!-- BỐ CỤC CHÍNH 2 CỘT -->
-        <div class="main-split">
-            <!-- CỘT TRÁI: BIỂU ĐỒ TỒN KHO + BẢNG GIÁM SÁT TỒN -->
-            <div>
-                <!-- Biểu đồ tồn kho -->
-                <section class="card-box">
-                    <div class="card-head">
-                        <h2 class="card-title">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                            Biểu đồ tồn kho
-                        </h2>
-                        <div class="range-group">
-                            <button type="button" class="range-btn active" id="btnDays7" onclick="changeStockChartRange(7)">7 ngày</button>
-                            <button type="button" class="range-btn" id="btnDays30" onclick="changeStockChartRange(30)">30 ngày</button>
-                            <button type="button" class="range-btn" id="btnDays90" onclick="changeStockChartRange(90)">90 ngày</button>
-                        </div>
-                    </div>
-                    <div class="chart-legend">
-                        <span><i class="lg-dot" style="background:#059669;"></i>Tổng tồn</span>
-                        <span><i class="lg-dot" style="background:#2563eb;"></i>Tồn khả dụng</span>
-                    </div>
-                    <div id="stockLineChartWrap" style="width:100%; height:195px;"></div>
-                </section>
-
-                <!-- Bảng danh sách tồn kho -->
-                <section class="card-box" style="margin-bottom:0;">
-                    <div class="filter-toolbar">
-                        <div class="search-inp-box">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input type="text" id="invSearchInp" placeholder="Tìm kiếm theo SKU, tên sản phẩm, vị trí kệ..." oninput="applyInvFilters()">
-                        </div>
-                        <select class="filter-sel" id="invCatFilter" onchange="applyInvFilters()">
-                            <option value="ALL">Tất cả danh mục</option>
-                        </select>
-                        <select class="filter-sel" id="invStatusFilter" onchange="applyInvFilters()">
-                            <option value="ALL">Tất cả trạng thái</option>
-                            <option value="Cảnh báo">Cảnh báo tồn thấp</option>
-                            <option value="Sắp hết">Sắp hết</option>
-                            <option value="Bình thường">Bình thường</option>
-                        </select>
-                        <a href="/manager/api/inventory/export" class="btn-export">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Xuất Excel
-                        </a>
-                    </div>
-
-                    <div style="overflow-x:auto;">
-                        <table class="inv-table">
-                            <thead>
-                                <tr>
-                                    <th>SKU</th>
-                                    <th>Tên sản phẩm</th>
-                                    <th>Danh mục</th>
-                                    <th>Tồn kho</th>
-                                    <th>Tồn khả dụng</th>
-                                    <th>Vị trí kệ</th>
-                                    <th>Trạng thái</th>
-                                    <th style="text-align:right;">Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="invTableBody">
-                                <tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">Đang đồng bộ tồn kho thực tế...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="pagination-bar">
-                        <span id="invPageInfo">Hiển thị 0 sản phẩm</span>
-                        <div class="page-btns" id="invPageBtns"></div>
-                    </div>
-                </section>
-            </div>
-
-            <!-- CỘT PHẢI: CẢNH BÁO TỒN KHO + CHI TIẾT TỒN KHO -->
-            <div>
-                <!-- Khung trên: Cảnh báo tồn kho -->
-                <section class="card-box">
-                    <div class="card-head">
-                        <h2 class="card-title">
-                            <span style="color:#f59e0b;">&#9888;</span> Cảnh báo tồn kho
-                        </h2>
-                        <a onclick="filterOnlyLowStock()" style="font-size:12px; font-weight:700; color:#2563eb; cursor:pointer;">Xem tất cả &rarr;</a>
-                    </div>
-                    <div class="alert-list" id="lowStockAlertsList"></div>
-                </section>
-
-                <!-- Khung dưới: Chi tiết tồn kho của SKU đang chọn -->
-                <section class="card-box" style="margin-bottom:0;" id="invDetailPanel">
-                    <div style="text-align:center; padding:32px 12px; color:#64748b; font-size:13px;">
-                        Chọn một sản phẩm bên trái để xem chi tiết tồn kho.
-                    </div>
-                </section>
-            </div>
-        </div>
-    </main>
-
-    <!-- MODAL LỊCH SỬ NHẬP - XUẤT CỦA SKU -->
-    <div class="modal-overlay" id="skuHistoryModal" onclick="if(event.target===this) closeHistoryModal()">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h3 style="font-size:16px; font-weight:800;" id="histModalTitle">Lịch sử nhập – xuất</h3>
-                <button type="button" style="background:none;border:none;font-size:20px;cursor:pointer;color:#64748b;" onclick="closeHistoryModal()">&times;</button>
-            </div>
-            <div class="modal-body" id="histModalBody"></div>
-        </div>
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <div class="brand-header">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        <span class="brand-name">SANOVA</span>
+      </div>
+      <div class="nav-category">QUẢN LÝ KHO</div>
+      <ul class="nav-list">
+        <li><a href="/manager" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><div class="nav-text-group"><span class="nav-title">Tổng quan</span></div></div></a></li>
+        <li><a href="/manager/products" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Danh mục sản phẩm</span></div></div></a></li>
+        <li><a href="/manager/warehouse-config" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="12"></rect></svg><div class="nav-text-group"><span class="nav-title">Cấu hình kho</span></div></div></a></li>
+        <li><a href="/manager/approvals" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Duyệt &amp; xác nhận</span><span class="nav-subtitle">Nhập kho · Bàn giao</span></div></div></a></li>
+        <li><a href="/manager/inventory" class="nav-link active"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><div class="nav-text-group"><span class="nav-title">Giám sát tồn kho</span><span class="nav-subtitle">Box · PCS · OUT · RETURNED</span></div></div></a></li>
+        <li><a href="/manager/stocktake" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Kiểm kê &amp; điều chỉnh</span></div></div></a></li>
+        <li><a href="/manager/daily-closing" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Chốt tồn cuối ngày</span></div></div></a></li>
+        <li><a href="/manager/reports" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><div class="nav-text-group"><span class="nav-title">Báo cáo &amp; đối soát</span></div></div></a></li>
+      </ul>
     </div>
+    <div class="sidebar-bottom">
+      <a href="/manager/profile" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><div class="nav-text-group"><span class="nav-title">Tài khoản cá nhân</span></div></div></a>
+      <a href="/logout" class="nav-link logout-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Đăng xuất</span></div></div></a>
+    </div>
+  </aside>
 
-    <script>
-        let allInventory = [];
-        let filteredInventory = [];
-        let selectedSku = null;
-        let chartDays = 7;
-        let currentPage = 1;
-        const pageSize = 8;
+  <main class="main-wrap">
+    <!-- Header -->
+    <header class="top-header">
+      <div>
+        <h1>Giám sát tồn kho</h1>
+        <p>Theo dõi tồn kho theo thời gian thực (Box · PCS · OUT · RETURNED), quản lý cảnh báo và tra cứu chi tiết.</p>
+      </div>
+      <div class="ctrl-pill" id="realtimeSyncBadge" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;font-size:12px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block;"></span>
+        <span id="syncStatusText">Đồng bộ dữ liệu · --:--:--</span>
+        </div>
+      <div class="header-controls">
+        <div class="ctrl-pill">
+          <select id="whSelect" onchange="onFilterChange()">
+            <option value="KHO-01">KHO-01 – Kho chính</option>
+          </select>
+        </div>
+        <div class="ctrl-pill">
+          <select id="chartDaysTop" onchange="switchChartDays(Number(this.value))">
+            <option value="7">7 ngày gần nhất</option>
+            <option value="30">30 ngày gần nhất</option>
+            <option value="90">90 ngày gần nhất</option>
+          </select>
+        </div>
+        <button type="button" class="bell-btn" title="Thông báo điều hành kho" onclick="window.location.href='/manager/approvals'">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </button>
+        <a href="/manager/profile" class="user-pill">
+          <div class="avatar-circle" id="mgrAvatar">MN</div>
+          <div>
+            <div style="font-size:12.5px;font-weight:700;" id="mgrName" data-sanova-user-name>Nguyễn Văn E</div>
+            <div style="font-size:10.5px;color:#64748b;">Manager</div>
+          </div>
+        </a>
+      </div>
+    </header>
 
-        function formatNum(n) {
-            return Number(n || 0).toLocaleString('vi-VN');
+    <!-- 6 KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-ic" style="background:#e0f2fe;color:#0284c7;">📦</div>
+        <div>
+          <div class="kpi-lbl">Tổng tồn kho</div>
+          <div class="kpi-val"><span id="kpiTotalPcs">—</span> <span class="kpi-unit">PCS</span></div>
+          <div class="kpi-sub" id="kpiTotalTrend">—</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-ic" style="background:#dcfce7;color:#16a34a;">📚</div>
+        <div>
+          <div class="kpi-lbl">Tồn khả dụng</div>
+          <div class="kpi-val"><span id="kpiAvailPcs">—</span> <span class="kpi-unit">PCS</span></div>
+          <div class="kpi-sub" id="kpiAvailTrend">—</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-ic" style="background:#ffedd5;color:#ea580c;">📤</div>
+        <div>
+          <div class="kpi-lbl">Hàng OUT</div>
+          <div class="kpi-val"><span id="kpiOutPcs">—</span> <span class="kpi-unit">PCS</span></div>
+          <div class="kpi-sub" id="kpiOutTrend">Ngoài kệ đang xử lý</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-ic" style="background:#f3e8ff;color:#7c3aed;">↩</div>
+        <div>
+          <div class="kpi-lbl">Hàng RETURNED</div>
+          <div class="kpi-val"><span id="kpiRetPcs">—</span> <span class="kpi-unit">PCS</span></div>
+          <div class="kpi-sub" id="kpiRetTrend">Chờ kiểm tra / phân loại</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-ic" style="background:#fee2e2;color:#dc2626;">⚠</div>
+        <div>
+          <div class="kpi-lbl">SKU cần bổ sung</div>
+          <div class="kpi-val"><span id="kpiNeedRestock">—</span> <span class="kpi-unit">SKU</span></div>
+          <div class="kpi-sub">Dự báo thiếu trong 1–2 ngày</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-ic" style="background:#dcfce7;color:#059669;">🏭</div>
+        <div>
+          <div class="kpi-lbl">Sử dụng sức chứa</div>
+          <div class="kpi-val" id="kpiCapPct">—</div>
+          <div class="kpi-sub" id="kpiCapSub">Theo Box được phép dùng</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Biểu đồ biến động + Cảnh báo tồn kho -->
+    <section class="mid-grid">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📊 Biến động tồn kho</div>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" data-days="7" onclick="switchChartDays(7)">7 ngày</button>
+            <button type="button" class="seg-btn" data-days="30" onclick="switchChartDays(30)">30 ngày</button>
+            <button type="button" class="seg-btn" data-days="90" onclick="switchChartDays(90)">90 ngày</button>
+          </div>
+        </div>
+        <div id="chartArea" style="height:185px;"></div>
+        <div class="chart-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#16a34a;"></span>Tổng tồn (PCS)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#2563eb;"></span>Tồn khả dụng (PCS)</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>Picking / OUT (PCS)</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">⚠ Cảnh báo tồn kho (<span id="alertCount">0</span>)</div>
+          <button type="button" style="background:none;border:none;color:#2563eb;font-size:12.5px;font-weight:700;cursor:pointer;" onclick="filterNeedRestockOnly()">Xem tất cả →</button>
+        </div>
+        <div class="alert-list" id="alertsContainer">
+          <div class="state-box" style="padding:24px;"><p>Đang tải cảnh báo tồn kho...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bảng tồn kho + Panel chi tiết 4 Tab -->
+    <section class="bottom-grid">
+      <div class="card">
+        <div class="filter-bar">
+          <input type="text" class="f-input" id="fSearch" placeholder="Tìm theo SKU, tên sản phẩm, mã Box hoặc vị trí..." oninput="loadInventoryList(false)" />
+          <select class="f-select" id="fZone" onchange="loadInventoryList(false)">
+            <option value="ALL">Khu vực: Tất cả</option>
+          </select>
+          <select class="f-select" id="fCategory" onchange="loadInventoryList(false)">
+            <option value="ALL">Tất cả danh mục</option>
+          </select>
+          <select class="f-select" id="fStockState" onchange="loadInventoryList(false)">
+            <option value="ALL">Trạng thái hàng: Tất cả</option>
+            <option value="AVAILABLE">Có hàng khả dụng</option>
+            <option value="OUT">Đang có hàng OUT</option>
+            <option value="RETURNED">Đang có hàng RETURNED</option>
+          </select>
+          <select class="f-select" id="fAlertStatus" onchange="loadInventoryList(false)">
+            <option value="ALL">Tất cả cảnh báo</option>
+            <option value="Hết hàng">Hết hàng</option>
+            <option value="Nguy cơ hết">Nguy cơ hết</option>
+            <option value="Cần bổ sung">Cần bổ sung</option>
+            <option value="Theo dõi">Theo dõi</option>
+            <option value="Bình thường">Bình thường</option>
+            <option value="Chưa đủ dữ liệu">Chưa đủ dữ liệu</option>
+          </select>
+          <button type="button" class="btn-export" onclick="exportInventoryCsv()">⬇ Xuất Excel</button>
+        </div>
+
+        <div id="tableContainer"></div>
+        <div class="table-footer">
+          <span id="tableFooterInfo">Đang tải danh sách tồn kho...</span>
+          <span>Chỉ đọc · Điều chỉnh số liệu tại <a href="/manager/stocktake" style="color:#065f46;font-weight:700;">Kiểm kê &amp; điều chỉnh</a></span>
+        </div>
+      </div>
+
+      <!-- Right Detail Panel -->
+      <div class="card" id="detailPanel">
+        <div class="state-box">
+          <h4>Chưa chọn sản phẩm</h4>
+          <p>Nhấn vào một dòng SKU ở bảng bên trái để xem tồn theo vị trí, Box, lịch sử biến động và cảnh báo.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal xem cấu hình sức chứa và Box tại 1 vị trí kệ -->
+  <div class="modal-backdrop" id="slotModal" onclick="if(event.target.id==='slotModal') closeSlotModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 id="slotModalTitle" style="font-size:17px;font-weight:800;color:#065f46;">Vị trí kệ</h3>
+        <button type="button" style="border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;" onclick="closeSlotModal()">✕</button>
+      </div>
+      <div id="slotModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let itemsCache = [];
+    let selectedSku = null;
+    let activeDetailTab = 'overview';
+    let chartDays = 7;
+
+    const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    function statusBadgeHtml(st) {
+      if (st === 'Hết hàng' || st === 'Nguy cơ hết') return `<span class="badge st-crit">${esc(st)}</span>`;
+      if (st === 'Cần bổ sung') return `<span class="badge st-warn">${esc(st)}</span>`;
+      if (st === 'Theo dõi') return `<span class="badge st-watch">${esc(st)}</span>`;
+      if (st === 'Bình thường') return `<span class="badge st-ok">Có hàng</span>`;
+      return `<span class="badge st-muted">${esc(st)}</span>`;
+    }
+
+    function loadUserProfile() {
+      fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(me => {
+        if (me && me.success && me.user && me.user.name) {
+          document.getElementById('mgrName').textContent = me.user.name;
+          const words = me.user.name.trim().split(/\s+/);
+          document.getElementById('mgrAvatar').textContent = words.length >= 2
+            ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase()
+            : me.user.name.slice(0, 2).toUpperCase();
+        }
+      }).catch(() => {});
+    }
+
+    async function loadInventoryList(showLoading = true) {
+      const container = document.getElementById('tableContainer');
+      const footerInfo = document.getElementById('tableFooterInfo');
+      if (showLoading) {
+        container.innerHTML = `<div class="state-box"><h4>Đang tải dữ liệu tồn kho...</h4><p>Đang đồng bộ số liệu từ Cloudflare D1.</p></div>`;
+      }
+
+      const params = new URLSearchParams({
+        warehouseId: document.getElementById('whSelect').value,
+        q: document.getElementById('fSearch').value.trim(),
+        zone: document.getElementById('fZone').value,
+        category: document.getElementById('fCategory').value,
+        stockState: document.getElementById('fStockState').value,
+        status: document.getElementById('fAlertStatus').value
+      });
+
+      try {
+        const res = await fetch('/manager/api/inventory?' + params.toString());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Lỗi đồng bộ dữ liệu');
+
+        // Cập nhật 6 KPI (hiển thị "—" khi chưa có dữ liệu so sánh)
+        const s = data.summary || {};
+        document.getElementById('kpiTotalPcs').textContent = fmtInt(s.total_pcs);
+        document.getElementById('kpiAvailPcs').textContent = fmtInt(s.available_pcs);
+        document.getElementById('kpiOutPcs').textContent = fmtInt(s.out_pcs);
+        document.getElementById('kpiRetPcs').textContent = fmtInt(s.returned_pcs);
+        document.getElementById('kpiNeedRestock').textContent = fmtInt(s.need_restock_skus);
+        document.getElementById('kpiCapPct').textContent = s.max_boxes > 0 ? `${String(s.capacity_pct).replace('.', ',')}%` : '—';
+        document.getElementById('kpiCapSub').textContent = s.max_boxes > 0 ? `${fmtInt(s.used_boxes)} / ${fmtInt(s.max_boxes)} Box` : 'Chưa cấu hình sức chứa';
+
+        document.getElementById('kpiTotalTrend').textContent = s.total_trend_pct != null ? `${s.total_trend_pct}%` : '—';
+        document.getElementById('kpiAvailTrend').textContent = s.avail_trend_pct != null ? `${s.avail_trend_pct}%` : '—';
+
+        // Cập nhật danh sách kho & bộ lọc động
+        if (Array.isArray(data.warehouses) && data.warehouses.length) {
+          const whSel = document.getElementById('whSelect');
+          const curWh = whSel.value;
+          whSel.innerHTML = data.warehouses.map(w => `<option value="${esc(w.warehouse_id)}">${esc(w.warehouse_name)}</option>`).join('');
+          if (data.warehouses.some(w => w.warehouse_id === curWh)) whSel.value = curWh;
+        }
+        if (data.filters) {
+          const zSel = document.getElementById('fZone');
+          const curZ = zSel.value;
+          zSel.innerHTML = `<option value="ALL">Khu vực: Tất cả</option>` +
+            (data.filters.zones || []).map(z => `<option value="${esc(z)}">Khu ${esc(z)}</option>`).join('');
+          zSel.value = curZ;
+
+          const cSel = document.getElementById('fCategory');
+          const curC = cSel.value;
+          cSel.innerHTML = `<option value="ALL">Tất cả danh mục</option>` +
+            (data.filters.categories || []).map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+          cSel.value = curC;
         }
 
-        async function loadInventoryData() {
-            try {
-                const res = await fetch(`/manager/api/inventory?days=${chartDays}`);
-                if (!res.ok) return;
-                const data = await res.json();
+        // Render khu vực cảnh báo
+        renderAlertsBox(data.alerts || []);
 
-                allInventory = data.items || [];
-
-                // Cập nhật 4 KPI
-                document.getElementById('kpiTotalStock').textContent = formatNum(data.kpis.total_stock);
-                document.getElementById('kpiAvailableStock').textContent = formatNum(data.kpis.available_stock);
-                document.getElementById('kpiLowAlertCount').textContent = data.kpis.low_stock_count;
-                document.getElementById('kpiCapacityPct').textContent = `${data.kpis.capacity_pct}%`;
-                document.getElementById('kpiCapacityBar').style.width = `${Math.min(100, data.kpis.capacity_pct)}%`;
-
-                populateCategories();
-                renderStockChart(data.chart || []);
-                renderLowStockAlerts(data.alerts || []);
-                applyInvFilters();
-            } catch (err) {
-                console.error('Lỗi tải dữ liệu giám sát tồn kho:', err);
-            }
+        itemsCache = data.items || [];
+        if (!itemsCache.length) {
+          container.innerHTML = `<div class="state-box"><h4>Không có dữ liệu tồn kho</h4><p>Không tìm thấy SKU nào khớp với điều kiện lọc hiện tại.</p></div>`;
+          footerInfo.textContent = 'Hiển thị 0 / 0 sản phẩm';
+          return;
         }
 
-        function changeStockChartRange(days) {
-            chartDays = days;
-            document.getElementById('btnDays7').classList.toggle('active', days === 7);
-            document.getElementById('btnDays30').classList.toggle('active', days === 30);
-            document.getElementById('btnDays90').classList.toggle('active', days === 90);
-            loadInventoryData();
+        const rowsHtml = itemsCache.map(it => {
+          const isSel = selectedSku && selectedSku.sku === it.sku;
+          const zeroRed = it.available_pcs === 0 ? 'style="color:#dc2626;font-weight:700;"' : '';
+          return `
+            <tr class="${isSel ? 'selected' : ''}" onclick="selectSku('${esc(it.sku)}')">
+              <td><strong>${esc(it.sku)}</strong></td>
+              <td><strong>${esc(it.name)}</strong></td>
+              <td style="color:#64748b;">${esc(it.spec)}</td>
+              <td><strong>${fmtInt(it.box_count)}</strong></td>
+              <td><strong>${fmtInt(it.total_pcs)}</strong></td>
+              <td><strong>${fmtInt(it.available_pcs)}</strong></td>
+              <td ${it.out_pcs === 0 && it.available_pcs === 0 ? zeroRed : ''}>${fmtInt(it.out_pcs)}</td>
+              <td ${it.returned_pcs === 0 && it.available_pcs === 0 ? zeroRed : ''}>${fmtInt(it.returned_pcs)}</td>
+              <td ${it.available_pcs === 0 ? zeroRed : ''}><strong>${esc(it.days_label)}</strong></td>
+              <td>${statusBadgeHtml(it.stock_status)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th rowspan="2">SKU</th>
+                  <th rowspan="2">Tên sản phẩm</th>
+                  <th rowspan="2">Quy cách</th>
+                  <th rowspan="2">Box</th>
+                  <th rowspan="2">Tổng PCS</th>
+                  <th rowspan="2">Khả dụng</th>
+                  <th colspan="2" style="text-align:center;border-left:1px solid #e2e8f0;border-right:1px solid #e2e8f0;">Tồn theo trạng thái</th>
+                  <th rowspan="2">Dự kiến còn</th>
+                  <th rowspan="2">Trạng thái</th>
+                </tr>
+                <tr>
+                  <th style="border-left:1px solid #e2e8f0;">OUT</th>
+                  <th style="border-right:1px solid #e2e8f0;">RETURNED</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+        footerInfo.textContent = `Hiển thị ${itemsCache.length} / ${itemsCache.length} sản phẩm`;
+
+        const urlSku = new URLSearchParams(window.location.search).get('sku');
+        if (!selectedSku && itemsCache.length > 0) {
+          const target = (urlSku && itemsCache.find(x => x.sku === urlSku.toUpperCase())) || itemsCache[0];
+          selectSku(target.sku);
+        } else if (selectedSku) {
+          const updated = itemsCache.find(x => x.sku === selectedSku.sku);
+          if (updated) {
+            selectedSku = updated;
+            renderDetailPanel();
+          }
         }
+      } catch (err) {
+        container.innerHTML = `
+          <div class="state-box">
+            <h4>Lỗi đồng bộ dữ liệu</h4>
+            <p>${esc(err.message)}</p>
+            <button type="button" class="btn-export" onclick="refreshAll()">Thử tải lại</button>
+          </div>
+        `;
+        footerInfo.textContent = 'Lỗi kết nối';
+      }
+    }
 
-        function populateCategories() {
-            const sel = document.getElementById('invCatFilter');
-            const cur = sel.value;
-            const cats = [...new Set(allInventory.map(i => i.category).filter(Boolean))];
-            sel.innerHTML = '<option value="ALL">Tất cả danh mục</option>' +
-                cats.map(c => `<option value="${c}">${c}</option>`).join('');
-            if (cats.includes(cur)) sel.value = cur;
+    function renderAlertsBox(alerts) {
+      document.getElementById('alertCount').textContent = alerts.length;
+      const box = document.getElementById('alertsContainer');
+      if (!alerts.length) {
+        box.innerHTML = `<div class="state-box" style="padding:24px;"><p>Không có cảnh báo tồn kho bất thường.</p></div>`;
+        return;
+      }
+      box.innerHTML = alerts.slice(0, 4).map(a => `
+        <div class="alert-item ${a.level === 'CRITICAL' ? 'crit' : ''}" onclick="selectSku('${esc(a.sku)}')">
+          <div>
+            <div style="font-size:13px;font-weight:700;color:#0f172a;">${esc(a.title)}</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">${esc(a.detail)}</div>
+          </div>
+          ${statusBadgeHtml(a.badge)}
+        </div>
+      `).join('');
+    }
+
+    async function loadMovementsChart() {
+      const chartBox = document.getElementById('chartArea');
+      try {
+        const wh = document.getElementById('whSelect').value;
+        const res = await fetch(`/manager/api/inventory/movements?warehouseId=${encodeURIComponent(wh)}&days=${chartDays}`);
+        const data = await res.json();
+        const series = data.series || [];
+        if (!series.length) {
+          chartBox.innerHTML = `<div class="state-box"><p>Chưa có dữ liệu biểu đồ.</p></div>`;
+          return;
         }
+        const W = 620, H = 175, padL = 48, padR = 16, padT = 14, padB = 26;
+        const maxVal = Math.max(100, ...series.map(d => Math.max(d.total_pcs, d.available_pcs, d.picking_pcs)));
+        const stepX = (W - padL - padR) / Math.max(1, series.length - 1);
+        const yPos = (v) => padT + (H - padT - padB) * (1 - v / maxVal);
 
-        function filterOnlyLowStock() {
-            document.getElementById('invStatusFilter').value = 'Cảnh báo';
-            applyInvFilters();
-        }
+        const totalPts = series.map((d, i) => `${padL + i * stepX},${yPos(d.total_pcs)}`).join(' ');
+        const availPts = series.map((d, i) => `${padL + i * stepX},${yPos(d.available_pcs)}`).join(' ');
+        const pickPts = series.map((d, i) => `${padL + i * stepX},${yPos(d.picking_pcs)}`).join(' ');
 
-        function applyInvFilters() {
-            const kw = (document.getElementById('invSearchInp').value || '').trim().toLowerCase();
-            const cat = document.getElementById('invCatFilter').value;
-            const st = document.getElementById('invStatusFilter').value;
+        const xLabels = series.map((d, i) =>
+          `<text x="${padL + i * stepX}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#64748b">${esc(d.label)}</text>`
+        ).join('');
 
-            filteredInventory = allInventory.filter(item => {
-                const matchKw = !kw || item.sku.toLowerCase().includes(kw) || item.name.toLowerCase().includes(kw) || (item.location || '').toLowerCase().includes(kw);
-                const matchCat = cat === 'ALL' || item.category === cat;
-                const matchSt = st === 'ALL' || item.status === st;
-                return matchKw && matchCat && matchSt;
-            });
+        chartBox.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;">
+            <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#f1f5f9" />
+            <line x1="${padL}" y1="${(padT + H - padB) / 2}" x2="${W - padR}" y2="${(padT + H - padB) / 2}" stroke="#f1f5f9" />
+            <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#e2e8f0" />
+            <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${fmtInt(maxVal)}</text>
+            <text x="${padL - 8}" y="${H - padB}" text-anchor="end" font-size="10.5" fill="#64748b">0</text>
+            <polyline fill="none" stroke="#16a34a" stroke-width="2.4" points="${totalPts}" />
+            <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="${availPts}" />
+            <polyline fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3" points="${pickPts}" />
+            ${xLabels}
+          </svg>
+        `;
+      } catch (e) {
+        chartBox.innerHTML = `<div class="state-box"><p>Không thể tải biểu đồ biến động.</p></div>`;
+      }
+    }
 
-            if (filteredInventory.length > 0 && !filteredInventory.some(x => x.sku === selectedSku)) {
-                selectedSku = filteredInventory[0].sku;
-            }
-            renderInventoryTable();
-            renderDetailCard();
-        }
+    function switchChartDays(days) {
+      chartDays = days;
+      document.getElementById('chartDaysTop').value = String(days);
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === days));
+      loadMovementsChart();
+    }
 
-        function renderInventoryTable() {
-            const tbody = document.getElementById('invTableBody');
-            const total = filteredInventory.length;
-            const totalPages = Math.max(1, Math.ceil(total / pageSize));
-            if (currentPage > totalPages) currentPage = totalPages;
+    function filterNeedRestockOnly() {
+      document.getElementById('fAlertStatus').value = 'Cần bổ sung';
+      loadInventoryList(false);
+    }
 
-            const startIdx = (currentPage - 1) * pageSize;
-            const rows = filteredInventory.slice(startIdx, startIdx + pageSize);
+    function selectSku(skuCode) {
+      const found = itemsCache.find(x => x.sku === skuCode);
+      if (!found) return;
+      selectedSku = found;
+      document.querySelectorAll('#tableContainer tbody tr').forEach(tr => {
+        tr.classList.toggle('selected', tr.innerHTML.includes(`>${skuCode}<`));
+      });
+      renderDetailPanel();
+    }
 
-            if (rows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">Không có sản phẩm phù hợp điều kiện lọc.</td></tr>';
-            } else {
-                tbody.innerHTML = rows.map(item => {
-                    const isSel = item.sku === selectedSku;
-                    let badgeHtml = `<span class="st-badge sb-ok">Bình thường</span>`;
-                    if (item.status === 'Cảnh báo') badgeHtml = `<span class="st-badge sb-danger">&#9888; Cảnh báo</span>`;
-                    if (item.status === 'Sắp hết') badgeHtml = `<span class="st-badge sb-warn">Sắp hết</span>`;
+    function switchDetailTab(tab) {
+      activeDetailTab = tab;
+      renderDetailPanel();
+    }
 
-                    return `
-                        <tr class="inv-row ${isSel ? 'selected' : ''}" onclick="selectInventorySku('${item.sku}')">
-                            <td><strong>${item.sku}</strong></td>
-                            <td>${item.name}</td>
-                            <td style="color:#475569;">${item.category}</td>
-                            <td><strong>${formatNum(item.total_stock)}</strong></td>
-                            <td><strong>${formatNum(item.available_stock)}</strong></td>
-                            <td style="font-family:monospace; font-weight:700;">${item.location}</td>
-                            <td>${badgeHtml}</td>
-                            <td style="text-align:right;">
-                                <button type="button" class="btn-detail-sm" onclick="event.stopPropagation(); selectInventorySku('${item.sku}')">Xem chi tiết</button>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-            }
+    function renderDetailPanel() {
+      const panel = document.getElementById('detailPanel');
+      if (!selectedSku) return;
+      const it = selectedSku;
 
-            const endIdx = Math.min(startIdx + pageSize, total);
-            document.getElementById('invPageInfo').textContent =
-                total === 0 ? 'Hiển thị 0 sản phẩm' : `Hiển thị ${startIdx + 1} – ${endIdx} trên ${total} sản phẩm`;
+      let tabContent = '';
+      if (activeDetailTab === 'overview') {
+        const locChips = (it.locations || []).map(code =>
+          `<button type="button" class="loc-chip" onclick="openSlotDetail('${esc(code)}')">📍 ${esc(code)}</button>`
+        ).join('') || '<span style="color:#64748b;font-size:12px;">Chưa gán vị trí kệ</span>';
 
-            let btns = '';
-            for (let i = 1; i <= totalPages; i++) {
-                btns += `<button type="button" class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goInvPage(${i})">${i}</button>`;
-            }
-            document.getElementById('invPageBtns').innerHTML = btns;
-        }
-
-        function goInvPage(p) {
-            currentPage = p;
-            renderInventoryTable();
-        }
-
-        function selectInventorySku(sku) {
-            selectedSku = sku;
-            renderInventoryTable();
-            renderDetailCard();
-        }
-
-        function renderLowStockAlerts(alerts) {
-            const listEl = document.getElementById('lowStockAlertsList');
-            if (!alerts.length) {
-                listEl.innerHTML = '<div style="font-size:12.5px; color:#059669; padding:8px;">Tất cả SKU đều đạt định mức tồn an toàn.</div>';
-                return;
-            }
-            listEl.innerHTML = alerts.slice(0, 4).map(a => `
-                <div class="alert-item" onclick="selectInventorySku('${a.sku}')">
-                    <div class="sku-thumb">${a.sku}</div>
-                    <div class="alert-info">
-                        <div class="alert-name"><strong>${a.sku}</strong> &nbsp;${a.name}</div>
-                        <div class="alert-sub">
-                            <span style="color:#dc2626; font-weight:700;">Tồn kho: ${formatNum(a.total_stock)} PCS</span>
-                            <span style="color:#64748b;"> | Ngưỡng: ${formatNum(a.min_threshold)} PCS</span>
-                        </div>
-                    </div>
-                    <span class="st-badge sb-danger">Cảnh báo</span>
+        tabContent = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <div style="font-size:16px;font-weight:800;">${esc(it.name)}</div>
+              <div style="font-size:12px;color:#64748b;">${esc(it.sku)} · ${esc(it.spec)}</div>
+            </div>
+            ${statusBadgeHtml(it.stock_status)}
+          </div>
+          <div class="stat-5-grid">
+            <div class="mini-stat"><span>Box</span><strong>${fmtInt(it.box_count)}</strong></div>
+            <div class="mini-stat"><span>Tổng PCS</span><strong>${fmtInt(it.total_pcs)}</strong></div>
+            <div class="mini-stat"><span>Khả dụng</span><strong style="color:#16a34a;">${fmtInt(it.available_pcs)}</strong></div>
+            <div class="mini-stat"><span>OUT</span><strong style="color:#ea580c;">${fmtInt(it.out_pcs)}</strong></div>
+            <div class="mini-stat"><span>RETURNED</span><strong style="color:#7c3aed;">${fmtInt(it.returned_pcs)}</strong></div>
+          </div>
+          <div class="d-row"><span>Dự báo tiêu thụ TB/ngày (3 ngày)</span><strong>${it.avg_daily_pcs != null ? fmtInt(it.avg_daily_pcs) + ' PCS' : 'Chưa đủ dữ liệu'}</strong></div>
+          <div class="d-row"><span>Dự kiến còn đáp ứng</span><strong>${esc(it.days_label)}</strong></div>
+          <div class="d-row"><span>Phân bổ vị trí (${(it.locations || []).length})</span><strong>${esc(it.warehouse_id)} / ${(it.racks || []).length} Kệ</strong></div>
+          <div style="margin-top:10px;">${locChips}</div>
+          <div style="margin-top:14px;padding:10px 12px;background:#f8fafc;border-radius:10px;font-size:12px;color:#475569;display:flex;justify-content:space-between;align-items:center;">
+            <span>Phát hiện chênh lệch thực tế?</span>
+            <a href="/manager/stocktake" style="color:#065f46;font-weight:800;text-decoration:none;">Lập kiểm kê &amp; điều chỉnh →</a>
+          </div>
+        `;
+      } else if (activeDetailTab === 'locations') {
+        const boxes = it.boxes || [];
+        tabContent = !boxes.length
+          ? `<div class="state-box" style="padding:24px;"><p>Chưa có Box lưu trữ trên kệ cho SKU này.</p></div>`
+          : boxes.map(b => `
+              <div class="d-row" style="align-items:center;">
+                <div>
+                  <strong>${esc(b.box_id)}</strong>
+                  <div style="font-size:11.5px;color:#64748b;">Phiếu nhập: ${esc(b.receipt_id || '—')} · ${fmtInt(b.quantity)} PCS</div>
                 </div>
+                <button type="button" class="loc-chip" onclick="openSlotDetail('${esc(b.location)}')">${esc(b.location)} →</button>
+              </div>
             `).join('');
-        }
-
-        function renderDetailCard() {
-            const panel = document.getElementById('invDetailPanel');
-            const item = allInventory.find(x => x.sku === selectedSku);
-            if (!item) return;
-
-            panel.innerHTML = `
-                <div class="card-head" style="margin-bottom:14px;">
-                    <h2 class="card-title" style="color:#2563eb;">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-                        Chi tiết tồn kho
-                    </h2>
+      } else if (activeDetailTab === 'movements') {
+        const movs = it.movements || [];
+        tabContent = !movs.length
+          ? `<div class="state-box" style="padding:24px;"><p>Chưa có nhật ký biến động tồn cho SKU này.</p></div>`
+          : movs.map(m => `
+              <div class="d-row" style="flex-direction:column;gap:3px;">
+                <div style="display:flex;justify-content:space-between;">
+                  <strong>${esc(m.action)}</strong>
+                  <span style="font-size:11.5px;color:#64748b;">${esc(m.time)}</span>
                 </div>
-
-                <div class="detail-hero">
-                    <div class="hero-box-icon">${item.sku}</div>
-                    <div>
-                        <div style="font-size:17px; font-weight:800; color:#0f172a;">${item.sku}</div>
-                        <div style="font-size:12.5px; color:#475569; margin:2px 0 6px;">${item.name}</div>
-                        <span class="st-badge sb-ok">&#10004; ${item.catalog_status || 'Đang sử dụng'}</span>
-                    </div>
-                </div>
-
-                <!-- 4 chỉ số đồng bộ Box · PCS · OUT · RETURNED -->
-                <div class="mini-4-grid">
-                    <div class="mini-stat"><small>BOX</small><strong>${formatNum(item.boxes_count)}</strong></div>
-                    <div class="mini-stat"><small>PCS</small><strong>${formatNum(item.total_stock)}</strong></div>
-                    <div class="mini-stat"><small>OUT</small><strong style="color:#2563eb;">${formatNum(item.out_qty)}</strong></div>
-                    <div class="mini-stat"><small>RETURNED</small><strong style="color:#d97706;">${formatNum(item.returned_qty)}</strong></div>
-                </div>
-
-                <div class="kv-list">
-                    <div class="kv-row"><span class="kv-k">Tồn kho hiện tại:</span><span class="kv-v">${formatNum(item.total_stock)} PCS</span></div>
-                    <div class="kv-row"><span class="kv-k">Tồn khả dụng:</span><span class="kv-v" style="color:#059669;">${formatNum(item.available_stock)} PCS</span></div>
-                    <div class="kv-row"><span class="kv-k">Ngưỡng cảnh báo:</span><span class="kv-v">${formatNum(item.min_threshold)} PCS</span></div>
-                    <div class="kv-row"><span class="kv-k">Vị trí lưu trữ:</span><span class="kv-v" style="font-family:monospace;">${item.location}</span></div>
-                    <div class="kv-row"><span class="kv-k">Lần nhập gần nhất:</span><span class="kv-v">${item.last_inbound_at || '26/01/2025 09:14'}</span></div>
-                </div>
-
-                <button type="button" class="btn-history-full" onclick="openSkuHistoryModal('${item.sku}')">
-                    &#128203; Lịch sử nhập – xuất
-                </button>
-            `;
-        }
-
-        function renderStockChart(series) {
-            const wrap = document.getElementById('stockLineChartWrap');
-            if (!series.length) return;
-
-            const W = 640, H = 190;
-            const padL = 42, padR = 16, padT = 14, padB = 26;
-            const cw = W - padL - padR, ch = H - padT - padB;
-            const maxVal = Math.max(...series.map(s => Math.max(s.total_stock, s.available_stock)), 25000);
-            const yMax = Math.ceil(maxVal / 5000) * 5000;
-
-            let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">`;
-            for (let i = 0; i <= 5; i++) {
-                const val = (yMax / 5) * i;
-                const y = padT + ch - (ch * (val / yMax));
-                svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#f1f5f9" stroke-width="1"/>`;
-                svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b" font-weight="600">${val === 0 ? '0' : (val / 1000) + 'K'}</text>`;
-            }
-
-            const stepX = cw / Math.max(1, series.length - 1);
-            const ptsTotal = [], ptsAvail = [];
-
-            series.forEach((d, idx) => {
-                const x = padL + stepX * idx;
-                const yT = padT + ch - (ch * (d.total_stock / yMax));
-                const yA = padT + ch - (ch * (d.available_stock / yMax));
-                ptsTotal.push({ x, y: yT, val: d.total_stock, label: d.label });
-                ptsAvail.push({ x, y: yA, val: d.available_stock, label: d.label });
-
-                if (series.length <= 10 || idx % Math.ceil(series.length / 7) === 0 || idx === series.length - 1) {
-                    svg += `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="10.5" fill="#64748b" font-weight="600">${d.label}</text>`;
-                }
-            });
-
-            svg += `<path d="${ptsTotal.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')}" fill="none" stroke="#059669" stroke-width="2.2"/>`;
-            svg += `<path d="${ptsAvail.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ')}" fill="none" stroke="#2563eb" stroke-width="2.2"/>`;
-
-            ptsTotal.forEach(p => {
-                svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#ffffff" stroke="#059669" stroke-width="2"><title>${p.label} - Tổng tồn: ${formatNum(p.val)} PCS</title></circle>`;
-            });
-            ptsAvail.forEach(p => {
-                svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#ffffff" stroke="#2563eb" stroke-width="2"><title>${p.label} - Tồn khả dụng: ${formatNum(p.val)} PCS</title></circle>`;
-            });
-
-            svg += `</svg>`;
-            wrap.innerHTML = svg;
-        }
-
-        async function openSkuHistoryModal(sku) {
-            const res = await fetch(`/manager/api/inventory/${sku}/history`);
-            if (!res.ok) return;
-            const data = await res.json();
-            document.getElementById('histModalTitle').textContent = `Lịch sử nhập – xuất · ${sku}`;
-            const rows = (data.history || []).map(h => `
-                <div style="padding:10px 0; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; font-size:12.5px;">
-                    <div>
-                        <strong style="color:#0f172a;">${h.action}</strong>
-                        <div style="color:#64748b; font-size:11.5px;">Thực hiện: ${h.by} · Chứng từ: ${h.ref}</div>
-                    </div>
-                    <div style="text-align:right;">
-                        <strong style="color:${h.delta.startsWith('+') ? '#059669' : '#2563eb'};">${h.delta}</strong>
-                        <div style="color:#94a3b8; font-size:11px;">${h.time}</div>
-                    </div>
-                </div>
+                <div style="font-size:12px;color:#64748b;">Người thực hiện: ${esc(m.actor)} · ${esc(m.note || m.ref)}</div>
+              </div>
             `).join('');
-            document.getElementById('histModalBody').innerHTML = rows || '<div style="text-align:center; color:#64748b; padding:20px;">Chưa có biến động nhập xuất gần đây.</div>';
-            document.getElementById('skuHistoryModal').classList.add('show');
-        }
+      } else if (activeDetailTab === 'alerts') {
+        const al = it.alerts || [];
+        tabContent = !al.length
+          ? `<div class="state-box" style="padding:24px;"><p>SKU này hiện không có cảnh báo bất thường.</p></div>`
+          : al.map(a => `
+              <div class="alert-item ${a.level === 'CRITICAL' ? 'crit' : ''}" style="margin-bottom:8px;">
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;">${esc(a.title)}</div>
+                  <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(a.detail)} · ${esc(a.time)}</div>
+                </div>
+                ${statusBadgeHtml(a.status)}
+              </div>
+            `).join('');
+      }
 
-        function closeHistoryModal() {
-            document.getElementById('skuHistoryModal').classList.remove('show');
-        }
+      panel.innerHTML = `
+        <div class="detail-head">
+          <h3>Chi tiết tồn kho: ${esc(it.name)} (${esc(it.sku)})</h3>
+        </div>
+        <div class="detail-tabs">
+          <button type="button" class="d-tab ${activeDetailTab === 'overview' ? 'active' : ''}" onclick="switchDetailTab('overview')">Tổng quan</button>
+          <button type="button" class="d-tab ${activeDetailTab === 'locations' ? 'active' : ''}" onclick="switchDetailTab('locations')">Theo vị trí</button>
+          <button type="button" class="d-tab ${activeDetailTab === 'movements' ? 'active' : ''}" onclick="switchDetailTab('movements')">Lịch sử biến động</button>
+          <button type="button" class="d-tab ${activeDetailTab === 'alerts' ? 'active' : ''}" onclick="switchDetailTab('alerts')">Cảnh báo</button>
+        </div>
+        <div>${tabContent}</div>
+      `;
+    }
 
-        loadInventoryData();
-    </script>
-    <script src="/js/manager_sidebar_sync.js"></script>
+    async function openSlotDetail(slotCode) {
+      if (!slotCode || slotCode === 'Chưa xếp kệ') return;
+      const wh = document.getElementById('whSelect').value;
+      try {
+        const res = await fetch(`/manager/api/inventory/slot/${encodeURIComponent(slotCode)}?warehouseId=${encodeURIComponent(wh)}`);
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          alert(data.error || 'Không tìm thấy thông tin vị trí.');
+          return;
+        }
+        const sl = data.slot;
+        document.getElementById('slotModalTitle').textContent = `Vị trí ${sl.slot_code} · ${sl.zone_name}`;
+        const boxListHtml = (sl.boxes || []).map(b =>
+          `<div class="d-row"><span><strong>${esc(b.box_id)}</strong> (${esc(b.sku)})</span><strong>${fmtInt(b.quantity)} PCS</strong></div>`
+        ).join('') || '<p style="font-size:12.5px;color:#64748b;margin-top:8px;">Chưa có Box chi tiết gắn với vị trí này.</p>';
+
+        document.getElementById('slotModalBody').innerHTML = `
+          <div class="d-row"><span>Vị trí phân cấp</span><strong>${esc(sl.warehouse_id)} / Khu ${esc(sl.zone_id)} / Kệ ${esc(sl.rack_id)} / Tầng ${esc(sl.floor_no)}</strong></div>
+          <div class="d-row"><span>Sức chứa Box</span><strong>${sl.current_boxes} / ${sl.max_boxes} Box</strong></div>
+          <div class="d-row"><span>Tải trọng</span><strong>${sl.current_weight} / ${sl.max_weight} kg</strong></div>
+          <div class="d-row"><span>Kích thước</span><strong>${esc(sl.dimensions)}</strong></div>
+          <div class="d-row"><span>Trạng thái vị trí</span><strong>${esc(sl.status)}</strong></div>
+          <div style="margin-top:12px;font-size:13px;font-weight:700;">Danh sách Box đang lưu tại ${esc(sl.slot_code)}</div>
+          ${boxListHtml}
+        `;
+        document.getElementById('slotModal').classList.add('open');
+      } catch (e) { /* ignore */ }
+    }
+
+    function closeSlotModal() {
+      document.getElementById('slotModal').classList.remove('open');
+    }
+
+    function exportInventoryCsv() {
+      const wh = document.getElementById('whSelect').value;
+      window.location.href = `/manager/api/inventory/export?warehouseId=${encodeURIComponent(wh)}`;
+    }
+
+    function onFilterChange() {
+      selectedSku = null;
+      refreshAll();
+    }
+
+    async function refreshAll() {
+      await Promise.all([loadInventoryList(false), loadMovementsChart()]);
+    }
+    let isSyncing = false;
+
+    function updateRealtimeClock(ok = true, errMsg = '') {
+      const badge = document.getElementById('realtimeSyncBadge');
+      const txt = document.getElementById('syncStatusText');
+      if (!badge || !txt) return;
+      const nowStr = new Date().toLocaleTimeString('vi-VN', { hour12: false });
+      if (ok) {
+        badge.style.background = '#ecfdf5';
+        badge.style.borderColor = '#a7f3d0';
+        badge.style.color = '#065f46';
+        txt.textContent = `Đồng bộ D1/R2 · ${nowStr}`;
+      } else {
+        badge.style.background = '#fef2f2';
+        badge.style.borderColor = '#fecaca';
+        badge.style.color = '#b91c1c';
+        txt.textContent = `Mất kết nối (${errMsg || 'Thử lại...'})`;
+      }
+    }
+
+    async function refreshAll(showSpinner = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      try {
+        await Promise.all([loadInventoryList(showSpinner), loadMovementsChart()]);
+        updateRealtimeClock(true);
+      } catch (e) {
+        updateRealtimeClock(false, e.message);
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refreshAll(false);
+      }
+    });
+
+    loadUserProfile();
+    refreshAll(true);
+    setInterval(() => refreshAll(false), 5000);
+  </script>
 </body>
 </html>

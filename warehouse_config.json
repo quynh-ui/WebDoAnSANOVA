@@ -24,9 +24,9 @@
                   "slots": [
                     {
                       "slot_code": "A1-010",
-                      "current_boxes": 6,
+                      "current_boxes": 11,
                       "max_boxes": 15,
-                      "current_weight": 115,
+                      "current_weight": 165.0,
                       "max_weight": 200.0,
                       "length_cm": 50.0,
                       "width_cm": 40.0,
@@ -57,9 +57,9 @@
                     },
                     {
                       "slot_code": "A1-007",
-                      "current_boxes": 0,
+                      "current_boxes": 6,
                       "max_boxes": 10,
-                      "current_weight": 0,
+                      "current_weight": 60.0,
                       "max_weight": 200,
                       "length_cm": 50,
                       "width_cm": 40,
@@ -102,13 +102,14 @@
                     {
                       "slot_code": "A1-003",
                       "current_boxes": 0,
-                      "max_boxes": 10,
+                      "max_boxes": 15,
                       "current_weight": 0,
-                      "max_weight": 200,
+                      "max_weight": 200.0,
                       "length_cm": 50,
                       "width_cm": 40,
                       "height_cm": 40,
-                      "status": "Đang sử dụng"
+                      "status": "Đang sử dụng",
+                      "warn_threshold_pct": 90
                     },
                     {
                       "slot_code": "A1-002",
@@ -172,9 +173,9 @@
                     },
                     {
                       "slot_code": "A1-019",
-                      "current_boxes": 9,
+                      "current_boxes": 10,
                       "max_boxes": 10,
-                      "current_weight": 185,
+                      "current_weight": 195.0,
                       "max_weight": 200,
                       "length_cm": 50,
                       "width_cm": 40,
@@ -239,13 +240,14 @@
                     {
                       "slot_code": "A1-013",
                       "current_boxes": 6,
-                      "max_boxes": 10,
+                      "max_boxes": 20,
                       "current_weight": 115,
-                      "max_weight": 200,
+                      "max_weight": 200.0,
                       "length_cm": 50,
                       "width_cm": 40,
                       "height_cm": 40,
-                      "status": "Đang sử dụng"
+                      "status": "Đang sử dụng",
+                      "warn_threshold_pct": 90
                     },
                     {
                       "slot_code": "A1-012",
@@ -1115,6 +1117,211 @@
                       "length_cm": 50,
                       "width_cm": 40,
                       "height_cm": 40,
+                      "status": "Đang sử dụng"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "zone_id": "PRE",
+          "zone_name": "Pre-packing",
+          "zone_type": "COMBO_ONLY",
+          "zone_subtitle": "Chỉ lưu trữ thành phẩm Combo",
+          "storage_unit": "Pack",
+          "racks": [
+            {
+              "rack_id": "PRE-01",
+              "rack_subtitle": "Quản lý theo mã Combo và số Pack",
+              "floors": [
+                {
+                  "floor_no": "01",
+                  "slots": [
+                    {
+                      "slot_code": "PRE-01-001",
+                      "storage_unit": "Pack",
+                      "combo_code": "LPV",
+                      "combo_name": "Combo LPV (Lavender + Peach + Vanilla)",
+                      "opening_packs": 120,
+                      "packed_today_packs": 60,
+                      "reserved_packs": 0,
+                      "current_boxes": 180,
+                      "max_boxes": 250,
+                      "current_weight": 81.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-002",
+                      "storage_unit": "Pack",
+                      "combo_code": "LPM",
+                      "combo_name": "Combo LPM (Lavender + Peach + Melon)",
+                      "opening_packs": 95,
+                      "packed_today_packs": 50,
+                      "reserved_packs": 0,
+                      "current_boxes": 145,
+                      "max_boxes": 250,
+                      "current_weight": 65.2,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-003",
+                      "storage_unit": "Pack",
+                      "combo_code": "MTMT",
+                      "combo_name": "Combo MTMT (Motion × 2)",
+                      "opening_packs": 140,
+                      "packed_today_packs": 40,
+                      "reserved_packs": 0,
+                      "current_boxes": 180,
+                      "max_boxes": 250,
+                      "current_weight": 81.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-004",
+                      "storage_unit": "Pack",
+                      "combo_code": "GEPE",
+                      "combo_name": "Combo GEPE (Gentlement + Peach)",
+                      "opening_packs": 80,
+                      "packed_today_packs": 30,
+                      "reserved_packs": 0,
+                      "current_boxes": 110,
+                      "max_boxes": 250,
+                      "current_weight": 49.5,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-005",
+                      "storage_unit": "Pack",
+                      "combo_code": "",
+                      "combo_name": "",
+                      "opening_packs": 0,
+                      "packed_today_packs": 0,
+                      "reserved_packs": 0,
+                      "current_boxes": 0,
+                      "max_boxes": 250,
+                      "current_weight": 0.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    }
+                  ]
+                },
+                {
+                  "floor_no": "02",
+                  "slots": [
+                    {
+                      "slot_code": "PRE-01-006",
+                      "storage_unit": "Pack",
+                      "combo_code": "",
+                      "combo_name": "",
+                      "opening_packs": 0,
+                      "packed_today_packs": 0,
+                      "reserved_packs": 0,
+                      "current_boxes": 0,
+                      "max_boxes": 250,
+                      "current_weight": 0.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-007",
+                      "storage_unit": "Pack",
+                      "combo_code": "",
+                      "combo_name": "",
+                      "opening_packs": 0,
+                      "packed_today_packs": 0,
+                      "reserved_packs": 0,
+                      "current_boxes": 0,
+                      "max_boxes": 250,
+                      "current_weight": 0.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-008",
+                      "storage_unit": "Pack",
+                      "combo_code": "",
+                      "combo_name": "",
+                      "opening_packs": 0,
+                      "packed_today_packs": 0,
+                      "reserved_packs": 0,
+                      "current_boxes": 0,
+                      "max_boxes": 250,
+                      "current_weight": 0.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-009",
+                      "storage_unit": "Pack",
+                      "combo_code": "",
+                      "combo_name": "",
+                      "opening_packs": 0,
+                      "packed_today_packs": 0,
+                      "reserved_packs": 0,
+                      "current_boxes": 0,
+                      "max_boxes": 250,
+                      "current_weight": 0.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
+                      "status": "Đang sử dụng"
+                    },
+                    {
+                      "slot_code": "PRE-01-010",
+                      "storage_unit": "Pack",
+                      "combo_code": "",
+                      "combo_name": "",
+                      "opening_packs": 0,
+                      "packed_today_packs": 0,
+                      "reserved_packs": 0,
+                      "current_boxes": 0,
+                      "max_boxes": 250,
+                      "current_weight": 0.0,
+                      "max_weight": 200.0,
+                      "length_cm": 60,
+                      "width_cm": 50,
+                      "height_cm": 45,
+                      "warn_threshold_pct": 90,
                       "status": "Đang sử dụng"
                     }
                   ]

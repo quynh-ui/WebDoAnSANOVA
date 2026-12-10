@@ -1,65 +1,431 @@
 [
   {
-    "id": "OUT-0018",
-    "order_code": "DH-0025",
+    "id": "PK-M001",
+    "is_demo_seed": true,
+    "demo_v": 4,
+    "order_code": "SO-20261210-201",
+    "linked_order_codes": [
+      "SO-20261210-201",
+      "SO-20261210-202"
+    ],
     "platform": "Shopee",
-    "sku": "SP0001",
-    "product_name": "Sữa rửa mặt dịu nhẹ 150ml",
-    "required_pcs": 80,
-    "picked_pcs": 50,
-    "consumed_pcs": 40,
-    "assignee": "Nguyên Văn C",
-    "status": "Đang thực hiện",
-    "shortage_note": "",
-    "transactions": [
+    "source_label": "Shopee",
+    "request_type": "RETAIL",
+    "request_type_label": "Hàng lẻ",
+    "purpose": "PACKING",
+    "purpose_label": "Đóng gói & Bàn giao",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "KHO-01 – Kho chính",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
+    "assignee": "Nhóm nhân viên kho",
+    "priority": "HIGH",
+    "priority_label": "Cao",
+    "requested_at": "10/12/2026 14:47",
+    "deadline": "10/12/2026 17:30",
+    "status": "Chờ giao",
+    "sku": "LAVENDER",
+    "product_name": "Lavender",
+    "required_pcs": 100,
+    "picked_pcs": 0,
+    "unit_label": "PCS",
+    "qty_display": "100 PCS",
+    "picked_display": "—",
+    "stock_held": false,
+    "notes": "Lấy đủ 100 PCS Lavender theo quy tắc FEFO/FIFO từ KHO-01.",
+    "items": [
       {
-        "tx_id": "TX-INIT-01",
-        "time": "09:30",
-        "box_id": "BOX-0025-01",
-        "internal_qr": "QR-SANOVA-NK0025-01",
-        "location_snapshot": "A1-001",
-        "picked_pcs": 50,
-        "remaining_in_box": 0,
-        "staff_name": "Nguyên Văn C"
+        "item_kind": "RETAIL",
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "unit": "PCS",
+        "required_qty": 100,
+        "picked_qty": 0,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "SO-20261210-201",
+          "SO-20261210-202"
+        ]
+      }
+    ],
+    "feedback_history": [
+      {
+        "time": "10/12/2026 14:47",
+        "actor": "Điều phối",
+        "action": "Tạo phiếu nháp (Chờ giao)",
+        "detail": "Chưa giữ tồn khả dụng; chờ Điều phối kiểm tra tồn & xác nhận giao nhiệm vụ.",
+        "level": "INFO"
       }
     ]
   },
   {
-    "id": "OUT-0019",
-    "order_code": "DH-0026",
+    "id": "PK-M002",
+    "is_demo_seed": true,
+    "demo_v": 4,
+    "order_code": "SO-20261210-205",
+    "linked_order_codes": [
+      "SO-20261210-205"
+    ],
     "platform": "TikTok Shop",
-    "sku": "SP0002",
-    "product_name": "Kem dưỡng ẩm phục hồi 50g",
-    "required_pcs": 40,
+    "source_label": "TikTok Shop",
+    "request_type": "PRE_COMBO",
+    "request_type_label": "Thành phẩm PRE",
+    "purpose": "PACKING",
+    "purpose_label": "Xuất đơn Combo từ Khu PRE",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "KHO-01 – Kho chính",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
+    "assignee": "Nguyễn Văn C",
+    "priority": "URGENT",
+    "priority_label": "Khẩn cấp",
+    "requested_at": "10/12/2026 14:27",
+    "deadline": "10/12/2026 16:30",
+    "status": "Chờ tiếp nhận",
+    "sku": "LPV",
+    "product_name": "Combo LPV (Lavender + Peach + Vanilla)",
+    "required_pcs": 150,
     "picked_pcs": 0,
-    "consumed_pcs": 0,
-    "assignee": "Nguyên Văn C",
-    "status": "Chờ thực hiện",
-    "shortage_note": "",
-    "transactions": []
+    "unit_label": "Pack",
+    "qty_display": "50 Pack",
+    "picked_display": "0 Pack",
+    "stock_held": true,
+    "notes": "Lấy 50 Pack Combo LPV trực tiếp từ Khu PRE (PRE-01-001) — không tách lấy hàng lẻ.",
+    "items": [
+      {
+        "item_kind": "PRE_COMBO",
+        "sku": "LPV",
+        "product_name": "Combo LPV (Lavender + Peach + Vanilla)",
+        "unit": "Pack",
+        "required_qty": 50,
+        "picked_qty": 0,
+        "pcs_per_pack": 3,
+        "linked_orders": [
+          "SO-20261210-205"
+        ]
+      }
+    ],
+    "feedback_history": [
+      {
+        "time": "10/12/2026 14:27",
+        "actor": "Điều phối",
+        "action": "Xác nhận & giao nhiệm vụ",
+        "detail": "Đã giữ 50 Pack LPV tại Khu PRE (PRE-01-001); tồn vật lý chưa trừ.",
+        "level": "OK"
+      }
+    ]
   },
   {
-    "id": "OUT-0020",
-    "order_code": "DH-0027",
-    "platform": "Lazada",
-    "sku": "SP0001",
-    "product_name": "Sữa rửa mặt dịu nhẹ 150ml",
-    "required_pcs": 20,
-    "picked_pcs": 20,
-    "consumed_pcs": 20,
-    "assignee": "Nguyên Văn C",
-    "status": "Hoàn thành",
-    "shortage_note": "",
-    "transactions": [
+    "id": "PK-M003",
+    "is_demo_seed": true,
+    "demo_v": 4,
+    "order_code": "PP-M001",
+    "linked_order_codes": [
+      "PP-M001"
+    ],
+    "platform": "Nội bộ / Đóng PRE",
+    "source_label": "Phiếu PP-M001",
+    "source_prepack_id": "PP-M001",
+    "request_type": "PRE_COMPONENT",
+    "request_type_label": "Thành phần đóng PRE",
+    "purpose": "PREPACKING",
+    "purpose_label": "Cấp thành phần cho Pre-packing (chuyển đổi nội bộ, không xuất kho)",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "KHO-01 – Kho chính",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
+    "assignee": "Nguyễn Văn C",
+    "priority": "HIGH",
+    "priority_label": "Cao",
+    "requested_at": "10/12/2026 14:02",
+    "deadline": "10/12/2026 16:30",
+    "status": "Đang lấy",
+    "sku": "LAVENDER",
+    "product_name": "Thành phần đóng LPV (Lavender + Peach + Vanilla)",
+    "required_pcs": 93,
+    "picked_pcs": 60,
+    "unit_label": "PCS",
+    "qty_display": "93 PCS",
+    "picked_display": "60 PCS",
+    "stock_held": true,
+    "notes": "Lấy thành phần lẻ cho phiếu Pre-packing PP-M001 (31 Lavender + 31 Peach + 31 Vanilla).",
+    "items": [
       {
-        "tx_id": "TX-INIT-02",
-        "time": "08:45",
-        "box_id": "BOX-0025-02",
-        "internal_qr": "QR-SANOVA-NK0025-02",
-        "location_snapshot": "A1-002",
-        "picked_pcs": 20,
-        "remaining_in_box": 4,
-        "staff_name": "Nguyên Văn C"
+        "item_kind": "PRE_COMPONENT",
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "unit": "PCS",
+        "required_qty": 31,
+        "picked_qty": 31,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "PP-M001"
+        ]
+      },
+      {
+        "item_kind": "PRE_COMPONENT",
+        "sku": "PEACH",
+        "product_name": "Peach",
+        "unit": "PCS",
+        "required_qty": 31,
+        "picked_qty": 29,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "PP-M001"
+        ]
+      },
+      {
+        "item_kind": "PRE_COMPONENT",
+        "sku": "VANILLA",
+        "product_name": "Vanilla",
+        "unit": "PCS",
+        "required_qty": 31,
+        "picked_qty": 0,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "PP-M001"
+        ]
+      }
+    ],
+    "feedback_history": [
+      {
+        "time": "10/12/2026 14:02",
+        "actor": "Điều phối",
+        "action": "Giao phiếu lấy thành phần PRE",
+        "detail": "Đã giữ 93 PCS thành phần (không tính trùng tồn hàng lẻ khả dụng).",
+        "level": "OK"
+      },
+      {
+        "time": "10/12/2026 14:27",
+        "actor": "Nguyễn Văn C",
+        "action": "Xác nhận tiếp nhận & quét Box",
+        "detail": "Đã lấy 60/93 PCS từ kệ A1 (Lavender 31 PCS, Peach 29 PCS).",
+        "level": "INFO"
+      }
+    ]
+  },
+  {
+    "id": "PK-M004",
+    "is_demo_seed": true,
+    "demo_v": 4,
+    "order_code": "SO-20261210-211",
+    "linked_order_codes": [
+      "SO-20261210-211"
+    ],
+    "platform": "Lazada",
+    "source_label": "Lazada",
+    "request_type": "RETAIL",
+    "request_type_label": "Hàng lẻ",
+    "purpose": "PACKING",
+    "purpose_label": "Đóng gói & Bàn giao",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "KHO-01 – Kho chính",
+    "assigned_by": "Trần Minh Điều Phối (Điều phối)",
+    "assignee": "Nguyễn Văn C",
+    "priority": "URGENT",
+    "priority_label": "Khẩn cấp",
+    "requested_at": "10/12/2026 13:02",
+    "deadline": "10/12/2026 16:00",
+    "status": "Chờ tiếp nhận",
+    "sku": "MELON",
+    "product_name": "Melon",
+    "required_pcs": 150,
+    "picked_pcs": 120,
+    "shortage_pcs": 30,
+    "unit_label": "PCS",
+    "qty_display": "150 PCS",
+    "picked_display": "120 PCS",
+    "stock_held": true,
+    "shortage_reason": "Thực tế tại kệ A2 chỉ còn 120 PCS nguyên vẹn, thiếu 30 PCS (1 Box đang tạm khóa kiểm định).",
+    "notes": "Nhân viên kho báo thiếu 30 PCS Melon — chờ Điều phối chọn tách giao 120 PCS trước hoặc chờ nhập bổ sung.",
+    "items": [
+      {
+        "item_kind": "RETAIL",
+        "sku": "MELON",
+        "product_name": "Melon",
+        "unit": "PCS",
+        "required_qty": 150,
+        "picked_qty": 120,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "SO-20261210-211"
+        ]
+      }
+    ],
+    "feedback_history": [
+      {
+        "time": "10/12/2026 15:12",
+        "actor": "Nguyên Văn D",
+        "action": "Điều phối yêu cầu kiểm tra lại / bổ sung hàng",
+        "detail": "Đã bổ sung vị trí thay thế — chuyển lại Nhân viên kho tiếp nhận lấy bù.",
+        "level": "INFO"
+      },
+      {
+        "time": "10/12/2026 13:02",
+        "actor": "Điều phối",
+        "action": "Giao phiếu lấy 150 PCS Melon",
+        "detail": "Đề xuất lấy từ kệ A2 theo quy tắc FIFO.",
+        "level": "INFO"
+      },
+      {
+        "time": "10/12/2026 14:02",
+        "actor": "Nguyễn Văn C",
+        "action": "Phát hiện thiếu hàng (-30 PCS)",
+        "detail": "Thực lấy 120/150 PCS; thiếu 30 PCS do 1 Box đang tạm khóa — cần Điều phối xử lý.",
+        "level": "HIGH"
+      }
+    ]
+  },
+  {
+    "id": "PK-M005",
+    "is_demo_seed": true,
+    "demo_v": 4,
+    "order_code": "SO-20261210-198",
+    "linked_order_codes": [
+      "SO-20261210-198"
+    ],
+    "platform": "Shopee",
+    "source_label": "Shopee",
+    "request_type": "PRE_COMBO",
+    "request_type_label": "Thành phẩm PRE",
+    "purpose": "PACKING",
+    "purpose_label": "Xuất đơn Combo từ Khu PRE",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "KHO-01 – Kho chính",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
+    "assignee": "Nguyễn Văn C",
+    "priority": "NORMAL",
+    "priority_label": "Bình thường",
+    "requested_at": "10/12/2026 12:02",
+    "deadline": "10/12/2026 15:00",
+    "status": "Đã lấy đủ",
+    "sku": "GEPE",
+    "product_name": "Combo GEPE (Gentlement + Peach)",
+    "required_pcs": 60,
+    "picked_pcs": 60,
+    "unit_label": "Pack",
+    "qty_display": "30 Pack",
+    "picked_display": "30 Pack",
+    "stock_held": false,
+    "notes": "Đã lấy đủ 30 Pack GEPE từ Khu PRE (PRE-01-004) và chuyển sang khu vực Đóng gói & Bàn giao.",
+    "items": [
+      {
+        "item_kind": "PRE_COMBO",
+        "sku": "GEPE",
+        "product_name": "Combo GEPE (Gentlement + Peach)",
+        "unit": "Pack",
+        "required_qty": 30,
+        "picked_qty": 30,
+        "pcs_per_pack": 2,
+        "linked_orders": [
+          "SO-20261210-198"
+        ]
+      }
+    ],
+    "feedback_history": [
+      {
+        "time": "10/12/2026 12:02",
+        "actor": "Điều phối",
+        "action": "Giao phiếu lấy 30 Pack GEPE",
+        "detail": "Nguồn lấy: Khu PRE (PRE-01-004).",
+        "level": "INFO"
+      },
+      {
+        "time": "10/12/2026 13:02",
+        "actor": "Nguyễn Văn C",
+        "action": "Xác nhận lấy đủ 30/30 Pack",
+        "detail": "Đã quét tem Combo & vị trí PRE-01-004; chuyển sang khu đóng gói (tồn vật lý toàn kho giữ nguyên tới khi bàn giao).",
+        "level": "OK"
+      }
+    ]
+  },
+  {
+    "id": "PK-M006",
+    "is_demo_seed": true,
+    "demo_v": 4,
+    "order_code": "DOT-20261210-06",
+    "linked_order_codes": [
+      "SO-20261210-215",
+      "SO-20261210-216"
+    ],
+    "platform": "TikTok Shop",
+    "source_label": "TikTok Shop (Hỗn hợp)",
+    "request_type": "MIXED",
+    "request_type_label": "Hàng lẻ + Thành phẩm PRE",
+    "purpose": "PACKING",
+    "purpose_label": "Xuất đợt tổng hợp (Hàng lẻ + Combo PRE)",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "KHO-01 – Kho chính",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
+    "assignee": "Nhóm nhân viên kho",
+    "priority": "HIGH",
+    "priority_label": "Cao",
+    "requested_at": "10/12/2026 14:47",
+    "deadline": "10/12/2026 18:00",
+    "status": "Chờ giao",
+    "sku": "LPV",
+    "product_name": "Lavender, Peach, LPV, GEPE (4 dòng)",
+    "required_pcs": 1070,
+    "picked_pcs": 0,
+    "unit_label": "Hỗn hợp",
+    "qty_display": "150 PCS + 335 Pack",
+    "picked_display": "—",
+    "stock_held": false,
+    "notes": "Phiếu mẫu hỗn hợp (Hàng lẻ + Thành phẩm PRE) minh họa phát hiện thiếu Combo LPV & chọn giao phần đủ trước hoặc đóng bổ sung PRE.",
+    "items": [
+      {
+        "item_kind": "RETAIL",
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "unit": "PCS",
+        "required_qty": 100,
+        "picked_qty": 0,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "SO-20261210-215"
+        ]
+      },
+      {
+        "item_kind": "RETAIL",
+        "sku": "PEACH",
+        "product_name": "Peach",
+        "unit": "PCS",
+        "required_qty": 50,
+        "picked_qty": 0,
+        "pcs_per_box": 48,
+        "linked_orders": [
+          "SO-20261210-215"
+        ]
+      },
+      {
+        "item_kind": "PRE_COMBO",
+        "sku": "LPV",
+        "product_name": "Combo LPV (Lavender + Peach + Vanilla)",
+        "unit": "Pack",
+        "required_qty": 250,
+        "picked_qty": 0,
+        "pcs_per_pack": 3,
+        "linked_orders": [
+          "SO-20261210-216"
+        ]
+      },
+      {
+        "item_kind": "PRE_COMBO",
+        "sku": "GEPE",
+        "product_name": "Combo GEPE (Gentlement + Peach)",
+        "unit": "Pack",
+        "required_qty": 85,
+        "picked_qty": 0,
+        "pcs_per_pack": 2,
+        "linked_orders": [
+          "SO-20261210-216"
+        ]
+      }
+    ],
+    "feedback_history": [
+      {
+        "time": "10/12/2026 14:47",
+        "actor": "Điều phối",
+        "action": "Tạo yêu cầu tổng hợp (Chờ giao)",
+        "detail": "Chứa cả Hàng lẻ (Khu A) và Thành phẩm PRE (Khu PRE) — hệ thống tự kiểm tra tồn khả dụng trước khi giao.",
+        "level": "INFO"
       }
     ]
   }

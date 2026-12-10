@@ -1,70 +1,524 @@
 [
   {
-    "id": "PRE-0016",
-    "order_code": "DH-0027",
-    "platform": "Lazada",
-    "is_combo": false,
-    "title": "Sữa rửa mặt dịu nhẹ 150ml",
-    "out_refs": [
-      "OUT-0020"
-    ],
-    "required_qty": 20,
-    "prepared_qty": 20,
+    "id": "PP-M001",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "plan_code": "SO-20261210-101",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
     "assignee": "Nguyên Văn C",
-    "status": "Đang chuẩn bị",
-    "items": [
+    "requested_at": "10/12/2026 08:04",
+    "deadline": "10/12/2026 16:30",
+    "priority": "URGENT",
+    "priority_label": "Khẩn cấp",
+    "combo_code": "LPV",
+    "combo_name": "Combo LPV (Lavender + Peach + Vanilla)",
+    "pcs_per_pack": 3,
+    "formula_text": "1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+    "required_combos": 100,
+    "completed_combos": 100,
+    "failed_combos": 0,
+    "source_pick_id": "PK-M001",
+    "handover_target": "PACKING",
+    "handover_label": "Đóng gói & Bàn giao (theo đơn hàng)",
+    "target_slot": "",
+    "status": "Hoàn thành",
+    "coordinator_status": "Đã bàn giao sang Đóng gói & Bàn giao",
+    "current_step": 4,
+    "components": [
       {
-        "sku": "SP0001",
-        "product_name": "Sữa rửa mặt dịu nhẹ 150ml",
-        "qty_per_unit": 1,
-        "out_pcs": 20,
-        "received_pcs": 20,
-        "defective_pcs": 0,
-        "source_boxes": [
-          "BOX-0025-02"
-        ]
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "qty_per_combo": 1,
+        "color": "#c4b5fd",
+        "required_pcs": 100,
+        "supplied_pcs": 100,
+        "checked_pcs": 100,
+        "damaged_pcs": 0,
+        "used_pcs": 100,
+        "leftover_pcs": 0,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
+      },
+      {
+        "sku": "PEACH",
+        "product_name": "Peach",
+        "qty_per_combo": 1,
+        "color": "#fda4af",
+        "required_pcs": 100,
+        "supplied_pcs": 100,
+        "checked_pcs": 100,
+        "damaged_pcs": 0,
+        "used_pcs": 100,
+        "leftover_pcs": 0,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
+      },
+      {
+        "sku": "VANILLA",
+        "product_name": "Vanilla",
+        "qty_per_combo": 1,
+        "color": "#fde68a",
+        "required_pcs": 100,
+        "supplied_pcs": 100,
+        "checked_pcs": 100,
+        "damaged_pcs": 0,
+        "used_pcs": 100,
+        "leftover_pcs": 0,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
       }
     ],
-    "batches": [
+    "materials": [
       {
-        "time": "13:48",
-        "qty": 20,
-        "staff_name": "Nguyên Văn C"
+        "code": "VT-BOX-LPV",
+        "name": "Hộp giấy Combo LPV (3 ngăn)",
+        "unit": "Hộp",
+        "qty_per_combo": 1,
+        "required_qty": 100,
+        "supplied_qty": 100,
+        "checked_qty": 100
+      },
+      {
+        "code": "VT-SEAL",
+        "name": "Tem niêm phong SANOVA",
+        "unit": "Tem",
+        "qty_per_combo": 1,
+        "required_qty": 100,
+        "supplied_qty": 100,
+        "checked_qty": 100
       }
     ],
-    "issues": [],
-    "created_at": "13:47",
-    "max_possible_qty": 20
+    "scanned_box_ids": [
+      "BOX-20261210-LA01",
+      "BOX-20261210-PE01",
+      "BOX-20261210-VA01"
+    ],
+    "combo_labels": [
+      {
+        "combo_id": "CMB-LPV-20261210-0001",
+        "barcode": "CMB-LPV-20261210-0001",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0001\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 08:39",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0002",
+        "barcode": "CMB-LPV-20261210-0002",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0002\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 08:39",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0003",
+        "barcode": "CMB-LPV-20261210-0003",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0003\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 08:39",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0004",
+        "barcode": "CMB-LPV-20261210-0004",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0004\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 08:39",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0005",
+        "barcode": "CMB-LPV-20261210-0005",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0005\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 08:39",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0006",
+        "barcode": "CMB-LPV-20261210-0006",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0006\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0007",
+        "barcode": "CMB-LPV-20261210-0007",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0007\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0008",
+        "barcode": "CMB-LPV-20261210-0008",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0008\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0009",
+        "barcode": "CMB-LPV-20261210-0009",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0009\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0010",
+        "barcode": "CMB-LPV-20261210-0010",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0010\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0011",
+        "barcode": "CMB-LPV-20261210-0011",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0011\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0012",
+        "barcode": "CMB-LPV-20261210-0012",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0012\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0013",
+        "barcode": "CMB-LPV-20261210-0013",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0013\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0014",
+        "barcode": "CMB-LPV-20261210-0014",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0014\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0015",
+        "barcode": "CMB-LPV-20261210-0015",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0015\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0016",
+        "barcode": "CMB-LPV-20261210-0016",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0016\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0017",
+        "barcode": "CMB-LPV-20261210-0017",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0017\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0018",
+        "barcode": "CMB-LPV-20261210-0018",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0018\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0019",
+        "barcode": "CMB-LPV-20261210-0019",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0019\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-LPV-20261210-0020",
+        "barcode": "CMB-LPV-20261210-0020",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261210-0020\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-M001\nNGAY: 10/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+        "created_at": "10/12/2026 10:10",
+        "printed_count": 1
+      }
+    ],
+    "labels_issued_count": 100,
+    "shortage_note": "",
+    "notes": "Đã kiểm đủ thành phần từ phiếu lấy PK-M001; đang đóng gói sẵn 60/100 Pack LPV.",
+    "is_eligible": true,
+    "missing_items": [],
+    "all_components_checked": true,
+    "can_produce_combos": 100,
+    "remaining_combos": 0,
+    "total_used_pcs": 300,
+    "total_leftover_pcs": 0,
+    "total_damaged_pcs": 0,
+    "progress_pct": 100,
+    "completed_at": "10/12/2026 10:10"
   },
   {
-    "id": "PRE-0015",
-    "order_code": "DH-0025",
-    "platform": "Shopee",
-    "is_combo": false,
-    "title": "Sữa rửa mặt dịu nhẹ 150ml",
-    "out_refs": [
-      "OUT-0018"
-    ],
-    "required_qty": 80,
-    "prepared_qty": 0,
+    "id": "PP-M002",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "plan_code": "KH-PP-20261210-02",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
     "assignee": "Nguyên Văn C",
-    "status": "Chờ chuẩn bị",
-    "items": [
+    "requested_at": "10/12/2026 08:39",
+    "deadline": "10/12/2026 17:00",
+    "priority": "HIGH",
+    "priority_label": "Cao",
+    "combo_code": "LPM",
+    "combo_name": "Combo LPM (Lavender + Peach + Melon)",
+    "pcs_per_pack": 3,
+    "formula_text": "1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+    "required_combos": 50,
+    "completed_combos": 0,
+    "failed_combos": 0,
+    "source_pick_id": "PK-M002",
+    "handover_target": "STORAGE",
+    "handover_label": "Nhập kho & lưu trữ (dự trữ Combo)",
+    "target_slot": "A1-010",
+    "status": "Đang kiểm tra",
+    "coordinator_status": "Nhân viên đã tiếp nhận — đang kiểm thành phần",
+    "current_step": 2,
+    "components": [
       {
-        "sku": "SP0001",
-        "product_name": "Sữa rửa mặt dịu nhẹ 150ml",
-        "qty_per_unit": 1,
-        "out_pcs": 50,
-        "received_pcs": 50,
-        "defective_pcs": 0,
-        "source_boxes": [
-          "BOX-0025-01"
-        ]
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "qty_per_combo": 1,
+        "color": "#c4b5fd",
+        "required_pcs": 50,
+        "supplied_pcs": 50,
+        "checked_pcs": 51,
+        "damaged_pcs": 0,
+        "used_pcs": 0,
+        "leftover_pcs": 50,
+        "is_over_checked": true,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
+      },
+      {
+        "sku": "PEACH",
+        "product_name": "Peach",
+        "qty_per_combo": 1,
+        "color": "#fda4af",
+        "required_pcs": 50,
+        "supplied_pcs": 50,
+        "checked_pcs": 0,
+        "damaged_pcs": 0,
+        "used_pcs": 0,
+        "leftover_pcs": 50,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": false
+      },
+      {
+        "sku": "MELON",
+        "product_name": "Melon",
+        "qty_per_combo": 1,
+        "color": "#86efac",
+        "required_pcs": 50,
+        "supplied_pcs": 50,
+        "checked_pcs": 0,
+        "damaged_pcs": 0,
+        "used_pcs": 0,
+        "leftover_pcs": 50,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": false
       }
     ],
-    "batches": [],
-    "issues": [],
-    "created_at": "13:47",
-    "max_possible_qty": 50
+    "materials": [
+      {
+        "code": "VT-BOX-LPM",
+        "name": "Hộp giấy Combo LPM (3 ngăn)",
+        "unit": "Hộp",
+        "qty_per_combo": 1,
+        "required_qty": 50,
+        "supplied_qty": 50,
+        "checked_qty": 0
+      },
+      {
+        "code": "VT-SEAL",
+        "name": "Tem niêm phong SANOVA",
+        "unit": "Tem",
+        "qty_per_combo": 1,
+        "required_qty": 50,
+        "supplied_qty": 50,
+        "checked_qty": 0
+      }
+    ],
+    "scanned_box_ids": [],
+    "combo_labels": [],
+    "labels_issued_count": 0,
+    "shortage_note": "",
+    "notes": "Kế hoạch đóng sẵn 50 Pack LPM dự trữ kho; đã cấp đủ 50 Lavender + 50 Peach + 50 Melon.",
+    "is_eligible": true,
+    "missing_items": [],
+    "all_components_checked": false,
+    "can_produce_combos": 50,
+    "remaining_combos": 50,
+    "total_used_pcs": 0,
+    "total_leftover_pcs": 150,
+    "total_damaged_pcs": 0,
+    "progress_pct": 0
+  },
+  {
+    "id": "PP-M003",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "plan_code": "SO-20261210-114",
+    "assigned_by": "Trần Minh Điều Phối (Điều phối)",
+    "assignee": "Nguyên Văn C",
+    "requested_at": "10/12/2026 08:39",
+    "deadline": "10/12/2026 17:30",
+    "priority": "NORMAL",
+    "priority_label": "Bình thường",
+    "combo_code": "MTMT",
+    "combo_name": "Combo MTMT (Motion × 2)",
+    "pcs_per_pack": 2,
+    "formula_text": "2 Motion = 1 Pack",
+    "required_combos": 40,
+    "completed_combos": 0,
+    "failed_combos": 0,
+    "source_pick_id": "PK-M003",
+    "handover_target": "PACKING",
+    "handover_label": "Đóng gói & Bàn giao (theo đơn hàng)",
+    "target_slot": "",
+    "status": "Thiếu thành phần",
+    "coordinator_status": "Chờ điều phối bổ sung",
+    "current_step": 1,
+    "components": [
+      {
+        "sku": "MOTION",
+        "product_name": "Motion",
+        "qty_per_combo": 2,
+        "color": "#93c5fd",
+        "required_pcs": 80,
+        "supplied_pcs": 60,
+        "checked_pcs": 0,
+        "damaged_pcs": 0
+      }
+    ],
+    "materials": [
+      {
+        "code": "VT-BOX-MT2",
+        "name": "Hộp đôi Motion × 2",
+        "unit": "Hộp",
+        "qty_per_combo": 1,
+        "required_qty": 40,
+        "supplied_qty": 40,
+        "checked_qty": 0
+      },
+      {
+        "code": "VT-SHRINK",
+        "name": "Màng co bảo vệ",
+        "unit": "Tấm",
+        "qty_per_combo": 1,
+        "required_qty": 40,
+        "supplied_qty": 40,
+        "checked_qty": 0
+      }
+    ],
+    "scanned_box_ids": [],
+    "combo_labels": [],
+    "labels_issued_count": 0,
+    "shortage_note": "Mới cấp 60/80 PCS Motion (thiếu 20 PCS) — hệ thống chặn chuyển bước cho tới khi Điều phối bổ sung.",
+    "notes": "Minh họa cảnh báo Chưa đủ điều kiện thực hiện."
+  },
+  {
+    "id": "PP-M004",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "plan_code": "SO-20261210-092",
+    "assigned_by": "Lê Thị Điều Phối (Điều phối)",
+    "assignee": "Nguyên Văn C",
+    "requested_at": "10/12/2026 07:04",
+    "deadline": "10/12/2026 15:00",
+    "priority": "NORMAL",
+    "priority_label": "Bình thường",
+    "combo_code": "GEPE",
+    "combo_name": "Combo GEPE (Gentlement + Peach)",
+    "pcs_per_pack": 2,
+    "formula_text": "1 Gentlement + 1 Peach = 1 Pack",
+    "required_combos": 30,
+    "completed_combos": 30,
+    "failed_combos": 0,
+    "source_pick_id": "PK-M004",
+    "handover_target": "PACKING",
+    "handover_label": "Đóng gói & Bàn giao (theo đơn hàng)",
+    "target_slot": "",
+    "status": "Hoàn thành",
+    "coordinator_status": "Đã bàn giao sang Đóng gói",
+    "current_step": 4,
+    "components": [
+      {
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "qty_per_combo": 1,
+        "color": "#a5b4fc",
+        "required_pcs": 30,
+        "supplied_pcs": 30,
+        "checked_pcs": 30,
+        "damaged_pcs": 0
+      },
+      {
+        "sku": "PEACH",
+        "product_name": "Peach",
+        "qty_per_combo": 1,
+        "color": "#fda4af",
+        "required_pcs": 30,
+        "supplied_pcs": 30,
+        "checked_pcs": 30,
+        "damaged_pcs": 0
+      }
+    ],
+    "materials": [
+      {
+        "code": "VT-BAG-GP",
+        "name": "Túi quà đôi SANOVA",
+        "unit": "Túi",
+        "qty_per_combo": 1,
+        "required_qty": 30,
+        "supplied_qty": 30,
+        "checked_qty": 30
+      },
+      {
+        "code": "VT-SEAL",
+        "name": "Tem niêm phong SANOVA",
+        "unit": "Tem",
+        "qty_per_combo": 1,
+        "required_qty": 30,
+        "supplied_qty": 30,
+        "checked_qty": 30
+      }
+    ],
+    "scanned_box_ids": [
+      "BOX-20261210-GE01",
+      "BOX-20261210-PE02"
+    ],
+    "combo_labels": [
+      {
+        "combo_id": "CMB-GEPE-20261210-0001",
+        "barcode": "CMB-GEPE-20261210-0001",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-GEPE-20261210-0001\nTEN: Combo GEPE (Gentlement + Peach)\nPHIEU: PP-M004\nNGAY: 10/12/2026\nQUY CACH: 1 Gentlement + 1 Peach = 1 Pack",
+        "created_at": "10/12/2026 07:04",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-GEPE-20261210-0002",
+        "barcode": "CMB-GEPE-20261210-0002",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-GEPE-20261210-0002\nTEN: Combo GEPE (Gentlement + Peach)\nPHIEU: PP-M004\nNGAY: 10/12/2026\nQUY CACH: 1 Gentlement + 1 Peach = 1 Pack",
+        "created_at": "10/12/2026 07:04",
+        "printed_count": 1
+      },
+      {
+        "combo_id": "CMB-GEPE-20261210-0003",
+        "barcode": "CMB-GEPE-20261210-0003",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-GEPE-20261210-0003\nTEN: Combo GEPE (Gentlement + Peach)\nPHIEU: PP-M004\nNGAY: 10/12/2026\nQUY CACH: 1 Gentlement + 1 Peach = 1 Pack",
+        "created_at": "10/12/2026 07:04",
+        "printed_count": 1
+      }
+    ],
+    "labels_issued_count": 30,
+    "shortage_note": "",
+    "completed_at": "10/12/2026 08:04",
+    "notes": "Đã hoàn thành 30/30 Pack GEPE, cấp 30 tem định danh và chuyển sang Đóng gói & Bàn giao."
   }
 ]

@@ -1,1010 +1,1255 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Yêu cầu lấy hàng · SANOVA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yêu cầu lấy hàng - SANOVA WMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/js/role_common.js"></script>
     <style>
         :root {
-            --sidebar-bg: #033928;
-            --sidebar-active: #086f68;
-            --brand-teal: #086f68;
-            --brand-green: #057a55;
-            --mint-label: #34d399;
-            --mint-text: #a7f3d0;
-            --bg-page: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
+            --sb-bg: #053829;
+            --sb-active: #0d7a61;
+            --brand: #066e56;
+            --brand-dark: #045643;
+            --brand-mint: #e8f5f0;
+            --bg: #f3f7f5;
+            --card: #ffffff;
+            --border: #dfe8e4;
+            --text: #0f172a;
+            --muted: #64748b;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { display: flex; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-
-        body {
-            display: flex;
-            height: 100vh;
-            max-height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-        }
-
-        /* SIDEBAR CỐ ĐỊNH */
+        /* SIDEBAR ĐIỀU PHỐI KHO (ĐỒNG BỘ TOÀN PHÂN HỆ) */
         .sidebar {
-            width: 248px;
-            height: 100vh;
-            background-color: var(--sidebar-bg);
-            color: #ecfdf5;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px 18px;
-            flex-shrink: 0;
-            position: sticky;
-            top: 0;
-            left: 0;
-            z-index: 90;
-            user-select: none;
+            width: 242px; min-height: 100vh; position: sticky; top: 0; height: 100vh;
+            background: var(--sb-bg); color: #fff; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 12px; flex-shrink: 0;
         }
-        .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 22px; }
-        .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 1.1px; color: #ffffff; }
-        .nav-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--mint-label); padding: 0 12px 12px; }
-        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .sb-brand { padding: 4px 10px 16px; }
+        .sb-logo { font-size: 22px; font-weight: 800; letter-spacing: 0.7px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .sb-role-pill {
+            display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px;
+            background: rgba(255,255,255,0.12); color: #c7f0e2; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         .nav-link {
-            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-            color: var(--mint-text); text-decoration: none; border-radius: 10px;
-            font-size: 13.5px; font-weight: 600; transition: all 0.16s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d7ebe4; text-decoration: none; font-size: 13.5px; font-weight: 600; transition: all 0.16s ease;
         }
-        .nav-link:hover { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
-        .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
-        .sidebar-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
-        .logout-link:hover { background-color: rgba(220, 38, 38, 0.22); color: #fca5a5; }
+        .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-link.active { background: var(--sb-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sb-footer { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .nav-link.logout-link { color: #fecaca; }
 
-        /* MAIN WRAPPER */
-        .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
-        .top-navbar {
-            height: 54px; background: #ffffff; border-bottom: 1px solid var(--border);
-            padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
-            flex-shrink: 0; position: sticky; top: 0; z-index: 50;
-        }
-        .sync-badge {
-            display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5;
-            border: 1px solid #a7f3d0; color: #065f46; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
-        }
-        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-        .user-chip { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; }
-        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #e2e8f0; color: #334155; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+        /* MAIN */
+        .main-wrap { flex: 1; min-width: 0; padding: 18px 24px 36px; display: flex; flex-direction: column; gap: 14px; }
 
-        .content-body { padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 16px; }
-        .page-title { font-size: 25px; font-weight: 800; color: #0f172a; }
-        .page-subtitle { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
-
-        /* TABS & CREATE BTN */
-        .tabs-action-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-        .status-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-        .tab-pill {
-            padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
-            border: 1px solid var(--border); background: #ffffff; color: #334155; cursor: pointer; transition: all 0.15s;
+        /* TOP HEADER */
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .page-title { font-size: 24px; font-weight: 800; color: #053829; letter-spacing: -0.4px; }
+        .page-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+        .mode-pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #d1fae5; color: #065f46; }
+        .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .btn-primary {
+            height: 36px; padding: 0 15px; border-radius: 10px; border: none; background: var(--brand); color: #fff;
+            font-size: 12.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 6px rgba(6,110,86,0.2); transition: all 0.15s;
         }
-        .tab-pill:hover { background: #f1f5f9; }
-        .tab-pill.active { background: #057a55; color: #ffffff; border-color: #057a55; }
-        .tab-pill.tab-warn.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
-
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-            height: 38px; padding: 0 16px; border-radius: 9px; font-size: 13px; font-weight: 700;
-            cursor: pointer; border: none; transition: all 0.15s; text-decoration: none;
+        .btn-primary:hover:not(:disabled) { background: var(--brand-dark); }
+        .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+        .btn-soft {
+            height: 36px; padding: 0 13px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff;
+            color: #334155; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
         }
-        .btn-primary { background: #057a55; color: #ffffff; }
-        .btn-primary:hover { background: #046c4e; }
-        .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; }
-        .btn-outline:hover { background: #f8fafc; }
-
-        /* CARD & FILTERS */
-        .card-box { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-        .filter-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
-        .ctrl {
-            height: 38px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 9px;
-            font-size: 13px; font-weight: 500; background: #ffffff; color: #0f172a; outline: none;
+        .btn-soft:hover { background: #f8fafc; }
+        .user-pill {
+            display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border);
+            border-radius: 999px; padding: 3px 11px 3px 3px; text-decoration: none; color: var(--text);
         }
-        .ctrl:focus { border-color: var(--brand-teal); }
+        .avatar-circle {
+            width: 29px; height: 29px; border-radius: 50%; background: #0d7a61; color: #fff;
+            font-size: 11px; font-weight: 800; display: grid; place-items: center;
+        }
+        .bell-wrap { position: relative; }
+        .icon-bell {
+            width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+            display: grid; place-items: center; color: #334155; cursor: pointer; position: relative;
+        }
+        .icon-bell:hover { border-color: #93d0be; background: #f8fbfa; }
+        .bell-dot {
+            position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+            border-radius: 999px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 800;
+            display: none; align-items: center; justify-content: center;
+        }
+        .bell-popover {
+            position: absolute; top: 44px; right: 0; width: 400px; max-width: 92vw; background: #fff;
+            border: 1px solid var(--border); border-radius: 16px;
+            box-shadow: 0 18px 44px rgba(15,23,42,0.18); display: none; z-index: 250; overflow: hidden;
+        }
+        .bell-popover.open { display: block; }
+        .bell-tabs { display: flex; gap: 5px; padding: 8px 12px; background: #f8faf9; border-bottom: 1px solid #e2ece8; }
+        .bell-tab {
+            border: 1px solid transparent; background: transparent; padding: 4px 10px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 700; color: #64748b; cursor: pointer;
+        }
+        .bell-tab.active { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        .fb-noti-item {
+            display: flex; gap: 9px; align-items: flex-start; padding: 9px 10px;
+            border-radius: 11px; background: #f8faf9; border: 1px solid #e2ece8; font-size: 12px; margin-bottom: 7px;
+        }
+        .fb-noti-item.unread { background: #f0fdf8; border-color: #bce5d5; }
+        .fb-noti-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+
+        /* TOAST */
+        .toast-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+        .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .toast-bar.warn { display: flex; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+
+        /* 6 KPI CARDS */
+        .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 11px 13px;
+            display: flex; align-items: center; gap: 11px; cursor: pointer; transition: all 0.15s;
+        }
+        .kpi-card:hover { border-color: #93d0be; transform: translateY(-1px); }
+        .kpi-card.active { border-color: var(--brand); background: #f0fdf8; box-shadow: 0 0 0 2px rgba(6,110,86,0.12); }
+        .kpi-ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex-shrink: 0; font-size: 16px; }
+        .kpi-lbl { font-size: 11.5px; font-weight: 700; color: #475569; }
+        .kpi-val { font-size: 22px; font-weight: 800; color: #053829; line-height: 1.15; margin-top: 1px; }
+
+        /* MAIN 2-COL LAYOUT */
+        .ws-grid { display: grid; grid-template-columns: 1.18fr 1fr; gap: 14px; align-items: start; }
+        .left-stack { display: flex; flex-direction: column; gap: 14px; }
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
+        .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .card-title { font-size: 15.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+
+        /* FILTERS & TYPE TABS */
+        .filter-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+        .ctrl-inp {
+            height: 36px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 11px;
+            font-size: 12.5px; font-weight: 600; background: #fff; outline: none; color: #0f172a;
+        }
+        .ctrl-inp:focus { border-color: var(--brand); }
+        .type-tabs { display: flex; gap: 6px; border-bottom: 1px solid #e2ece8; margin-bottom: 10px; flex-wrap: wrap; }
+        .type-tab {
+            border: none; background: transparent; padding: 7px 11px; font-size: 12.5px; font-weight: 700;
+            color: #64748b; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+        }
+        .type-tab.active { color: var(--brand); border-bottom-color: var(--brand); }
 
         /* TABLE */
-        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .data-table th {
-            background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700;
-            padding: 11px 12px; border-bottom: 1.5px solid var(--border); white-space: nowrap;
-        }
-        .data-table td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 13px; vertical-align: middle; }
-        .data-table tr:hover td { background: #f8fafc; }
+        .table-box { border: 1px solid #e2ece8; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { background: #f2f7f5; color: #334155; font-weight: 700; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2ece8; white-space: nowrap; }
+        td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr.pk-row { cursor: pointer; transition: background 0.12s; }
+        tr.pk-row:hover { background: #f8fbfa; }
+        tr.pk-row.selected { background: #e8f5f0; }
 
-        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-        .bg-amber  { background: #fef3c7; color: #b45309; }
-        .bg-blue   { background: #e0f2fe; color: #0369a1; }
-        .bg-green  { background: #dcfce7; color: #15803d; }
-        .bg-purple { background: #f3e8ff; color: #7e22ce; }
-        .bg-red    { background: #fee2e2; color: #b91c1c; }
-        .bg-gray   { background: #f1f5f9; color: #475569; }
+        .st-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .st-wait-assign { background: #fef3c7; color: #92400e; }
+        .st-wait-accept { background: #dbeafe; color: #1d4ed8; }
+        .st-picking { background: #e0f2fe; color: #0369a1; }
+        .st-short { background: #fef2f2; color: #dc2626; }
+        .st-done { background: #dcfce7; color: #166534; }
 
-        /* ACTION BUTTONS & FLOATING MENU */
-        .act-group { display: inline-flex; align-items: center; gap: 6px; }
-        .icon-btn {
-            width: 32px; height: 32px; border-radius: 8px; border: 1px solid #e2e8f0;
-            background: #ffffff; color: #475569; display: inline-flex; align-items: center; justify-content: center;
-            cursor: pointer; transition: all 0.16s ease;
-        }
-        .icon-btn:hover, .icon-btn.menu-active { background: #ecfdf5; border-color: #057a55; color: #057a55; }
+        /* PAGINATION */
+        .pager-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); }
+        .pg-btns { display: flex; gap: 4px; }
+        .pg-btn { min-width: 28px; height: 28px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; font-size: 12px; font-weight: 700; cursor: pointer; color: #334155; }
+        .pg-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
 
-        .floating-action-menu {
-            position: fixed; width: 215px; background: #ffffff; border: 1px solid #e2e8f0;
-            border-radius: 12px; box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.14);
-            padding: 6px; z-index: 9999; opacity: 0; transform: translateY(-6px) scale(0.97);
-            pointer-events: none; transition: opacity 0.15s ease, transform 0.15s ease;
+        /* STAFF FEEDBACK ALERT BOX */
+        .alert-fb-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            padding: 10px 12px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; margin-bottom: 8px;
         }
-        .floating-action-menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-        .dd-item {
-            width: 100%; text-align: left; padding: 8px 10px; border: none; background: transparent;
-            border-radius: 8px; font-size: 13px; font-weight: 600; color: #1e293b; cursor: pointer;
-            display: flex; align-items: center; gap: 9px;
+        .alert-fb-row:last-child { margin-bottom: 0; }
+        .btn-red-outline {
+            height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid #f87171; background: #fff;
+            color: #dc2626; font-size: 12px; font-weight: 700; cursor: pointer;
         }
-        .dd-item:hover { background: #f1f5f9; color: #057a55; }
-        .dd-divider { height: 1px; background: #f1f5f9; margin: 4px 6px; }
-        .dd-item.danger { color: #dc2626; }
-        .dd-item.danger:hover { background: #fef2f2; }
+        .btn-red-outline:hover { background: #fef2f2; }
 
-        /* DRAWER TẠO YÊU CẦU MỚI */
-        .drawer-backdrop {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
-            display: none; justify-content: flex-end; z-index: 200;
-        }
-        .drawer-backdrop.open { display: flex; }
-        .drawer-panel {
-            width: 100%; max-width: 550px; height: 100vh; background: #ffffff;
-            display: flex; flex-direction: column; box-shadow: -10px 0 30px rgba(15, 23, 42, 0.16);
-        }
-        .drawer-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .drawer-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
-        .drawer-foot { padding: 14px 22px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px; }
-        .sec-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #ffffff; }
-        .sec-title { font-size: 13.5px; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-        .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .lbl { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-        .sku-line-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; background: #f8fafc; margin-bottom: 10px; }
-        .shortage-alert-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 12px; font-size: 12.5px; color: #92400e; }
+        /* 3-STEP HORIZONTAL STEPPER */
+        .stepper-3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; padding: 10px 12px; background: #f8faf9; border: 1px solid #e2ece8; border-radius: 12px; }
+        .s3-item { display: flex; align-items: center; gap: 7px; cursor: pointer; font-size: 12px; font-weight: 700; color: #64748b; }
+        .s3-circle { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; }
+        .s3-item.done { color: #066e56; }
+        .s3-item.done .s3-circle { background: #066e56; border-color: #066e56; color: #fff; }
+        .s3-item.active { color: #053829; }
+        .s3-item.active .s3-circle { border-color: #066e56; color: #066e56; background: #ecfdf5; }
+        .s3-line { flex: 1; height: 2px; background: #dce8e3; }
 
-        /* POPUP CHI TIẾT & MODALS */
+        .meta-strip {
+            display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 11px;
+            font-size: 12px; color: #475569; margin-bottom: 11px;
+        }
+        .fb-banner {
+            display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; border-radius: 10px;
+            font-size: 12.5px; font-weight: 700; margin: 10px 0;
+        }
+        .fb-banner.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .fb-banner.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .fb-banner.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+
+        .loc-strip {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+            background: #f8faf9; border: 1px solid #dce9e3; border-radius: 10px; padding: 8px 12px; font-size: 12px; margin-bottom: 10px;
+        }
+        .link-btn { border: none; background: none; color: var(--brand); font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+
+        .f-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+        .f-field { display: flex; flex-direction: column; gap: 4px; }
+        .f-field label { font-size: 12px; font-weight: 700; color: #334155; }
+        .f-field input, .f-field select, .f-field textarea {
+            border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 11px; font-size: 12.5px; font-weight: 600; outline: none; background: #fff; color: #0f172a;
+        }
+        .f-field input, .f-field select { height: 36px; }
+        .f-field input:focus, .f-field select:focus, .f-field textarea:focus { border-color: var(--brand); }
+        .btn-full-green {
+            width: 100%; height: 40px; border-radius: 10px; border: none; background: var(--brand); color: #fff;
+            font-size: 13.5px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 10px rgba(6,110,86,0.2);
+        }
+        .btn-full-green:hover:not(:disabled) { background: var(--brand-dark); }
+        .btn-full-green:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* HISTORY LIST */
+        .hist-list { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+        .hist-item { padding: 8px 10px; border-radius: 10px; background: #f8faf9; border: 1px solid #e2ece8; font-size: 12px; }
+
+        /* MODAL */
         .modal-backdrop {
-            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-            display: none; align-items: center; justify-content: center; z-index: 250; padding: 16px;
+            display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.48);
+            backdrop-filter: blur(2px); z-index: 300; align-items: center; justify-content: center; padding: 14px;
         }
         .modal-backdrop.open { display: flex; }
-        .modal-card {
-            background: #ffffff; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto;
-            border-radius: 16px; padding: 22px 24px; box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+        .modal-box {
+            background: #fff; border-radius: 18px; width: 680px; max-width: 100%; max-height: 92vh; overflow-y: auto;
+            padding: 20px 22px; border: 1px solid var(--border); box-shadow: 0 22px 54px rgba(15,23,42,0.24);
         }
-        .stat-3-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-        .stat-mini { border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; background: #f8fafc; }
-        .stat-mini span { display: block; font-size: 12px; color: #64748b; font-weight: 600; }
-        .stat-mini strong { display: block; font-size: 20px; font-weight: 800; margin-top: 3px; }
+        .wiz-item-row { display: grid; grid-template-columns: 1.1fr 1.6fr 0.75fr auto; gap: 7px; align-items: center; margin-bottom: 7px; }
+
+        @media (max-width: 1220px) {
+            .kpi-grid-6 { grid-template-columns: repeat(3, 1fr); }
+            .ws-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 760px) {
+            .sidebar { display: none; }
+            .kpi-grid-6 { grid-template-columns: repeat(2, 1fr); }
+            .f-grid-2, .wiz-item-row { grid-template-columns: 1fr; }
+        }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-    
+    <!-- SIDEBAR ĐIỀU PHỐI KHO -->
     <aside class="sidebar">
         <div>
-            <div class="brand-header">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+            <div class="sb-brand">
+                <div class="sb-logo">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+                    <span>SANOVA</span>
+                </div>
+                <div class="sb-role-pill">ĐIỀU PHỐI KHO</div>
             </div>
-
-            <div class="nav-category">ĐIỀU PHỐI KHO</div>
-
             <ul class="nav-list">
                 <li>
-                    <a href="/dispatcher" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <a class="nav-link" href="/dispatcher">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/picking-requests" class="nav-link active">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M9 12h6"></path><path d="M9 16h6"></path></svg>
+                    <a class="nav-link active" href="/dispatcher/picking-requests">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
                         <span>Yêu cầu lấy hàng</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/order-tracking" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 7 2 2 4-4"></path><path d="m3 17 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
+                    <a class="nav-link" href="/dispatcher/order-tracking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
                         <span>Theo dõi xử lý đơn</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/reconciliation-data" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                    <a class="nav-link" href="/dispatcher/reconciliation-data">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></svg>
                         <span>Dữ liệu đối soát</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/outbound-reconciliation" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>
+                    <a class="nav-link" href="/dispatcher/outbound-reconciliation">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Đối soát xuất hàng</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/reports" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <a class="nav-link" href="/dispatcher/reports">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         <span>Báo cáo &amp; lịch sử</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <a href="/dispatcher/profile" class="nav-link ">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <div class="sb-footer">
+            <a class="nav-link" href="/dispatcher/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 <span>Tài khoản cá nhân</span>
             </a>
-            <a href="/logout" class="nav-link logout-link">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 <span>Đăng xuất</span>
             </a>
         </div>
     </aside>
 
-    <main class="main-wrapper">
-        <div class="top-navbar">
-            <span class="sync-badge"><span class="sync-dot"></span> Đồng bộ thời gian thực · <span id="syncClock">--:--:--</span></span>
-            <div class="user-chip">
-                <div class="user-avatar">ĐP</div>
-                <span><span data-sanova-user-name>Điều phối viên</span></span>
+    <div class="main-wrap">
+        <!-- TOP HEADER -->
+        <header class="top-header">
+            <div>
+                <div class="title-row">
+                    <h1 class="page-title">Yêu cầu lấy hàng</h1>
+                    <span class="mode-pill" id="modeBadge">Đang tải...</span>
+                </div>
+                <p class="page-sub" id="liveClockSub">Kiểm tra tồn khả dụng, đề xuất vị trí FEFO/FIFO và giao nhiệm vụ cho nhân viên kho</p>
+            </div>
+            <div class="header-controls">
+                <button type="button" class="btn-primary" onclick="openCreateWizard()">+ Tạo yêu cầu</button>
+                <div class="bell-wrap">
+                    <button type="button" class="icon-bell" onclick="toggleBell()" title="Thông báo & phản hồi từ Nhân viên kho">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span class="bell-dot" id="bellDot">0</span>
+                    </button>
+                    <div class="bell-popover" id="bellPopover">
+                        <div style="padding:11px 14px;border-bottom:1px solid #e2ece8;display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <strong style="font-size:13.5px;color:#053829;">🔔 Phản hồi từ Nhân viên kho</strong>
+                                <div style="font-size:11px;color:#64748b;">Đồng bộ tự động với Tổng quan điều phối</div>
+                            </div>
+                            <button type="button" onclick="markAllRead()" style="border:none;background:none;color:var(--brand);font-size:11.5px;font-weight:700;cursor:pointer;">Đánh dấu đã đọc</button>
+                        </div>
+                        <div class="bell-tabs">
+                            <button type="button" class="bell-tab active" id="btAll" onclick="setBellTab('ALL')">Tất cả</button>
+                            <button type="button" class="bell-tab" id="btPre" onclick="setBellTab('PRE')">PRE / Combo</button>
+                            <button type="button" class="bell-tab" id="btWarn" onclick="setBellTab('WARN')">Thiếu hàng / Cảnh báo</button>
+                        </div>
+                        <div id="bellList" style="max-height:340px;overflow-y:auto;padding:10px 11px;"></div>
+                        <div style="padding:8px 14px;border-top:1px solid #e2ece8;background:#f8faf9;text-align:right;">
+                            <a href="/dispatcher/reports" style="font-size:12px;font-weight:700;color:var(--brand);text-decoration:none;">Xem toàn bộ lịch sử ›</a>
+                        </div>
+                    </div>
+                </div>
+                <a class="user-pill" href="/dispatcher/profile">
+                    <div class="avatar-circle" id="userAvatar">ĐP</div>
+                    <span style="font-size:12px;font-weight:700;" id="userTopName" data-sanova-user-name>Điều phối</span>
+                </a>
+            </div>
+        </header>
+
+        <div class="toast-bar" id="toastBar"><span id="toastMsg"></span><button type="button" onclick="hideToast()" style="border:none;background:none;font-size:16px;cursor:pointer;color:inherit;">✕</button></div>
+
+        <!-- 6 THẺ THỐNG KÊ -->
+        <section class="kpi-grid-6" id="kpiGrid6"></section>
+
+        <!-- KHÔNG GIAN LÀM VIỆC 2 CỘT: DANH SÁCH + PHẢN HỒI | CHI TIẾT 3 BƯỚC -->
+        <section class="ws-grid">
+            <div class="left-stack">
+                <div class="card">
+                    <div class="card-head" style="margin-bottom:10px;">
+                        <div class="card-title">Danh sách yêu cầu lấy hàng</div>
+                    </div>
+                    <div class="filter-row">
+                        <input type="text" class="ctrl-inp" style="flex:1;min-width:180px;" id="searchInp" placeholder="🔍 Tìm mã phiếu, đơn hàng, SKU..." oninput="state.page=1;renderTicketList();" />
+                        <select class="ctrl-inp" id="statusSel" onchange="state.page=1;renderTicketList();">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="Chờ giao">Chờ giao</option>
+                            <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
+                            <option value="Đang lấy">Đang lấy</option>
+                            <option value="Thiếu hàng">Thiếu hàng</option>
+                            <option value="Đã lấy đủ">Đã lấy đủ</option>
+                        </select>
+                    </div>
+                    <div class="type-tabs">
+                        <button type="button" class="type-tab active" data-tab="ALL" onclick="setTypeTab('ALL')">Tất cả</button>
+                        <button type="button" class="type-tab" data-tab="RETAIL" onclick="setTypeTab('RETAIL')">Hàng lẻ</button>
+                        <button type="button" class="type-tab" data-tab="PRE_COMBO" onclick="setTypeTab('PRE_COMBO')">Thành phẩm PRE</button>
+                        <button type="button" class="type-tab" data-tab="PRE_COMPONENT" onclick="setTypeTab('PRE_COMPONENT')">Thành phần đóng PRE</button>
+                    </div>
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã phiếu / Nguồn</th>
+                                    <th>Loại hàng</th>
+                                    <th>Yêu cầu</th>
+                                    <th>Thực lấy</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ticketsTbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="pager-row" id="pagerRow"></div>
+                </div>
+
+                <!-- PHẢN HỒI TỪ NHÂN VIÊN -->
+                <div class="card">
+                    <div class="card-head" style="margin-bottom:10px;">
+                        <div class="card-title">Phản hồi từ nhân viên</div>
+                        <span style="font-size:11.5px;color:var(--muted);font-weight:600;">Đồng bộ 2 chiều từ Lấy hàng &amp; Trả hàng</span>
+                    </div>
+                    <div id="staffAlertsWrap"></div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: CHI TIẾT PHIẾU & 3 BƯỚC XỬ LÝ -->
+            <div class="card" id="detailCardWrap"></div>
+        </section>
+    </div>
+
+    <!-- MODAL TẠO YÊU CẦU LẤY HÀNG (QUY TRÌNH 3 BƯỚC) -->
+    <div class="modal-backdrop" id="createWizardModal" onclick="if(event.target.id==='createWizardModal') closeCreateWizard()">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:10px;border-bottom:1px solid #e2ece8;margin-bottom:12px;">
+                <div>
+                    <h3 style="font-size:16.5px;font-weight:800;color:#053829;">+ Tạo yêu cầu lấy hàng mới</h3>
+                    <div style="font-size:12px;color:#64748b;">Quy trình 3 bước · Tự động kiểm tra tồn khả dụng (Hàng lẻ &amp; Khu PRE) và đề xuất lộ trình FEFO/FIFO</div>
+                </div>
+                <button type="button" onclick="closeCreateWizard()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <div class="stepper-3" id="wizStepper"></div>
+            <div id="wizBody"></div>
+        </div>
+    </div>
+
+    <!-- MODAL NHANH: GIAO ĐÓNG BỔ SUNG PRE (LIÊN KẾT TRỰC TIẾP TỪ BƯỚC 2 KIỂM TRA TỒN) -->
+    <div class="modal-backdrop" id="quickPreModal" onclick="if(event.target.id==='quickPreModal') closeQuickPreModal()">
+        <div class="modal-box" style="width:520px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:10px;border-bottom:1px solid #e2ece8;margin-bottom:12px;">
+                <div>
+                    <h3 style="font-size:16px;font-weight:800;color:#053829;">🧩 Giao đóng bổ sung thành phẩm PRE</h3>
+                    <div style="font-size:12px;color:#64748b;">Tự động kiểm tra tồn kho lẻ, giữ thành phần và gửi sang Pre-packing (Khu PRE)</div>
+                </div>
+                <button type="button" onclick="closeQuickPreModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <div class="f-grid-2">
+                <div class="f-field">
+                    <label>Combo cần bổ sung</label>
+                    <select id="qpComboSel" onchange="refreshQuickPreCheck()"></select>
+                </div>
+                <div class="f-field">
+                    <label>Số lượng đóng thêm (Pack)</label>
+                    <input type="number" id="qpQtyInp" min="1" value="31" oninput="refreshQuickPreCheck()" />
+                </div>
+            </div>
+            <div id="qpCheckBox" style="margin:10px 0;padding:10px 12px;border-radius:10px;background:#f8faf9;border:1px solid #dce9e3;font-size:12px;line-height:1.55;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+                <button type="button" class="btn-soft" onclick="closeQuickPreModal()">Hủy</button>
+                <button type="button" class="btn-primary" id="btnQuickPreSubmit" onclick="submitQuickPre()">✓ Giao đóng bổ sung PRE</button>
             </div>
         </div>
+    </div>
 
-        <div class="content-body">
-            <div>
-                <h1 class="page-title">Yêu cầu lấy hàng</h1>
-                <p class="page-subtitle">Quản lý yêu cầu lấy hàng · Phân tách rõ PCS còn cần lấy với PCS thiếu tồn &amp; đồng bộ trực tiếp Staff OUT/RETURNED</p>
-            </div>
+    <script>
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-            <!-- 6 TABS TRẠNG THÁI -->
-            <div class="tabs-action-row">
-                <div class="status-tabs">
-                    <button class="tab-pill active" data-tab="ALL" onclick="switchTab('ALL', this)">Tất cả (<span id="cntAll">0</span>)</button>
-                    <button class="tab-pill" data-tab="WAITING" onclick="switchTab('WAITING', this)">Chờ xử lý (<span id="cntWaiting">0</span>)</button>
-                    <button class="tab-pill" data-tab="PICKING" onclick="switchTab('PICKING', this)">Đang lấy hàng (<span id="cntPicking">0</span>)</button>
-                    <button class="tab-pill tab-warn" data-tab="SHORTAGE" onclick="switchTab('SHORTAGE', this)">Thiếu tồn (<span id="cntShortage">0</span>)</button>
-                    <button class="tab-pill" data-tab="COMPLETED" onclick="switchTab('COMPLETED', this)">Hoàn tất lấy hàng (<span id="cntCompleted">0</span>)</button>
-                    <button class="tab-pill" data-tab="CANCELLED" onclick="switchTab('CANCELLED', this)">Đã hủy (<span id="cntCancelled">0</span>)</button>
+        const state = {
+            data: null,
+            kpiFilter: 'ALL',
+            typeTab: 'ALL',
+            page: 1,
+            pageSize: 5,
+            activeId: null,
+            detailStep: 2,
+            showLocs: false,
+            dispatchMode: 'FULL',
+            // Create wizard
+            wizStep: 1,
+            wizPlatform: 'Shopee',
+            wizOrderCode: '',
+            wizPriority: 'HIGH',
+            wizDeadline: '',
+            wizAssignee: 'Nhóm nhân viên kho',
+            wizNotes: '',
+            wizItems: [{ item_kind: 'RETAIL', sku: 'LAVENDER', required_qty: 100 }],
+            wizCheck: null,
+            wizDispatchMode: 'FULL'
+        };
+
+        function updateLiveClock() {
+            const el = document.getElementById('liveClockSub');
+            if (!el) return;
+            const now = new Date();
+            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const pad = (n) => String(n).padStart(2, '0');
+            el.textContent = `${days[now.getDay()]}, ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()} · ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} · Kiểm tra tồn khả dụng & giao nhiệm vụ lấy hàng`;
+        }
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        function showToast(msg, kind = 'ok') {
+            const b = document.getElementById('toastBar');
+            b.className = 'toast-bar ' + kind;
+            document.getElementById('toastMsg').textContent = msg;
+            setTimeout(() => { if (b.classList.contains(kind)) hideToast(); }, 5500);
+        }
+        function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
+
+        function statusClass(st) {
+            if (st === 'Chờ giao') return 'st-wait-assign';
+            if (st === 'Chờ tiếp nhận' || st === 'Chờ xử lý') return 'st-wait-accept';
+            if (st === 'Đang lấy' || st === 'Đang lấy hàng' || st === 'Đã tiếp nhận') return 'st-picking';
+            if (st === 'Thiếu hàng' || st === 'Có sai lệch') return 'st-short';
+            return 'st-done';
+        }
+
+        function setTypeTab(tab) {
+            state.typeTab = tab;
+            state.page = 1;
+            document.querySelectorAll('.type-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            renderTicketList();
+        }
+
+        function toggleKpi(key) {
+            state.kpiFilter = state.kpiFilter === key ? 'ALL' : key;
+            state.page = 1;
+            renderKpis();
+            renderTicketList();
+        }
+
+        function renderKpis() {
+            const k = state.data?.kpi || {};
+            const defs = [
+                { key: 'ALL', val: k.total, lbl: 'Tổng phiếu', bg: '#f1f5f9', fg: '#334155', ic: '📋' },
+                { key: 'Chờ giao', val: k.wait_assign, lbl: 'Chờ giao', bg: '#fef3c7', fg: '#d97706', ic: '🕒' },
+                { key: 'Chờ tiếp nhận', val: k.wait_accept, lbl: 'Chờ tiếp nhận', bg: '#eff6ff', fg: '#2563eb', ic: '📥' },
+                { key: 'Đang lấy', val: k.picking, lbl: 'Đang lấy', bg: '#e0f2fe', fg: '#0284c7', ic: '🛒' },
+                { key: 'Thiếu hàng', val: k.shortage, lbl: 'Thiếu hàng', bg: '#fef2f2', fg: '#dc2626', ic: '⚠' },
+                { key: 'Đã lấy đủ', val: k.done, lbl: 'Đã lấy đủ', bg: '#ecfdf5', fg: '#059669', ic: '✓' }
+            ];
+            document.getElementById('kpiGrid6').innerHTML = defs.map(d => `
+                <div class="kpi-card ${state.kpiFilter === d.key ? 'active' : ''}" onclick="toggleKpi('${d.key}')">
+                    <div class="kpi-ic" style="background:${d.bg};color:${d.fg};">${d.ic}</div>
+                    <div>
+                        <div class="kpi-lbl">${d.lbl}</div>
+                        <div class="kpi-val">${fmtInt(d.val)}</div>
+                    </div>
                 </div>
-                <button class="btn btn-primary" onclick="openCreateDrawer()">+ Tạo yêu cầu mới</button>
-            </div>
+            `).join('');
+        }
 
-            <!-- BẢNG DANH SÁCH PHIẾU YÊU CẦU LẤY HÀNG -->
-            <section class="card-box">
-                <div class="filter-toolbar">
-                    <select class="ctrl" id="fltPlatform" onchange="renderTicketsTable()">
-                        <option value="ALL">Tất cả nền tảng</option>
-                        <option value="Shopee">Shopee</option>
-                        <option value="TikTok">TikTok</option>
-                        <option value="Lazada">Lazada</option>
-                        <option value="Nội bộ">Nội bộ</option>
-                    </select>
-                    <select class="ctrl" id="fltPriority" onchange="renderTicketsTable()">
-                        <option value="ALL">Tất cả độ ưu tiên</option>
-                        <option value="Khẩn">Ưu tiên: Khẩn</option>
-                        <option value="Bình thường">Ưu tiên: Bình thường</option>
-                    </select>
-                    <select class="ctrl" id="fltStaff" onchange="renderTicketsTable()">
-                        <option value="ALL">Tất cả nhân viên</option>
-                    </select>
-                    <input type="text" class="ctrl" id="fltKeyword" style="flex:1; min-width:220px;" placeholder="Tìm mã phiếu, mã đơn, sản phẩm..." oninput="renderTicketsTable()">
-                    <button class="btn btn-outline" onclick="loadPickingRequests(true)" title="Làm mới dữ liệu">↻</button>
-                    <button class="btn btn-outline" onclick="exportTicketsExcel()" title="Xuất file Excel">⬇ Xuất Excel</button>
+        function getFilteredTickets() {
+            const list = state.data?.tickets || [];
+            const kw = (document.getElementById('searchInp').value || '').trim().toLowerCase();
+            const stF = document.getElementById('statusSel').value;
+            return list.filter(t => {
+                if (state.kpiFilter !== 'ALL') {
+                    if (state.kpiFilter === 'Đang lấy' && !['Đang lấy', 'Đang lấy hàng', 'Đã tiếp nhận'].includes(t.status)) return false;
+                    else if (state.kpiFilter === 'Đã lấy đủ' && !['Đã lấy đủ', 'Hoàn thành', 'Hoàn tất'].includes(t.status)) return false;
+                    else if (!['Đang lấy', 'Đã lấy đủ'].includes(state.kpiFilter) && t.status !== state.kpiFilter) return false;
+                }
+                if (stF !== 'ALL') {
+                    if (stF === 'Đang lấy' && !['Đang lấy', 'Đang lấy hàng', 'Đã tiếp nhận'].includes(t.status)) return false;
+                    else if (stF === 'Đã lấy đủ' && !['Đã lấy đủ', 'Hoàn thành', 'Hoàn tất'].includes(t.status)) return false;
+                    else if (!['Đang lấy', 'Đã lấy đủ'].includes(stF) && t.status !== stF) return false;
+                }
+                if (state.typeTab !== 'ALL') {
+                    const hasKind = (t.eval_items || []).some(it => it.item_kind === state.typeTab);
+                    if (t.request_type !== state.typeTab && !hasKind) return false;
+                }
+                if (kw) {
+                    const hay = `${t.id} ${t.order_code} ${t.source_label} ${t.product_name} ${(t.eval_items || []).map(x => `${x.sku} ${x.product_name}`).join(' ')}`.toLowerCase();
+                    if (!hay.includes(kw)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderTicketList() {
+            const rows = getFilteredTickets();
+            const totalPages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+            if (state.page > totalPages) state.page = totalPages;
+            const start = (state.page - 1) * state.pageSize;
+            const pageRows = rows.slice(start, start + state.pageSize);
+
+            const tb = document.getElementById('ticketsTbody');
+            if (!pageRows.length) {
+                tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:22px;">Không tìm thấy yêu cầu lấy hàng phù hợp.</td></tr>`;
+            } else {
+                tb.innerHTML = pageRows.map(t => `
+                    <tr class="pk-row ${t.id === state.activeId ? 'selected' : ''}" onclick="selectTicket('${esc(t.id)}')">
+                        <td>
+                            <strong style="color:#053829;">${esc(t.id)}</strong>
+                            <div style="font-size:11px;color:#64748b;">${esc(t.source_label || t.platform)}</div>
+                        </td>
+                        <td><span style="font-weight:600;color:#334155;">${esc(t.request_type_label)}</span></td>
+                        <td><strong>${esc(t.qty_display)}</strong></td>
+                        <td>${esc(t.picked_display)}</td>
+                        <td><span class="st-pill ${statusClass(t.status)}">${esc(t.status)}</span></td>
+                    </tr>
+                `).join('');
+            }
+
+            const pgBtns = Array.from({ length: totalPages }, (_, i) => i + 1)
+                .map(n => `<button type="button" class="pg-btn ${n === state.page ? 'active' : ''}" onclick="state.page=${n};renderTicketList();">${n}</button>`).join('');
+            document.getElementById('pagerRow').innerHTML = `
+                <span>Hiển thị ${pageRows.length}/${rows.length} phiếu</span>
+                <div class="pg-btns">${pgBtns}</div>
+            `;
+        }
+
+        function renderStaffAlerts() {
+            const alerts = state.data?.staff_alerts || [];
+            const wrap = document.getElementById('staffAlertsWrap');
+            if (!alerts.length) {
+                wrap.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12.5px;font-weight:700;">✓ Chưa có phản hồi thiếu hàng / sai lệch cần xử lý.</div>`;
+                return;
+            }
+            wrap.innerHTML = alerts.map(a => `
+                <div class="alert-fb-row">
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <strong style="color:#0f172a;font-size:13px;">${esc(a.id)}</strong>
+                        <span style="color:#dc2626;font-weight:800;font-size:12.5px;">Thiếu ${fmtInt(a.shortage_pcs)} ${esc(a.unit)} • Cần điều phối xử lý</span>
+                    </div>
+                    <button type="button" class="btn-red-outline" onclick="selectTicket('${esc(a.id)}', 3)">Xem phản hồi</button>
                 </div>
+            `).join('');
+        }
 
-                <div style="overflow-x:auto;">
-                    <table class="data-table">
+        function selectTicket(id, step = null) {
+            state.activeId = id;
+            const tk = (state.data?.tickets || []).find(x => x.id === id);
+            state.showLocs = false;
+            state.dispatchMode = tk?.has_shortage_check ? 'PARTIAL_AVAILABLE' : 'FULL';
+            state.detailStep = step || (tk?.status === 'Chờ giao' ? 2 : 3);
+            renderTicketList();
+            renderDetailPanel();
+        }
+
+        function renderDetailPanel() {
+            const wrap = document.getElementById('detailCardWrap');
+            const tk = (state.data?.tickets || []).find(x => x.id === state.activeId);
+            if (!tk) {
+                wrap.innerHTML = `<div style="text-align:center;color:#64748b;padding:40px;">Chọn một phiếu bên trái để kiểm tra tồn khả dụng &amp; giao nhiệm vụ.</div>`;
+                return;
+            }
+
+            const isDraft = tk.status === 'Chờ giao';
+            const isShortTicket = tk.status === 'Thiếu hàng' || tk.status === 'Có sai lệch';
+            const evalItems = tk.eval_items || [];
+            const locs = tk.suggested_locations || [];
+            const comboShortRow = evalItems.find(it => it.item_kind === 'PRE_COMBO' && it.shortage_qty > 0);
+            const staffOpts = ['Nhóm nhân viên kho', ...(state.data?.staff_users || []).map(u => u.name)];
+
+            const stepProg = isDraft ? state.detailStep : 3;
+            const stepperHtml = `
+                <div class="stepper-3">
+                    <div class="s3-item ${stepProg > 1 ? 'done' : (state.detailStep === 1 ? 'active' : '')}" onclick="state.detailStep=1;renderDetailPanel();">
+                        <span class="s3-circle">${stepProg > 1 ? '✓' : '1'}</span><span>1. Nhu cầu</span>
+                    </div>
+                    <div class="s3-line"></div>
+                    <div class="s3-item ${stepProg > 2 ? 'done' : (state.detailStep === 2 ? 'active' : '')}" onclick="state.detailStep=2;renderDetailPanel();">
+                        <span class="s3-circle">${stepProg > 2 ? '✓' : '2'}</span><span>2. Kiểm tra tồn</span>
+                    </div>
+                    <div class="s3-line"></div>
+                    <div class="s3-item ${!isDraft ? 'done' : (state.detailStep === 3 ? 'active' : '')}" onclick="state.detailStep=3;renderDetailPanel();">
+                        <span class="s3-circle">${!isDraft ? '✓' : '3'}</span><span>3. Giao nhiệm vụ</span>
+                    </div>
+                </div>
+            `;
+
+            const itemsTableHtml = `
+                <div class="table-box">
+                    <table>
                         <thead>
                             <tr>
-                                <th>Mã phiếu</th>
-                                <th>Ngày tạo &amp; Hạn</th>
-                                <th>Nguồn / Ưu tiên</th>
                                 <th>Sản phẩm</th>
-                                <th>PCS yêu cầu</th>
-                                <th>Đã OUT ròng</th>
-                                <th>Còn cần lấy</th>
-                                <th>Nhân viên</th>
-                                <th>Trạng thái</th>
-                                <th>Thao tác</th>
+                                <th style="text-align:right;">Yêu cầu</th>
+                                <th style="text-align:right;">Khả dụng</th>
+                                <th style="text-align:right;">Kết quả</th>
                             </tr>
                         </thead>
-                        <tbody id="ticketsTableBody">
-                            <tr><td colspan="10" style="text-align:center; color:#64748b;">Đang tải danh sách phiếu yêu cầu lấy hàng...</td></tr>
+                        <tbody>
+                            ${evalItems.map(it => {
+                                const badge = it.is_enough
+                                    ? `<span class="st-pill st-done">Đủ hàng</span>`
+                                    : `<span class="st-pill st-short">Thiếu ${fmtInt(it.shortage_qty)} ${esc(it.unit)}</span>`;
+                                const preInfo = it.item_kind === 'PRE_COMBO' && it.in_progress_pre_packs > 0
+                                    ? `<div style="font-size:10.5px;color:#1d4ed8;">Đang đóng PRE: ${fmtInt(it.in_progress_pre_packs)} Pack</div>` : '';
+                                return `
+                                    <tr>
+                                        <td>
+                                            <strong>${esc(it.product_name)}</strong>
+                                            <div style="font-size:10.5px;color:#64748b;">${it.item_kind === 'PRE_COMBO' ? 'Khu PRE' : (it.item_kind === 'PRE_COMPONENT' ? 'Thành phần đóng PRE' : 'Kho hàng lẻ')}${it.linked_orders?.length ? ` · Đơn: ${esc(it.linked_orders.join(', '))}` : ''}</div>
+                                            ${preInfo}
+                                        </td>
+                                        <td style="text-align:right;"><strong>${fmtInt(it.required_qty)} ${esc(it.unit)}</strong></td>
+                                        <td style="text-align:right;">${fmtInt(it.available_qty)} ${esc(it.unit)}</td>
+                                        <td style="text-align:right;">${badge}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
                         </tbody>
                     </table>
                 </div>
-            </section>
-        </div>
-    </main>
+            `;
 
-    <!-- DRAWER TẠO YÊU CẦU LẤY HÀNG -->
-    <div class="drawer-backdrop" id="createDrawer" onclick="closeCreateDrawer()">
-        <div class="drawer-panel" onclick="event.stopPropagation()">
-            <div class="drawer-head">
-                <div>
-                    <h2 style="font-size:18px; font-weight:800;">Tạo yêu cầu lấy hàng</h2>
-                    <span style="font-size:12px; color:#64748b;">Không tự trừ tồn khi tạo · Chỉ giảm tồn khi Staff quét Box OUT</span>
-                </div>
-                <button class="btn btn-outline" style="height:32px; padding:0 10px;" onclick="closeCreateDrawer()">✕</button>
-            </div>
-
-            <div class="drawer-body">
-                <!-- 1. Thông tin chung & Phân công -->
-                <div class="sec-box">
-                    <div class="sec-title">1. Thông tin chung &amp; Phân công</div>
-                    <div class="form-grid-2" style="margin-bottom:10px;">
-                        <div>
-                            <label class="lbl">Nguồn yêu cầu *</label>
-                            <select class="ctrl" id="newPlatform" style="width:100%;">
-                                <option value="Shopee">Shopee</option>
-                                <option value="TikTok">TikTok</option>
-                                <option value="Lazada">Lazada</option>
-                                <option value="Nội bộ">Nội bộ</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="lbl">Mã tham chiếu / Mã đơn *</label>
-                            <input type="text" class="ctrl" id="newOrderCode" style="width:100%;" placeholder="VD: DH-2026-091">
-                        </div>
-                    </div>
-                    <div id="dupOrderWarnBox" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:12px; color:#991b1b; margin-bottom:10px;">
-                        <label style="display:flex; align-items:center; gap:7px; cursor:pointer; font-weight:700;">
-                            <input type="checkbox" id="chkAllowDupOrder"> Xác nhận tạo phiếu bổ sung cho mã đơn đã tồn tại
-                        </label>
-                    </div>
-                    <div class="form-grid-2" style="margin-bottom:10px;">
-                        <div>
-                            <label class="lbl">Độ ưu tiên</label>
-                            <select class="ctrl" id="newPriority" style="width:100%;">
-                                <option value="Bình thường">Bình thường</option>
-                                <option value="Khẩn">Khẩn</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="lbl">Thời hạn hoàn thành</label>
-                            <input type="datetime-local" class="ctrl" id="newDeadline" style="width:100%;">
-                        </div>
-                    </div>
-                    <div>
-                        <label class="lbl">Nhân viên phụ trách (Staff đang hoạt động) *</label>
-                        <select class="ctrl" id="newAssignee" style="width:100%;"></select>
-                    </div>
-                </div>
-
-                <!-- 2. Danh sách sản phẩm (Hỗ trợ cấu hình Combo theo từng SKU) -->
-                <div class="sec-box">
-                    <div class="sec-title">
-                        <span>2. Danh sách sản phẩm (SKU)</span>
-                        <button type="button" class="btn btn-outline" style="height:28px; font-size:12px; padding:0 10px;" onclick="addProductRow()">+ Thêm sản phẩm</button>
-                    </div>
-                    <div id="productRowsContainer"></div>
-                </div>
-
-                <!-- 3. Xử lý thiếu tồn trước phát hành (KHÔNG CHỌN SẴN MẶC ĐỊNH) -->
-                <div class="shortage-alert-box" id="drawerShortageBox" style="display:none;">
-                    <div style="font-weight:800; margin-bottom:6px;" id="drawerShortageTitle">⚠️ Phát hiện thiếu tồn so với yêu cầu. Vui lòng chủ động chọn phương án xử lý:</div>
-                    <div style="display:flex; flex-direction:column; gap:7px; margin-top:6px;">
-                        <label style="display:flex; align-items:flex-start; gap:7px; cursor:pointer;">
-                            <input type="radio" name="shortagePolicy" value="WAIT_ALL" onchange="onShortagePolicyChange()">
-                            <span><strong>Chờ bổ sung (Giữ toàn bộ):</strong> Lưu phiếu ở trạng thái Thiếu tồn, chưa phát hành công việc lấy hàng cho Staff.</span>
-                        </label>
-                        <label style="display:flex; align-items:flex-start; gap:7px; cursor:pointer;" id="optPartialRelease">
-                            <input type="radio" name="shortagePolicy" value="PARTIAL_RELEASE" onchange="onShortagePolicyChange()">
-                            <span><strong>Phát hành một phần khả dụng:</strong> Giao Staff lấy trước phần tồn có sẵn, giữ phần thiếu chờ bổ sung.</span>
-                        </label>
-                        <label style="display:flex; align-items:flex-start; gap:7px; cursor:pointer;" id="optAdjustQty">
-                            <input type="radio" name="shortagePolicy" value="ADJUST_QTY" onchange="onShortagePolicyChange()">
-                            <span><strong>Điều chỉnh yêu cầu:</strong> Giảm số lượng yêu cầu về đúng mức tồn khả dụng hiện có.</span>
-                        </label>
-                        <label style="display:flex; align-items:flex-start; gap:7px; cursor:pointer;">
-                            <input type="radio" name="shortagePolicy" value="CANCEL_ALL" onchange="onShortagePolicyChange()">
-                            <span><strong>Hủy yêu cầu:</strong> Không phát hành phiếu này.</span>
-                        </label>
-                    </div>
-
-                    <!-- Khối đối chiếu chi tiết khi chọn Điều chỉnh yêu cầu -->
-                    <div id="adjustDetailBox" style="display:none; margin-top:10px; padding:10px; background:#ffffff; border:1px solid #fcd34d; border-radius:8px;">
-                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; font-size:11.5px; text-align:center; margin-bottom:8px;">
-                            <div style="background:#f8fafc; padding:5px; border-radius:6px;">Ban đầu<strong style="display:block; font-size:13px;" id="adjOldVal">0</strong></div>
-                            <div style="background:#f8fafc; padding:5px; border-radius:6px;">Khả dụng<strong style="display:block; font-size:13px; color:#057a55;" id="adjAvailVal">0</strong></div>
-                            <div style="background:#f8fafc; padding:5px; border-radius:6px;">Yêu cầu mới<strong style="display:block; font-size:13px; color:#0369a1;" id="adjNewVal">0</strong></div>
-                            <div style="background:#fef2f2; padding:5px; border-radius:6px;">PCS giảm<strong style="display:block; font-size:13px; color:#dc2626;" id="adjDiffVal">0</strong></div>
-                        </div>
-                        <label class="lbl">Lý do điều chỉnh số lượng *</label>
-                        <input type="text" class="ctrl" id="newAdjustReason" style="width:100%; height:34px;" placeholder="Nhập lý do giảm số lượng yêu cầu...">
-                    </div>
-                </div>
-
-                <!-- Ghi chú -->
-                <div class="sec-box">
-                    <label class="lbl">Ghi chú hướng dẫn Staff</label>
-                    <textarea class="ctrl" id="newNote" style="width:100%; height:64px; padding:8px 12px; resize:none;" placeholder="Nhập ghi chú hướng dẫn Staff..."></textarea>
-                </div>
-            </div>
-
-            <div class="drawer-foot">
-                <button type="button" class="btn btn-outline" onclick="closeCreateDrawer()">Hủy</button>
-                <button type="button" class="btn btn-outline" onclick="verifyStockFromServer()">Kiểm tra tồn</button>
-                <button type="button" class="btn btn-outline" onclick="submitPickingRequest('DRAFT')">Lưu nháp</button>
-                <button type="button" class="btn btn-primary" onclick="submitPickingRequest('PUBLISH')">Phát hành yêu cầu</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- POPUP CHI TIẾT PHIẾU (BỐ CỤC CHUẨN 4 KHỐI + NÚT ĐỔI NHÂN VIÊN & XỬ LÝ THIẾU TỒN) -->
-    <div class="modal-backdrop" id="detailModal" onclick="closeModal('detailModal')">
-        <div class="modal-card" onclick="event.stopPropagation()" id="detailModalBody"></div>
-    </div>
-
-    <!-- MODAL PHÂN CÔNG / ĐỔI NHÂN VIÊN -->
-    <div class="modal-backdrop" id="assignModal" onclick="closeModal('assignModal')">
-        <div class="modal-card" style="max-width:440px;" onclick="event.stopPropagation()">
-            <h3 style="font-size:17px; font-weight:800; margin-bottom:6px;">Đổi nhân viên phụ trách</h3>
-            <p style="font-size:12.5px; color:#64748b; margin-bottom:14px;" id="assignModalSub">Phiếu --</p>
-            <input type="hidden" id="assignPickId">
-            <label class="lbl">Chọn nhân viên kho nhận phần việc còn lại *</label>
-            <select class="ctrl" id="assignStaffSelect" style="width:100%; margin-bottom:16px;"></select>
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button class="btn btn-outline" onclick="closeModal('assignModal')">Hủy</button>
-                <button class="btn btn-primary" onclick="confirmAssignStaff()">Xác nhận phân công</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL XỬ LÝ THIẾU TỒN -->
-    <div class="modal-backdrop" id="shortageModal" onclick="closeModal('shortageModal')">
-        <div class="modal-card" style="max-width:520px;" onclick="event.stopPropagation()">
-            <h3 style="font-size:17px; font-weight:800; margin-bottom:6px;">Xử lý ngoại lệ thiếu tồn</h3>
-            <p style="font-size:12.5px; color:#64748b; margin-bottom:12px;" id="shortageModalSummary">--</p>
-            <input type="hidden" id="shortagePickId">
-
-            <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px; font-size:13px;">
-                <label style="padding:10px; border:1px solid #e2e8f0; border-radius:9px; cursor:pointer;">
-                    <input type="radio" name="resolveDecision" value="RELEASE_AVAILABLE" checked>
-                    <strong>Phát hành phần tồn hiện có:</strong> Đẩy số PCS khả dụng hiện tại xuống cho Staff lấy tiếp.
-                </label>
-                <label style="padding:10px; border:1px solid #e2e8f0; border-radius:9px; cursor:pointer;">
-                    <input type="radio" name="resolveDecision" value="WAIT_STOCK">
-                    <strong>Chờ bổ sung:</strong> Giữ nguyên phần còn thiếu chờ nhập hàng lên kệ.
-                </label>
-                <label style="padding:10px; border:1px solid #e2e8f0; border-radius:9px; cursor:pointer;">
-                    <input type="radio" name="resolveDecision" value="ADJUST_QTY">
-                    <strong>Điều chỉnh yêu cầu:</strong> Giảm số lượng yêu cầu bằng mức đã OUT / khả dụng.
-                </label>
-                <label style="padding:10px; border:1px solid #e2e8f0; border-radius:9px; cursor:pointer;">
-                    <input type="radio" name="resolveDecision" value="CANCEL_REMAINING">
-                    <strong>Hủy phần còn lại:</strong> Chốt hoàn tất một phần cho số PCS đã OUT, dừng phần thiếu.
-                </label>
-            </div>
-
-            <label class="lbl">Lý do quyết định xử lý *</label>
-            <input type="text" class="ctrl" id="shortageReasonInput" style="width:100%; margin-bottom:16px;" placeholder="Nhập lý do chi tiết để lưu lịch sử đối soát...">
-
-            <div style="display:flex; justify-content:flex-end; gap:10px;">
-                <button class="btn btn-outline" onclick="closeModal('shortageModal')">Đóng</button>
-                <button class="btn btn-primary" onclick="confirmResolveShortage()">Xác nhận phương án</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="globalFloatingMenu" class="floating-action-menu" onclick="event.stopPropagation()"></div>
-
-    <script>
-        let allTickets = [];
-        let activeStaffs = [];
-        let activeSkus = [];
-        let currentTab = 'ALL';
-        let draftRows = [];
-        let activeMenuPickId = null;
-
-        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-        function closeFloatingMenu() {
-            const menu = document.getElementById('globalFloatingMenu');
-            if (menu) menu.classList.remove('open');
-            document.querySelectorAll('.icon-btn.menu-active').forEach(b => b.classList.remove('menu-active'));
-            activeMenuPickId = null;
-        }
-        document.addEventListener('click', closeFloatingMenu);
-        window.addEventListener('scroll', closeFloatingMenu, true);
-        window.addEventListener('resize', closeFloatingMenu);
-
-        function renderStatusBadge(t) {
-            const st = t.status;
-            if (st === 'Thiếu tồn') {
-                const sub = t.shortage_source === 'STAFF_REPORTED' ? 'Staff báo thiếu' : 'Thiếu trước PH';
-                return `<span class="badge bg-amber" title="${sub}">⚠️ Thiếu tồn (${t.shortage_pcs} PCS)</span>`;
-            }
-            if (st === 'Đang lấy hàng') return `<span class="badge bg-blue">🕒 Đang lấy hàng</span>`;
-            if (st === 'Hoàn tất lấy hàng' || st === 'Hoàn tất một phần') return `<span class="badge bg-green">✅ ${st}</span>`;
-            if (st === 'Chờ xử lý' || st === 'Nháp') return `<span class="badge bg-purple">${st}</span>`;
-            return `<span class="badge bg-gray">${st}</span>`;
-        }
-
-        function switchTab(tabKey, btnEl) {
-            currentTab = tabKey;
-            document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
-            btnEl.classList.add('active');
-            renderTicketsTable();
-        }
-
-        async function loadPickingRequests(manual = false) {
-            try {
-                const res = await fetch('/api/dispatcher/picking-requests');
-                if (!res.ok) return;
-                const data = await res.json();
-
-                document.getElementById('syncClock').textContent = data.synced_at;
-                allTickets = data.tickets || [];
-                activeStaffs = data.staffs || [];
-                activeSkus = data.skus || [];
-
-                const c = data.counts || {};
-                document.getElementById('cntAll').textContent = c.ALL || 0;
-                document.getElementById('cntWaiting').textContent = c.WAITING || 0;
-                document.getElementById('cntPicking').textContent = c.PICKING || 0;
-                document.getElementById('cntShortage').textContent = c.SHORTAGE || 0;
-                document.getElementById('cntCompleted').textContent = c.COMPLETED || 0;
-                document.getElementById('cntCancelled').textContent = c.CANCELLED || 0;
-
-                const fltStaff = document.getElementById('fltStaff');
-                const curStaffVal = fltStaff.value;
-                fltStaff.innerHTML = `<option value="ALL">Tất cả nhân viên</option>` +
-                    activeStaffs.map(s => `<option value="${s.name}">${s.label}</option>`).join('');
-                fltStaff.value = curStaffVal || 'ALL';
-
-                renderTicketsTable();
-            } catch (e) {
-                console.error(e);
-            }
-        }
-
-        function renderTicketsTable() {
-            const plat = document.getElementById('fltPlatform').value;
-            const prio = document.getElementById('fltPriority').value;
-            const stf = document.getElementById('fltStaff').value;
-            const kw = document.getElementById('fltKeyword').value.trim().toLowerCase();
-
-            const filtered = allTickets.filter(t => {
-                if (currentTab === 'WAITING' && !['Chờ xử lý', 'Nháp'].includes(t.status)) return false;
-                if (currentTab === 'PICKING' && t.status !== 'Đang lấy hàng') return false;
-                if (currentTab === 'SHORTAGE' && t.status !== 'Thiếu tồn') return false;
-                if (currentTab === 'COMPLETED' && !['Hoàn tất lấy hàng', 'Hoàn tất một phần'].includes(t.status)) return false;
-                if (currentTab === 'CANCELLED' && t.status !== 'Đã hủy') return false;
-
-                if (plat !== 'ALL' && t.platform.toLowerCase() !== plat.toLowerCase()) return false;
-                if (prio !== 'ALL' && t.priority !== prio) return false;
-                if (stf !== 'ALL' && t.assignee !== stf) return false;
-                if (kw && !(`${t.pick_id} ${t.order_code} ${t.sku_summary} ${t.assignee}`.toLowerCase().includes(kw))) return false;
-                return true;
-            });
-
-            const tbody = document.getElementById('ticketsTableBody');
-            if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Không có phiếu yêu cầu lấy hàng nào khớp bộ lọc.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(t => `
-                <tr>
-                    <td><a href="javascript:void(0)" onclick="openDetailModal('${t.pick_id}')" style="font-weight:800; color:#086f68; text-decoration:none;">${t.pick_id}</a></td>
-                    <td style="color:#475569;">
-                        <div>${t.created_at}</div>
-                        ${t.deadline ? `<small style="color:#d97706; font-weight:700;">Hạn: ${t.deadline.replace('T', ' ')}</small>` : ''}
-                    </td>
-                    <td>
-                        <strong>${t.platform}</strong> · <small style="color:#64748b;">${t.order_code}</small>
-                        <div style="margin-top:3px;">${t.priority === 'Khẩn' ? '<span class="badge bg-red" style="padding:2px 7px; font-size:10.5px;">Khẩn</span>' : '<span class="badge bg-gray" style="padding:2px 7px; font-size:10.5px;">Bình thường</span>'}</div>
-                    </td>
-                    <td><strong>${t.sku_summary}</strong></td>
-                    <td><strong>${t.total_req_pcs} PCS</strong></td>
-                    <td style="color:#057a55; font-weight:700;">${t.total_out_pcs} PCS</td>
-                    <td style="color:${t.total_rem_pcs > 0 ? '#0369a1' : '#64748b'}; font-weight:700;">${t.total_rem_pcs} PCS</td>
-                    <td>${t.assignee || '<span style="color:#94a3b8;">Chưa gán</span>'}</td>
-                    <td>${renderStatusBadge(t)}</td>
-                    <td>
-                        <div class="act-group">
-                            <button type="button" class="icon-btn" title="Xem chi tiết phiếu" onclick="openDetailModal('${t.pick_id}')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            </button>
-                            <button type="button" class="icon-btn" title="Thao tác khác" onclick="openFloatingMenu(event, '${t.pick_id}')">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-                            </button>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function openFloatingMenu(e, pickId) {
-            e.stopPropagation();
-            const menu = document.getElementById('globalFloatingMenu');
-            const btn = e.currentTarget;
-            if (activeMenuPickId === pickId && menu.classList.contains('open')) {
-                closeFloatingMenu();
-                return;
-            }
-            closeFloatingMenu();
-            const t = allTickets.find(x => x.pick_id === pickId);
-            if (!t) return;
-
-            const canAssign = !['Hoàn tất lấy hàng', 'Hoàn tất một phần', 'Đã hủy'].includes(t.status);
-            const canResolve = t.status === 'Thiếu tồn' || (t.total_rem_pcs > 0 && t.total_out_pcs > 0);
-            const canCancel = t.total_out_pcs === 0 && t.status !== 'Đã hủy';
-
-            let html = `<button type="button" class="dd-item" onclick="closeFloatingMenu(); openDetailModal('${t.pick_id}')">📄 Chi tiết &amp; Lịch sử</button>`;
-            if (canAssign) html += `<button type="button" class="dd-item" onclick="closeFloatingMenu(); openAssignModal('${t.pick_id}')">👤 Đổi nhân viên phụ trách</button>`;
-            if (canResolve) html += `<button type="button" class="dd-item" onclick="closeFloatingMenu(); openShortageModal('${t.pick_id}')">⚠️ Xử lý thiếu tồn</button>`;
-            if (canCancel) html += `<div class="dd-divider"></div><button type="button" class="dd-item danger" onclick="closeFloatingMenu(); cancelTicket('${t.pick_id}')">✕ Hủy phiếu yêu cầu</button>`;
-
-            menu.innerHTML = html;
-            btn.classList.add('menu-active');
-            activeMenuPickId = pickId;
-
-            const rect = btn.getBoundingClientRect();
-            menu.style.visibility = 'hidden';
-            menu.classList.add('open');
-            const spaceBelow = window.innerHeight - rect.bottom;
-            menu.style.top = `${spaceBelow < menu.offsetHeight + 16 ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6}px`;
-            menu.style.left = `${Math.max(12, rect.right - menu.offsetWidth)}px`;
-            menu.style.visibility = 'visible';
-        }
-
-        /* ================= DRAWER TẠO YÊU CẦU MỚI ================= */
-        function openCreateDrawer() {
-            const selStaff = document.getElementById('newAssignee');
-            selStaff.innerHTML = activeStaffs.length
-                ? activeStaffs.map(s => `<option value="${s.staff_code}">${s.label}</option>`).join('')
-                : `<option value="">Không có nhân viên kho hoạt động</option>`;
-
-            document.getElementById('newOrderCode').value = '';
-            document.getElementById('newNote').value = '';
-            document.getElementById('newAdjustReason').value = '';
-            document.getElementById('dupOrderWarnBox').style.display = 'none';
-            document.getElementById('chkAllowDupOrder').checked = false;
-            document.querySelectorAll('input[name="shortagePolicy"]').forEach(r => r.checked = false);
-            document.getElementById('adjustDetailBox').style.display = 'none';
-
-            const firstSku = activeSkus[0] ? activeSkus[0].sku : '';
-            draftRows = firstSku ? [{ sku: firstSku, requested_pcs: 10, is_combo_item: false, combo_qty: 1 }] : [];
-            renderDraftRows();
-            document.getElementById('createDrawer').classList.add('open');
-        }
-
-        function closeCreateDrawer() { document.getElementById('createDrawer').classList.remove('open'); }
-
-        function addProductRow() {
-            if (!activeSkus.length) return;
-            const unused = activeSkus.find(s => !draftRows.some(r => r.sku === s.sku)) || activeSkus[0];
-            draftRows.push({ sku: unused.sku, requested_pcs: 10, is_combo_item: false, combo_qty: 1 });
-            renderDraftRows();
-        }
-
-        function removeDraftRow(idx) {
-            if (draftRows.length <= 1) return;
-            draftRows.splice(idx, 1);
-            renderDraftRows();
-        }
-
-        function updateDraftRow(idx, field, val) {
-            if (field === 'sku') draftRows[idx].sku = val;
-            if (field === 'qty') draftRows[idx].requested_pcs = Math.max(1, parseInt(val || 1, 10));
-            if (field === 'is_combo') draftRows[idx].is_combo_item = Boolean(val);
-            if (field === 'combo_qty') draftRows[idx].combo_qty = Math.max(1, parseInt(val || 1, 10));
-            renderDraftRows();
-        }
-
-        function onShortagePolicyChange() {
-            const picked = document.querySelector('input[name="shortagePolicy"]:checked');
-            document.getElementById('adjustDetailBox').style.display = (picked && picked.value === 'ADJUST_QTY') ? 'block' : 'none';
-        }
-
-        function renderDraftRows() {
-            const box = document.getElementById('productRowsContainer');
-            let totalReq = 0, totalAvailCap = 0, totalShortage = 0;
-
-            box.innerHTML = draftRows.map((r, idx) => {
-                const skuInfo = activeSkus.find(s => s.sku === r.sku) || { name: r.sku, available_pcs: 0 };
-                const avail = Number(skuInfo.available_pcs || 0);
-                const shortQty = Math.max(0, r.requested_pcs - avail);
-                totalReq += r.requested_pcs;
-                totalAvailCap += Math.min(r.requested_pcs, avail);
-                totalShortage += shortQty;
-
-                return `
-                    <div class="sku-line-card">
-                        <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;">
-                            <select class="ctrl" style="flex:1;" onchange="updateDraftRow(${idx}, 'sku', this.value)">
-                                ${activeSkus.map(s => `<option value="${s.sku}" ${s.sku === r.sku ? 'selected' : ''}>${s.sku} – ${s.name}</option>`).join('')}
-                            </select>
-                            ${draftRows.length > 1 ? `<button type="button" class="icon-btn" style="color:#dc2626;" onclick="removeDraftRow(${idx})">🗑️</button>` : ''}
-                        </div>
-                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; font-size:12px; margin-bottom:8px;">
+            let checkBannerHtml = '';
+            if (isDraft) {
+                if (!tk.has_shortage_check) {
+                    checkBannerHtml = `<div class="fb-banner ok"><span>✓</span><div>Đủ hàng theo tồn khả dụng (đã trừ hàng giữ cho đơn khác &amp; thành phần đóng PRE).</div></div>`;
+                } else if (comboShortRow) {
+                    const preNote = comboShortRow.in_progress_pre_packs > 0
+                        ? ` Hiện đang có <strong>${fmtInt(comboShortRow.in_progress_pre_packs)} Pack</strong> trong tiến độ Pre-packing; cần đóng bổ sung thêm <strong>${fmtInt(comboShortRow.need_new_pre_packs)} Pack</strong>.`
+                        : ` Cần giao đóng bổ sung <strong>${fmtInt(comboShortRow.shortage_qty)} Pack</strong> vào Khu PRE.`;
+                    checkBannerHtml = `
+                        <div class="fb-banner warn" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">
                             <div>
-                                <span style="color:#64748b; display:block; margin-bottom:3px;">Yêu cầu (PCS)</span>
-                                <input type="number" min="1" class="ctrl" style="width:100%; height:34px;" value="${r.requested_pcs}" onchange="updateDraftRow(${idx}, 'qty', this.value)">
+                                <div>⚠ Combo ${esc(comboShortRow.sku)} chưa đủ số lượng</div>
+                                <div style="font-weight:600;margin-top:2px;">Có thể lấy ${fmtInt(comboShortRow.can_pick_now)} Pack từ khu PRE. Còn thiếu ${fmtInt(comboShortRow.shortage_qty)} Pack.${preNote}</div>
                             </div>
-                            <div>
-                                <span style="color:#64748b; display:block; margin-bottom:3px;">Khả dụng kho</span>
-                                <div style="height:34px; display:flex; align-items:center; font-weight:800; color:#057a55;">${avail} PCS</div>
-                            </div>
-                            <div>
-                                <span style="color:#64748b; display:block; margin-bottom:3px;">Thiếu tồn</span>
-                                <div style="height:34px; display:flex; align-items:center; font-weight:800; color:${shortQty > 0 ? '#dc2626' : '#64748b'};">${shortQty} PCS</div>
-                            </div>
+                            ${comboShortRow.need_new_pre_packs > 0 ? `<button type="button" class="btn-primary" style="height:30px;padding:0 11px;font-size:11.5px;" onclick="openQuickPreModal('${esc(comboShortRow.sku)}', ${comboShortRow.need_new_pre_packs})">Giao đóng bổ sung PRE ›</button>` : ''}
                         </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; border-top:1px dashed #cbd5e1; padding-top:7px; font-size:12px;">
-                            <label style="display:flex; align-items:center; gap:6px; font-weight:600; cursor:pointer;">
-                                <input type="checkbox" ${r.is_combo_item ? 'checked' : ''} onchange="updateDraftRow(${idx}, 'is_combo', this.checked)">
-                                Thuộc nhóm đóng Combo (Pre-packing)
-                            </label>
-                            ${r.is_combo_item ? `
-                                <div style="display:flex; align-items:center; gap:5px;">
-                                    <span>Số bộ Combo:</span>
-                                    <input type="number" min="1" class="ctrl" style="width:68px; height:28px; padding:0 8px;" value="${r.combo_qty}" onchange="updateDraftRow(${idx}, 'combo_qty', this.value)">
-                                </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const alertBox = document.getElementById('drawerShortageBox');
-            if (totalShortage > 0) {
-                alertBox.style.display = 'block';
-                document.getElementById('drawerShortageTitle').textContent = `⚠️ Thiếu ${totalShortage} PCS so với yêu cầu (Khả dụng: ${totalAvailCap}/${totalReq} PCS). Vui lòng chọn phương án:`;
-                document.getElementById('optPartialRelease').style.display = totalAvailCap > 0 ? 'flex' : 'none';
-                document.getElementById('optAdjustQty').style.display = totalAvailCap > 0 ? 'flex' : 'none';
-
-                document.getElementById('adjOldVal').textContent = `${totalReq} PCS`;
-                document.getElementById('adjAvailVal').textContent = `${totalAvailCap} PCS`;
-                document.getElementById('adjNewVal').textContent = `${totalAvailCap} PCS`;
-                document.getElementById('adjDiffVal').textContent = `-${totalShortage} PCS`;
-            } else {
-                alertBox.style.display = 'none';
-            }
-        }
-
-        async function verifyStockFromServer() {
-            const res = await fetch('/api/dispatcher/picking-requests/check-stock', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: draftRows })
-            });
-            if (!res.ok) return;
-            const data = await res.json();
-            (data.items || []).forEach(it => {
-                const found = activeSkus.find(s => s.sku === it.sku);
-                if (found) found.available_pcs = it.available_pcs;
-            });
-            renderDraftRows();
-            alert(data.has_shortage ? 'Đã kiểm tra tồn kho mới nhất: Có SKU chưa đủ tồn khả dụng!' : 'Kiểm tra tồn hoàn tất: Tất cả SKU đều đủ tồn khả dụng.');
-        }
-
-        async function submitPickingRequest(mode) {
-            const policyRadio = document.querySelector('input[name="shortagePolicy"]:checked');
-            const payload = {
-                mode: mode,
-                platform: document.getElementById('newPlatform').value,
-                order_code: document.getElementById('newOrderCode').value.trim(),
-                allow_duplicate_order: document.getElementById('chkAllowDupOrder').checked,
-                priority: document.getElementById('newPriority').value,
-                deadline: document.getElementById('newDeadline').value,
-                assignee_code: document.getElementById('newAssignee').value,
-                shortage_policy: policyRadio ? policyRadio.value : '',
-                adjust_reason: document.getElementById('newAdjustReason').value.trim(),
-                note: document.getElementById('newNote').value.trim(),
-                items: draftRows
-            };
-
-            const res = await fetch('/api/dispatcher/picking-requests', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                if (res.status === 409) {
-                    document.getElementById('dupOrderWarnBox').style.display = 'block';
+                    `;
+                } else {
+                    checkBannerHtml = `<div class="fb-banner err"><span>⚠</span><div>Cảnh báo thiếu tồn hàng lẻ khả dụng. Điều phối có thể chọn giao phần đủ trước hoặc chờ nhập bổ sung.</div></div>`;
                 }
-                alert(data.error || 'Không thể lưu phiếu yêu cầu.');
-                return;
             }
-            closeCreateDrawer();
-            await loadPickingRequests(true);
-        }
 
-        /* ================= POPUP CHI TIẾT PHIẾU (BỐ CỤC CHUẨN 4 KHỐI) ================= */
-        function openDetailModal(pickId) {
-            const t = allTickets.find(x => x.pick_id === pickId);
-            if (!t) return;
-
-            const canEdit = !['Hoàn tất lấy hàng', 'Hoàn tất một phần', 'Đã hủy'].includes(t.status);
-
-            const skuRowsHtml = (t.items || []).map(it => {
-                const netP = Number(it.net_picked_pcs !== undefined ? it.net_picked_pcs : it.picked_pcs) || 0;
-                const remP = Math.max(0, Number(it.requested_pcs || 0) - netP);
-                return `
-                    <tr>
-                        <td><strong>${it.sku}</strong>${it.is_combo_item ? ` <span class="badge bg-purple" style="padding:2px 6px; font-size:10px;">Combo (${it.combo_qty} bộ)</span>` : ''}</td>
-                        <td>${it.product_name}</td>
-                        <td><strong>${it.requested_pcs}</strong></td>
-                        <td style="color:#057a55; font-weight:700;">${netP}</td>
-                        <td style="color:#0369a1; font-weight:700;">${remP}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            const txRowsHtml = (t.transactions || []).length ? t.transactions.map(tx => `
-                <tr>
-                    <td><strong>${tx.box_id}</strong></td>
-                    <td>${tx.location_snapshot}</td>
-                    <td style="font-weight:700; color:${tx.type === 'RETURNED' ? '#d97706' : '#057a55'};">
-                        ${tx.type === 'RETURNED' ? `RETURNED ${tx.qty_pcs} PCS` : `OUT ${tx.qty_pcs} PCS`}
-                    </td>
-                    <td>${tx.staff_name || '--'} · ${tx.time || ''}</td>
-                </tr>
-            `).join('') : `<tr><td colspan="4" style="text-align:center; color:#64748b;">Chưa phát sinh giao dịch OUT / RETURNED thực tế.</td></tr>`;
-
-            const histHtml = (t.history || []).map(h => `
-                <div style="font-size:12.5px; padding:7px 10px; background:#f8fafc; border-left:3px solid #086f68; border-radius:6px;">
-                    <strong>${h.time}</strong> – ${h.action} (${h.actor}): <span style="color:#475569;">${h.detail}</span>
+            const locsHtml = `
+                <div class="loc-strip">
+                    <div><strong>Vị trí đề xuất:</strong> <span style="color:#475569;">${locs.length ? `${locs.length} điểm lấy hàng (FEFO/FIFO · bỏ qua vị trí khóa)` : 'Chưa có vị trí khả dụng'}</span></div>
+                    <button type="button" class="link-btn" onclick="state.showLocs=!state.showLocs;renderDetailPanel();">${state.showLocs ? 'Thu gọn vị trí' : 'Xem chi tiết vị trí'}</button>
                 </div>
-            `).join('');
-
-            document.getElementById('detailModalBody').innerHTML = `
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
-                    <div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <h3 style="font-size:19px; font-weight:800;">Chi tiết phiếu ${t.pick_id}</h3>
-                            ${renderStatusBadge(t)}
-                        </div>
-                        <p style="font-size:13px; color:#64748b; margin-top:4px;">
-                            ${t.order_code} · ${t.platform} · <strong>${t.assignee || 'Chưa phân công'}</strong> · Ưu tiên: <strong>${t.priority}</strong>
-                        </p>
-                    </div>
-                    <button class="btn btn-outline" style="height:32px; padding:0 10px;" onclick="closeModal('detailModal')">✕</button>
-                </div>
-
-                <!-- 3 THẺ SỐ LIỆU: YÊU CẦU / ĐÃ OUT RÒNG / CÒN CẦN LẤY -->
-                <div class="stat-3-grid">
-                    <div class="stat-mini">
-                        <span>Yêu cầu</span>
-                        <strong>${t.total_req_pcs} PCS</strong>
-                    </div>
-                    <div class="stat-mini" style="background:#ecfdf5; border-color:#a7f3d0;">
-                        <span>Đã OUT (ròng)</span>
-                        <strong style="color:#057a55;">${t.total_out_pcs} PCS</strong>
-                    </div>
-                    <div class="stat-mini" style="background:#eff6ff; border-color:#bfdbfe;">
-                        <span>Còn cần lấy</span>
-                        <strong style="color:#0369a1;">${t.total_rem_pcs} PCS</strong>
-                    </div>
-                </div>
-
-                <h4 style="font-size:13.5px; font-weight:800; margin-bottom:6px;">Danh sách SKU</h4>
-                <table class="data-table" style="margin-bottom:14px;">
-                    <thead><tr><th>SKU</th><th>Sản phẩm</th><th>Yêu cầu</th><th>OUT</th><th>Còn</th></tr></thead>
-                    <tbody>${skuRowsHtml}</tbody>
-                </table>
-
-                <h4 style="font-size:13.5px; font-weight:800; margin-bottom:6px;">Giao dịch OUT &amp; RETURNED thực tế</h4>
-                <table class="data-table" style="margin-bottom:14px;">
-                    <thead><tr><th>Box</th><th>Kệ/tầng</th><th>Biến động</th><th>Nhân viên / Giờ</th></tr></thead>
-                    <tbody>${txRowsHtml}</tbody>
-                </table>
-
-                <h4 style="font-size:13.5px; font-weight:800; margin-bottom:6px;">Lịch sử xử lý</h4>
-                <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:16px;">${histHtml}</div>
-
-                ${canEdit ? `
-                    <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #e2e8f0; padding-top:14px;">
-                        <button class="btn btn-outline" onclick="closeModal('detailModal'); openAssignModal('${t.pick_id}')">Đổi nhân viên</button>
-                        <button class="btn btn-primary" onclick="closeModal('detailModal'); openShortageModal('${t.pick_id}')">Xử lý thiếu tồn</button>
+                ${state.showLocs && locs.length ? `
+                    <div class="table-box" style="margin-bottom:10px;">
+                        <table>
+                            <thead><tr><th>Lộ trình</th><th>Kệ / Tầng / Vị trí</th><th>Mã Box / Combo</th><th>SL lấy</th><th>Quy tắc</th></tr></thead>
+                            <tbody>
+                                ${locs.map(l => `
+                                    <tr>
+                                        <td><strong>#${l.route_order}</strong></td>
+                                        <td><strong>${esc(l.slot_code)}</strong><div style="font-size:10.5px;color:#64748b;">Kệ ${esc(l.rack_id)} · Tầng ${esc(l.floor_no)} (${esc(l.zone_label)})</div></td>
+                                        <td><code style="font-size:11px;background:#f1f5f9;padding:2px 5px;border-radius:5px;">${esc(l.box_id)}</code></td>
+                                        <td><strong>${fmtInt(l.qty)} ${esc(l.unit)}</strong></td>
+                                        <td style="font-size:11px;color:#066e56;font-weight:700;">${esc(l.rule)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
                     </div>
                 ` : ''}
             `;
-            document.getElementById('detailModal').classList.add('open');
+
+            // Khu vực thao tác giao nhiệm vụ (nếu Chờ giao) hoặc theo dõi / xử lý thiếu hàng (nếu đã giao)
+            let actionAreaHtml = '';
+            if (isDraft) {
+                const partialChoiceHtml = tk.has_shortage_check ? `
+                    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12px;">
+                        <div style="font-weight:800;color:#92400e;margin-bottom:5px;">Tùy chọn xử lý phiếu thiếu hàng:</div>
+                        <label style="display:flex;align-items:center;gap:7px;margin-bottom:4px;cursor:pointer;">
+                            <input type="radio" name="detDispMode" value="PARTIAL_AVAILABLE" ${state.dispatchMode === 'PARTIAL_AVAILABLE' ? 'checked' : ''} onchange="state.dispatchMode=this.value" />
+                            <span><strong>Giao phần đủ hàng trước</strong> (tự động tách phần thiếu sang phiếu riêng để theo dõi)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+                            <input type="radio" name="detDispMode" value="FULL" ${state.dispatchMode === 'FULL' ? 'checked' : ''} onchange="state.dispatchMode=this.value" />
+                            <span>Chờ đủ tồn khả dụng mới giao toàn bộ</span>
+                        </label>
+                    </div>
+                ` : '';
+
+                actionAreaHtml = `
+                    ${partialChoiceHtml}
+                    <div class="f-grid-2">
+                        <div class="f-field">
+                            <label>Nhân viên phụ trách</label>
+                            <select id="detAssignee">
+                                ${staffOpts.map(s => `<option value="${esc(s)}" ${s === tk.assignee ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="f-field">
+                            <label>Ưu tiên</label>
+                            <select id="detPriority">
+                                <option value="URGENT" ${tk.priority === 'URGENT' ? 'selected' : ''}>Khẩn cấp</option>
+                                <option value="HIGH" ${tk.priority === 'HIGH' ? 'selected' : ''}>Cao</option>
+                                <option value="NORMAL" ${tk.priority === 'NORMAL' ? 'selected' : ''}>Bình thường</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="f-field" style="margin-bottom:11px;">
+                        <label>Ghi chú giao nhiệm vụ</label>
+                        <textarea id="detNotes" rows="2">${esc(tk.notes || '')}</textarea>
+                    </div>
+                    <button type="button" class="btn-full-green" id="btnAssignDetail" onclick="assignActiveTicket()">Xác nhận &amp; giao nhiệm vụ</button>
+                    <div style="text-align:center;font-size:11.5px;color:#64748b;margin-top:6px;">Giữ hàng khả dụng khi giao phiếu • Không trừ tồn vật lý • Đồng bộ sang Nhân viên kho</div>
+                `;
+            } else {
+                const shortageResolveHtml = isShortTicket ? `
+                    <div class="fb-banner err" style="flex-direction:column;gap:8px;">
+                        <div>⚠ <strong>Nhân viên kho phản hồi thiếu hàng:</strong> ${esc(tk.shortage_reason || 'Không đủ hàng thực tế trên kệ.')}</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn-primary" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'SPLIT_PICKED')">✓ Chốt phần đã lấy &amp; theo dõi phần thiếu</button>
+                            <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'REASSIGN')">↻ Giao lấy bù ở vị trí khác</button>
+                        </div>
+                    </div>
+                ` : '';
+
+                actionAreaHtml = `
+                    ${shortageResolveHtml}
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8faf9;border:1px solid #e2ece8;border-radius:11px;padding:10px 12px;font-size:12px;margin-bottom:10px;">
+                        <div><span style="color:#64748b;">Loại yêu cầu:</span> <strong>${esc(tk.request_type_label)}</strong></div>
+                        <div><span style="color:#64748b;">Phụ trách:</span> <strong>${esc(tk.assignee || 'Nhóm nhân viên kho')}</strong></div>
+                        <div><span style="color:#64748b;">Giữ tồn khả dụng:</span> <strong style="color:#066e56;">${tk.stock_held ? 'Đang giữ hàng' : 'Đã giải phóng / Chuyển bước'}</strong></div>
+                        <div><span style="color:#64748b;">Thực lấy:</span> <strong>${esc(tk.picked_display)} / ${esc(tk.qty_display)}</strong></div>
+                    </div>
+                    <div style="font-size:12.5px;font-weight:800;color:#0f172a;">Lịch sử phản hồi 2 chiều (đồng bộ Theo dõi xử lý đơn)</div>
+                    <div class="hist-list">
+                        ${(tk.feedback_history || []).map(h => `
+                            <div class="hist-item">
+                                <div style="display:flex;justify-content:space-between;gap:8px;">
+                                    <strong style="color:${h.level === 'HIGH' ? '#dc2626' : '#053829'};">${esc(h.action)}</strong>
+                                    <span style="font-size:11px;color:#94a3b8;">${esc(h.time)}</span>
+                                </div>
+                                <div style="color:#475569;margin-top:2px;">${esc(h.detail)}</div>
+                                <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Thực hiện: ${esc(h.actor)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            wrap.innerHTML = `
+                <div class="card-head" style="margin-bottom:10px;">
+                    <div class="card-title">Chi tiết phiếu ${esc(tk.id)}</div>
+                    <span class="st-pill ${statusClass(tk.status)}">${esc(tk.status)}</span>
+                </div>
+                ${stepperHtml}
+                <div class="meta-strip">
+                    <span>Nguồn: <strong>${esc(tk.source_label || tk.platform)}</strong> • Kho: <strong>${esc(tk.warehouse_id || 'KHO-01')}</strong></span>
+                    <span>Hạn xử lý: <strong style="color:#b45309;">${esc(tk.deadline)}</strong></span>
+                </div>
+                ${itemsTableHtml}
+                ${checkBannerHtml}
+                ${locsHtml}
+                ${actionAreaHtml}
+            `;
         }
 
-        function openAssignModal(pickId) {
-            const t = allTickets.find(x => x.pick_id === pickId);
-            if (!t) return;
-            document.getElementById('assignPickId').value = pickId;
-            document.getElementById('assignModalSub').textContent = `Phiếu ${pickId} (${t.order_code}) · Hiện tại: ${t.assignee || 'Chưa phân công'}`;
-            document.getElementById('assignStaffSelect').innerHTML = activeStaffs.map(s =>
-                `<option value="${s.staff_code}" ${s.staff_code === t.assignee_code ? 'selected' : ''}>${s.label}</option>`
-            ).join('');
-            document.getElementById('assignModal').classList.add('open');
+        async function assignActiveTicket() {
+            const tk = (state.data?.tickets || []).find(x => x.id === state.activeId);
+            if (!tk) return;
+            const btn = document.getElementById('btnAssignDetail');
+            btn.disabled = true; btn.textContent = 'Đang kiểm tra tồn & giao phiếu...';
+            try {
+                const res = await fetch(`/api/dispatcher/picking-requests/${encodeURIComponent(tk.id)}/assign`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        assignee: document.getElementById('detAssignee').value,
+                        priority: document.getElementById('detPriority').value,
+                        notes: document.getElementById('detNotes').value,
+                        dispatch_mode: state.dispatchMode
+                    })
+                });
+                const d = await res.json();
+                if (!res.ok || !d.success) throw new Error(d.error || 'Không thể giao nhiệm vụ.');
+                showToast(d.message, 'ok');
+                await loadAllData(tk.id);
+            } catch (err) {
+                showToast(err.message, 'err');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Xác nhận & giao nhiệm vụ'; }
+            }
         }
 
-        async function confirmAssignStaff() {
-            const pickId = document.getElementById('assignPickId').value;
-            const code = document.getElementById('assignStaffSelect').value;
-            const res = await fetch(`/api/dispatcher/picking-requests/${pickId}/assign`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ assignee_code: code })
+        async function resolveShortage(tid, resolution) {
+            const res = await fetch(`/api/dispatcher/picking-requests/${encodeURIComponent(tid)}/resolve-shortage`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ resolution })
             });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || 'Lỗi phân công'); return; }
-            closeModal('assignModal');
-            loadPickingRequests(true);
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Lỗi xử lý thiếu hàng.', 'err');
+            showToast(d.message, 'ok');
+            await loadAllData(tid);
         }
 
-        function openShortageModal(pickId) {
-            const t = allTickets.find(x => x.pick_id === pickId);
-            if (!t) return;
-            document.getElementById('shortagePickId').value = pickId;
-            document.getElementById('shortageModalSummary').textContent =
-                `Phiếu ${pickId}: Yêu cầu ${t.total_req_pcs} PCS · Đã OUT ${t.total_out_pcs} PCS · Còn cần lấy ${t.total_rem_pcs} PCS`;
-            document.getElementById('shortageReasonInput').value = '';
-            document.getElementById('shortageModal').classList.add('open');
+        // ================= 3-STEP CREATE WIZARD =================
+        function openCreateWizard() {
+            state.wizStep = 1;
+            state.wizPlatform = 'Shopee';
+            state.wizOrderCode = '';
+            state.wizPriority = 'HIGH';
+            state.wizDeadline = state.data?.today_deadline || 'Hôm nay 17:30';
+            state.wizAssignee = 'Nhóm nhân viên kho';
+            state.wizNotes = '';
+            state.wizItems = [{ item_kind: 'RETAIL', sku: 'LAVENDER', required_qty: 100 }];
+            state.wizCheck = null;
+            state.wizDispatchMode = 'FULL';
+            renderWizard();
+            document.getElementById('createWizardModal').classList.add('open');
+        }
+        function closeCreateWizard() { document.getElementById('createWizardModal').classList.remove('open'); }
+
+        function addWizItem() {
+            state.wizItems.push({ item_kind: 'PRE_COMBO', sku: 'LPV', required_qty: 30 });
+            renderWizard();
+        }
+        function removeWizItem(idx) {
+            state.wizItems.splice(idx, 1);
+            if (!state.wizItems.length) state.wizItems.push({ item_kind: 'RETAIL', sku: 'LAVENDER', required_qty: 50 });
+            renderWizard();
+        }
+        function onWizKindChange(idx, kind) {
+            state.wizItems[idx].item_kind = kind;
+            state.wizItems[idx].sku = kind === 'PRE_COMBO' ? 'LPV' : 'LAVENDER';
+            renderWizard();
         }
 
-        async function confirmResolveShortage() {
-            const pickId = document.getElementById('shortagePickId').value;
-            const decision = document.querySelector('input[name="resolveDecision"]:checked').value;
-            const reason = document.getElementById('shortageReasonInput').value.trim();
-
-            const res = await fetch(`/api/dispatcher/picking-requests/${pickId}/resolve-shortage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ decision, reason })
+        async function goWizStep2() {
+            const res = await fetch('/api/dispatcher/picking-requests/check-stock', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ items: state.wizItems })
             });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || 'Lỗi xử lý thiếu tồn'); return; }
-            closeModal('shortageModal');
-            loadPickingRequests(true);
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Lỗi kiểm tra tồn.', 'err');
+            state.wizCheck = d;
+            state.wizDispatchMode = d.has_shortage ? 'PARTIAL_AVAILABLE' : 'FULL';
+            state.wizStep = 2;
+            renderWizard();
         }
 
-        async function cancelTicket(pickId) {
-            const reason = prompt(`Nhập lý do hủy phiếu ${pickId}:`);
-            if (!reason) return;
-            const res = await fetch(`/api/dispatcher/picking-requests/${pickId}/cancel`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ reason })
+        function renderWizard() {
+            const retailOpts = state.data?.catalog_retail || [];
+            const comboOpts = state.data?.catalog_combos || [];
+            const staffOpts = ['Nhóm nhân viên kho', ...(state.data?.staff_users || []).map(u => u.name)];
+
+            document.getElementById('wizStepper').innerHTML = `
+                <div class="s3-item ${state.wizStep > 1 ? 'done' : 'active'}" onclick="state.wizStep=1;renderWizard();"><span class="s3-circle">${state.wizStep > 1 ? '✓' : '1'}</span><span>1. Xác định nhu cầu</span></div>
+                <div class="s3-line"></div>
+                <div class="s3-item ${state.wizStep > 2 ? 'done' : (state.wizStep === 2 ? 'active' : '')}"><span class="s3-circle">${state.wizStep > 2 ? '✓' : '2'}</span><span>2. Kiểm tra tồn</span></div>
+                <div class="s3-line"></div>
+                <div class="s3-item ${state.wizStep === 3 ? 'active' : ''}"><span class="s3-circle">3</span><span>3. Giao nhiệm vụ</span></div>
+            `;
+
+            const body = document.getElementById('wizBody');
+            if (state.wizStep === 1) {
+                body.innerHTML = `
+                    <div class="f-grid-2">
+                        <div class="f-field">
+                            <label>Nền tảng bán hàng / Nguồn yêu cầu</label>
+                            <select onchange="state.wizPlatform=this.value">
+                                ${['Shopee', 'TikTok Shop', 'Lazada', 'Website/B2B', 'Nội bộ / Đóng PRE'].map(p => `<option value="${p}" ${p === state.wizPlatform ? 'selected' : ''}>${p}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="f-field">
+                            <label>Mã đơn hàng hoặc mã đợt xuất</label>
+                            <input type="text" value="${esc(state.wizOrderCode)}" placeholder="VD: SO-20261210-301 (tự sinh nếu bỏ trống)" oninput="state.wizOrderCode=this.value" />
+                        </div>
+                        <div class="f-field">
+                            <label>Mức độ ưu tiên</label>
+                            <select onchange="state.wizPriority=this.value">
+                                <option value="URGENT" ${state.wizPriority === 'URGENT' ? 'selected' : ''}>Khẩn cấp</option>
+                                <option value="HIGH" ${state.wizPriority === 'HIGH' ? 'selected' : ''}>Cao</option>
+                                <option value="NORMAL" ${state.wizPriority === 'NORMAL' ? 'selected' : ''}>Bình thường</option>
+                            </select>
+                        </div>
+                        <div class="f-field">
+                            <label>Thời hạn hoàn thành</label>
+                            <input type="text" value="${esc(state.wizDeadline)}" oninput="state.wizDeadline=this.value" />
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
+                        <strong style="font-size:12.5px;">Danh sách sản phẩm cần lấy (hỗ trợ gộp Hàng lẻ &amp; Thành phẩm PRE)</strong>
+                        <button type="button" class="btn-soft" style="height:28px;font-size:11.5px;" onclick="addWizItem()">+ Thêm dòng hàng</button>
+                    </div>
+                    ${state.wizItems.map((it, idx) => {
+                        const isCb = it.item_kind === 'PRE_COMBO';
+                        const opts = isCb
+                            ? comboOpts.map(c => `<option value="${esc(c.combo_code)}" ${c.combo_code === it.sku ? 'selected' : ''}>${esc(c.combo_code)} — ${esc(c.combo_name)} (Khả dụng: ${c.available_packs} Pack)</option>`).join('')
+                            : retailOpts.map(r => `<option value="${esc(r.sku)}" ${r.sku === it.sku ? 'selected' : ''}>${esc(r.product_name)} (Khả dụng: ${r.available_pcs} PCS)</option>`).join('');
+                        return `
+                            <div class="wiz-item-row">
+                                <select class="ctrl-inp" onchange="onWizKindChange(${idx}, this.value)">
+                                    <option value="RETAIL" ${it.item_kind === 'RETAIL' ? 'selected' : ''}>Hàng lẻ (PCS)</option>
+                                    <option value="PRE_COMBO" ${it.item_kind === 'PRE_COMBO' ? 'selected' : ''}>Thành phẩm PRE (Pack)</option>
+                                    <option value="PRE_COMPONENT" ${it.item_kind === 'PRE_COMPONENT' ? 'selected' : ''}>Thành phần đóng PRE (PCS)</option>
+                                </select>
+                                <select class="ctrl-inp" onchange="state.wizItems[${idx}].sku=this.value">${opts}</select>
+                                <input type="number" class="ctrl-inp" min="1" value="${it.required_qty}" oninput="state.wizItems[${idx}].required_qty=Math.max(1,Number(this.value||1))" />
+                                <button type="button" class="btn-soft" style="height:36px;padding:0 10px;color:#dc2626;" onclick="removeWizItem(${idx})">✕</button>
+                            </div>
+                        `;
+                    }).join('')}
+                    <div class="f-field" style="margin-top:8px;">
+                        <label>Ghi chú nghiệp vụ</label>
+                        <input type="text" value="${esc(state.wizNotes)}" placeholder="VD: Ưu tiên xuất đợt chiều Shopee..." oninput="state.wizNotes=this.value" />
+                    </div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                        <button type="button" class="btn-soft" onclick="closeCreateWizard()">Hủy</button>
+                        <button type="button" class="btn-primary" onclick="goWizStep2()">Tiếp theo: Kiểm tra tồn khả dụng ›</button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (state.wizStep === 2) {
+                const ck = state.wizCheck || { items: [], suggested_locations: [] };
+                const shortCombo = (ck.items || []).find(x => x.item_kind === 'PRE_COMBO' && x.shortage_qty > 0);
+                body.innerHTML = `
+                    <div style="font-size:12.5px;color:#475569;margin-bottom:8px;">Hệ thống tự động phân biệt Hàng lẻ (Khu A-B-C) và Thành phẩm PRE (Khu PRE), bỏ qua vị trí khóa và áp dụng FEFO/FIFO.</div>
+                    <div class="table-box">
+                        <table>
+                            <thead><tr><th>Sản phẩm</th><th style="text-align:right;">Yêu cầu</th><th style="text-align:right;">Khả dụng</th><th style="text-align:right;">Kết quả</th></tr></thead>
+                            <tbody>
+                                ${(ck.items || []).map(it => `
+                                    <tr>
+                                        <td><strong>${esc(it.product_name)}</strong><div style="font-size:10.5px;color:#64748b;">${it.item_kind === 'PRE_COMBO' ? 'Khu PRE' : 'Kho hàng lẻ'}${it.in_progress_pre_packs > 0 ? ` · Đang đóng PRE: ${it.in_progress_pre_packs} Pack` : ''}</div></td>
+                                        <td style="text-align:right;"><strong>${fmtInt(it.required_qty)} ${esc(it.unit)}</strong></td>
+                                        <td style="text-align:right;">${fmtInt(it.available_qty)} ${esc(it.unit)}</td>
+                                        <td style="text-align:right;"><span class="st-pill ${it.is_enough ? 'st-done' : 'st-short'}">${it.is_enough ? 'Đủ hàng' : `Thiếu ${fmtInt(it.shortage_qty)} ${esc(it.unit)}`}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${shortCombo ? `
+                        <div class="fb-banner warn" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">
+                            <div><strong>⚠ Combo ${esc(shortCombo.sku)} chưa đủ số lượng</strong><div>Có thể lấy ${fmtInt(shortCombo.can_pick_now)} Pack từ khu PRE. Còn thiếu ${fmtInt(shortCombo.shortage_qty)} Pack (cần đóng bổ sung ${fmtInt(shortCombo.need_new_pre_packs)} Pack).</div></div>
+                            ${shortCombo.need_new_pre_packs > 0 ? `<button type="button" class="btn-primary" style="height:30px;font-size:11.5px;" onclick="openQuickPreModal('${esc(shortCombo.sku)}', ${shortCombo.need_new_pre_packs})">Đóng bổ sung PRE ›</button>` : ''}
+                        </div>
+                    ` : (!ck.has_shortage ? `<div class="fb-banner ok"><span>✓</span><div>Tất cả sản phẩm đều đủ tồn khả dụng và đã có lộ trình lấy hàng FEFO/FIFO tối ưu.</div></div>` : `<div class="fb-banner err"><span>⚠</span><div>Có sản phẩm hàng lẻ chưa đủ tồn khả dụng — có thể giao phần đủ trước ở Bước 3 hoặc lưu nháp.</div></div>`)}
+                    <div style="font-size:12px;font-weight:800;color:#334155;margin:10px 0 6px;">Đề xuất Box &amp; vị trí lấy hàng tối ưu lộ trình (${(ck.suggested_locations || []).length} điểm)</div>
+                    <div class="table-box">
+                        <table>
+                            <thead><tr><th>#</th><th>Vị trí / Kệ / Tầng</th><th>Mã Box / Combo</th><th>SL</th><th>Quy tắc</th></tr></thead>
+                            <tbody>
+                                ${(ck.suggested_locations || []).map(l => `
+                                    <tr>
+                                        <td><strong>${l.route_order}</strong></td>
+                                        <td><strong>${esc(l.slot_code)}</strong> (Kệ ${esc(l.rack_id)} · Tầng ${esc(l.floor_no)})</td>
+                                        <td><code style="font-size:11px;">${esc(l.box_id)}</code></td>
+                                        <td><strong>${fmtInt(l.qty)} ${esc(l.unit)}</strong></td>
+                                        <td style="font-size:11px;color:#066e56;font-weight:700;">${esc(l.rule)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:14px;">
+                        <button type="button" class="btn-soft" onclick="state.wizStep=1;renderWizard();">‹ Quay lại Bước 1</button>
+                        <button type="button" class="btn-primary" onclick="state.wizStep=3;renderWizard();">Tiếp theo: Xác nhận &amp; giao nhiệm vụ ›</button>
+                    </div>
+                `;
+                return;
+            }
+
+            // STEP 3
+            const ck = state.wizCheck || {};
+            body.innerHTML = `
+                <div style="border:1px solid #e2ece8;border-radius:12px;padding:12px 14px;background:#fbfdfc;margin-bottom:12px;">
+                    <div style="font-weight:800;color:#053829;margin-bottom:8px;">Thông tin giao nhiệm vụ lấy hàng</div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Kho thực hiện</span><strong>KHO-01 – Kho chính</strong></div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Loại yêu cầu</span><strong>${esc(ck.request_type_label || 'Hàng lẻ')}</strong></div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Mức độ ưu tiên</span><span class="st-pill st-wait-assign">${state.wizPriority === 'URGENT' ? 'Khẩn cấp' : (state.wizPriority === 'HIGH' ? 'Cao' : 'Bình thường')}</span></div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;"><span style="color:#64748b;">Kiểm tra tồn khả dụng</span><span class="st-pill ${ck.has_shortage ? 'st-short' : 'st-done'}">${ck.has_combo_shortage ? 'Cần xử lý thiếu Combo' : (ck.has_shortage ? 'Thiếu hàng lẻ' : 'Đủ hàng')}</span></div>
+                </div>
+                <div class="f-field" style="margin-bottom:10px;">
+                    <label>Nhân viên phụ trách</label>
+                    <select onchange="state.wizAssignee=this.value">
+                        ${staffOpts.map(s => `<option value="${esc(s)}" ${s === state.wizAssignee ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                    </select>
+                </div>
+                ${ck.has_shortage ? `
+                    <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;">
+                        <strong style="color:#92400e;">Xử lý phần thiếu hàng:</strong>
+                        <label style="display:flex;align-items:center;gap:7px;margin-top:6px;cursor:pointer;">
+                            <input type="radio" name="wizDisp" value="PARTIAL_AVAILABLE" ${state.wizDispatchMode === 'PARTIAL_AVAILABLE' ? 'checked' : ''} onchange="state.wizDispatchMode=this.value" />
+                            <span>Giao phần đủ hàng trước (tự tách phần thiếu sang phiếu riêng để theo dõi)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:7px;margin-top:4px;cursor:pointer;">
+                            <input type="radio" name="wizDisp" value="FULL" ${state.wizDispatchMode === 'FULL' ? 'checked' : ''} onchange="state.wizDispatchMode=this.value" />
+                            <span>Chờ đủ hàng mới giao toàn bộ (lưu nháp Chờ giao)</span>
+                        </label>
+                    </div>
+                ` : ''}
+                <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;margin-bottom:12px;">
+                    Hệ thống sẽ kiểm tra tồn kho lần cuối, <strong>giữ số lượng hàng khả dụng</strong> (không trừ tồn vật lý) và gửi nhiệm vụ sang chức năng <strong>Lấy hàng &amp; Trả hàng</strong> của nhân viên kho.
+                </div>
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn-soft" onclick="state.wizStep=2;renderWizard();">‹ Quay lại Bước 2</button>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn-soft" onclick="submitCreateWizard('DRAFT')">Lưu nháp (Chờ giao)</button>
+                        <button type="button" class="btn-primary" onclick="submitCreateWizard('ASSIGN')">✓ Xác nhận &amp; giao nhiệm vụ</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function submitCreateWizard(saveMode) {
+            const res = await fetch('/api/dispatcher/picking-requests', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    save_mode: saveMode,
+                    dispatch_mode: state.wizDispatchMode,
+                    platform: state.wizPlatform,
+                    order_code: state.wizOrderCode,
+                    priority: state.wizPriority,
+                    deadline: state.wizDeadline,
+                    assignee: state.wizAssignee,
+                    notes: state.wizNotes,
+                    items: state.wizItems
+                })
             });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || 'Không thể hủy phiếu'); return; }
-            loadPickingRequests(true);
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Không thể tạo yêu cầu.', 'err');
+            closeCreateWizard();
+            showToast(d.message, 'ok');
+            await loadAllData(d.ticket?.id || null);
         }
 
-        function exportTicketsExcel() {
-            let csv = '\uFEFFMã phiếu,Ngày tạo,Hạn hoàn thành,Nguồn,Mã đơn,Ưu tiên,Sản phẩm,PCS yêu cầu,Đã OUT ròng,Còn cần lấy,Nhân viên,Trạng thái\n';
-            allTickets.forEach(t => {
-                csv += `"${t.pick_id}","${t.created_at}","${t.deadline}","${t.platform}","${t.order_code}","${t.priority}","${t.sku_summary}",${t.total_req_pcs},${t.total_out_pcs},${t.total_rem_pcs},"${t.assignee}","${t.status}"\n`;
+        // ================= QUICK ASSIGN PRE MODAL =================
+        function openQuickPreModal(comboCode, qtyPacks) {
+            const combos = state.data?.catalog_combos || [];
+            document.getElementById('qpComboSel').innerHTML = combos.map(c => `<option value="${esc(c.combo_code)}">${esc(c.combo_code)} — ${esc(c.combo_name)}</option>`).join('');
+            document.getElementById('qpComboSel').value = comboCode || combos[0]?.combo_code || 'LPV';
+            document.getElementById('qpQtyInp').value = Math.max(1, Number(qtyPacks || 31));
+            refreshQuickPreCheck();
+            document.getElementById('quickPreModal').classList.add('open');
+        }
+        function closeQuickPreModal() { document.getElementById('quickPreModal').classList.remove('open'); }
+        function refreshQuickPreCheck() {
+            const code = document.getElementById('qpComboSel').value;
+            const qty = Math.max(1, Number(document.getElementById('qpQtyInp').value || 1));
+            const cb = (state.data?.catalog_combos || []).find(c => c.combo_code === code);
+            const box = document.getElementById('qpCheckBox');
+            if (!cb) { box.innerHTML = ''; return; }
+            let okAll = true;
+            const lines = (cb.components || []).map(c => {
+                const need = qty * Number(c.qty_per_combo || 1);
+                const ok = Number(c.stock_pcs || 0) >= need;
+                if (!ok) okAll = false;
+                return `<div>• <strong>${esc(c.product_name)}</strong>: cần <strong>${fmtInt(need)} PCS</strong> — tồn khả dụng: <strong style="color:${ok ? '#065f46' : '#dc2626'};">${fmtInt(c.stock_pcs)} PCS ${ok ? '✓ Đủ' : '⚠ Thiếu'}</strong></div>`;
+            }).join('');
+            box.innerHTML = `<div style="font-weight:800;color:#053829;margin-bottom:4px;">Kiểm tra hàng lẻ khả dụng (${esc(cb.formula_text)}):</div>${lines}`;
+            document.getElementById('btnQuickPreSubmit').disabled = !okAll;
+        }
+        async function submitQuickPre() {
+            const combo_code = document.getElementById('qpComboSel').value;
+            const required_combos = Math.max(1, Number(document.getElementById('qpQtyInp').value || 1));
+            const res = await fetch('/api/staff/prepacking', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ combo_code, required_combos, priority: 'HIGH', assignment_mode: 'POOL', handover_target: 'PRE_STORAGE', notes: `Đóng bổ sung từ Yêu cầu lấy hàng cho Combo ${combo_code}.` })
             });
-            const blob = new Blob([csv], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `SANOVA_YeuCauLayHang_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Không thể giao đóng bổ sung PRE.', 'err');
+            closeQuickPreModal();
+            showToast(`✓ Đã giao phiếu Pre-packing ${d.order?.id || ''} (${fmtInt(required_combos)} Pack ${combo_code}) sang Nhân viên kho.`, 'ok');
+            await loadAllData(state.activeId);
         }
 
-        loadPickingRequests(true);
-        setInterval(() => loadPickingRequests(false), 6000);
+        async function loadAllData(preferId = null) {
+            try {
+                const res = await fetch('/api/dispatcher/picking-requests', { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                const d = await res.json();
+                if (!d.success) throw new Error(d.error || 'Lỗi tải dữ liệu Yêu cầu lấy hàng');
+                state.data = d;
+
+                if (d.user?.name) {
+                    document.getElementById('userTopName').textContent = d.user.name;
+                    const w = d.user.name.trim().split(/\s+/);
+                    document.getElementById('userAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : d.user.name.slice(0, 2).toUpperCase();
+                }
+                const mb = document.getElementById('modeBadge');
+                mb.textContent = d.is_demo_mode ? 'Dữ liệu minh họa' : 'Dữ liệu thực tế D1';
+                mb.style.background = d.is_demo_mode ? '#d1fae5' : '#dbeafe';
+                mb.style.color = d.is_demo_mode ? '#065f46' : '#1d4ed8';
+
+                const list = d.tickets || [];
+                if (preferId && list.some(x => x.id === preferId)) state.activeId = preferId;
+                else if (!state.activeId || !list.some(x => x.id === state.activeId)) state.activeId = list[0]?.id || null;
+
+                renderKpis();
+                renderTicketList();
+                renderStaffAlerts();
+                renderDetailPanel();
+                loadBellNotifications();
+            } catch (err) {
+                showToast(err.message || 'Lỗi kết nối máy chủ', 'err');
+            }
+        }
+
+        let bellItems = [];
+        let bellTab = 'ALL';
+        function setBellTab(tab) {
+            bellTab = tab;
+            document.getElementById('btAll').classList.toggle('active', tab === 'ALL');
+            document.getElementById('btPre').classList.toggle('active', tab === 'PRE');
+            document.getElementById('btWarn').classList.toggle('active', tab === 'WARN');
+            renderBellList();
+        }
+        function renderBellList() {
+            const filtered = bellItems.filter(n => {
+                const text = `${n.title || ''} ${n.detail || ''}`;
+                if (bellTab === 'PRE') return /pre|combo/i.test(text);
+                if (bellTab === 'WARN') return n.level === 'HIGH' || /thiếu|sai lệch|cảnh báo/i.test(text);
+                return true;
+            });
+            const el = document.getElementById('bellList');
+            if (!filtered.length) {
+                el.innerHTML = `<div style="text-align:center;color:#64748b;padding:20px;font-size:12px;">Chưa có thông báo phù hợp.</div>`;
+                return;
+            }
+            el.innerHTML = filtered.slice(0, 12).map(n => {
+                const col = n.level === 'HIGH' ? '#dc2626' : (n.level === 'OK' ? '#059669' : '#2563eb');
+                return `
+                    <div class="fb-noti-item ${n.read ? '' : 'unread'}">
+                        <span class="fb-noti-dot" style="background:${col};"></span>
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-weight:700;color:#053829;">${esc(n.title || 'Phản hồi từ nhân viên kho')}</div>
+                            <div style="color:#475569;margin-top:2px;">${esc(n.detail || '')}</div>
+                            <div style="color:#94a3b8;font-size:10.5px;margin-top:2px;">${esc(n.actor || 'Nhân viên kho')} · ${esc(n.time || '')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        async function loadBellNotifications() {
+            try {
+                const res = await fetch('/api/coordinator/notifications', { cache: 'no-store' });
+                if (!res.ok) return;
+                const d = await res.json();
+                bellItems = Array.isArray(d.notifications) ? d.notifications : [];
+                const unread = Number(d.unread_count || 0);
+                const dot = document.getElementById('bellDot');
+                dot.textContent = unread > 99 ? '99+' : String(unread);
+                dot.style.display = unread > 0 ? 'flex' : 'none';
+                renderBellList();
+            } catch (_) {}
+        }
+        function toggleBell() { document.getElementById('bellPopover').classList.toggle('open'); }
+        async function markAllRead() {
+            try { await fetch('/api/coordinator/notifications/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (_) {}
+            bellItems.forEach(x => { x.read = true; });
+            document.getElementById('bellDot').style.display = 'none';
+            renderBellList();
+            document.getElementById('bellPopover').classList.remove('open');
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.bell-wrap')) document.getElementById('bellPopover').classList.remove('open');
+        });
+
+        loadAllData();
     </script>
 </body>
 </html>

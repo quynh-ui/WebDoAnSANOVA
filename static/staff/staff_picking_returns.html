@@ -1,1780 +1,1613 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lấy hàng & Trả hàng · SANOVA WMS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lấy hàng &amp; Trả hàng · SANOVA WMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="/js/role_common.js"></script>
+    <script src="/js/sanova_codes.js"></script>
     <style>
         :root {
-            --sidebar-bg: #063b2c;
-            --sidebar-active: #167963;
-            --brand-mint: #79b49f;
-            --primary: #0f766e;
-            --primary-hover: #0d5c56;
-            --bg-main: #f4f7f6;
-            --card-bg: #ffffff;
-            --border: #e2e8f0;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --warning: #d97706;
-            --warning-bg: #fffbeb;
-            --info: #0284c7;
-            --info-bg: #f0f9ff;
-            --success: #059669;
-            --success-bg: #ecfdf5;
+            --sb-bg: #032e22;
+            --sb-active: #0c7c69;
+            --sb-text: #d1fae5;
+            --brand: #066e56;
+            --brand-hover: #045441;
+            --brand-soft: #e6f5ef;
+            --bg: #f3f6f5;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e5ecea;
+            --field: #eef2f1;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        body {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-        }
-
-        /* ================= 1. SIDEBAR CỐ ĐỊNH ================= */
+        /* SIDEBAR CHUẨN NHÂN VIÊN KHO */
         .sidebar {
-            width: 260px;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-            left: 0;
-            background-color: var(--sidebar-bg);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px;
-            flex-shrink: 0;
-            user-select: none;
+            width: 248px; min-width: 248px; background: var(--sb-bg); color: var(--sb-text);
+            position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 14px 16px; z-index: 40;
         }
-
-        .sidebar-top {
-            overflow-y: auto;
-            scrollbar-width: none;
+        .brand-wrap { padding: 2px 10px 16px; }
+        .brand-title { font-size: 22px; font-weight: 800; letter-spacing: 0.8px; color: #ffffff; line-height: 1.1; }
+        .role-pill {
+            display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12); color: #d1fae5;
+            font-size: 10.5px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
         }
-        .sidebar-top::-webkit-scrollbar { display: none; }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px 22px;
-        }
-
-        .brand-name {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-category {
-            font-size: 12.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--brand-mint);
-            letter-spacing: 0.6px;
-            padding: 0 10px 14px;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
         .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 14px;
-            color: #e2ece9;
-            text-decoration: none;
-            font-size: 14.5px;
-            font-weight: 500;
-            border-radius: 10px;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d1fae5; text-decoration: none; font-size: 13px; font-weight: 500; transition: all 0.15s ease;
+        }
+        .nav-link svg { flex-shrink: 0; opacity: 0.85; }
+        .nav-link:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+        .nav-link.active { background: var(--sb-active); color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16); }
+        .nav-link.active svg { opacity: 1; }
+        .sb-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .logout-link:hover { background: rgba(239, 68, 68, 0.16); color: #fecaca; }
+
+        /* MAIN */
+        .main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 20px 28px 34px; gap: 14px; }
+
+        /* HEADER + MODE TABS (THEO MẪU) */
+        .top-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .page-title { font-size: 26px; font-weight: 800; color: #052e22; letter-spacing: -0.4px; }
+        .mode-pill {
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 700; background: #dcfce7; color: #066e56;
+        }
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        .btn-create {
+            height: 38px; padding: 0 14px; border-radius: 10px; border: none; background: var(--brand); color: #ffffff;
+            font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-create:hover { background: var(--brand-hover); }
+        .icon-bell {
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+            background: #ffffff; color: #334155; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+        }
+        .user-pill {
+            display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: #0f172a;
+            background: #ffffff; border: 1px solid var(--border); padding: 4px 12px 4px 5px; border-radius: 999px;
+        }
+        .avatar-circle {
+            width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0; color: #334155;
+            font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center;
         }
 
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
+        /* LẤY HÀNG / TRẢ HÀNG TOP TABS */
+        .main-tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--brand); padding-bottom: 0; }
+        .main-tab {
+            border: 1px solid var(--border); border-bottom: none; background: #ffffff; color: #334155;
+            padding: 9px 24px; border-radius: 10px 10px 0 0; font-size: 13.5px; font-weight: 800;
+            cursor: pointer; transition: all 0.14s ease;
         }
+        .main-tab.active { background: var(--brand); color: #ffffff; border-color: var(--brand); }
 
-        .nav-link.active {
-            background-color: var(--sidebar-active);
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-        }
+        /* TOAST */
+        .toast-bar { display: none; padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700; justify-content: space-between; align-items: center; }
+        .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 
-        .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.14);
-            padding-top: 14px;
-            margin-top: 10px;
-        }
-
-        .logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-        }
-
-        /* ================= 2. VÙNG NỘI DUNG CHÍNH ================= */
-        .main-content {
-            flex-grow: 1;
-            height: 100vh;
-            overflow-y: auto;
-            padding: 24px 32px 48px;
-        }
-
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #063b2c;
-            letter-spacing: -0.3px;
-        }
-
-        .page-sub {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        .header-icons {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .circle-icon-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #334155;
-            text-decoration: none;
-            transition: all 0.15s;
-        }
-
-        .circle-icon-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        /* 4 THẺ KPI ĐẦU TRANG (GIỐNG ẢNH MẪU) */
-        .kpi-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
+        /* 4 KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
         .kpi-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-            cursor: pointer;
-            transition: all 0.15s;
+            background: var(--card); border: 1.5px solid var(--border); border-radius: 15px;
+            padding: 14px 16px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left;
+            transition: all 0.15s ease;
         }
-
-        .kpi-card:hover {
-            border-color: #99f6e4;
-            transform: translateY(-2px);
+        .kpi-card:hover { border-color: #99d5c0; }
+        .kpi-card.active { background: #eef9f4; border-color: var(--brand); }
+        .kpi-ic {
+            width: 42px; height: 42px; border-radius: 12px; background: var(--brand-soft); color: var(--brand);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
+        .kpi-lbl { font-size: 12.5px; font-weight: 700; color: #334155; }
+        .kpi-val { font-size: 23px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.1; }
 
-        .kpi-icon-box {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: #f0fdf9;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-        }
+        /* 2-COLUMN WORKSPACE */
+        .workspace-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+        .left-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+        .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .card-title { font-size: 16px; font-weight: 800; color: #052e22; display: inline-flex; align-items: center; gap: 8px; }
+        .card-title svg { color: var(--brand); flex-shrink: 0; }
 
-        .kpi-val {
-            font-size: 26px;
-            font-weight: 800;
-            color: #063b2c;
-            line-height: 1.1;
-            margin-bottom: 4px;
-        }
+        /* FILTERS & TABLE */
+        .filter-row { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+        .search-wrap { flex: 1; min-width: 170px; position: relative; display: flex; align-items: center; }
+        .search-wrap svg { position: absolute; left: 11px; color: #94a3b8; }
+        .inp-search { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 10px; padding: 0 12px 0 34px; font-size: 12.5px; outline: none; }
+        .inp-search:focus, .sel-filter:focus { border-color: var(--brand); }
+        .sel-filter { height: 36px; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; font-size: 12.5px; font-weight: 600; background: #ffffff; color: #334155; }
 
-        .kpi-lbl {
-            font-size: 13px;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
+        .table-box { border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { text-align: left; padding: 9px 12px; background: #eef6f2; color: #334155; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tr.pick-row { cursor: pointer; }
+        tr.pick-row:hover { background: #f8faf9; }
+        tr.pick-row.selected { background: #eaf7f1; }
 
-        /* KHUNG CHỨA CHÍNH & THANH CHUYỂN ĐỔI 2 TAB LỚN */
-        .workspace-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px 24px 28px;
-            margin-bottom: 20px;
-        }
-
-        .mode-switcher {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            background: #f4f7f6;
-            padding: 5px;
-            border-radius: 99px;
-            margin-bottom: 22px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .mode-tab-btn {
-            border: none;
-            background: transparent;
-            padding: 11px 16px;
-            border-radius: 99px;
-            font-size: 14.5px;
-            font-weight: 700;
-            color: #64748b;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .mode-tab-btn.active {
-            background: #ffffff;
-            color: #063b2c;
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-        }
-
-        .section-head-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 14px;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .section-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: #063b2c;
-        }
-
-        .section-sub {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* Ô tìm kiếm & Chip lọc trạng thái */
-        .search-bar {
-            position: relative;
-            margin-bottom: 14px;
-        }
-
-        .search-bar svg {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
-        }
-
-        .search-input {
-            width: 100%;
-            height: 44px;
-            border: 1px solid var(--border);
-            border-radius: 99px;
-            padding: 0 18px 0 42px;
-            font-size: 14px;
-            outline: none;
-            transition: border-color 0.15s;
-        }
-
-        .search-input:focus { border-color: var(--primary); }
-
-        .filter-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 16px;
-        }
-
-        .chip-btn {
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: #475569;
-            padding: 7px 15px;
-            border-radius: 99px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .chip-btn:hover { background: #f8fafc; }
-
-        .chip-btn.active {
-            background: #eef2f1;
-            color: #063b2c;
-            border-color: #cbd5e1;
-        }
-
-        /* Bảng danh sách phiếu giống ảnh mẫu */
-        .tickets-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .tickets-table th {
-            text-align: left;
-            padding: 10px 12px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--text-muted);
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .tickets-table td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #f1f5f9;
-            font-size: 13.5px;
-            vertical-align: middle;
-        }
-
-        .tickets-table tr {
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .tickets-table tbody tr:hover {
-            background: #f8fafc;
-        }
-
-        .tickets-table tbody tr.selected-row {
-            background: #f0fdf9;
-        }
-
-        .code-primary {
-            font-weight: 800;
-            color: var(--primary);
-            font-size: 14px;
-        }
-
-        .code-secondary {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .status-pill {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #f1f5f9;
-            color: #334155;
-        }
-
-        .st-doing { background: #eef2f1; color: #063b2c; }
+        .st-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .st-wait { background: #f1f5f9; color: #334155; }
+        .st-proc { background: #dbeafe; color: #1d4ed8; }
+        .st-review { background: #fef3c7; color: #b45309; }
         .st-done { background: #dcfce7; color: #15803d; }
-        .st-shortage { background: #fee2e2; color: #b91c1c; }
-        .st-quarantine { background: #fef3c7; color: #b45309; }
 
-        /* ================= 3. KHU VỰC THAO TÁC CHI TIẾT PHIẾU OUT / RETURNED ================= */
-        .detail-workspace {
-            background: #ffffff;
-            border: 1.5px solid #ccebe3;
-            border-radius: 16px;
-            padding: 22px 24px;
-            display: none;
+        .btn-act-sm {
+            height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #86d4b7; background: #eef9f4;
+            color: #066e56; font-size: 11.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
         }
-
-        .detail-workspace.open { display: block; }
-
-        .detail-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #f1f5f9;
-            margin-bottom: 18px;
-            gap: 12px;
-            flex-wrap: wrap;
+        .btn-act-sm:hover { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+        .btn-soft {
+            height: 36px; padding: 0 12px; border-radius: 9px; border: 1px solid #cbd5e1; background: #ffffff;
+            color: #0f172a; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         }
-
-        .info-strip-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-
-        .info-box {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-        }
-
-        .info-box span {
-            display: block;
-            font-size: 11.5px;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .info-box strong {
-            font-size: 15px;
-            font-weight: 800;
-            color: #063b2c;
-        }
-
-        .two-col-ops {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 18px;
-            margin-bottom: 20px;
-        }
-
-        .ops-subcard {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-            background: #f8fafc;
-        }
-
-        .ops-subcard h4 {
-            font-size: 14.5px;
-            font-weight: 800;
-            color: #063b2c;
-            margin-bottom: 12px;
-        }
-
-        .suggested-box-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 10px 12px;
-            margin-bottom: 8px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .suggested-box-card:hover {
-            border-color: var(--primary);
-            background: #f0fdf9;
-        }
-
-        .form-field { margin-bottom: 12px; }
-
-        .form-field label {
-            display: block;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 5px;
-        }
-
-        .form-input, .form-select {
-            width: 100%;
-            height: 40px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            padding: 0 12px;
-            font-size: 13.5px;
-            background: #ffffff;
-            outline: none;
-        }
-
-        .form-input:focus, .form-select:focus { border-color: var(--primary); }
-
+        .btn-soft:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
         .btn-primary-full {
-            width: 100%;
-            height: 42px;
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
-            font-size: 14px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.15s;
+            width: 100%; height: 42px; border-radius: 10px; border: none; background: var(--brand); color: #ffffff;
+            font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         }
+        .btn-primary-full:hover:not(:disabled) { background: var(--brand-hover); }
+        .btn-primary-full:disabled { background: #cbd5e1; color: #64748b; cursor: not-allowed; }
 
-        .btn-primary-full:hover { background: var(--primary-hover); }
-        .btn-primary-full:disabled { opacity: 0.5; cursor: not-allowed; }
-
-        .btn-outline-sm {
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
+        /* HƯỚNG DẪN LẤY HÀNG + SƠ ĐỒ KỆ (BOTTOM-LEFT THEO MẪU) */
+        .route-pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 8px;
+            background: #dcfce7; color: #066e56; font-size: 12px; font-weight: 800;
         }
-
-        .btn-danger-outline {
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
+        .guide-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; margin-top: 12px; }
+        .shelf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+        .shelf-cell {
+            padding: 9px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff;
+            text-align: center; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer;
         }
+        .shelf-cell.target { background: #dcfce7; border: 2px solid #10b981; color: #065f46; font-weight: 800; }
+        .shelf-cell.locked { background: #f1f5f9; color: #94a3b8; text-decoration: line-through; cursor: not-allowed; }
 
-        /* Bảng Lịch sử vị trí lấy hàng */
-        .history-log-table {
-            width: 100%;
-            border-collapse: collapse;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-            background: #ffffff;
+        /* HORIZONTAL 4-STEP STEPPER */
+        .h-stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0 16px; position: relative; }
+        .h-step { display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; position: relative; }
+        .h-step:not(:last-child)::after {
+            content: ""; position: absolute; top: 13px; left: calc(50% + 16px); right: calc(-50% + 16px);
+            height: 2px; background: #dbe4e1; z-index: 0;
         }
+        .h-step.done:not(:last-child)::after { background: #10b981; }
+        .h-circle {
+            width: 28px; height: 28px; border-radius: 50%; border: 1.8px solid #cbd5e1; background: #ffffff;
+            color: #475569; font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; z-index: 1;
+        }
+        .h-lbl { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 5px; line-height: 1.2; }
+        .h-step.done .h-circle { background: #10b981; border-color: #10b981; color: #ffffff; }
+        .h-step.done .h-lbl { color: #065f46; font-weight: 700; }
+        .h-step.active .h-circle { background: var(--brand); border-color: var(--brand); color: #ffffff; box-shadow: 0 0 0 3px rgba(6, 110, 86, 0.22); }
+        .h-step.active .h-lbl { color: var(--brand); font-weight: 800; }
 
-        .history-log-table th {
-            background: #f1f5f9;
-            padding: 9px 12px;
-            text-align: left;
-            font-size: 12px;
-            color: #475569;
-        }
+        /* STEP FORM BLOCKS */
+        .info-cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        .info-mini { background: #f3f6f5; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; }
+        .info-mini.mint { background: #e8f7f0; border-color: #bfe7d6; }
+        .info-mini.amber { background: #fffbeb; border-color: #fde68a; }
+        .info-mini.red { background: #fef2f2; border-color: #fecaca; }
+        .info-mini span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+        .info-mini strong { display: block; font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+        .meta-kv { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
+        .meta-kv:last-child { border-bottom: none; }
+        .meta-kv span { color: var(--muted); font-weight: 500; }
+        .meta-kv strong { color: #0f172a; font-weight: 700; text-align: right; }
 
-        .history-log-table td {
-            padding: 10px 12px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 13px;
+        .scan-box-wrap {
+            display: flex; align-items: center; border: 1.5px solid #066e56; border-radius: 10px;
+            background: #ffffff; overflow: hidden; margin-bottom: 10px;
         }
+        .scan-box-wrap input {
+            flex: 1; height: 42px; border: none; padding: 0 12px; font-size: 13px; font-weight: 700; outline: none;
+        }
+        .scan-cam-btn {
+            width: 44px; height: 42px; border: none; border-left: 1px solid var(--border);
+            background: #f8faf9; color: var(--brand); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+        }
+        .scan-cam-btn:hover { background: var(--brand-soft); }
+        #inlineCamBox { display: none; margin-bottom: 10px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
 
-        /* Modal báo thiếu hàng */
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
+        .fb-banner {
+            padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+            display: flex; align-items: center; gap: 7px; margin-bottom: 12px;
         }
+        .fb-banner.ok { background: #dcfce7; color: #065f46; }
+        .fb-banner.warn { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+        .fb-banner.err { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+
+        .pick-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .pm-btn {
+            padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border); background: #ffffff;
+            font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; text-align: center;
+        }
+        .pm-btn.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+
+        .qty-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .qty-box label { display: block; font-size: 11.5px; font-weight: 700; color: #475569; margin-bottom: 4px; }
+        .qty-box .readonly-pill {
+            height: 38px; border-radius: 9px; background: var(--field); padding: 0 12px;
+            display: flex; align-items: center; font-size: 13px; font-weight: 800; color: #0f172a;
+        }
+        .qty-box input, .qty-box select {
+            width: 100%; height: 38px; border: 1.5px solid #cbd5e1; border-radius: 9px; padding: 0 12px;
+            font-size: 13px; font-weight: 800; color: #0f172a; background: #ffffff;
+        }
+        .qty-box input:focus, .qty-box select:focus { border-color: var(--brand); outline: none; }
+
+        .cond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .cond-card {
+            border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px; cursor: pointer; background: #ffffff;
+        }
+        .cond-card.active { border-color: var(--brand); background: #eef9f4; }
+        .cond-card strong { display: block; font-size: 12.5px; color: #0f172a; }
+        .cond-card span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 100; align-items: center; justify-content: center; padding: 16px; }
         .modal-backdrop.open { display: flex; }
+        .modal-box { width: 100%; max-width: 520px; background: #ffffff; border-radius: 16px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 22px 48px rgba(15, 23, 42, 0.22); }
+        .f-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .f-field label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .f-field input, .f-field select { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; font-size: 12.5px; }
 
-        .modal-box {
-            background: #ffffff;
-            border-radius: 16px;
-            width: 440px;
-            max-width: 94vw;
-            padding: 22px;
-        }
-
-        @media (max-width: 960px) {
-            .kpi-grid-4, .info-strip-grid, .two-col-ops { grid-template-columns: 1fr; }
+        @media (max-width: 1180px) {
+            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+            .workspace-grid { grid-template-columns: 1fr; }
+            .guide-split { grid-template-columns: 1fr; }
         }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-
-    <!-- 1. SIDEBAR NHÂN VIÊN KHO SANOVA CỐ ĐỊNH -->
     <aside class="sidebar">
-        <div class="sidebar-top">
-            <div class="brand-header">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path>
-                    <polyline points="7 5 12 8 17 5"></polyline>
-                    <line x1="12" y1="8" x2="12" y2="13"></line>
-                    <path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path>
-                    <polyline points="2 13 7 16 12 13"></polyline>
-                    <line x1="7" y1="16" x2="7" y2="21"></line>
-                    <path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path>
-                    <polyline points="12 13 17 16 22 13"></polyline>
-                    <line x1="17" y1="16" x2="17" y2="21"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+        <div>
+            <div class="brand-wrap">
+                <div class="brand-title">SANOVA</div>
+                <div class="role-pill">NHÂN VIÊN KHO</div>
             </div>
-
-            <div class="nav-category">NHÂN VIÊN KHO</div>
-
             <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/dashboard" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/dashboard">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan công việc</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/inbound" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><line x1="16" y1="19" x2="22" y2="19"></line><line x1="19" y1="16" x2="19" y2="22"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/inbound">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span>Nhập kho &amp; lưu trữ</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/scan" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/scan">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
                         <span>Quét QR / Barcode</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/picking-returns" class="nav-link active">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+                <li>
+                    <a class="nav-link active" href="/staff/picking-returns">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Lấy hàng &amp; Trả hàng</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/prepacking" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path><path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/prepacking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                         <span>Pre-packing &amp; Combo</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/packing-handover" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><polyline points="16 16 18 18 22 14"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/packing-handover">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
                         <span>Đóng gói &amp; Bàn giao</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/stocktake" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/stocktake">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
                         <span>Kiểm kê kho</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/history" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/history">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <span>Lịch sử giao dịch</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/profile" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <span>Tài khoản cá nhân</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/logout" class="nav-link logout-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Đăng xuất</span>
-                    </a>
-                </li>
-            </ul>
+        <div class="sb-footer">
+            <a class="nav-link" href="/staff/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Tài khoản cá nhân</span>
+            </a>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Đăng xuất</span>
+            </a>
         </div>
     </aside>
 
-    <!-- 2. VÙNG NỘI DUNG LẤY HÀNG & TRẢ HÀNG -->
-    <main class="main-content">
-
+    <div class="main-wrap">
+        <!-- HEADER -->
         <header class="top-header">
-            <div>
+            <div class="title-row">
                 <h1 class="page-title">Lấy hàng &amp; Trả hàng</h1>
-                <p class="page-sub">Thực hiện OUT / RETURNED theo phiếu và vị trí lưu trữ</p>
+                <span class="mode-pill" id="modeBadge">Dữ liệu minh họa</span>
             </div>
-            <div class="header-icons">
-                <a href="/staff/dashboard" class="circle-icon-btn" title="Thông báo công việc">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <div class="header-right">
+                <span id="coordAssignBadge" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12px;font-weight:800;">📋 Nhiệm vụ do Điều phối giao</span>
+                <button type="button" class="btn-create" id="btnCreateTop" style="display:none;" onclick="openCreateModal()">+ Tạo phiếu trả hàng</button>
+                <a class="icon-bell" href="/staff/dashboard" title="Tổng quan & thông báo">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 </a>
-                <a href="/staff/profile" class="circle-icon-btn" title="Tài khoản cá nhân">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <a class="user-pill" href="/staff/profile">
+                    <div class="avatar-circle" id="staffAvatar">NV</div>
+                    <span style="font-size:12.5px;font-weight:700;" id="staffTopName" data-sanova-user-name>Nhân viên kho</span>
                 </a>
             </div>
         </header>
 
-        <!-- 4 THẺ KPI ĐẦU TRANG (GIỐNG ẢNH MẪU) -->
-        <section class="kpi-grid-4">
-            <div class="kpi-card" onclick="switchModeAndFilter('OUT', 'Chờ thực hiện')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
+        <!-- LẤY HÀNG / TRẢ HÀNG MAIN TABS -->
+        <div class="main-tabs">
+            <button type="button" class="main-tab active" id="tabBtnOUT" onclick="switchMainTab('OUT')">Lấy hàng</button>
+            <button type="button" class="main-tab" id="tabBtnRETURN" onclick="switchMainTab('RETURN')">Trả hàng</button>
+        </div>
+
+        <div class="toast-bar" id="toastBar">
+            <span id="toastMsg"></span>
+            <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
+        </div>
+
+        <!-- 4 KPI CARDS -->
+        <section class="kpi-grid">
+            <button type="button" class="kpi-card" id="kpiCardPending" onclick="filterByKpi('Chờ tiếp nhận')">
+                <div class="kpi-ic">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
                 </div>
-                <div class="kpi-val" id="kpiWaitPick">00</div>
-                <div class="kpi-lbl">Chờ lấy</div>
-            </div>
-
-            <div class="kpi-card" onclick="switchModeAndFilter('OUT', 'Đang thực hiện')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                </div>
-                <div class="kpi-val" id="kpiDoingPick">00</div>
-                <div class="kpi-lbl">Đang lấy</div>
-            </div>
-
-            <div class="kpi-card" onclick="switchModeAndFilter('RETURNED', 'Chờ trả')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>
-                </div>
-                <div class="kpi-val" id="kpiWaitReturn">00</div>
-                <div class="kpi-lbl">Chờ trả</div>
-            </div>
-
-            <div class="kpi-card" onclick="switchModeAndFilter('RETURNED', 'Đang trả')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                </div>
-                <div class="kpi-val" id="kpiDoingReturn">00</div>
-                <div class="kpi-lbl">Đang trả</div>
-            </div>
-        </section>
-
-        <!-- KHỐI DANH SÁCH PHIẾU & CHUYỂN ĐỔI 2 TAB -->
-        <section class="workspace-card">
-            <div class="mode-switcher">
-                <button type="button" class="mode-tab-btn active" id="btnModeOut" onclick="switchMainMode('OUT')">OUT – Lấy hàng</button>
-                <button type="button" class="mode-tab-btn" id="btnModeReturned" onclick="switchMainMode('RETURNED')">RETURNED – Trả hàng</button>
-            </div>
-
-            <!-- KHU VỰC TAB 1: OUT - LẤY HÀNG -->
-            <div id="panelModeOut">
-                <div class="section-head-row">
-                    <div>
-                        <h2 class="section-title">Danh sách phiếu lấy hàng</h2>
-                        <p class="section-sub">Chọn phiếu để thực hiện nghiệp vụ giảm tồn trực tiếp tại kệ.</p>
-                    </div>
-                </div>
-
-                <div class="search-bar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" class="search-input" id="searchOutInput" placeholder="Tìm mã phiếu, đơn hàng, sản phẩm..." oninput="renderOutTable()">
-                </div>
-
-                <div class="filter-chips" id="outStatusChips">
-                    <button type="button" class="chip-btn active" data-st="ALL" onclick="filterOutByStatus('ALL')">Tất cả</button>
-                    <button type="button" class="chip-btn" data-st="Chờ thực hiện" onclick="filterOutByStatus('Chờ thực hiện')">Chờ thực hiện</button>
-                    <button type="button" class="chip-btn" data-st="Đang thực hiện" onclick="filterOutByStatus('Đang thực hiện')">Đang thực hiện</button>
-                    <button type="button" class="chip-btn" data-st="Thiếu hàng" onclick="filterOutByStatus('Thiếu hàng')">Thiếu hàng</button>
-                    <button type="button" class="chip-btn" data-st="Hoàn thành" onclick="filterOutByStatus('Hoàn thành')">Hoàn thành</button>
-                </div>
-
-                <div style="overflow-x:auto;">
-    <table class="tickets-table">
-        <thead>
-            <tr>
-                <th>Phiếu trả / Nguồn OUT</th>
-                <th>Sản phẩm &amp; SL</th>
-                <th>Vị trí trả đề xuất</th>
-                <th>Trạng thái</th>
-            </tr>
-        </thead>
-        <tbody id="retTicketsTbody"></tbody>
-    </table>
-</div>
-
-            <!-- KHU VỰC TAB 2: RETURNED - TRẢ HÀNG -->
-            <div id="panelModeReturned" style="display:none;">
-                <div class="section-head-row">
-                    <div>
-                        <h2 class="section-title">Danh sách phiếu trả hàng về kệ (RETURNED)</h2>
-                        <p class="section-sub">Chỉ tiếp nhận hàng đã OUT từ phiếu nguồn nhưng chưa bàn giao ra ngoài kho.</p>
-                    </div>
-                    <button type="button" class="btn-primary-full" style="width:auto; padding:0 18px; border-radius:99px;" onclick="openCreateReturnModal()">+ Tạo yêu cầu trả hàng từ phiếu OUT</button>
-                </div>
-
-                <div class="search-bar">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" class="search-input" id="searchRetInput" placeholder="Tìm mã phiếu trả, phiếu OUT nguồn, sản phẩm..." oninput="renderReturnTable()">
-                </div>
-
-                <div class="filter-chips" id="retStatusChips">
-                    <button type="button" class="chip-btn active" data-st="ALL" onclick="filterRetByStatus('ALL')">Tất cả</button>
-                    <button type="button" class="chip-btn" data-st="Chờ trả" onclick="filterRetByStatus('Chờ trả')">Chờ trả</button>
-                    <button type="button" class="chip-btn" data-st="Đang trả" onclick="filterRetByStatus('Đang trả')">Đang trả</button>
-                    <button type="button" class="chip-btn" data-st="Chờ xử lý lỗi" onclick="filterRetByStatus('Chờ xử lý lỗi')">Chờ xử lý lỗi</button>
-                    <button type="button" class="chip-btn" data-st="Hoàn thành" onclick="filterRetByStatus('Hoàn thành')">Hoàn thành</button>
-                </div>
-
-                <div style="overflow-x:auto;">
-                    <table class="tickets-table">
-                        <thead>
-                            <tr>
-                                <th>Phiếu trả / Nguồn OUT</th>
-                                <th>Sản phẩm &amp; Số lượng</th>
-                                <th>Trạng thái</th>
-                            </tr>
-                        </thead>
-                        <tbody id="retTicketsTbody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. PANEL THAO TÁC CHI TIẾT PHIẾU OUT (4 KHU VỰC CHUẨN) -->
-        <section class="detail-workspace" id="outDetailWorkspace">
-            <!-- KHU VỰC 1: THÔNG TIN PHIẾU -->
-            <div class="detail-header">
                 <div>
-                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <span style="font-size:11.5px; font-weight:800; color:#0f766e; background:#e6f4f1; padding:3px 9px; border-radius:6px;">KHU VỰC 1 · THÔNG TIN PHIẾU</span>
-                        <h3 class="section-title" id="detOutCode">OUT-0019</h3>
-                        <span class="status-pill" id="detOutStatusBadge">Chờ thực hiện</span>
-                    </div>
-                    <p class="section-sub" id="detOutMeta" style="margin-top:6px;">Đơn hàng: DH-0026 · Nền tảng: TikTok Shop · Nhân viên: --</p>
+                    <div class="kpi-lbl" id="kpiPendingLbl">Chờ tiếp nhận</div>
+                    <div class="kpi-val" id="kpiPending">—</div>
                 </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                    <button type="button" class="btn-danger-outline" id="btnReportShortage" onclick="openShortageModal()">Báo thiếu hàng</button>
-                    <button type="button" class="btn-outline-sm" onclick="document.getElementById('outDetailWorkspace').classList.remove('open')">Đóng</button>
+            </button>
+            <button type="button" class="kpi-card" id="kpiCardActive" onclick="filterByKpi('Đang thực hiện')">
+                <div class="kpi-ic">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
                 </div>
-            </div>
-
-            <div class="info-strip-grid">
-                <div class="info-box">
-                    <span>Sản phẩm cần lấy</span>
-                    <strong id="detOutProduct">--</strong>
+                <div>
+                    <div class="kpi-lbl" id="kpiActiveLbl">Đang lấy hàng</div>
+                    <div class="kpi-val" id="kpiActive">—</div>
                 </div>
-                <div class="info-box">
-                    <span>PCS yêu cầu</span>
-                    <strong id="detOutReqPcs">0 PCS</strong>
+            </button>
+            <button type="button" class="kpi-card" id="kpiCardReview" onclick="filterByKpi('Thiếu / Sai lệch')">
+                <div class="kpi-ic">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                 </div>
-                <div class="info-box">
-                    <span>PCS đã OUT</span>
-                    <strong id="detOutPickedPcs" style="color:#059669;">0 PCS</strong>
+                <div>
+                    <div class="kpi-lbl" id="kpiReviewLbl">Thiếu / Sai lệch</div>
+                    <div class="kpi-val" id="kpiReview">—</div>
                 </div>
-                <div class="info-box">
-                    <span>PCS còn thiếu</span>
-                    <strong id="detOutRemPcs" style="color:#d97706;">0 PCS</strong>
+            </button>
+            <button type="button" class="kpi-card" id="kpiCardDone" onclick="filterByKpi('Hoàn thành')">
+                <div class="kpi-ic">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
                 </div>
-            </div>
-
-            <!-- Banner thông báo khi đã lấy đủ 100% PCS -->
-            <div id="outCompletedBanner" style="display:none; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:14px 18px; margin-bottom:18px; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-                <div style="color:#065f46; font-size:13.5px; font-weight:700;">
-                    ✓ Đã lấy đủ 100% số lượng PCS yêu cầu. Tồn kho đã được trừ tại bước OUT, sẵn sàng chuyển công đoạn tiếp theo.
+                <div>
+                    <div class="kpi-lbl">Hoàn thành</div>
+                    <div class="kpi-val" id="kpiDone">—</div>
                 </div>
-                <div style="display:flex; gap:8px;">
-                    <a href="/staff/prepacking" class="btn-primary-full" style="width:auto; height:36px; line-height:36px; padding:0 16px; text-decoration:none; font-size:13px;">Chuyển Pre-packing →</a>
-                    <a href="/staff/packing-handover" class="btn-outline-sm" style="text-decoration:none;">Sang Đóng gói →</a>
-                </div>
-            </div>
-
-            <div class="two-col-ops">
-                <!-- KHU VỰC 2: DANH SÁCH VỊ TRÍ & BOX KHẢ DỤNG -->
-                <div class="ops-subcard">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h4 style="margin-bottom:0;">Khu vực 2 · Vị trí &amp; Box khả dụng trên kệ</h4>
-                        <span id="availBoxCountBadge" style="font-size:11.5px; font-weight:700; color:#0f766e;">0 Box</span>
-                    </div>
-                    <div id="suggestedBoxesList" style="max-height:290px; overflow-y:auto;"></div>
-                </div>
-
-                <!-- KHU VỰC 3: THAO TÁC LẤY HÀNG -->
-                <div class="ops-subcard" id="outActionFormCard">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h4 style="margin-bottom:0;">Khu vực 3 · Thao tác lấy hàng (OUT)</h4>
-                        <span id="stepLockHint" style="font-size:11.5px; font-weight:700; color:#d97706;">Chưa chọn Box</span>
-                    </div>
-
-                    <div id="selectedBoxSummaryBox" style="display:none; background:#ffffff; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12.5px;">
-                        <div style="font-weight:800; color:#063b2c;" id="selBoxLabel">--</div>
-                        <div style="color:#475569; margin-top:2px;" id="selBoxRemainInfo">--</div>
-                    </div>
-
-                    <div class="form-field">
-                        <label>1. Quét mã vị trí kệ thực tế (Khu / Kệ / Tầng / Ô) *</label>
-                        <input type="text" class="form-input" id="outScanShelfInput" placeholder="Chọn Box bên trái hoặc quét mã vị trí kệ" oninput="validateOutFormReadiness()">
-                    </div>
-                    <div class="form-field">
-                        <label>2. Quét QR nội bộ của Box *</label>
-                        <input type="text" class="form-input" id="outScanBoxInput" placeholder="Quét QR Box (QR-SANOVA-...)" oninput="validateOutFormReadiness()">
-                    </div>
-                    <div class="form-field">
-                        <label>3. Số PCS thực tế lấy từ Box *</label>
-                        <input type="number" class="form-input" id="outPickQtyInput" min="0" value="0" disabled oninput="validateOutFormReadiness()">
-                    </div>
-                    <button type="button" class="btn-primary-full" id="btnConfirmOut" disabled onclick="submitConfirmOut()">Xác nhận OUT &amp; Trừ tồn kệ</button>
-                </div>
-            </div>
-
-            <!-- KHU VỰC 4: LỊCH SỬ ĐÃ LẤY -->
-            <h4 style="font-size:14.5px; font-weight:800; color:#063b2c; margin-bottom:10px;">Khu vực 4 · Lịch sử vị trí đã lấy hàng (OUT)</h4>
-            <div style="overflow-x:auto;">
-                <table class="history-log-table">
-                    <thead>
-                        <tr>
-                            <th>Thời gian</th>
-                            <th>Box</th>
-                            <th>Khu / Kệ / Tầng / Vị trí</th>
-                            <th>PCS lấy</th>
-                            <th>Tồn sau trong Box</th>
-                            <th>Nhân viên</th>
-                        </tr>
-                    </thead>
-                    <tbody id="outLocationHistoryTbody"></tbody>
-                </table>
-            </div>
+            </button>
         </section>
 
-        <!-- 4. PANEL THAO TÁC CHI TIẾT PHIẾU RETURNED (4 BƯỚC CHUẨN NGHIỆP VỤ) -->
-        <section class="detail-workspace" id="retDetailWorkspace">
-            <div class="detail-header">
-                <div>
-                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                        <h3 class="section-title" id="detRetCode">RETURN-0005</h3>
-                        <span class="status-pill" id="detRetStatusBadge">Chờ trả</span>
-                    </div>
-                    <p class="section-sub" id="detRetMeta" style="margin-top:4px;">Phiếu OUT nguồn: -- · Đơn hàng liên quan: --</p>
+        <!-- KHU VỰC THÔNG BÁO TỪ ĐIỀU PHỐI (ĐỒNG BỘ HAI CHIỀU) -->
+        <section class="card" id="coordNoticeSection" style="margin-bottom:14px;padding:12px 16px;background:linear-gradient(180deg,#ffffff,#f7fbf9);border-color:#c8e6dc;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;color:#065f46;">
+                    <span>📣 Thông báo &amp; Lệnh điều phối mới nhất</span>
+                    <span id="coordNoticeCount" style="font-size:11px;background:#d1fae5;color:#065f46;padding:2px 8px;border-radius:99px;">0</span>
                 </div>
-                <button type="button" class="btn-outline-sm" onclick="document.getElementById('retDetailWorkspace').classList.remove('open')">Đóng</button>
+                <span style="font-size:11.5px;color:#64748b;">Nhân viên không tự ý sửa số lượng được giao — bấm vào thông báo để mở đúng phiếu</span>
             </div>
+            <div id="coordNoticeList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;"></div>
+        </section>
 
-            <!-- ================= BƯỚC 1: XÁC ĐỊNH HÀNG CẦN TRẢ ================= -->
-            <div style="margin-bottom: 18px;">
-                <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
-                    <span style="background:#063b2c; color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px;">BƯỚC 1</span>
-                    <h4 style="font-size:14.5px; font-weight:800; color:#063b2c;">Xác định hàng cần trả &amp; Kiểm tra điều kiện nguồn OUT</h4>
-                </div>
-                <div class="info-strip-grid" style="margin-bottom:0;">
-                    <div class="info-box">
-                        <span>Phiếu OUT nguồn &amp; Box nguồn</span>
-                        <strong id="detRetSourceInfo" style="font-size:13.5px;">--</strong>
+        <!-- 2-COLUMN WORKSPACE -->
+        <section class="workspace-grid">
+            <!-- LEFT COLUMN -->
+            <div class="left-col">
+                <!-- DANH SÁCH PHIẾU -->
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                            <span id="listCardTitle">Danh sách phiếu lấy hàng</span>
+                        </div>
+                        <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="loadAllData()">↻ Đồng bộ kho</button>
                     </div>
-                    <div class="info-box">
-                        <span>Sản phẩm cần trả</span>
-                        <strong id="detRetProductInfo" style="font-size:13.5px;">--</strong>
-                    </div>
-                    <div class="info-box">
-                        <span>Lý do trả hàng</span>
-                        <strong id="detRetReasonText" style="font-size:13px; color:#b45309;">--</strong>
-                    </div>
-                    <div class="info-box" style="background:#ecfdf5; border-color:#a7f3d0;">
-                        <span>PCS đủ điều kiện trả</span>
-                        <strong id="detRetEligible" style="color:#059669; font-size:16px;">0 PCS</strong>
-                    </div>
-                </div>
-            </div>
-
-            <!-- ================= BƯỚC 2 & BƯỚC 3 ================= -->
-            <div class="two-col-ops">
-                <!-- BƯỚC 2: XÁC ĐỊNH VỊ TRÍ TRẢ -->
-                <div class="ops-subcard">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-                        <span style="background:#0f766e; color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px;">BƯỚC 2</span>
-                        <h4 style="margin-bottom:0;">Xác định vị trí trả &amp; Kiểm tra sức chứa kệ</h4>
-                    </div>
-
-                    <div style="background:#ffffff; border:1px solid #99f6e4; border-radius:10px; padding:12px 14px; margin-bottom:12px;">
-                        <div style="font-size:11.5px; color:#64748b; margin-bottom:3px;">Vị trí Khu – Kệ – Tầng – Ô được đề xuất:</div>
-                        <strong id="detRetSuggestedLoc" style="font-size:15px; color:#063b2c;">--</strong>
-                        <div id="detRetSourceBoxHint" style="font-size:12.5px; color:#0f766e; font-weight:700; margin-top:4px;">Box nguồn: --</div>
-                    </div>
-
-                    <!-- Kết quả kiểm tra sức chứa & tình trạng kệ thời gian thực -->
-                    <div id="retSlotCapacityCard" style="background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:12px 14px; font-size:12.5px; margin-bottom:10px;">
-                        <div style="font-weight:700; color:#334155; margin-bottom:4px;">Tình trạng kệ &amp; sức chứa còn lại:</div>
-                        <div id="retSlotCapacityDetail" style="color:#64748b;">Đang kiểm tra sức chứa vị trí kệ...</div>
-                    </div>
-
-                    <p style="font-size:12px; color:#64748b; line-height:1.45;">
-                        * Vị trí trên chỉ là gợi ý. Nhân viên bắt buộc phải quét mã vị trí kệ thực tế ở <strong>Bước 3</strong> trước khi hệ thống cộng tồn.
-                    </p>
-                </div>
-
-                <!-- BƯỚC 3 & BƯỚC 4: QUÉT KIỂM TRA & XÁC NHẬN RETURNED -->
-                <div class="ops-subcard">
-                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
-                        <span style="background:#0f766e; color:#fff; font-size:11px; font-weight:800; padding:3px 9px; border-radius:6px;">BƯỚC 3 &amp; 4</span>
-                        <h4 style="margin-bottom:0;">Quét kiểm tra &amp; Xác nhận RETURNED</h4>
-                    </div>
-
-                    <div class="form-field">
-                        <label>1. Xác nhận tình trạng chất lượng sản phẩm *</label>
-                        <select class="form-select" id="retConditionSelect" onchange="onReturnConditionChange()">
-                            <option value="GOOD">Nguyên vẹn · Đủ điều kiện nhập lại kệ</option>
-                            <option value="DAMAGED">Hàng có vấn đề về chất lượng · Chuyển cách ly (Không cộng tồn khả dụng)</option>
+                    <div class="filter-row">
+                        <div class="search-wrap">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input class="inp-search" id="searchOrderInp" type="text" placeholder="Tìm theo mã phiếu, sản phẩm, vị trí..." oninput="renderOrdersTable()" />
+                        </div>
+                        <select class="sel-filter" id="statusFilterSel" onchange="renderOrdersTable()">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
+                            <option value="Đang thực hiện">Đã tiếp nhận / Đang lấy</option>
+                            <option value="Thiếu / Sai lệch">Thiếu hàng / Có sai lệch</option>
+                            <option value="Hoàn thành">Hoàn thành</option>
                         </select>
                     </div>
-
-                    <div class="form-field">
-                        <label>2. Quét QR Box nhận hàng (Hoặc để trống nếu cấp Box mới)</label>
-                        <input type="text" class="form-input" id="retTargetBoxInput" placeholder="Quét QR Box nguồn (QR-SANOVA-...) hoặc để trống">
+                    <div class="table-box">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mã phiếu / Đơn</th>
+                                    <th>Sản phẩm &amp; SL</th>
+                                    <th id="thPrioOrPack">Ưu tiên / Hạn</th>
+                                    <th id="thSlotOrType">Vị trí lấy</th>
+                                    <th>Trạng thái (Kho ↔ Điều phối)</th>
+                                    <th style="text-align:right;">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTbody"></tbody>
+                        </table>
                     </div>
-
-                    <div class="form-field" id="retShelfFieldGroup">
-                        <label>3. Quét mã vị trí kệ trả hàng thực tế *</label>
-                        <input type="text" class="form-input" id="retTargetShelfInput" placeholder="Bắt buộc quét mã kệ thực tế (VD: A1-002)" oninput="onReturnShelfInputChange()">
-                    </div>
-
-                    <div class="form-field">
-                        <label>4. Nhập số PCS thực tế đặt lại kệ *</label>
-                        <input type="number" class="form-input" id="retConfirmQtyInput" min="1" oninput="validateReturnStepReadiness()">
-                    </div>
-
-                    <div id="retStep4GuardHint" style="font-size:12px; font-weight:700; color:#d97706; margin-bottom:10px;">
-                        Vui lòng quét mã vị trí kệ thực tế để mở khóa xác nhận RETURNED.
-                    </div>
-
-                    <button type="button" class="btn-primary-full" id="btnConfirmReturn" disabled onclick="submitConfirmReturn()">
-                        Bước 4 · Xác nhận RETURNED &amp; Cộng tồn kho
-                    </button>
                 </div>
+
+                <!-- HƯỚNG DẪN LẤY HÀNG / TRẢ HÀNG + SƠ ĐỒ KỆ ĐỒNG BỘ TỪ CẤU HÌNH KHO -->
+                <div class="card" id="guideCard"></div>
             </div>
 
-            <!-- Lịch sử giao dịch RETURNED đã ghi nhận -->
-            <h4 style="font-size:14px; font-weight:800; color:#063b2c; margin-bottom:8px;">Lịch sử giao dịch trả hàng (RETURNED)</h4>
-            <div style="overflow-x:auto;">
-                <table class="history-log-table">
-                    <thead>
-                        <tr>
-                            <th>Thời gian</th>
-                            <th>Box nhận</th>
-                            <th>Khu / Kệ / Tầng / Vị trí</th>
-                            <th>PCS trả</th>
-                            <th>Tình trạng</th>
-                            <th>Nhân viên</th>
-                        </tr>
-                    </thead>
-                    <tbody id="retHistoryTbody"></tbody>
-                </table>
+            <!-- RIGHT COLUMN: XỬ LÝ 4 BƯỚC -->
+            <div class="card">
+                <div class="card-head" style="margin-bottom:6px;">
+                    <div class="card-title">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                        <span id="rightPanelTitle">Xử lý phiếu lấy hàng</span>
+                    </div>
+                </div>
+
+                <!-- 4-STEP HORIZONTAL STEPPER -->
+                <div class="h-stepper" id="rightStepper"></div>
+
+                <!-- STEP BODY -->
+                <div id="rightStepBody"></div>
             </div>
         </section>
 
-    </main>
+        <!-- BẢNG TỒN KHO THEO SẢN PHẨM (ĐỒNG BỘ QUẢN LÝ KHO · DỮ LIỆU MẪU / THỰC TẾ TỰ ĐỘNG CHUYỂN ĐỔI) -->
+        <section class="card" style="margin-top:16px;">
+            <div class="card-head" style="margin-bottom:10px;">
+                <div class="card-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <span>Tồn kho sẵn sàng lấy hàng theo sản phẩm</span>
+                    <span class="demo-badge" id="stockSourceBadge" style="font-size:11px;">Đồng bộ kho</span>
+                </div>
+                <span style="font-size:12px;color:var(--muted);">Tự động cập nhật dữ liệu thật khi tạo phiếu hoặc hoàn tất nhập / lấy / trả hàng</span>
+            </div>
+            <div class="table-box">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Quy cách</th>
+                            <th style="text-align:right;">Tồn hiện tại (Box)</th>
+                            <th style="text-align:right;">Tồn hiện tại (PCS)</th>
+                            <th>Trạng thái</th>
+                            <th style="text-align:right;">Tạo phiếu nhanh</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockOverviewTbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
 
-    <!-- MODAL BÁO THIẾU HÀNG -->
-    <div class="modal-backdrop" id="shortageModal">
+    <!-- MODAL TẠO PHIẾU LẤY HÀNG / TRẢ HÀNG THỰC TẾ -->
+    <div class="modal-backdrop" id="createModal" onclick="if(event.target.id==='createModal') closeCreateModal()">
         <div class="modal-box">
-            <h3 style="font-size:17px; font-weight:800; color:#991b1b; margin-bottom:8px;">Báo cáo thiếu hàng trên kệ</h3>
-            <p style="font-size:13px; color:#475569; margin-bottom:14px;">Hệ thống giữ nguyên số lượng yêu cầu gốc của đơn hàng và ghi nhận chênh lệch thiếu thực tế để Quản lý xử lý.</p>
-            <div class="form-field">
-                <label>Số PCS thực tế có thể lấy được</label>
-                <input type="number" class="form-input" id="shortageActualPcs" min="0">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <h3 style="font-size:16px;font-weight:800;" id="createModalTitle">Tạo phiếu lấy hàng mới</h3>
+                <button type="button" onclick="closeCreateModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
             </div>
-            <div class="form-field">
-                <label>Lý do thiếu hàng *</label>
-                <input type="text" class="form-input" id="shortageReasonInput" placeholder="VD: Kệ A1-010 hết hàng thực tế, Box cuối bị móp...">
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-                <button type="button" class="btn-outline-sm" onclick="document.getElementById('shortageModal').classList.remove('open')">Hủy</button>
-                <button type="button" class="btn-danger-outline" onclick="submitReportShortage()">Gửi báo thiếu hàng</button>
+            <div id="createModalForm"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-soft" onclick="closeCreateModal()">Hủy</button>
+                <button type="button" class="btn-create" onclick="submitCreateOrder()">✓ Tạo phiếu</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL TẠO PHIẾU RETURNED TỪ PHIẾU OUT NGUỒN -->
-    <div class="modal-backdrop" id="createReturnModal">
+    <!-- MODAL PHẢN HỒI SỰ CỐ / THIẾU HÀNG / YÊU CẦU HỖ TRỢ -->
+    <div class="modal-backdrop" id="issueModal" onclick="if(event.target.id==='issueModal') closeIssueModal()">
         <div class="modal-box">
-            <h3 style="font-size:17px; font-weight:800; color:#063b2c; margin-bottom:8px;">Tạo yêu cầu trả hàng (RETURNED)</h3>
-            <p style="font-size:13px; color:#475569; margin-bottom:14px;">Bắt buộc chọn phiếu OUT nguồn đã lấy hàng trước đó.</p>
-            <div class="form-field">
-                <label>Chọn phiếu OUT nguồn *</label>
-                <select class="form-select" id="newRetOutIdSelect"></select>
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;" id="issueModalTitle">Báo sai lệch phiếu lấy hàng</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;" id="issueModalDesc">Ghi nhận chi tiết để đồng bộ phản hồi hai chiều với Điều phối và Quản lý kho.</p>
+            <div class="f-field">
+                <label id="issueModalLbl">Nội dung chi tiết *</label>
+                <input type="text" id="inpIssueReason" placeholder="Nhập lý do cụ thể..." />
             </div>
-            <div class="form-field">
-                <label>Số PCS đề nghị trả *</label>
-                <input type="number" class="form-input" id="newRetQtyInput" min="1" value="5">
-            </div>
-            <div class="form-field">
-                <label>Lý do trả hàng *</label>
-                <select class="form-select" id="newRetReasonSelect">
-                    <option value="Lấy dư so với nhu cầu đóng gói">Lấy dư so với nhu cầu đóng gói</option>
-                    <option value="Pre-packing Combo còn dư">Pre-packing Combo còn dư</option>
-                    <option value="Đơn hàng bị hủy trước bàn giao">Đơn hàng bị hủy trước bàn giao</option>
-                    <option value="Lấy nhầm sản phẩm">Lấy nhầm sản phẩm</option>
-                </select>
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-                <button type="button" class="btn-outline-sm" onclick="document.getElementById('createReturnModal').classList.remove('open')">Hủy</button>
-                <button type="button" class="btn-primary-full" style="width:auto; padding:0 18px;" onclick="submitCreateReturnOrder()">Tạo phiếu trả hàng</button>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-soft" onclick="closeIssueModal()">Hủy</button>
+                <button type="button" class="btn-create" id="issueModalSubmitBtn" onclick="submitPickFeedbackModal()">Gửi phản hồi</button>
             </div>
         </div>
     </div>
 
     <script>
-        let prState = {
-            mode: 'OUT',
-            outOrders: [],
+        const prState = {
+            tab: 'OUT', // 'OUT' | 'RETURN'
+            isDemo: true,
+            isDemoPicking: true,
+            isDemoReturns: true,
+            hasRealStock: false,
+            canCreatePicking: false,
+            pickingOrders: [],
             returnOrders: [],
-            outStatusFilter: 'ALL',
-            retStatusFilter: 'ALL',
-            activeOutOrder: null,
-            activeReturnOrder: null,
-            availableBoxes: []
+            coordinatorNotices: [],
+            productGroups: [],
+            stockOverview: [],
+            slotsMain: [],
+            slotsReturn: [],
+            boxes: [],
+            activeId: null,
+            activeStep: 1,
+            kpiFilter: 'ALL',
+            issueMode: 'DISCREPANCY', // 'SHORTAGE' | 'DISCREPANCY' | 'SUPPORT'
+            pickMode: 'FULL_BOX', // 'FULL_BOX' | 'PARTIAL_PCS'
+            scanInputVal: '',
+            pickQtyVal: '',
+            discrepancyReason: '',
+            retDraft: {
+                boxCode: '',
+                actualPcs: 0,
+                condition: 'INTACT',
+                useExistingBox: true,
+                targetSlot: '',
+                scannedSlot: '',
+                notes: ''
+            },
+            camRunning: false,
+            html5Qr: null
         };
 
-        function switchMainMode(mode) {
-            prState.mode = mode;
-            document.getElementById('btnModeOut').classList.toggle('active', mode === 'OUT');
-            document.getElementById('btnModeReturned').classList.toggle('active', mode === 'RETURNED');
-            document.getElementById('panelModeOut').style.display = mode === 'OUT' ? 'block' : 'none';
-            document.getElementById('panelModeReturned').style.display = mode === 'RETURNED' ? 'block' : 'none';
-            document.getElementById('outDetailWorkspace').classList.remove('open');
-            document.getElementById('retDetailWorkspace').classList.remove('open');
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        const pad2 = (n) => String(n ?? 0).padStart(2, '0');
+        function esc(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+        function showToast(msg, isErr = false) {
+            const bar = document.getElementById('toastBar');
+            bar.className = 'toast-bar ' + (isErr ? 'err' : 'ok');
+            document.getElementById('toastMsg').textContent = msg;
+        }
+        function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
+
+        function normStatusBucket(st) {
+            if (st === 'Chờ tiếp nhận' || st === 'Chờ xử lý') return 'Chờ tiếp nhận';
+            if (st === 'Thiếu hàng' || st === 'Có sai lệch' || st === 'Chờ xác nhận' || st === 'Chờ quản lý duyệt') return 'Thiếu / Sai lệch';
+            if (st === 'Hoàn thành' || st === 'Hoàn tất') return 'Hoàn thành';
+            return 'Đang thực hiện';
+        }
+        function renderStatusPill(st) {
+            if (st === 'Thiếu hàng') return `<span class="st-pill" style="background:#fee2e2;color:#b91c1c;">⚠ Thiếu hàng</span>`;
+            if (st === 'Có sai lệch') return `<span class="st-pill" style="background:#ffedd5;color:#c2410c;">⚠ Có sai lệch</span>`;
+            if (st === 'Đã tiếp nhận') return `<span class="st-pill" style="background:#e0f2fe;color:#0369a1;">✓ Đã tiếp nhận</span>`;
+            const b = normStatusBucket(st);
+            if (b === 'Chờ tiếp nhận') return `<span class="st-pill st-wait">${esc(st)}</span>`;
+            if (b === 'Thiếu / Sai lệch') return `<span class="st-pill st-review">${esc(st)}</span>`;
+            if (b === 'Hoàn thành') return `<span class="st-pill st-done">✓ ${esc(st)}</span>`;
+            return `<span class="st-pill st-proc">${esc(st)}</span>`;
+        }
+        function renderPriorityPill(prio, lbl) {
+            const p = String(prio || 'NORMAL').toUpperCase();
+            if (p === 'URGENT') return `<span class="st-pill" style="background:#fee2e2;color:#b91c1c;">🔥 ${esc(lbl || 'Khẩn cấp')}</span>`;
+            if (p === 'HIGH') return `<span class="st-pill" style="background:#fef3c7;color:#b45309;">⚡ ${esc(lbl || 'Cao')}</span>`;
+            return `<span class="st-pill" style="background:#f1f5f9;color:#475569;">${esc(lbl || 'Bình thường')}</span>`;
         }
 
-        function switchModeAndFilter(mode, status) {
-            switchMainMode(mode);
-            if (mode === 'OUT') {
-                filterOutByStatus(status);
+        function getActiveList() { return prState.tab === 'OUT' ? prState.pickingOrders : prState.returnOrders; }
+        function getActiveOrder() { return getActiveList().find(x => x.id === prState.activeId) || null; }
+
+        function applyTabChrome(tab) {
+            document.getElementById('tabBtnOUT').classList.toggle('active', tab === 'OUT');
+            document.getElementById('tabBtnRETURN').classList.toggle('active', tab === 'RETURN');
+            const btnCreate = document.getElementById('btnCreateTop');
+            const coordBadge = document.getElementById('coordAssignBadge');
+            if (tab === 'OUT') {
+                // Nhân viên kho KHÔNG được tự tạo phiếu lấy hàng chính thức (chỉ Điều phối giao)
+                btnCreate.style.display = prState.canCreatePicking ? 'inline-flex' : 'none';
+                btnCreate.textContent = '+ Giao phiếu lấy hàng';
+                coordBadge.style.display = prState.canCreatePicking ? 'none' : 'inline-flex';
             } else {
-                filterRetByStatus(status);
+                btnCreate.style.display = 'inline-flex';
+                btnCreate.textContent = '+ Tạo phiếu trả hàng (theo phiếu gốc)';
+                coordBadge.style.display = 'none';
             }
+            document.getElementById('kpiPendingLbl').textContent = tab === 'OUT' ? 'Chờ tiếp nhận' : 'Chờ xử lý';
+            document.getElementById('kpiActiveLbl').textContent = tab === 'OUT' ? 'Đang lấy hàng' : 'Đang xử lý';
+            document.getElementById('kpiReviewLbl').textContent = tab === 'OUT' ? 'Thiếu / Sai lệch' : 'Chờ kiểm định / duyệt';
+            document.getElementById('listCardTitle').textContent = tab === 'OUT' ? 'Nhiệm vụ lấy hàng (Điều phối giao)' : 'Danh sách phiếu trả hàng (liên kết phiếu gốc)';
+            document.getElementById('thPrioOrPack').textContent = tab === 'OUT' ? 'Ưu tiên / Hạn' : 'Lý do trả';
+            document.getElementById('thSlotOrType').textContent = tab === 'OUT' ? 'Vị trí lấy' : 'Loại trả';
+            document.getElementById('rightPanelTitle').textContent = tab === 'OUT' ? 'Xử lý nhiệm vụ lấy hàng (Điều phối giao)' : 'Xử lý phiếu trả hàng';
         }
 
-        function filterOutByStatus(st) {
-            prState.outStatusFilter = st;
-            document.querySelectorAll('#outStatusChips .chip-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.st === st);
-            });
-            renderOutTable();
+        function switchMainTab(tab) {
+            stopInlineCamera();
+            prState.tab = tab;
+            prState.kpiFilter = 'ALL';
+            document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+            applyTabChrome(tab);
+
+            const lst = getActiveList();
+            const prefer = lst.find(x => normStatusBucket(x.status) === 'Đang thực hiện') || lst[0];
+            prState.activeId = prefer ? prefer.id : null;
+            syncDraftFromOrder(prefer);
+            renderAll();
         }
 
-        function filterRetByStatus(st) {
-            prState.retStatusFilter = st;
-            document.querySelectorAll('#retStatusChips .chip-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.st === st);
-            });
-            renderReturnTable();
-        }
-
-        async function loadPickingAndReturnsData() {
-            try {
-                const [resPick, resRet] = await Promise.all([
-                    fetch('/api/staff/picking', { credentials: 'same-origin', cache: 'no-store' }),
-                    fetch('/api/staff/returns', { credentials: 'same-origin', cache: 'no-store' })
-                ]);
-                if (!resPick.ok || !resRet.ok) return;
-
-                const pickData = await resPick.json();
-                const retData = await resRet.json();
-
-                prState.outOrders = pickData.orders || [];
-                prState.returnOrders = retData.orders || [];
-
-                document.getElementById('kpiWaitPick').textContent =
-                    String(prState.outOrders.filter(o => o.status === 'Chờ thực hiện').length).padStart(2, '0');
-                document.getElementById('kpiDoingPick').textContent =
-                    String(prState.outOrders.filter(o => o.status === 'Đang thực hiện').length).padStart(2, '0');
-                document.getElementById('kpiWaitReturn').textContent =
-                    String(prState.returnOrders.filter(r => r.status === 'Chờ trả').length).padStart(2, '0');
-                document.getElementById('kpiDoingReturn').textContent =
-                    String(prState.returnOrders.filter(r => r.status === 'Đang trả').length).padStart(2, '0');
-
-                renderOutTable();
-                renderReturnTable();
-
-                // Kiểm tra URL params (?tab=RETURNED, ?ticket=OUT-0018, ?box=..., ?sku=...)
-                const params = new URLSearchParams(window.location.search);
-                if (params.get('tab') === 'RETURNED' && !prState.activeOutOrder) {
-                    switchMainMode('RETURNED');
-                }
-                const targetTicket = params.get('ticket');
-                if (targetTicket) {
-                    if (targetTicket.startsWith('OUT-')) openOutDetail(targetTicket);
-                    else if (targetTicket.startsWith('RETURN-')) {
-                        switchMainMode('RETURNED');
-                        openReturnDetail(targetTicket);
-                    }
-                } else if (params.get('box') || params.get('sku')) {
-                    const boxParam = params.get('box') || '';
-                    const skuParam = params.get('sku') || '';
-                    const matched = prState.outOrders.find(o => o.status !== 'Hoàn thành' && (!skuParam || o.sku === skuParam)) || prState.outOrders[0];
-                    if (matched) {
-                        await openOutDetail(matched.id);
-                        if (boxParam) {
-                            document.getElementById('outScanBoxInput').value = boxParam;
-                        }
-                    }
-                }
-            } catch (err) {
-                console.error(err);
-            }
-        }
-
-        function getStatusPillClass(st) {
-            if (st === 'Hoàn thành') return 'st-done';
-            if (st === 'Đang thực hiện' || st === 'Đang trả') return 'st-doing';
-            if (st === 'Thiếu hàng') return 'st-shortage';
-            if (st === 'Chờ xử lý lỗi') return 'st-quarantine';
-            return '';
-        }
-
-        function renderOutTable() {
-            const tbody = document.getElementById('outTicketsTbody');
-            const kw = (document.getElementById('searchOutInput').value || '').trim().toLowerCase();
-
-            const filtered = prState.outOrders.filter(o => {
-                if (prState.outStatusFilter !== 'ALL' && o.status !== prState.outStatusFilter) return false;
-                if (kw) {
-                    const hay = `${o.id} ${o.order_code} ${o.sku} ${o.product_name}`.toLowerCase();
-                    if (!hay.includes(kw)) return false;
-                }
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b; padding:24px;">Không có phiếu lấy hàng phù hợp.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(o => `
-                <tr class="${prState.activeOutOrder && prState.activeOutOrder.id === o.id ? 'selected-row' : ''}" onclick="openOutDetail('${o.id}')">
-                    <td>
-                        <div class="code-primary">${o.id}</div>
-                        <div class="code-secondary">${o.order_code}</div>
-                    </td>
-                    <td>
-                        <div style="font-weight:700; color:#0f172a;">${o.product_name || o.sku}</div>
-                        <div class="code-secondary">${o.picked_pcs}/${o.required_pcs} PCS</div>
-                    </td>
-                    <td><span class="status-pill ${getStatusPillClass(o.status)}">${o.status}</span></td>
-                </tr>
-            `).join('');
-        }
-
-        let slotCheckTimer = null;
-
-        function renderReturnTable() {
-            const tbody = document.getElementById('retTicketsTbody');
-            const kw = (document.getElementById('searchRetInput').value || '').trim().toLowerCase();
-
-            const filtered = prState.returnOrders.filter(r => {
-                if (prState.retStatusFilter !== 'ALL' && r.status !== prState.retStatusFilter) return false;
-                if (kw) {
-                    const hay = `${r.id} ${r.out_order_id} ${r.sku} ${r.product_name} ${r.reason}`.toLowerCase();
-                    if (!hay.includes(kw)) return false;
-                }
-                return true;
-            });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:24px;">Chưa có phiếu trả hàng phù hợp.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(r => `
-                <tr class="${prState.activeReturnOrder && prState.activeReturnOrder.id === r.id ? 'selected-row' : ''}" onclick="openReturnDetail('${r.id}')">
-                    <td>
-                        <div class="code-primary">${r.id}</div>
-                        <div class="code-secondary">Nguồn: ${r.out_order_id}</div>
-                    </td>
-                    <td>
-                        <div style="font-weight:700; color:#0f172a;">${r.product_name || r.sku}</div>
-                        <div class="code-secondary">${r.returned_pcs}/${r.return_qty} PCS · <span style="color:#b45309; font-weight:600;">${r.reason}</span></div>
-                    </td>
-                    <td>
-                        <div style="font-weight:700; color:#063b2c; font-size:13px;">${r.suggested_location_path || r.source_shelf_code || '--'}</div>
-                        <div class="code-secondary">Box nguồn: ${r.source_box_id || 'Cấp Box mới'} · <em>Đề xuất</em></div>
-                    </td>
-                    <td><span class="status-pill ${getStatusPillClass(r.status)}">${r.status}</span></td>
-                </tr>
-            `).join('');
-        }
-
-        async function checkReturnSlotCapacity(slotCode) {
-            const detailEl = document.getElementById('retSlotCapacityDetail');
-            const cardEl = document.getElementById('retSlotCapacityCard');
-            if (!slotCode) {
-                detailEl.textContent = 'Chưa có mã vị trí kệ.';
-                return;
-            }
-            try {
-                const res = await fetch(`/api/staff/returns/check-slot/${encodeURIComponent(slotCode)}`, { credentials: 'same-origin' });
-                const data = await res.json();
-                if (!res.ok || !data.exists) {
-                    cardEl.style.borderColor = '#fecaca';
-                    cardEl.style.background = '#fef2f2';
-                    detailEl.innerHTML = `<span style="color:#b91c1c; font-weight:700;">⚠ Vị trí ${slotCode} không tồn tại trong Cấu hình kho!</span>`;
-                    return;
-                }
-                if (!data.is_available) {
-                    cardEl.style.borderColor = '#fecaca';
-                    cardEl.style.background = '#fef2f2';
-                    detailEl.innerHTML = `<span style="color:#b91c1c; font-weight:700;">⚠ ${data.full_path} đang ở trạng thái "${data.status}" hoặc đã đầy sức chứa (${data.current_boxes}/${data.max_boxes} Box).</span>`;
-                } else {
-                    cardEl.style.borderColor = '#a7f3d0';
-                    cardEl.style.background = '#f0fdf9';
-                    detailEl.innerHTML = `
-                        <div style="color:#065f46; font-weight:700;">✓ ${data.full_path} · Trạng thái: ${data.status}</div>
-                        <div style="color:#475569; margin-top:3px;">Sức chứa còn trống: <strong>${data.rem_boxes}/${data.max_boxes} Box</strong> · Tải trọng trống: <strong>${data.rem_weight} kg</strong></div>
-                    `;
-                }
-            } catch (e) {}
-        }
-
-        function onReturnShelfInputChange() {
-            validateReturnStepReadiness();
-            const val = (document.getElementById('retTargetShelfInput').value || '').trim();
-            clearTimeout(slotCheckTimer);
-            if (val.length >= 4) {
-                slotCheckTimer = setTimeout(() => checkReturnSlotCapacity(val), 300);
-            }
-        }
-
-        function onReturnConditionChange() {
-            const cond = document.getElementById('retConditionSelect').value;
-            const shelfGroup = document.getElementById('retShelfFieldGroup');
-            shelfGroup.style.display = cond === 'DAMAGED' ? 'none' : 'block';
-            validateReturnStepReadiness();
-        }
-
-        function validateReturnStepReadiness() {
-            const ret = prState.activeReturnOrder;
-            const btn = document.getElementById('btnConfirmReturn');
-            const hint = document.getElementById('retStep4GuardHint');
-            if (!ret || ret.status === 'Hoàn thành') {
-                btn.disabled = true;
-                hint.textContent = 'Phiếu trả hàng đã hoàn tất.';
-                return;
-            }
-
-            const cond = document.getElementById('retConditionSelect').value;
-            const shelfVal = (document.getElementById('retTargetShelfInput').value || '').trim();
-            const qty = Number(document.getElementById('retConfirmQtyInput').value || 0);
-            const remEligible = Math.max(0, ret.return_qty - ret.returned_pcs);
-
-            if (qty <= 0 || qty > remEligible) {
-                btn.disabled = true;
-                hint.style.color = '#dc2626';
-                hint.textContent = `Số PCS trả thực tế phải từ 1 đến ${remEligible} PCS.`;
-                return;
-            }
-
-            if (cond === 'GOOD' && !shelfVal) {
-                btn.disabled = true;
-                hint.style.color = '#d97706';
-                hint.textContent = 'Bước 3 chưa xong: Vui lòng quét mã vị trí kệ thực tế để mở khóa Bước 4.';
-                return;
-            }
-
-            btn.disabled = false;
-            hint.style.color = '#059669';
-            hint.textContent = cond === 'DAMAGED'
-                ? 'Sẵn sàng chuyển hàng lỗi sang khu cách ly (Không cộng tồn khả dụng).'
-                : `Sẵn sàng xác nhận RETURNED: Cộng +${qty} PCS vào vị trí ${shelfVal.toUpperCase()}.`;
-        }
-
-        function openReturnDetail(retId) {
-            const ret = prState.returnOrders.find(r => r.id === retId);
-            if (!ret) return;
-            prState.activeReturnOrder = ret;
-
-            const panel = document.getElementById('retDetailWorkspace');
-            panel.classList.add('open');
-
-            document.getElementById('detRetCode').textContent = ret.id;
-            const badge = document.getElementById('detRetStatusBadge');
-            badge.textContent = ret.status;
-            badge.className = `status-pill ${getStatusPillClass(ret.status)}`;
-
-            document.getElementById('detRetMeta').textContent =
-                `Phiếu OUT nguồn: ${ret.out_order_id} · Đơn hàng liên quan: ${ret.order_code || '--'}`;
-
-            // Bước 1
-            document.getElementById('detRetSourceInfo').textContent = `${ret.out_order_id} · Box ${ret.source_box_id || 'Mới'}`;
-            document.getElementById('detRetProductInfo').textContent = `${ret.sku} · ${ret.product_name}`;
-            document.getElementById('detRetReasonText').textContent = ret.reason;
-
-            const remToReturn = Math.max(0, ret.return_qty - ret.returned_pcs);
-            document.getElementById('detRetEligible').textContent = `${remToReturn} PCS`;
-
-            // Bước 2
-            document.getElementById('detRetSuggestedLoc').textContent = ret.suggested_location_path || ret.source_shelf_code || 'Chưa xác định';
-            document.getElementById('detRetSourceBoxHint').textContent =
-                `Box nguồn: ${ret.source_box_id || 'Cấp Box mới'} · Đã OUT ${ret.source_out_pcs} PCS (Đã dùng ${ret.consumed_pcs} PCS)`;
-            if (ret.source_shelf_code) {
-                checkReturnSlotCapacity(ret.source_shelf_code);
-            }
-
-            // Bước 3 & 4 (Để trống ô quét vị trí kệ để bắt buộc nhân viên quét xác nhận thực tế)
-            const condSel = document.getElementById('retConditionSelect');
-            condSel.value = ret.reason === 'Hàng có vấn đề về chất lượng' ? 'DAMAGED' : 'GOOD';
-            document.getElementById('retTargetBoxInput').value = ret.source_box_id || '';
-            document.getElementById('retTargetShelfInput').value = '';
-            document.getElementById('retConfirmQtyInput').value = remToReturn;
-
-            onReturnConditionChange();
-
-            // Lịch sử RETURNED
-            const txs = ret.transactions || [];
-            const histTbody = document.getElementById('retHistoryTbody');
-            if (txs.length === 0) {
-                histTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:14px;">Chưa có giao dịch đặt hàng trả về kệ.</td></tr>`;
+        function syncDraftFromOrder(ord) {
+            if (!ord) return;
+            prState.activeStep = Math.max(1, Math.min(4, Number(ord.current_step || 1)));
+            prState.discrepancyReason = ord.discrepancy_reason || '';
+            if (prState.tab === 'OUT') {
+                const rem = Math.max(0, Number(ord.required_pcs || 0) - Number(ord.picked_pcs || 0));
+                prState.pickQtyVal = rem > 0 ? String(Math.min(rem, Number(ord.pcs_per_box || rem))) : '';
+                prState.scanInputVal = '';
             } else {
-                histTbody.innerHTML = txs.map(tx => `
-                    <tr>
-                        <td>${tx.time}</td>
-                        <td><strong>${tx.box_id}</strong></td>
-                        <td><strong style="color:#0f766e;">${tx.location_snapshot}</strong></td>
-                        <td><strong>+${tx.returned_pcs} PCS</strong></td>
-                        <td>${tx.condition}</td>
-                        <td>${tx.staff_name}</td>
-                    </tr>
-                `).join('');
-            }
-
-            renderReturnTable();
-        }
-
-        function validateOutFormReadiness() {
-            const order = prState.activeOutOrder;
-            const shelfVal = (document.getElementById('outScanShelfInput').value || '').trim();
-            const boxVal = (document.getElementById('outScanBoxInput').value || '').trim();
-            const qtyInput = document.getElementById('outPickQtyInput');
-            const btnConfirm = document.getElementById('btnConfirmOut');
-            const hintEl = document.getElementById('stepLockHint');
-
-            if (!order || order.status === 'Hoàn thành' || order.status === 'Hủy') {
-                qtyInput.disabled = true;
-                btnConfirm.disabled = true;
-                hintEl.textContent = 'Phiếu đã kết thúc';
-                return;
-            }
-
-            if (prState.availableBoxes.length === 0) {
-                qtyInput.value = 0;
-                qtyInput.disabled = true;
-                btnConfirm.disabled = true;
-                hintEl.textContent = 'Không có Box khả dụng';
-                hintEl.style.color = '#dc2626';
-                return;
-            }
-
-            if (!boxVal) {
-                qtyInput.value = 0;
-                qtyInput.disabled = true;
-                btnConfirm.disabled = true;
-                hintEl.textContent = '1. Hãy chọn hoặc quét Box';
-                hintEl.style.color = '#d97706';
-                return;
-            }
-
-            if (!shelfVal) {
-                qtyInput.disabled = true;
-                btnConfirm.disabled = true;
-                hintEl.textContent = '2. Cần quét vị trí kệ';
-                hintEl.style.color = '#d97706';
-                return;
-            }
-
-            // Đã đủ Box + Vị trí -> Mở khóa nhập PCS & nút Xác nhận OUT
-            qtyInput.disabled = false;
-            const qty = Number(qtyInput.value || 0);
-            const remOrder = Math.max(0, order.required_pcs - order.picked_pcs);
-            const maxBoxQty = selectedBoxForOut ? Number(selectedBoxForOut.quantity) : remOrder;
-            const maxAllowed = Math.min(remOrder, maxBoxQty);
-
-            if (qty <= 0 || qty > maxAllowed) {
-                btnConfirm.disabled = true;
-                hintEl.textContent = `Nhập PCS từ 1 đến ${maxAllowed}`;
-                hintEl.style.color = '#dc2626';
-            } else {
-                btnConfirm.disabled = false;
-                hintEl.textContent = 'Sẵn sàng xác nhận OUT';
-                hintEl.style.color = '#059669';
+                prState.retDraft = {
+                    boxCode: ord.original_box_id || '',
+                    actualPcs: Number(ord.actual_pcs || ord.expected_pcs || 1),
+                    condition: ord.condition || 'INTACT',
+                    useExistingBox: Boolean(ord.use_existing_box),
+                    targetSlot: ord.target_slot || '',
+                    scannedSlot: '',
+                    notes: ord.notes || ''
+                };
             }
         }
-        // Mở chi tiết phiếu OUT & nạp Box khả dụng thực tế
-        async function openOutDetail(outId) {
-            const res = await fetch(`/api/staff/picking/${encodeURIComponent(outId)}`, { credentials: 'same-origin', cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            const order = data.order;
-            prState.activeOutOrder = order;
-            prState.availableBoxes = data.available_boxes || [];
-            selectedBoxForOut = null;
 
-            const panel = document.getElementById('outDetailWorkspace');
-            panel.classList.add('open');
+        function selectOrder(id) {
+            stopInlineCamera();
+            prState.activeId = id;
+            syncDraftFromOrder(getActiveOrder());
+            renderAll();
+        }
 
-            document.getElementById('detOutCode').textContent = order.id;
-            const badge = document.getElementById('detOutStatusBadge');
-            badge.textContent = order.status;
-            badge.className = `status-pill ${getStatusPillClass(order.status)}`;
+        function setStep(st) {
+            stopInlineCamera();
+            prState.activeStep = st;
+            renderRightPanel();
+        }
 
-            document.getElementById('detOutMeta').textContent =
-                `Đơn hàng: ${order.order_code} · Nền tảng: ${order.platform || 'Shopee'} · Phụ trách: ${order.assignee}`;
-            document.getElementById('detOutProduct').textContent = `${order.sku} · ${order.product_name}`;
-            document.getElementById('detOutReqPcs').textContent = `${order.required_pcs} PCS`;
-            document.getElementById('detOutPickedPcs').textContent = `${order.picked_pcs} PCS`;
+        function filterByKpi(bucket) {
+            prState.kpiFilter = prState.kpiFilter === bucket ? 'ALL' : bucket;
+            document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+            const idMap = { 'Chờ tiếp nhận': 'kpiCardPending', 'Đang thực hiện': 'kpiCardActive', 'Thiếu / Sai lệch': 'kpiCardReview', 'Hoàn thành': 'kpiCardDone' };
+            if (prState.kpiFilter !== 'ALL' && idMap[prState.kpiFilter]) {
+                document.getElementById(idMap[prState.kpiFilter]).classList.add('active');
+            }
+            renderOrdersTable();
+        }
 
-            const rem = Math.max(0, order.required_pcs - order.picked_pcs);
-            document.getElementById('detOutRemPcs').textContent = `${rem} PCS`;
+        function renderKpis() {
+            const lst = getActiveList();
+            document.getElementById('kpiPending').textContent = fmtInt(lst.filter(x => normStatusBucket(x.status) === 'Chờ tiếp nhận').length);
+            document.getElementById('kpiActive').textContent = fmtInt(lst.filter(x => normStatusBucket(x.status) === 'Đang thực hiện').length);
+            document.getElementById('kpiReview').textContent = fmtInt(lst.filter(x => normStatusBucket(x.status) === 'Thiếu / Sai lệch').length);
+            document.getElementById('kpiDone').textContent = fmtInt(lst.filter(x => normStatusBucket(x.status) === 'Hoàn thành').length);
+            const tabDemo = prState.tab === 'OUT' ? prState.isDemoPicking : prState.isDemoReturns;
+            const mb = document.getElementById('modeBadge');
+            mb.textContent = tabDemo ? 'Dữ liệu minh họa · Đồng bộ Điều phối' : 'Dữ liệu vận hành thực tế D1';
+            mb.style.background = tabDemo ? '#d1fae5' : '#dbeafe';
+            mb.style.color = tabDemo ? '#065f46' : '#1d4ed8';
+        }
 
-            // Reset Khu vực 3 về trạng thái khóa an toàn cho đến khi chọn Box
-            document.getElementById('outScanShelfInput').value = '';
-            document.getElementById('outScanBoxInput').value = '';
-            document.getElementById('outPickQtyInput').value = 0;
-            document.getElementById('selectedBoxSummaryBox').style.display = 'none';
-
-            const isCompleted = (order.status === 'Hoàn thành' || rem === 0);
-            document.getElementById('outCompletedBanner').style.display = isCompleted ? 'flex' : 'none';
-            document.getElementById('btnReportShortage').disabled = isCompleted;
-
-            // Render Khu vực 2: Vị trí & Box khả dụng
-            document.getElementById('availBoxCountBadge').textContent = `${prState.availableBoxes.length} Box khả dụng`;
-            const boxListEl = document.getElementById('suggestedBoxesList');
-
-            if (prState.availableBoxes.length === 0) {
-                boxListEl.innerHTML = `
-                    <div style="font-size:13px; color:#991b1b; padding:14px; background:#fef2f2; border:1px solid #fecaca; border-radius:10px; line-height:1.5;">
-                        <strong>Không tìm thấy Box đang lưu trữ khả dụng cho ${order.sku}.</strong><br>
-                        Nguyên nhân có thể do sản phẩm chưa nhập kho, Box chưa xếp lên kệ hoặc chưa được Manager xác nhận nhập kho. Vui lòng kiểm tra hoặc bấm <strong>Báo thiếu hàng</strong>.
-                    </div>`;
-            } else {
-                boxListEl.innerHTML = prState.availableBoxes.map(b => `
-                    <div class="suggested-box-card" onclick="selectSuggestedBox('${b.box_id}')">
-                        <div>
-                            <strong style="font-size:13.5px; color:#063b2c;">${b.box_id} · ${b.location_hierarchy || b.shelf_position_id}</strong>
-                            <div style="font-size:11.5px; color:#64748b; margin-top:2px;">QR: ${b.internal_qr} · Tồn khả dụng: <strong style="color:#0f766e;">${b.quantity} PCS</strong></div>
+        function renderCoordinatorNotices() {
+            const el = document.getElementById('coordNoticeList');
+            const cnt = document.getElementById('coordNoticeCount');
+            if (!el) return;
+            const items = prState.coordinatorNotices || [];
+            if (cnt) cnt.textContent = `${items.length} thông báo`;
+            if (!items.length) {
+                el.innerHTML = `<div style="font-size:12px;color:#64748b;">Chưa có thông báo mới từ Điều phối.</div>`;
+                return;
+            }
+            el.innerHTML = items.slice(0, 4).map(n => {
+                const bg = n.level === 'URGENT' ? '#fef2f2' : (n.level === 'WARN' ? '#fffbeb' : '#ffffff');
+                const bd = n.level === 'URGENT' ? '#fecaca' : (n.level === 'WARN' ? '#fde68a' : '#dbe7e2');
+                const tc = n.level === 'URGENT' ? '#b91c1c' : (n.level === 'WARN' ? '#b45309' : '#065f46');
+                return `
+                    <div style="background:${bg};border:1px solid ${bd};border-radius:10px;padding:9px 11px;cursor:pointer;transition:transform .12s;" onclick="jumpToNoticeTicket('${esc(n.ticket_id || '')}')">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                            <strong style="font-size:12px;color:${tc};">${esc(n.title || 'Lệnh điều phối')}</strong>
+                            <span style="font-size:10.5px;color:#64748b;white-space:nowrap;">${esc(n.time || '')}</span>
                         </div>
-                        <button type="button" class="chip-btn" style="padding:5px 12px; font-size:12px; background:#ecfdf5; color:#065f46; border-color:#a7f3d0;">Chọn Box</button>
+                        <div style="font-size:11.5px;color:#334155;line-height:1.4;">${esc(n.detail || '')}</div>
                     </div>
-                `).join('');
-            }
+                `;
+            }).join('');
+        }
 
-            // Render Khu vực 4: Lịch sử vị trí đã lấy
-            const txs = order.transactions || [];
-            const histTbody = document.getElementById('outLocationHistoryTbody');
-            if (txs.length === 0) {
-                histTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:16px;">Chưa phát sinh lượt lấy hàng nào trên phiếu này.</td></tr>`;
-            } else {
-                histTbody.innerHTML = txs.map(tx => `
+        function jumpToNoticeTicket(tid) {
+            if (!tid) return;
+            if (prState.pickingOrders.some(x => x.id === tid)) {
+                if (prState.tab !== 'OUT') switchMainTab('OUT');
+                selectOrder(tid);
+            } else if (prState.returnOrders.some(x => x.id === tid)) {
+                if (prState.tab !== 'RETURN') switchMainTab('RETURN');
+                selectOrder(tid);
+            }
+        }
+
+        function renderStockOverview() {
+            const tbody = document.getElementById('stockOverviewTbody');
+            const badge = document.getElementById('stockSourceBadge');
+            if (!tbody) return;
+            if (badge) {
+                badge.textContent = prState.hasRealStock ? 'Dữ liệu tồn thực tế D1' : 'Dữ liệu tồn mẫu (8 sản phẩm)';
+                badge.style.background = prState.hasRealStock ? '#dbeafe' : '#d1fae5';
+                badge.style.color = prState.hasRealStock ? '#1d4ed8' : '#065f46';
+            }
+            const rows = prState.stockOverview || [];
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Chưa có dữ liệu tồn kho sản phẩm.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(r => {
+                const isOut = Number(r.pcs || 0) <= 0;
+                const isLow = !isOut && Number(r.boxes || 0) <= 20;
+                const pill = isOut
+                    ? `<span class="st-pill" style="background:#fee2e2;color:#b91c1c;">Hết hàng</span>`
+                    : (isLow
+                        ? `<span class="st-pill st-review">Sắp hết</span>`
+                        : `<span class="st-pill st-done">Còn hàng</span>`);
+                return `
                     <tr>
-                        <td>${tx.time}</td>
-                        <td><strong>${tx.box_id}</strong></td>
-                        <td><strong style="color:#0f766e;">${tx.location_snapshot}</strong></td>
-                        <td><strong>${tx.picked_pcs} PCS</strong></td>
-                        <td>${tx.remaining_in_box} PCS</td>
-                        <td>${tx.staff_name}</td>
-                    </tr>
-                `).join('') + `
-                    <tr style="background:#f8fafc; font-weight:800;">
-                        <td colspan="3">Tổng cộng đã OUT</td>
-                        <td>${order.picked_pcs} PCS</td>
-                        <td colspan="2"></td>
+                        <td><strong>${esc(r.name)}</strong></td>
+                        <td>${fmtInt(r.pcs_per_box)} PCS/Box</td>
+                        <td style="text-align:right;font-weight:800;color:${isOut ? '#b91c1c' : '#0f172a'};">${fmtInt(r.boxes)}</td>
+                        <td style="text-align:right;font-weight:800;color:${isOut ? '#b91c1c' : '#066e56'};">${fmtInt(r.pcs)}</td>
+                        <td>${pill}</td>
+                        <td style="text-align:right;white-space:nowrap;">
+                            ${prState.canCreatePicking
+                                ? `<button type="button" class="btn-act-sm" ${isOut ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''} onclick="quickCreateFromStock('OUT','${esc(r.group_key)}')">+ Giao lấy hàng</button>`
+                                : `<span style="font-size:11px;color:#64748b;margin-right:6px;">Chỉ Điều phối giao phiếu</span>`}
+                            <button type="button" class="btn-act-sm" style="margin-left:4px;border-color:#cbd5e1;color:#334155;" onclick="quickCreateFromStock('RETURN','${esc(r.group_key)}')">+ Trả hàng</button>
+                        </td>
                     </tr>
                 `;
+            }).join('');
+        }
+
+        function quickCreateFromStock(targetTab, groupKey) {
+            if (targetTab === 'OUT' && !prState.canCreatePicking) {
+                return showToast('Nhân viên kho không được tự tạo phiếu lấy hàng chính thức. Phiếu lấy hàng do Điều phối giao.', true);
             }
-
-            validateOutFormReadiness();
-            renderOutTable();
+            if (prState.tab !== targetTab) switchMainTab(targetTab);
+            openCreateModal(groupKey);
         }
 
-        function selectSuggestedBox(boxId) {
-            const box = prState.availableBoxes.find(b => b.box_id === boxId);
-            if (!box || !prState.activeOutOrder) return;
-            selectedBoxForOut = box;
+        function renderOrdersTable() {
+            const kw = (document.getElementById('searchOrderInp').value || '').trim().toLowerCase();
+            const stF = document.getElementById('statusFilterSel').value;
+            const rows = getActiveList().filter(x => {
+                const b = normStatusBucket(x.status);
+                if (prState.kpiFilter !== 'ALL' && b !== prState.kpiFilter) return false;
+                if (stF !== 'ALL' && b !== stF) return false;
+                if (kw) {
+                    const hay = `${x.id} ${x.order_code || ''} ${x.source_ref || ''} ${x.assigned_by || ''} ${x.sku || ''} ${x.product_name || ''} ${x.target_slot || ''}`.toLowerCase();
+                    if (!hay.includes(kw)) return false;
+                }
+                return true;
+            });
 
-            document.getElementById('outScanShelfInput').value = box.shelf_position_id;
-            document.getElementById('outScanBoxInput').value = box.internal_qr;
-
-            const remOrder = Math.max(1, prState.activeOutOrder.required_pcs - prState.activeOutOrder.picked_pcs);
-            const pickAmount = Math.min(remOrder, Number(box.quantity));
-            const qtyInput = document.getElementById('outPickQtyInput');
-            qtyInput.max = pickAmount;
-            qtyInput.value = pickAmount;
-
-            const sumBox = document.getElementById('selectedBoxSummaryBox');
-            sumBox.style.display = 'block';
-            document.getElementById('selBoxLabel').textContent = `Đã chọn: ${box.box_id} (${box.location_hierarchy || box.shelf_position_id})`;
-            document.getElementById('selBoxRemainInfo').textContent =
-                `Tồn trước OUT: ${box.quantity} PCS · Đề xuất lấy: ${pickAmount} PCS · Tồn dự kiến còn lại: ${box.quantity - pickAmount} PCS`;
-
-            validateOutFormReadiness();
+            const tbody = document.getElementById('ordersTbody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px;">Chưa có nhiệm vụ phù hợp.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = rows.map(x => {
+                const isSel = x.id === prState.activeId;
+                const col1Sub = prState.tab === 'OUT'
+                    ? `<div style="font-size:11px;color:#475569;margin-top:2px;">Đơn: <strong>${esc(x.order_code || '—')}</strong></div>`
+                    : `<div style="font-size:11px;color:#475569;margin-top:2px;">Gốc: <strong>${esc(x.source_ref || '—')}</strong></div>`;
+                const col2Sub = prState.tab === 'OUT'
+                    ? `<div style="font-size:11px;color:#64748b;">🔒 ${fmtInt(x.required_boxes)} Box (${fmtInt(x.required_pcs)} PCS) · ${fmtInt(x.pcs_per_box)}/Box</div>`
+                    : `<div style="font-size:11px;color:#64748b;">Trả: ${fmtInt(x.expected_pcs)} PCS · ${fmtInt(x.pcs_per_box)}/Box</div>`;
+                const col3 = prState.tab === 'OUT'
+                    ? `${renderPriorityPill(x.priority, x.priority_label)}<div style="font-size:10.5px;color:#64748b;margin-top:3px;">Hạn: ${esc(x.deadline || '—')}</div>`
+                    : `<span style="font-size:11.5px;color:#334155;">${esc(x.return_reason_label || 'Trả hàng về kho')}</span>`;
+                const col4 = prState.tab === 'OUT'
+                    ? `<strong>${esc(x.target_slot || '—')}</strong>`
+                    : `<span style="font-size:11.5px;font-weight:700;color:${x.return_type === 'CUSTOMER' ? '#b45309' : '#066e56'};">${esc(x.return_type_label || 'Nội bộ')}</span>`;
+                const col5Sub = prState.tab === 'OUT' && x.coordinator_status
+                    ? `<div style="font-size:10.5px;color:#475569;margin-top:3px;">Điều phối: <strong>${esc(x.coordinator_status)}</strong></div>`
+                    : '';
+                return `
+                    <tr class="pick-row ${isSel ? 'selected' : ''}" onclick="selectOrder('${esc(x.id)}')">
+                        <td><strong style="color:#066e56;">${esc(x.id)}</strong>${x.is_demo_seed ? ' <span style="font-size:10px;background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:99px;font-weight:700;">Mẫu</span>' : ''}${col1Sub}</td>
+                        <td><strong>${esc((x.product_name || x.sku || '').toUpperCase())}</strong>${col2Sub}</td>
+                        <td>${col3}</td>
+                        <td>${col4}</td>
+                        <td>${renderStatusPill(x.status)}${col5Sub}</td>
+                        <td style="text-align:right;"><button type="button" class="btn-act-sm" onclick="event.stopPropagation();selectOrder('${esc(x.id)}')">↗ Xử lý</button></td>
+                    </tr>
+                `;
+            }).join('');
         }
 
-        // Xác nhận 1 lượt OUT
-        async function submitConfirmOut() {
-            if (!prState.activeOutOrder) return;
-            const shelfCode = document.getElementById('outScanShelfInput').value.trim();
-            const boxQr = document.getElementById('outScanBoxInput').value.trim();
-            const qty = Number(document.getElementById('outPickQtyInput').value || 0);
-
-            if (!shelfCode || !boxQr || qty <= 0) {
-                alert('Vui lòng nhập đầy đủ vị trí kệ, mã QR Box và số PCS hợp lệ.');
+        function renderGuideCard() {
+            const box = document.getElementById('guideCard');
+            const ord = getActiveOrder();
+            if (!ord) {
+                box.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">Chọn một phiếu ở trên để xem lộ trình và sơ đồ kệ thực tế.</div>`;
                 return;
             }
 
-            const txKey = `${prState.activeOutOrder.id}-${boxQr}-${Date.now()}`;
-            const res = await fetch(`/api/staff/picking/${encodeURIComponent(prState.activeOutOrder.id)}/confirm`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
+            if (prState.tab === 'OUT') {
+                const targetSlot = ord.target_slot || (ord.route_slots || [])[0] || 'A1-007';
+                const slotObj = prState.slotsMain.find(s => s.slot_code === targetSlot) || prState.slotsMain[0] || { rack_id: 'A1', floor_no: '01', slot_code: targetSlot, warehouse_id: 'KHO-01' };
+                const sameFloorSlots = prState.slotsMain.filter(s => s.rack_id === slotObj.rack_id && pad2(s.floor_no) === pad2(slotObj.floor_no)).slice(0, 12);
+                const routeSlots = (ord.route_slots && ord.route_slots.length) ? ord.route_slots : [targetSlot];
+                const candBoxes = ord.candidate_boxes || [];
+                const pickedIds = new Set((ord.picked_boxes || []).map(b => String(b.box_id).toUpperCase()));
+
+                box.innerHTML = `
+                    <div class="card-head" style="margin-bottom:8px;">
+                        <div class="card-title">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                            <span>Hướng dẫn lấy hàng (FIFO / FEFO · Ngoài → Trong)</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
+                        <span style="color:#475569;font-weight:700;">📍 Lộ trình lấy hàng:</span>
+                        <span class="route-pill">${esc(slotObj.warehouse_id || 'KHO-01')} &gt; Kệ ${esc(slotObj.rack_id)} &gt; Tầng ${pad2(slotObj.floor_no)} &gt; ${routeSlots.map(esc).join(' → ')}</span>
+                    </div>
+
+                    <div class="guide-split">
+                        <div>
+                            <div style="font-size:12.5px;font-weight:800;color:#0f172a;">Sơ đồ kệ ${esc(slotObj.rack_id)} (Tầng ${pad2(slotObj.floor_no)})</div>
+                            <div class="shelf-grid">
+                                ${sameFloorSlots.map(sl => {
+                                    const isT = routeSlots.includes(sl.slot_code) || sl.slot_code === targetSlot;
+                                    const isL = sl.status !== 'Đang sử dụng';
+                                    return `<div class="shelf-cell ${isT ? 'target' : ''} ${isL ? 'locked' : ''}" title="${esc(sl.slot_code)} · ${sl.current_boxes}/${sl.max_boxes} Box">${esc(sl.slot_code)}</div>`;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:6px;">Danh sách Box cần quét (ưu tiên lấy ngoài trước)</div>
+                            <div class="table-box">
+                                <table>
+                                    <thead><tr><th>STT</th><th>Mã Box (QR/Barcode)</th><th>Tồn</th><th>Trạng thái</th></tr></thead>
+                                    <tbody>
+                                        ${candBoxes.length ? candBoxes.slice(0, 6).map((b, i) => {
+                                            const done = pickedIds.has(b.box_id);
+                                            return `
+                                                <tr style="cursor:pointer;" onclick="prefillPickBox('${esc(b.box_id)}', ${b.quantity}, '${esc(b.shelf_position_id)}')">
+                                                    <td>${i + 1}</td>
+                                                    <td><strong style="color:#066e56;">${esc(b.box_id)}</strong><div style="font-size:10.5px;color:#64748b;">Vị trí: ${esc(b.shelf_position_id)}</div></td>
+                                                    <td><strong>${fmtInt(b.quantity)}</strong> PCS</td>
+                                                    <td><span class="st-pill ${done ? 'st-done' : 'st-wait'}">${done ? '✓ Đã quét' : 'Chờ quét'}</span></td>
+                                                </tr>
+                                            `;
+                                        }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:12px;">Không có Box khả dụng cho SKU này.</td></tr>'}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const isCust = ord.return_type === 'CUSTOMER';
+                const pool = (ord.condition === 'PENDING_QC' || ord.condition === 'DAMAGED' || isCust) && prState.slotsReturn.length
+                    ? prState.slotsReturn : prState.slotsMain;
+                const targetSlot = prState.retDraft.targetSlot || ord.target_slot || pool[0]?.slot_code || '—';
+                box.innerHTML = `
+                    <div class="card-head" style="margin-bottom:8px;">
+                        <div class="card-title"><span>📋 Phân loại nghiệp vụ &amp; quy tắc trả hàng</span></div>
+                    </div>
+                    <div class="info-cards-3" style="margin-bottom:10px;">
+                        <div class="info-mini ${isCust ? 'amber' : 'mint'}"><span>Loại trả hàng</span><strong>${esc(ord.return_type_label)}</strong></div>
+                        <div class="info-mini"><span>Kho đích đề xuất</span><strong>${(ord.condition === 'PENDING_QC' || ord.condition === 'DAMAGED' || isCust) ? 'Kho trả hàng (KHO-RT)' : 'Kho chính (KHO-01)'}</strong></div>
+                        <div class="info-mini"><span>Vị trí đích</span><strong>${esc(targetSlot)}</strong></div>
+                    </div>
+                    <div style="font-size:12px;color:#334155;line-height:1.6;background:#f8faf9;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+                        <div>• <strong>Nguyên vẹn / Box đã mở (nội bộ):</strong> kiểm đếm PCS thực tế, trả về đúng Box cũ (không tạo mã mới) và cộng lại tồn khả dụng.</div>
+                        <div>• <strong>Chờ kiểm định / Hàng khách hoàn:</strong> chuyển vào <strong>KHO-RT</strong> kiểm định trước khi nhập kho chính (không cộng tồn khả dụng).</div>
+                        <div>• <strong>Hư hỏng:</strong> đưa vào khu cách ly hàng lỗi, không cộng tồn khả dụng và gửi Quản lý kho duyệt.</div>
+                    </div>
+                `;
+            }
+        }
+
+        function prefillPickBox(boxId, qty, slotCode) {
+            prState.scanInputVal = boxId;
+            const ord = getActiveOrder();
+            if (ord) {
+                const remNeed = Math.max(1, Number(ord.required_pcs || 0) - Number(ord.picked_pcs || 0));
+                prState.pickQtyVal = prState.pickMode === 'FULL_BOX' ? String(qty) : String(Math.min(remNeed, qty));
+            }
+            if (prState.activeStep === 3) {
+                const inp = document.getElementById('inpPickScan');
+                const qInp = document.getElementById('inpPickQty');
+                if (inp) inp.value = boxId;
+                if (qInp) qInp.value = prState.pickQtyVal;
+                showToast(`Đã chọn Box ${boxId} tại ${slotCode} (${qty} PCS). Nhấn Xác nhận lấy hàng để trừ kệ.`);
+            }
+        }
+
+        function renderRightPanel() {
+            const ord = getActiveOrder();
+            const stepper = document.getElementById('rightStepper');
+            const body = document.getElementById('rightStepBody');
+            const stepsMeta = prState.tab === 'OUT'
+                ? ['Tiếp nhận', 'Xác định vị trí', 'Quét & lấy hàng', 'Xác nhận']
+                : ['Tiếp nhận', 'Kiểm tra hàng', 'Vị trí trả', 'Lưu trữ'];
+
+            const progStep = ord ? (normStatusBucket(ord.status) === 'Hoàn thành' ? 5 : Number(ord.current_step || 1)) : 1;
+            stepper.innerHTML = stepsMeta.map((lbl, i) => {
+                const st = i + 1;
+                const isDone = ord && st < progStep;
+                const isAct = ord && st === prState.activeStep;
+                return `
+                    <div class="h-step ${isDone ? 'done' : ''} ${isAct ? 'active' : ''}" onclick="setStep(${st})">
+                        <span class="h-circle">${isDone && !isAct ? '✓' : st}</span>
+                        <span class="h-lbl">${lbl}</span>
+                    </div>
+                `;
+            }).join('');
+
+            if (!ord) {
+                body.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px;">Chọn một phiếu bên trái để bắt đầu xử lý.</div>`;
+                return;
+            }
+
+            if (prState.tab === 'OUT') renderPickingSteps(ord, body);
+            else renderReturnSteps(ord, body);
+        }
+
+        function renderPickingSteps(ord, body) {
+            const isLocked = normStatusBucket(ord.status) === 'Hoàn thành';
+            const enoughStock = Number(ord.available_pcs || 0) >= Number(ord.required_pcs || 0);
+            const remToPick = Math.max(0, Number(ord.required_pcs || 0) - Number(ord.picked_pcs || 0));
+
+            const coordHeaderHtml = `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#f0fdf9;border:1px solid #bbf7d0;margin-bottom:10px;">
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:11px;font-weight:800;color:#065f46;background:#d1fae5;padding:2px 8px;border-radius:99px;">📋 ${esc(ord.source_label || 'Điều phối giao')}</span>
+                        ${renderPriorityPill(ord.priority, ord.priority_label)}
+                    </div>
+                    <div style="font-size:11.5px;color:#334155;">Phản hồi Điều phối: <strong style="color:#066e56;">${esc(ord.coordinator_status || 'Đã giao nhiệm vụ')}</strong></div>
+                </div>
+            `;
+
+            const feedbackLogHtml = (ord.coordinator_feedback && ord.coordinator_feedback.length) ? `
+                <div style="margin-top:12px;border-top:1px dashed var(--border);padding-top:10px;">
+                    <div style="font-size:11.5px;font-weight:800;color:#475569;margin-bottom:6px;">🔄 Phản hồi hai chiều (Nhân viên kho ↔ Điều phối)</div>
+                    <div style="display:flex;flex-direction:column;gap:5px;max-height:115px;overflow-y:auto;">
+                        ${ord.coordinator_feedback.slice(0, 4).map(fb => `
+                            <div style="font-size:11.5px;padding:6px 9px;border-radius:8px;background:${fb.sender_role === 'COORDINATOR' ? '#f0f9ff' : '#f8faf9'};border:1px solid ${fb.sender_role === 'COORDINATOR' ? '#bae6fd' : '#e2e8f0'};">
+                                <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#64748b;margin-bottom:2px;">
+                                    <strong>${fb.sender_role === 'COORDINATOR' ? '📣 Điều phối' : '👷 Nhân viên kho'} · ${esc(fb.sender_name || '')}</strong>
+                                    <span>${esc(fb.time || '')}</span>
+                                </div>
+                                <div style="color:#1e293b;">${esc(fb.message || '')}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
+            // BƯỚC 1: TIẾP NHẬN NHIỆM VỤ TỪ ĐIỀU PHỐI
+            if (prState.activeStep === 1) {
+                body.innerHTML = `
+                    ${coordHeaderHtml}
+                    <div style="background:#f8faf9;border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:10px;">
+                        <div class="meta-kv"><span>Mã phiếu / Mã đơn hàng</span><strong>${esc(ord.id)} · ${esc(ord.order_code || '—')}</strong></div>
+                        <div class="meta-kv"><span>Người giao nhiệm vụ</span><strong>${esc(ord.assigned_by || 'Nhân viên điều phối')}</strong></div>
+                        <div class="meta-kv"><span>Người thực hiện</span><strong>${esc(ord.assignee || 'Nhân viên kho')}</strong></div>
+                        <div class="meta-kv"><span>Thời gian yêu cầu / Hạn</span><strong>${esc(ord.requested_at || '—')} · Hạn: <span style="color:#b45309;">${esc(ord.deadline || '—')}</span></strong></div>
+                        <div class="meta-kv"><span>Mục đích lấy hàng</span><strong style="color:var(--brand);">${esc(ord.purpose_label || 'Đóng gói & Bàn giao')}</strong></div>
+                        <div class="meta-kv"><span>Sản phẩm &amp; Quy cách</span><strong>${esc(ord.product_name)} (${fmtInt(ord.pcs_per_box)} PCS/Box)</strong></div>
+                        <div class="meta-kv"><span>Số lượng Điều phối giao 🔒</span><strong style="color:#0f172a;">${fmtInt(ord.required_boxes)} Box (${fmtInt(ord.required_pcs)} PCS) <span style="font-size:10.5px;color:#64748b;font-weight:600;">(không tự ý sửa)</span></strong></div>
+                    </div>
+
+                    ${ord.coordinator_note ? `<div class="fb-banner warn" style="margin-bottom:10px;"><span>📣</span><span><strong>Ghi chú Điều phối:</strong> ${esc(ord.coordinator_note)}</span></div>` : ''}
+
+                    <div class="info-cards-3">
+                        <div class="info-mini"><span>Tồn thực tế</span><strong>${fmtInt(ord.physical_pcs)} PCS</strong><div style="font-size:11px;color:#64748b;margin-top:2px;">(${fmtInt(ord.physical_boxes)} Box)</div></div>
+                        <div class="info-mini amber"><span>Đã giữ đơn khác</span><strong>${fmtInt(ord.reserved_other_pcs)} PCS</strong></div>
+                        <div class="info-mini ${enoughStock ? 'mint' : 'red'}"><span>Tồn khả dụng</span><strong>${fmtInt(ord.available_pcs)} PCS</strong><div style="font-size:11px;color:${enoughStock ? '#066e56' : '#b91c1c'};margin-top:2px;">(${fmtInt(ord.available_boxes)} Box)</div></div>
+                    </div>
+
+                    <div class="fb-banner ${enoughStock ? 'ok' : 'err'}">
+                        <span>${enoughStock ? '✓' : '⚠'}</span>
+                        <span>${enoughStock ? `Hệ thống xác nhận đủ hàng (${fmtInt(ord.available_pcs)} ≥ ${fmtInt(ord.required_pcs)} PCS). Tiếp nhận sẽ giữ trước tồn khả dụng & báo Điều phối 'Nhân viên đã nhận phiếu'.` : `Không đủ tồn khả dụng (thiếu ${fmtInt(ord.required_pcs - ord.available_pcs)} PCS). Vui lòng bấm Báo thiếu hàng để phản hồi Điều phối điều chỉnh.`}</span>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        ${enoughStock
+                            ? `<button type="button" class="btn-primary-full" style="flex:1;" onclick="acceptPickOrder()" ${isLocked ? 'disabled' : ''}>✓ Tiếp nhận nhiệm vụ từ Điều phối →</button>`
+                            : `<button type="button" class="btn-primary-full" style="flex:1;background:#dc2626;" onclick="openFeedbackModal('SHORTAGE')" ${isLocked ? 'disabled' : ''}>⚠ Báo thiếu hàng (Phản hồi Điều phối điều chỉnh)</button>`}
+                        <button type="button" class="btn-soft" onclick="openFeedbackModal('SUPPORT')">💬 Yêu cầu hỗ trợ</button>
+                    </div>
+                    ${feedbackLogHtml}
+                `;
+                return;
+            }
+
+            // BƯỚC 2: XÁC ĐỊNH VỊ TRÍ LẤY HÀNG
+            if (prState.activeStep === 2) {
+                const cands = ord.candidate_boxes || [];
+                const routes = ord.route_slots || [];
+                body.innerHTML = `
+                    ${coordHeaderHtml}
+                    <div class="fb-banner ok"><span>✓</span><span>Đề xuất theo tồn kho thực tế (FIFO / FEFO &amp; lấy từ ngoài vào trong, bỏ qua Box khóa/lỗi/chưa duyệt).</span></div>
+                    <div class="meta-kv"><span>Lộ trình đề xuất</span><strong style="color:var(--brand);">${routes.length ? routes.join(' → ') : 'Chưa có vị trí'}</strong></div>
+                    <div class="meta-kv"><span>Tồn khả dụng kiểm tra lại</span><strong>${fmtInt(ord.available_pcs)} PCS (${cands.length} Box hợp lệ)</strong></div>
+
+                    <div style="max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0 12px;">
+                        ${cands.slice(0, 6).map((b, i) => `
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:#fbfdfc;font-size:12px;">
+                                <div>
+                                    <strong>#${i + 1} · ${esc(b.box_id)}</strong>
+                                    <div style="font-size:11px;color:#64748b;">Vị trí: <strong>${esc(b.shelf_position_id)}</strong> (Kệ ${esc(b.rack_id)} / Tầng ${pad2(b.floor_no)}) · HSD: ${b.expiry_date === '9999-12-31' ? 'FIFO' : esc(b.expiry_date)}</div>
+                                </div>
+                                <strong style="color:var(--brand);">${fmtInt(b.quantity)} PCS</strong>
+                            </div>
+                        `).join('') || '<div style="color:#dc2626;font-size:12px;">Không còn Box khả dụng trên kệ.</div>'}
+                    </div>
+
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn-soft" onclick="setStep(1)">‹ Quay lại</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmPickRoute()" ${(!cands.length || isLocked) ? 'disabled' : ''}>✓ Xác nhận vị trí &amp; bắt đầu lấy hàng →</button>
+                    </div>
+                    ${feedbackLogHtml}
+                `;
+                return;
+            }
+
+            // BƯỚC 3: QUÉT MÃ & LẤY HÀNG
+            if (prState.activeStep === 3) {
+                const pickedCnt = (ord.picked_boxes || []).length;
+                body.innerHTML = `
+                    ${coordHeaderHtml}
+                    <div class="info-cards-3">
+                        <div class="info-mini"><span>Vị trí lấy (nguồn)</span><strong>${esc(ord.target_slot || '—')}</strong></div>
+                        <div class="info-mini"><span>Sản phẩm</span><strong>${esc((ord.product_name || ord.sku || '').toUpperCase())}</strong></div>
+                        <div class="info-mini"><span>Quy cách đóng gói</span><strong>${fmtInt(ord.pcs_per_box)} PCS/Box</strong></div>
+                    </div>
+
+                    <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:5px;">Quét QR / Barcode của Box</div>
+                    <div class="scan-box-wrap">
+                        <input id="inpPickScan" type="text" value="${esc(prState.scanInputVal)}" placeholder="Quét QR / Barcode của Box..." oninput="prState.scanInputVal=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanPick();}" />
+                        <button type="button" class="scan-cam-btn" title="Bật/tắt camera quét Box" onclick="toggleInlineCamera('inpPickScan')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        </button>
+                    </div>
+                    <div id="inlineCamBox"></div>
+
+                    <div class="fb-banner ok">
+                        <span>✓</span>
+                        <span>Kiểm tra mã Box và vị trí trước khi lấy. Đã lấy: <strong>${fmtInt(ord.picked_pcs)}/${fmtInt(ord.required_pcs)} PCS</strong> (${pickedCnt} Box).</span>
+                    </div>
+
+                    <div class="pick-mode-row">
+                        <button type="button" class="pm-btn ${prState.pickMode === 'FULL_BOX' ? 'active' : ''}" onclick="setPickMode('FULL_BOX')">📦 Lấy nguyên Box</button>
+                        <button type="button" class="pm-btn ${prState.pickMode === 'PARTIAL_PCS' ? 'active' : ''}" onclick="setPickMode('PARTIAL_PCS')">🔢 Lấy lẻ PCS (giữ mã Box)</button>
+                    </div>
+
+                    <div class="qty-row-2">
+                        <div class="qty-box">
+                            <label>Theo phiếu Điều phối 🔒 (còn cần)</label>
+                            <div class="readonly-pill">${fmtInt(remToPick)} PCS / ${fmtInt(ord.required_pcs)} PCS</div>
+                        </div>
+                        <div class="qty-box">
+                            <label>Thực lấy (PCS)</label>
+                            <input id="inpPickQty" type="number" min="1" value="${esc(prState.pickQtyVal)}" placeholder="Nhập số PCS thực lấy..." ${prState.pickMode === 'FULL_BOX' ? 'readonly style="background:#f1f5f9;"' : ''} oninput="prState.pickQtyVal=this.value" />
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn-primary-full" style="margin-bottom:8px;" onclick="submitScanPick()" ${isLocked ? 'disabled' : ''}>✓ Xác nhận lấy hàng từ Box</button>
+
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;">
+                        <button type="button" class="btn-soft" style="font-size:11.5px;padding:7px 6px;color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="openFeedbackModal('SHORTAGE')" ${isLocked ? 'disabled' : ''}>⚠ Báo thiếu hàng</button>
+                        <button type="button" class="btn-soft" style="font-size:11.5px;padding:7px 6px;color:#b45309;border-color:#fde68a;background:#fffbeb;" onclick="openFeedbackModal('DISCREPANCY')" ${isLocked ? 'disabled' : ''}>⚠ Báo sai lệch</button>
+                        <button type="button" class="btn-soft" style="font-size:11.5px;padding:7px 6px;color:#0369a1;border-color:#bae6fd;background:#f0f9ff;" onclick="openFeedbackModal('SUPPORT')">💬 Yêu cầu hỗ trợ</button>
+                    </div>
+
+                    <button type="button" class="btn-soft" style="width:100%;" onclick="setStep(4)" ${pickedCnt === 0 ? 'disabled' : ''}>Sang Bước 4: Xác nhận &amp; phản hồi Điều phối (${pickedCnt} Box) →</button>
+                    ${feedbackLogHtml}
+                `;
+                return;
+            }
+
+            // BƯỚC 4: XÁC NHẬN & PHẢN HỒI ĐIỀU PHỐI
+            const diff = Number(ord.picked_pcs || 0) - Number(ord.required_pcs || 0);
+            const pickedList = ord.picked_boxes || [];
+            body.innerHTML = `
+                ${coordHeaderHtml}
+                <div class="info-cards-3">
+                    <div class="info-mini"><span>Điều phối giao 🔒</span><strong>${fmtInt(ord.required_pcs)} PCS</strong></div>
+                    <div class="info-mini mint"><span>Thực lấy</span><strong>${fmtInt(ord.picked_pcs)} PCS</strong></div>
+                    <div class="info-mini ${diff === 0 ? 'mint' : 'amber'}"><span>Chênh lệch</span><strong>${diff > 0 ? '+' : ''}${fmtInt(diff)} PCS</strong></div>
+                </div>
+
+                <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:6px;">Toàn bộ Box đã quét (${pickedList.length})</div>
+                <div style="max-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+                    ${pickedList.map(pb => `
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #a7f3d0;background:#ecfdf5;border-radius:9px;font-size:12px;">
+                            <div><strong>${esc(pb.box_id)}</strong> · Lấy <strong>${fmtInt(pb.picked_pcs)} PCS</strong></div>
+                            <span style="font-size:11px;color:${pb.remaining_in_box > 0 ? '#0369a1' : '#065f46'};font-weight:700;">
+                                ${pb.remaining_in_box > 0 ? `Còn ${pb.remaining_in_box} PCS (giữ vị trí ${esc(pb.slot_code)})` : `Hết Box (trống ${esc(pb.slot_code)})`}
+                            </span>
+                        </div>
+                    `).join('') || '<div style="font-size:12px;color:var(--muted);">Chưa quét Box nào.</div>'}
+                </div>
+
+                ${diff !== 0 ? `
+                    <div class="f-field" style="margin-bottom:10px;">
+                        <label style="color:#b45309;">⚠ Có chênh lệch số lượng — Bắt buộc nhập lý do gửi Điều phối &amp; Quản lý kho *</label>
+                        <input type="text" id="inpCompleteReason" value="${esc(prState.discrepancyReason)}" placeholder="Nhập lý do chênh lệch..." oninput="prState.discrepancyReason=this.value" />
+                    </div>
+                ` : ''}
+
+                <div class="fb-banner ${diff === 0 ? 'ok' : 'warn'}">
+                    <span>${diff === 0 ? '✓' : '⚠'}</span>
+                    <span>${diff === 0
+                        ? `Khớp 100% số lượng — Hoàn thành trực tiếp (không cần Quản lý duyệt lại), phản hồi Điều phối <strong>'Sẵn sàng chuyển nghiệp vụ'</strong> &amp; chuyển sang <strong>${esc(ord.purpose_label || 'Đóng gói & Bàn giao')}</strong> (không trừ tồn lần 2).`
+                        : `Có chênh lệch số lượng — hệ thống sẽ gửi phản hồi <strong>'Yêu cầu xử lý phát sinh'</strong> tới Điều phối và Quản lý kho xử lý ngoại lệ.`}</span>
+                </div>
+
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-soft" onclick="setStep(3)">‹ Quét thêm</button>
+                    <button type="button" class="btn-primary-full" style="flex:1;" onclick="completePickOrder()" ${(isLocked || !pickedList.length) ? 'disabled' : ''}>
+                        ${isLocked ? '✓ Đã hoàn thành & phản hồi Điều phối' : (diff === 0 ? '✓ Xác nhận hoàn thành & phản hồi Điều phối' : '⚠ Gửi sai lệch cho Điều phối & Quản lý')}
+                    </button>
+                </div>
+                ${feedbackLogHtml}
+            `;
+        }
+
+        function renderReturnSteps(ord, body) {
+            const isLocked = normStatusBucket(ord.status) === 'Hoàn thành';
+            const d = prState.retDraft;
+
+            if (prState.activeStep === 1) {
+                body.innerHTML = `
+                    <div style="background:#f8faf9;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;">
+                        <div class="meta-kv"><span>Mã phiếu trả</span><strong>${esc(ord.id)}</strong></div>
+                        <div class="meta-kv"><span>Loại nghiệp vụ</span><strong style="color:var(--brand);">${esc(ord.return_type_label)}</strong></div>
+                        <div class="meta-kv"><span>Phiếu lấy hàng / Đơn gốc</span><strong>${esc(ord.source_ref || '—')} ${ord.source_order_code && ord.source_order_code !== ord.source_ref ? `(${esc(ord.source_order_code)})` : ''}</strong></div>
+                        <div class="meta-kv"><span>Điều phối liên kết</span><strong>${esc(ord.coordinator_by || 'Điều phối đơn hàng')}</strong></div>
+                        <div class="meta-kv"><span>Nhóm lý do trả hàng</span><strong style="color:#b45309;">${esc(ord.return_reason_label || 'Trả hàng về kho')}</strong></div>
+                        <div class="meta-kv"><span>Sản phẩm</span><strong>${esc(ord.product_name)} (${fmtInt(ord.pcs_per_box)} PCS/Box)</strong></div>
+                        <div class="meta-kv"><span>Số lượng dự kiến trả</span><strong>${fmtInt(ord.expected_pcs)} PCS</strong></div>
+                        <div class="meta-kv"><span>Chi tiết lý do</span><strong>${esc(ord.reason || '—')}</strong></div>
+                    </div>
+                    <button type="button" class="btn-primary-full" onclick="acceptReturnOrder()" ${isLocked ? 'disabled' : ''}>✓ Tiếp nhận phiếu trả hàng →</button>
+                `;
+                return;
+            }
+
+            if (prState.activeStep === 2) {
+                const conds = [
+                    { k: 'INTACT', t: 'Nguyên vẹn', s: 'Đủ điều kiện nhập lại kho' },
+                    { k: 'OPENED_BOX', t: 'Box đã mở', s: 'Kiểm đếm PCS, đối soát Box' },
+                    { k: 'PENDING_QC', t: 'Chờ kiểm định', s: 'Chuyển khu QC (KHO-RT)' },
+                    { k: 'DAMAGED', t: 'Hư hỏng', s: 'Khu hàng lỗi · không cộng tồn' }
+                ];
+                body.innerHTML = `
+                    <div class="qty-row-2">
+                        <div class="qty-box">
+                            <label>Quét / nhập mã Box gốc</label>
+                            <input type="text" value="${esc(d.boxCode)}" placeholder="VD: BOX-..." oninput="prState.retDraft.boxCode=this.value" />
+                        </div>
+                        <div class="qty-box">
+                            <label>Số PCS thực trả *</label>
+                            <input type="number" min="1" value="${d.actualPcs}" oninput="prState.retDraft.actualPcs=Math.max(1,Number(this.value||1))" />
+                        </div>
+                    </div>
+
+                    <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:6px;">Phân loại tình trạng hàng trả</div>
+                    <div class="cond-grid">
+                        ${conds.map(c => `
+                            <div class="cond-card ${d.condition === c.k ? 'active' : ''}" onclick="prState.retDraft.condition='${c.k}';renderRightPanel();renderGuideCard();">
+                                <strong>${c.t}</strong><span>${c.s}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="pick-mode-row">
+                        <button type="button" class="pm-btn ${d.useExistingBox ? 'active' : ''}" onclick="prState.retDraft.useExistingBox=true;renderRightPanel()">Trả về Box cũ (giữ mã)</button>
+                        <button type="button" class="pm-btn ${!d.useExistingBox ? 'active' : ''}" onclick="prState.retDraft.useExistingBox=false;renderRightPanel()">Đóng Box mới (cấp mã + truy xuất)</button>
+                    </div>
+
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn-soft" onclick="setStep(1)">‹ Quay lại</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="submitReturnInspect()" ${isLocked ? 'disabled' : ''}>✓ Xác nhận kiểm tra &amp; chọn vị trí →</button>
+                    </div>
+                `;
+                return;
+            }
+
+            if (prState.activeStep === 3) {
+                const needRt = d.condition === 'PENDING_QC' || d.condition === 'DAMAGED' || ord.return_type === 'CUSTOMER';
+                const pool = (needRt && prState.slotsReturn.length) ? prState.slotsReturn : prState.slotsMain;
+                const availPool = pool.filter(s => s.status === 'Đang sử dụng' && Number(s.rem_boxes || 0) > 0);
+                if (!d.targetSlot && availPool[0]) d.targetSlot = availPool[0].slot_code;
+
+                body.innerHTML = `
+                    <div class="fb-banner ${needRt ? 'warn' : 'ok'}">
+                        <span>${needRt ? '⚠' : '✓'}</span>
+                        <span>${needRt ? 'Hàng hoàn khách / kiểm định / hư hỏng được định tuyến vào Kho trả hàng (KHO-RT).' : 'Hàng trả nội bộ đủ điều kiện được đề xuất đưa lại vị trí trống tại Kho chính (KHO-01).'}</span>
+                    </div>
+                    <div class="qty-box" style="margin-bottom:12px;">
+                        <label>Chọn vị trí lưu trữ trả hàng</label>
+                        <select onchange="prState.retDraft.targetSlot=this.value;renderGuideCard();">
+                            ${availPool.map(s => `<option value="${esc(s.slot_code)}" ${s.slot_code === d.targetSlot ? 'selected' : ''}>${esc(s.warehouse_id)} · Kệ ${esc(s.rack_id)} / Tầng ${pad2(s.floor_no)} / ${esc(s.slot_code)} (Còn ${s.rem_boxes}/${s.max_boxes} Box)</option>`).join('')}
+                        </select>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="btn-soft" onclick="setStep(2)">‹ Quay lại</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="submitReturnSlot()" ${(!d.targetSlot || isLocked) ? 'disabled' : ''}>✓ Xác nhận vị trí trả →</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const canRestock = (ord.condition === 'INTACT' || ord.condition === 'OPENED_BOX') && ord.return_type === 'INTERNAL';
+            body.innerHTML = `
+                <div class="info-cards-3">
+                    <div class="info-mini"><span>Vị trí đích</span><strong>${esc(ord.target_slot || d.targetSlot || '—')}</strong></div>
+                    <div class="info-mini mint"><span>Thực trả</span><strong>${fmtInt(ord.actual_pcs)} PCS</strong></div>
+                    <div class="info-mini ${canRestock ? 'mint' : 'amber'}"><span>Tồn khả dụng</span><strong>${canRestock ? '+Cộng lại' : 'Không cộng'}</strong></div>
+                </div>
+                <div class="qty-box" style="margin-bottom:12px;">
+                    <label>Quét mã QR vị trí đích để xác nhận lên kệ (${esc(ord.target_slot || d.targetSlot)})</label>
+                    <input type="text" value="${esc(d.scannedSlot || ord.target_slot || d.targetSlot)}" placeholder="Nhập hoặc quét mã vị trí đích..." oninput="prState.retDraft.scannedSlot=this.value" />
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-soft" onclick="setStep(3)">‹ Quay lại</button>
+                    <button type="button" class="btn-primary-full" style="flex:1;" onclick="completeReturnOrder()" ${isLocked ? 'disabled' : ''}>
+                        ${isLocked ? '✓ Đã hoàn tất lưu trữ trả hàng' : '✓ Xác nhận lưu trữ & gửi quản lý duyệt'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function setPickMode(mode) {
+            prState.pickMode = mode;
+            const ord = getActiveOrder();
+            if (ord && mode === 'FULL_BOX') {
+                const bx = (ord.candidate_boxes || []).find(b => b.box_id === prState.scanInputVal.trim().toUpperCase());
+                prState.pickQtyVal = String(bx ? bx.quantity : (ord.pcs_per_box || 50));
+            }
+            renderRightPanel();
+        }
+
+        async function toggleInlineCamera(targetInputId) {
+            if (prState.camRunning) { await stopInlineCamera(); return; }
+            if (typeof Html5Qrcode === 'undefined') return showToast('Trình duyệt chưa tải thư viện camera.', true);
+            const el = document.getElementById('inlineCamBox');
+            if (!el) return;
+            el.style.display = 'block';
+            try {
+                prState.html5Qr = new Html5Qrcode('inlineCamBox');
+                await prState.html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 200, height: 120 } }, (txt) => {
+                    prState.scanInputVal = txt;
+                    const inp = document.getElementById(targetInputId);
+                    if (inp) inp.value = txt;
+                    stopInlineCamera();
+                    submitScanPick();
+                }, () => {});
+                prState.camRunning = true;
+            } catch (err) {
+                el.style.display = 'none';
+                showToast('Không mở được camera: ' + (err?.message || 'Chưa cấp quyền'), true);
+            }
+        }
+        async function stopInlineCamera() {
+            if (prState.html5Qr && prState.camRunning) {
+                try { await prState.html5Qr.stop(); await prState.html5Qr.clear(); } catch (_) {}
+            }
+            prState.camRunning = false;
+            const el = document.getElementById('inlineCamBox');
+            if (el) el.style.display = 'none';
+        }
+
+        // PICKING API CALLS
+        async function acceptPickOrder() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/picking/${encodeURIComponent(ord.id)}/accept`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể tiếp nhận phiếu.', true);
+            showToast(d.message); await loadAllData(ord.id, 2);
+        }
+        async function confirmPickRoute() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/picking/${encodeURIComponent(ord.id)}/route`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ target_slot: ord.target_slot }) });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể xác nhận lộ trình.', true);
+            showToast(d.message); await loadAllData(ord.id, 3);
+        }
+        async function submitScanPick() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const raw = (document.getElementById('inpPickScan')?.value || prState.scanInputVal || '').trim();
+            if (!raw) return showToast('Vui lòng quét hoặc chọn mã QR / Barcode Box.', true);
+            const qty = Number(document.getElementById('inpPickQty')?.value || prState.pickQtyVal || ord.pcs_per_box || 1);
+            const parsed = window.SanovaCodes ? window.SanovaCodes.parseScannedCode(raw) : { boxId: raw, slotCode: '' };
+            const res = await fetch(`/api/staff/picking/${encodeURIComponent(ord.id)}/scan-pick`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    shelf_code: shelfCode,
-                    box_qr: boxQr,
+                    box_qr: raw,
+                    shelf_code: parsed.slotCode || ord.target_slot || '',
+                    pick_mode: prState.pickMode,
                     pick_pcs: qty,
-                    idempotency_key: txKey
+                    idempotency_key: `PICK-${ord.id}-${parsed.boxId || raw}-${Date.now()}`
                 })
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể thực hiện OUT hàng');
-                return;
-            }
-
-            document.getElementById('outScanBoxInput').value = '';
-            await loadPickingAndReturnsData();
-            await openOutDetail(prState.activeOutOrder.id);
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể lấy hàng từ Box.', true);
+            showToast(d.message); prState.scanInputVal = '';
+            await loadAllData(ord.id, 3);
         }
-
-        // Báo thiếu hàng
-        function openShortageModal() {
-            if (!prState.activeOutOrder) return;
-            document.getElementById('shortageActualPcs').value = prState.activeOutOrder.picked_pcs;
-            document.getElementById('shortageReasonInput').value = '';
-            document.getElementById('shortageModal').classList.add('open');
-        }
-
-        async function submitReportShortage() {
-            const reason = document.getElementById('shortageReasonInput').value.trim();
-            if (!reason) {
-                alert('Bắt buộc nhập lý do thiếu hàng.');
-                return;
-            }
-            const res = await fetch(`/api/staff/picking/${encodeURIComponent(prState.activeOutOrder.id)}/shortage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ reason: reason })
+        async function completePickOrder() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/picking/${encodeURIComponent(ord.id)}/complete`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ discrepancy_reason: prState.discrepancyReason || '', idempotency_key: `PICK-DONE-${ord.id}` })
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Lỗi gửi báo thiếu hàng');
-                return;
-            }
-            document.getElementById('shortageModal').classList.remove('open');
-            await loadPickingAndReturnsData();
-            await openOutDetail(prState.activeOutOrder.id);
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể hoàn tất lấy hàng.', true);
+            showToast(d.message); await loadAllData(ord.id, 4);
         }
 
-        // Mở tạo yêu cầu RETURNED từ phiếu OUT nguồn
-        function openCreateReturnModal() {
-            const eligibleOuts = prState.outOrders.filter(o => o.picked_pcs > 0);
-            const sel = document.getElementById('newRetOutIdSelect');
-            if (eligibleOuts.length === 0) {
-                alert('Chưa có phiếu OUT nào đã lấy hàng để lập yêu cầu trả hàng.');
-                return;
+        function openFeedbackModal(mode = 'DISCREPANCY') {
+            prState.issueMode = mode;
+            const ord = getActiveOrder();
+            const cfg = {
+                SHORTAGE: {
+                    title: '⚠ Báo thiếu hàng cho Điều phối',
+                    desc: 'Trạng thái phiếu sẽ chuyển sang "Thiếu hàng" và gửi "Yêu cầu điều chỉnh" tới Điều phối (nhân viên không tự ý sửa số lượng được giao).',
+                    lbl: 'Chi tiết thiếu hàng *',
+                    ph: ord ? `VD: Kho còn ${ord.available_pcs} PCS / yêu cầu ${ord.required_pcs} PCS, đề nghị Điều phối điều chỉnh...` : 'Nhập chi tiết thiếu hàng...',
+                    btn: 'Gửi yêu cầu điều chỉnh tới Điều phối',
+                    defVal: ord && ord.available_pcs < ord.required_pcs ? `Tồn khả dụng chỉ còn ${ord.available_pcs} PCS / yêu cầu ${ord.required_pcs} PCS — đề nghị Điều phối điều chỉnh.` : ''
+                },
+                DISCREPANCY: {
+                    title: '⚠ Báo sai lệch hàng hóa / vị trí',
+                    desc: 'Chuyển trạng thái "Có sai lệch" → gửi "Yêu cầu xử lý phát sinh" đồng thời tới Điều phối và Quản lý kho.',
+                    lbl: 'Lý do sai lệch *',
+                    ph: 'VD: Lệch số PCS trong Box, vỏ rách, sai vị trí trên kệ...',
+                    btn: 'Gửi Điều phối & Quản lý kho',
+                    defVal: ''
+                },
+                SUPPORT: {
+                    title: '💬 Yêu cầu Điều phối hỗ trợ',
+                    desc: 'Gửi phản hồi trực tiếp tới nhân viên Điều phối phụ trách nhiệm vụ mà không hủy tiến độ lấy hàng.',
+                    lbl: 'Nội dung cần hỗ trợ *',
+                    ph: 'VD: Xin xác nhận lại thứ tự ưu tiên đơn hàng hoặc thay đổi điểm bàn giao...',
+                    btn: 'Gửi yêu cầu hỗ trợ',
+                    defVal: ''
+                }
+            }[mode] || {};
+            document.getElementById('issueModalTitle').textContent = cfg.title;
+            document.getElementById('issueModalDesc').textContent = cfg.desc;
+            document.getElementById('issueModalLbl').textContent = cfg.lbl;
+            const inp = document.getElementById('inpIssueReason');
+            inp.placeholder = cfg.ph;
+            inp.value = cfg.defVal || '';
+            document.getElementById('issueModalSubmitBtn').textContent = cfg.btn;
+            document.getElementById('issueModal').classList.add('open');
+        }
+        function openIssueModal() { openFeedbackModal('DISCREPANCY'); }
+        function closeIssueModal() { document.getElementById('issueModal').classList.remove('open'); }
+        async function submitPickFeedbackModal() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const text = document.getElementById('inpIssueReason').value.trim();
+            if (!text) return showToast('Vui lòng nhập đầy đủ nội dung phản hồi.', true);
+            const ep = prState.issueMode === 'SHORTAGE'
+                ? 'report-shortage'
+                : (prState.issueMode === 'SUPPORT' ? 'request-support' : 'report-issue');
+            const payload = prState.issueMode === 'SUPPORT' ? { message: text } : { reason: text };
+            const res = await fetch(`/api/staff/picking/${encodeURIComponent(ord.id)}/${ep}`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi gửi phản hồi.', true);
+            closeIssueModal(); showToast(d.message); await loadAllData(ord.id);
+        }
+
+        // RETURN API CALLS
+        async function acceptReturnOrder() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/returns/${encodeURIComponent(ord.id)}/accept`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi tiếp nhận trả hàng.', true);
+            showToast(d.message); await loadAllData(ord.id, 2);
+        }
+        async function submitReturnInspect() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const r = prState.retDraft;
+            const res = await fetch(`/api/staff/returns/${encodeURIComponent(ord.id)}/inspect`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ box_code: r.boxCode, actual_pcs: r.actualPcs, condition: r.condition, use_existing_box: r.useExistingBox, notes: r.notes })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi lưu kiểm tra hàng trả.', true);
+            showToast(d.message); await loadAllData(ord.id, 3);
+        }
+        async function submitReturnSlot() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/returns/${encodeURIComponent(ord.id)}/select-slot`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target_slot: prState.retDraft.targetSlot })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Vị trí không hợp lệ.', true);
+            showToast(d.message); await loadAllData(ord.id, 4);
+        }
+        async function completeReturnOrder() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const sc = (prState.retDraft.scannedSlot || ord.target_slot || prState.retDraft.targetSlot || '').trim().toUpperCase();
+            const res = await fetch(`/api/staff/returns/${encodeURIComponent(ord.id)}/complete`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ scanned_slot: sc, idempotency_key: `RET-DONE-${ord.id}` })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi xác nhận lưu trữ trả hàng.', true);
+            showToast(d.message); await loadAllData(ord.id, 4);
+        }
+
+        // CREATE MODAL (Nhân viên kho chỉ tạo Phiếu trả hàng tham chiếu phiếu gốc; chỉ Điều phối giao phiếu lấy hàng)
+        function openCreateModal(preselectGroupKey = null) {
+            if (prState.tab === 'OUT' && !prState.canCreatePicking) {
+                return showToast('Nhân viên kho không được phép tự tạo phiếu lấy hàng chính thức. Phiếu lấy hàng phải do Điều phối giao.', true);
             }
-            sel.innerHTML = eligibleOuts.map(o =>
-                `<option value="${o.id}">${o.id} (${o.order_code}) · ${o.product_name} (Đã OUT: ${o.picked_pcs} PCS)</option>`
+            const grps = prState.productGroups;
+            const prodOpts = grps.map(g => {
+                const b = Number(g.total_product_boxes ?? g.stock_boxes ?? 0);
+                const p = Number(g.total_product_pcs ?? g.stock_pcs ?? 0);
+                const stTxt = p <= 0 ? 'Hết hàng (0 Box)' : `Tồn: ${fmtInt(b)} Box · ${fmtInt(p)} PCS`;
+                return `<option value="${esc(g.group_key)}" ${preselectGroupKey && g.group_key === preselectGroupKey ? 'selected' : ''}>${esc(g.name)} · ${g.pcs_per_box} PCS/Box (${stTxt})</option>`;
+            }).join('');
+            const pickRefs = (prState.pickingOrders || []).map(po =>
+                `<option value="${esc(po.id)}">${esc(po.id)} · ${esc(po.order_code || '')} · ${esc(po.product_name)} (${fmtInt(po.required_pcs)} PCS)</option>`
             ).join('');
-            document.getElementById('createReturnModal').classList.add('open');
+            const selGrp = grps.find(g => g.group_key === preselectGroupKey) || grps[0];
+            const defPickQty = selGrp ? Number(selGrp.pcs_per_box || 48) : 50;
+            document.getElementById('createModalTitle').textContent = prState.tab === 'OUT' ? 'Điều phối giao phiếu lấy hàng mới' : 'Tạo phiếu trả hàng (tham chiếu phiếu gốc)';
+            document.getElementById('createModalForm').innerHTML = prState.tab === 'OUT' ? `
+                <div class="f-grid-2">
+                    <div class="f-field" style="grid-column:1/-1;"><label>Sản phẩm &amp; Quy cách (kèm tồn kho hiện tại)</label><select id="crProd" onchange="const g=prState.productGroups.find(x=>x.group_key===this.value);if(g)document.getElementById('crQty').value=g.pcs_per_box;">${prodOpts}</select></div>
+                    <div class="f-field"><label>Số PCS yêu cầu *</label><input type="number" id="crQty" min="1" value="${defPickQty}" /></div>
+                    <div class="f-field"><label>Mã đơn hàng liên quan</label><input type="text" id="crOrderCode" placeholder="VD: SO-20261209-201" /></div>
+                    <div class="f-field"><label>Mục đích lấy hàng</label><select id="crPurpose"><option value="PACKING">Đóng gói &amp; Bàn giao</option><option value="PREPACKING">Pre-packing &amp; Combo</option><option value="OUTBOUND">Xuất hàng trực tiếp</option></select></div>
+                    <div class="f-field"><label>Mức độ ưu tiên</label><select id="crPriority"><option value="NORMAL">Bình thường</option><option value="HIGH">Cao</option><option value="URGENT">Khẩn cấp</option></select></div>
+                </div>
+            ` : `
+                <div class="f-grid-2">
+                    <div class="f-field" style="grid-column:1/-1;">
+                        <label>Phiếu lấy hàng / Đơn gốc tham chiếu * (tránh phát sinh độc lập &amp; cộng tồn trùng)</label>
+                        <input type="text" id="crSourceRef" list="pickRefList" placeholder="Chọn hoặc nhập mã phiếu lấy hàng gốc (VD: PK-M001, SO-...)" value="${esc((prState.pickingOrders[0] || {}).id || '')}" />
+                        <datalist id="pickRefList">${pickRefs}</datalist>
+                    </div>
+                    <div class="f-field" style="grid-column:1/-1;"><label>Sản phẩm &amp; Quy cách</label><select id="crProd">${prodOpts}</select></div>
+                    <div class="f-field"><label>Loại trả hàng</label><select id="crRetType"><option value="INTERNAL">Trả hàng nội bộ (về KHO-01)</option><option value="CUSTOMER">Hàng hoàn từ khách hàng (KHO-RT)</option></select></div>
+                    <div class="f-field"><label>Số PCS dự kiến trả *</label><input type="number" id="crQty" min="1" value="12" /></div>
+                    <div class="f-field" style="grid-column:1/-1;">
+                        <label>Lý do trả hàng liên kết Điều phối *</label>
+                        <select id="crReasonCode">
+                            <option value="UNUSED_PICKED">Hàng đã lấy nhưng không sử dụng hết</option>
+                            <option value="ORDER_CANCELLED">Đơn hàng bị hủy</option>
+                            <option value="QTY_ADJUSTED">Điều chỉnh số lượng đơn hàng</option>
+                            <option value="WRONG_ITEM">Lấy nhầm sản phẩm</option>
+                            <option value="PREPACK_LEFTOVER">Hàng dư sau quá trình Pre-packing</option>
+                            <option value="CUSTOMER_RETURN">Khách hàng hoàn trả đơn</option>
+                        </select>
+                    </div>
+                    <div class="f-field" style="grid-column:1/-1;"><label>Ghi chú chi tiết</label><input type="text" id="crReason" placeholder="VD: Dư 12 PCS sau đóng gói, hàng nguyên vẹn..." /></div>
+                </div>
+            `;
+            document.getElementById('createModal').classList.add('open');
+        }
+        function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); }
+        async function submitCreateOrder() {
+            const gk = document.getElementById('crProd')?.value;
+            const grp = prState.productGroups.find(g => g.group_key === gk) || prState.productGroups[0] || { sku: 'GENTLEMENT', name: 'Gentlement', pcs_per_box: 50 };
+            const qty = Math.max(1, Number(document.getElementById('crQty')?.value || 1));
+            const url = prState.tab === 'OUT' ? '/api/staff/picking' : '/api/staff/returns';
+            if (prState.tab === 'RETURN' && !(document.getElementById('crSourceRef')?.value || '').trim()) {
+                return showToast('Bắt buộc nhập mã phiếu lấy hàng / đơn gốc tham chiếu.', true);
+            }
+            const body = prState.tab === 'OUT'
+                ? { sku: grp.sku, product_name: grp.name, pcs_per_box: grp.pcs_per_box, required_pcs: qty, order_code: document.getElementById('crOrderCode')?.value.trim(), purpose: document.getElementById('crPurpose')?.value, priority: document.getElementById('crPriority')?.value || 'NORMAL' }
+                : { return_type: document.getElementById('crRetType')?.value, sku: grp.sku, product_name: grp.name, pcs_per_box: grp.pcs_per_box, expected_pcs: qty, source_ref: document.getElementById('crSourceRef')?.value.trim(), return_reason_code: document.getElementById('crReasonCode')?.value, reason: document.getElementById('crReason')?.value.trim() };
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể tạo phiếu.', true);
+            closeCreateModal(); showToast(`Đã tạo phiếu ${d.order.id} thực tế và đồng bộ Điều phối.`);
+            await loadAllData(d.order.id, 1);
         }
 
-        async function submitCreateReturnOrder() {
-            const outId = document.getElementById('newRetOutIdSelect').value;
-            const qty = Number(document.getElementById('newRetQtyInput').value || 0);
-            const reason = document.getElementById('newRetReasonSelect').value;
+        function renderAll() { renderKpis(); renderCoordinatorNotices(); renderOrdersTable(); renderGuideCard(); renderRightPanel(); renderStockOverview(); }
 
-            const res = await fetch('/api/staff/returns', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ out_order_id: outId, return_qty: qty, reason: reason })
+        async function loadAllData(preferId = null, forceStep = null) {
+            try {
+                const res = await fetch('/api/staff/picking-returns', { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                const d = await res.json();
+                if (!d.success) throw new Error(d.error || 'Lỗi tải dữ liệu');
+                prState.isDemo = Boolean(d.is_demo_seed);
+                prState.isDemoPicking = d.is_demo_picking !== undefined ? Boolean(d.is_demo_picking) : prState.isDemo;
+                prState.isDemoReturns = d.is_demo_returns !== undefined ? Boolean(d.is_demo_returns) : prState.isDemo;
+                prState.hasRealStock = Boolean(d.has_real_stock);
+                prState.canCreatePicking = Boolean(d.can_create_picking);
+                prState.pickingOrders = Array.isArray(d.picking_orders) ? d.picking_orders : [];
+                prState.returnOrders = Array.isArray(d.return_orders) ? d.return_orders : [];
+                prState.coordinatorNotices = Array.isArray(d.coordinator_notices) ? d.coordinator_notices : [];
+                prState.productGroups = Array.isArray(d.product_groups) ? d.product_groups : [];
+                prState.stockOverview = Array.isArray(d.stock_overview) ? d.stock_overview : [];
+                prState.slotsMain = Array.isArray(d.slots_main) ? d.slots_main : [];
+                prState.slotsReturn = Array.isArray(d.slots_return) ? d.slots_return : [];
+                prState.boxes = Array.isArray(d.boxes) ? d.boxes : [];
+                applyTabChrome(prState.tab);
+
+                if (d.staff && d.staff.name) {
+                    document.getElementById('staffTopName').textContent = d.staff.name;
+                    const words = d.staff.name.trim().split(/\s+/);
+                    document.getElementById('staffAvatar').textContent = words.length >= 2
+                        ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase()
+                        : d.staff.name.slice(0, 2).toUpperCase();
+                }
+
+                const lst = getActiveList();
+                if (preferId && lst.some(x => x.id === preferId)) prState.activeId = preferId;
+                else if (!prState.activeId || !lst.some(x => x.id === prState.activeId)) {
+                    const def = lst.find(x => normStatusBucket(x.status) === 'Đang thực hiện') || lst[0];
+                    prState.activeId = def ? def.id : null;
+                }
+                syncDraftFromOrder(getActiveOrder());
+                if (forceStep) prState.activeStep = forceStep;
+                renderAll();
+            } catch (err) {
+                showToast(err.message || 'Lỗi kết nối máy chủ', true);
+            }
+        }
+
+        (function init() {
+            const qs = new URLSearchParams(window.location.search);
+            const tabParam = (qs.get('tab') || '').toUpperCase();
+            if (tabParam === 'RETURN') prState.tab = 'RETURN';
+            applyTabChrome(prState.tab);
+            const ticket = qs.get('ticket') || null;
+            const boxParam = (qs.get('box') || '').trim();
+            loadAllData(ticket).then(() => {
+                if (boxParam) {
+                    if (prState.tab === 'OUT') {
+                        prState.scanInputVal = boxParam;
+                    } else {
+                        prState.retDraft.boxCode = boxParam;
+                    }
+                    renderRightPanel();
+                }
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể tạo phiếu trả hàng');
-                return;
-            }
-            document.getElementById('createReturnModal').classList.remove('open');
-            await loadPickingAndReturnsData();
-            if (data.return_order) {
-                openReturnDetail(data.return_order.id);
-            }
-        }
-
-        // Mở chi tiết phiếu RETURNED
-        async function openReturnDetail(retId) {
-            const ret = prState.returnOrders.find(r => r.id === retId);
-            if (!ret) return;
-            prState.activeReturnOrder = ret;
-
-            const panel = document.getElementById('retDetailWorkspace');
-            panel.classList.add('open');
-
-            document.getElementById('detRetCode').textContent = ret.id;
-            const badge = document.getElementById('detRetStatusBadge');
-            badge.textContent = ret.status;
-            badge.className = `status-pill ${getStatusPillClass(ret.status)}`;
-
-            document.getElementById('detRetMeta').textContent =
-                `Phiếu OUT nguồn: ${ret.out_order_id} · Sản phẩm: ${ret.sku} (${ret.product_name}) · Lý do: ${ret.reason}`;
-
-            document.getElementById('detRetOutTotal').textContent = `${ret.source_out_pcs} PCS`;
-            document.getElementById('detRetConsumed').textContent = `${ret.consumed_pcs} PCS`;
-            document.getElementById('detRetAlreadyReturned').textContent = `${ret.returned_pcs} PCS`;
-
-            const eligible = Math.max(0, ret.source_out_pcs - ret.consumed_pcs - ret.returned_pcs);
-            document.getElementById('detRetEligible').textContent = `${eligible} PCS`;
-            document.getElementById('retConfirmQtyInput').value = Math.min(eligible, ret.return_qty - ret.returned_pcs) || eligible;
-            document.getElementById('retTargetBoxInput').value = ret.source_box_id || '';
-            document.getElementById('retTargetShelfInput').value = ret.source_shelf_code || '';
-
-            document.getElementById('btnConfirmReturn').disabled = (ret.status === 'Hoàn thành' || eligible === 0);
-            renderReturnTable();
-        }
-
-        function toggleReturnShelfRequired() {
-            const cond = document.getElementById('retConditionSelect').value;
-            document.getElementById('retShelfFieldGroup').style.opacity = cond === 'DAMAGED' ? '0.5' : '1';
-        }
-
-        // Xác nhận RETURNED
-        async function submitConfirmReturn() {
-            if (!prState.activeReturnOrder) return;
-            const qty = Number(document.getElementById('retConfirmQtyInput').value || 0);
-            const condition = document.getElementById('retConditionSelect').value;
-            const targetBox = document.getElementById('retTargetBoxInput').value.trim();
-            const targetShelf = document.getElementById('retTargetShelfInput').value.trim();
-
-            const res = await fetch(`/api/staff/returns/${encodeURIComponent(prState.activeReturnOrder.id)}/confirm`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({
-                    actual_return_pcs: qty,
-                    condition: condition,
-                    target_box: targetBox,
-                    target_shelf: targetShelf
-                })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể xác nhận trả hàng');
-                return;
-            }
-            alert(data.message || 'Đã xác nhận RETURNED và cập nhật tồn kho thành công!');
-            await loadPickingAndReturnsData();
-            openReturnDetail(prState.activeReturnOrder.id);
-        }
-
-        loadPickingAndReturnsData();
+        })();
     </script>
 </body>
 </html>

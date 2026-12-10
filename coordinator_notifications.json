@@ -1,0 +1,42 @@
+[
+  {
+    "id": "CN-PP-1796897560-4",
+    "time": "10/12/2026 10:12",
+    "level": "INFO",
+    "ticket_id": "PP-M002",
+    "title": "Tiếp nhận phiếu Pre-packing PP-M002",
+    "detail": "Nguyên Văn C đã tiếp nhận Combo LPM (Lavender + Peach + Melon) (50 Pack).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1796897459-3",
+    "time": "10/12/2026 10:10",
+    "level": "INFO",
+    "ticket_id": "PP-M002",
+    "title": "Tiếp nhận phiếu Pre-packing PP-M002",
+    "detail": "Nguyên Văn C đã tiếp nhận Combo LPM (Lavender + Peach + Melon) (50 Pack).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1796897443-2",
+    "time": "10/12/2026 10:10",
+    "level": "OK",
+    "ticket_id": "PP-M001",
+    "title": "Hoàn thành Pre-packing PP-M001",
+    "detail": "Combo LPV (Lavender + Peach + Vanilla): 100/100 Pack → Đã bàn giao sang Đóng gói & Bàn giao.",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1796893230-1",
+    "time": "10/12/2026 09:00",
+    "level": "INFO",
+    "ticket_id": "PRE-0016",
+    "title": "Tiếp nhận phiếu Pre-packing PRE-0016",
+    "detail": "Nguyên Văn C đã tiếp nhận Combo LPV (Lavender + Peach + Vanilla) (1 Pack).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  }
+]

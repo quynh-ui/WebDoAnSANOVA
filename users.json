@@ -2,11 +2,18 @@
   "admin": {
     "password": "Admin21102005@",
     "name": "Phạm Đức Long",
-    "email": "duc.long@sanova.vn",
+    "email": "long.pham@sanova.vn",
     "role": "Quản trị viên",
     "status": "Hoạt động",
-    "last_login": "24/11/2026 · 12:00",
-    "scope": "Kho chính - SANOVA"
+    "last_login": "07/12/2026 · 10:36",
+    "scope": "Kho chính - SANOVA",
+    "staff_code": "",
+    "preferences": {
+      "lang": "vi",
+      "date_format": "DD/MM/YYYY",
+      "time_format": "24 giờ (HH:mm)",
+      "timezone": "UTC+07:00 – Việt Nam"
+    }
   },
   "nguyen.van.a": {
     "password": "123",
@@ -15,7 +22,10 @@
     "role": "Nhân viên kho",
     "status": "Tạm khóa",
     "last_login": "14/11/2026 · 22:35",
-    "scope": "Kho chính - SANOVA"
+    "scope": "Kho chính - SANOVA",
+    "staff_code": "NV001012",
+    "lock_type": "manual",
+    "lock_reason": "Khóa thủ công bởi quản trị viên"
   },
   "nguyen.van.b": {
     "password": "123a@",
@@ -26,7 +36,10 @@
     "last_login": "12/11/2026 · 22:10",
     "created_at": "05/11/2026 · 11:05",
     "created_by": "Phạm Đức Long",
-    "scope": "Kho chính - SANOVA"
+    "scope": "Kho chính - SANOVA",
+    "staff_code": "NV001013",
+    "lock_type": "manual",
+    "lock_reason": "Khóa thủ công bởi quản trị viên"
   },
   "staffC": {
     "staff_code": "NV001001",
@@ -36,7 +49,7 @@
     "scope": "Kho chính - SANOVA",
     "password": "scrypt:32768:8:1$lBvHEZkoJbkeMuD5$50602fa445f381f3c3b439aee57d709d64907f56ab804cd4ea9c72c789cb562c87e9562096b908da004bae78133fe94122fcdf9a09c2e9e1dbe7e3766da80aae",
     "status": "Hoạt động",
-    "last_login": "16/11/2026 · 17:47",
+    "last_login": "10/12/2026 · 09:58",
     "created_at": "12/11/2026 · 23:16",
     "created_by": "Phạm Đức Long"
   },
@@ -48,8 +61,23 @@
     "scope": "Kho chính - SANOVA",
     "password": "scrypt:32768:8:1$Gy7Ps8BnRjybk14x$f84f1422a319a4caf6b52df6f304748e849095607532f7b893e2c26c882bd355ef08fe080db3a65928a6462eaedb792d9804e93e0520144771c4155d4e0351b0",
     "status": "Hoạt động",
-    "last_login": "24/11/2026 · 14:25",
+    "last_login": "10/12/2026 · 11:59",
     "created_at": "16/11/2026 · 20:14",
     "created_by": "Phạm Đức Long"
+  },
+  "E Nguyễn": {
+    "staff_code": "NV001011",
+    "name": "Nguyễn Văn E",
+    "email": "e.nguyen@sanova.vn",
+    "phone": "0987124356",
+    "role": "Quản lý kho",
+    "scope": "Kho chính (KHO-01)",
+    "password": "sha256i$2000$f24fcf342c36df8fa007eb6b$201e10e1155d4afa4dca8acf6d564497ab13d6293bbdc29894f72cc3ce60a133",
+    "status": "Hoạt động",
+    "last_login": "10/12/2026 · 04:18",
+    "created_at": "24/11/2026 · 14:42",
+    "created_by": "Phạm Đức Long",
+    "lang": "vi",
+    "theme": "light"
   }
 }

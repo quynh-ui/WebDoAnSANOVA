@@ -1,0 +1,481 @@
+[
+  {
+    "id": "DS-M003",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-303",
+    "source_pick_id": "PK-M004",
+    "source_pack_id": "DG-M003",
+    "platform": "Lazada",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Hàng lẻ",
+    "unit": "PCS",
+    "carrier": "J&T Express",
+    "tracking_codes": [
+      "JT88211210"
+    ],
+    "handover_completed": true,
+    "reconcile_confirmed": false,
+    "manager_approved_exception": false,
+    "resolution_status": "NONE",
+    "resolution_label": "Chưa gửi yêu cầu",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 18:39",
+    "handover_batches": [
+      {
+        "batch_no": 1,
+        "time": "10/12/2026 18:39",
+        "carrier": "J&T Express",
+        "tracking": "JT88211210",
+        "qty": 120,
+        "unit": "PCS",
+        "note": "Bàn giao đợt 1 (thiếu 30 PCS Peach chưa đóng gói)"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "unit": "PCS",
+        "color": "#ddd6fe",
+        "required_qty": 50,
+        "picked_qty": 50,
+        "packed_qty": 50,
+        "handed_qty": 50
+      },
+      {
+        "sku": "PEACH",
+        "product_name": "Peach",
+        "unit": "PCS",
+        "color": "#fed7aa",
+        "required_qty": 100,
+        "picked_qty": 100,
+        "packed_qty": 70,
+        "handed_qty": 70
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 18:14",
+        "actor": "Nguyễn Văn C",
+        "action": "Hoàn thành lấy hàng PK-M004",
+        "detail": "Thực lấy đủ 50 PCS Lavender + 100 PCS Peach (150 PCS).",
+        "level": "INFO"
+      },
+      {
+        "time": "10/12/2026 18:39",
+        "actor": "Hệ thống WMS",
+        "action": "Phát hiện chênh lệch -30 PCS Peach",
+        "detail": "Chênh lệch phát sinh giữa công đoạn Lấy hàng (100 PCS) và Đóng gói (70 PCS).",
+        "level": "HIGH"
+      }
+    ]
+  },
+  {
+    "id": "DS-M006",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-306",
+    "source_pick_id": "PK-M001",
+    "source_pack_id": "DG-M006",
+    "platform": "Shopee",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Hàng lẻ",
+    "unit": "PCS",
+    "carrier": "SPX Express",
+    "tracking_codes": [
+      "SPXVN90121210"
+    ],
+    "handover_completed": true,
+    "reconcile_confirmed": false,
+    "manager_approved_exception": false,
+    "resolution_status": "IN_PROGRESS",
+    "resolution_label": "Đã chuyển Quản lý kho xử lý (EXC-306)",
+    "linked_resolution_id": "EXC-306",
+    "resolution_cause": "DAMAGED",
+    "resolution_action": "ESCALATE_MANAGER",
+    "created_at": "10/12/2026 18:14",
+    "handover_batches": [
+      {
+        "batch_no": 1,
+        "time": "10/12/2026 18:14",
+        "carrier": "SPX Express",
+        "tracking": "SPXVN90121210",
+        "qty": 78,
+        "unit": "PCS",
+        "note": "Đã bàn giao 78 PCS nguyên vẹn; 2 PCS bị nứt nắp đã cách ly"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "unit": "PCS",
+        "color": "#bfdbfe",
+        "required_qty": 80,
+        "picked_qty": 80,
+        "packed_qty": 78,
+        "handed_qty": 78
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 17:49",
+        "actor": "Nguyễn Văn C",
+        "action": "Báo ngoại lệ hàng lỗi (-2 PCS)",
+        "detail": "Phát hiện 2 chai Gentlement nứt nắp tại bàn đóng gói, chỉ đóng & bàn giao 78/80 PCS.",
+        "level": "WARN"
+      },
+      {
+        "time": "10/12/2026 18:14",
+        "actor": "Lê Thị Điều Phối",
+        "action": "Chuyển Quản lý kho xử lý ngoại lệ",
+        "detail": "Tạo phiếu ngoại lệ EXC-306 chờ Quản lý kho xác nhận biên bản hư hỏng.",
+        "level": "INFO"
+      }
+    ]
+  },
+  {
+    "id": "DS-M005",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-305",
+    "source_pick_id": "PK-M005",
+    "source_pack_id": "DG-M005",
+    "platform": "TikTok Shop",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Hàng lẻ",
+    "unit": "PCS",
+    "carrier": "Giao Hàng Tiết Kiệm (GHTK)",
+    "tracking_codes": [
+      "GHTK-12101101",
+      "GHTK-12101102"
+    ],
+    "handover_completed": true,
+    "reconcile_confirmed": false,
+    "manager_approved_exception": false,
+    "resolution_status": "NONE",
+    "resolution_label": "Khớp toàn bộ 2 đợt bàn giao",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 18:14",
+    "handover_batches": [
+      {
+        "batch_no": 1,
+        "time": "10/12/2026 17:49",
+        "carrier": "GHTK",
+        "tracking": "GHTK-12101101",
+        "qty": 120,
+        "unit": "PCS",
+        "note": "Đợt 1: 120 PCS Motion"
+      },
+      {
+        "batch_no": 2,
+        "time": "10/12/2026 18:14",
+        "carrier": "GHTK",
+        "tracking": "GHTK-12101102",
+        "qty": 80,
+        "unit": "PCS",
+        "note": "Đợt 2: 80 PCS Lavender — hoàn tất bàn giao đơn"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "MOTION",
+        "product_name": "Motion",
+        "unit": "PCS",
+        "color": "#bae6fd",
+        "required_qty": 120,
+        "picked_qty": 120,
+        "packed_qty": 120,
+        "handed_qty": 120
+      },
+      {
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "unit": "PCS",
+        "color": "#ddd6fe",
+        "required_qty": 80,
+        "picked_qty": 80,
+        "packed_qty": 80,
+        "handed_qty": 80
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 18:14",
+        "actor": "Hệ thống WMS",
+        "action": "Tổng hợp 2 đợt bàn giao — Khớp 200/200 PCS",
+        "detail": "Đợt 1 (120 PCS) + Đợt 2 (80 PCS) = 200 PCS. Sẵn sàng để Điều phối xác nhận đối soát.",
+        "level": "OK"
+      }
+    ]
+  },
+  {
+    "id": "DS-M001",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-301",
+    "source_pick_id": "PK-M001",
+    "source_pack_id": "DG-M001",
+    "platform": "Shopee",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Hàng lẻ",
+    "unit": "PCS",
+    "carrier": "SPX Express",
+    "tracking_codes": [
+      "SPXVN88011210"
+    ],
+    "handover_completed": true,
+    "reconcile_confirmed": true,
+    "confirmed_at": "10/12/2026 17:49",
+    "confirmed_by": "Lê Thị Điều Phối",
+    "manager_approved_exception": false,
+    "resolution_status": "DONE",
+    "resolution_label": "Đã xác nhận khớp",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 16:59",
+    "handover_batches": [
+      {
+        "batch_no": 1,
+        "time": "10/12/2026 16:59",
+        "carrier": "SPX Express",
+        "tracking": "SPXVN88011210",
+        "qty": 100,
+        "unit": "PCS",
+        "note": "Bàn giao đủ 100 PCS Lavender"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "LAVENDER",
+        "product_name": "Lavender",
+        "unit": "PCS",
+        "color": "#ddd6fe",
+        "required_qty": 100,
+        "picked_qty": 100,
+        "packed_qty": 100,
+        "handed_qty": 100
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 17:49",
+        "actor": "Lê Thị Điều Phối",
+        "action": "Xác nhận hoàn tất đối soát",
+        "detail": "Khớp 100/100 PCS Lavender (không trừ tồn kho lần 2).",
+        "level": "OK"
+      }
+    ]
+  },
+  {
+    "id": "DS-M002",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-302",
+    "source_pick_id": "PK-M002",
+    "source_pack_id": "DG-M002",
+    "platform": "TikTok Shop",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Thành phẩm PRE",
+    "unit": "Pack",
+    "carrier": "Giao Hàng Tiết Kiệm (GHTK)",
+    "tracking_codes": [
+      "GHTK-12100921"
+    ],
+    "handover_completed": true,
+    "reconcile_confirmed": true,
+    "confirmed_at": "10/12/2026 16:59",
+    "confirmed_by": "Lê Thị Điều Phối",
+    "manager_approved_exception": false,
+    "resolution_status": "DONE",
+    "resolution_label": "Đã xác nhận khớp",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 15:59",
+    "handover_batches": [
+      {
+        "batch_no": 1,
+        "time": "10/12/2026 15:59",
+        "carrier": "GHTK",
+        "tracking": "GHTK-12100921",
+        "qty": 50,
+        "unit": "Pack",
+        "note": "Xuất 50 Pack Combo LPV từ Khu PRE (PRE-01-001)"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "LPV",
+        "product_name": "Combo LPV (Lavender + Peach + Vanilla)",
+        "unit": "Pack",
+        "color": "#bbf7d0",
+        "required_qty": 50,
+        "picked_qty": 50,
+        "packed_qty": 50,
+        "handed_qty": 50
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 16:59",
+        "actor": "Lê Thị Điều Phối",
+        "action": "Xác nhận hoàn tất đối soát Combo PRE",
+        "detail": "Khớp 50/50 Pack LPV (150 PCS quy đổi) — không trừ tồn kho lần 2.",
+        "level": "OK"
+      }
+    ]
+  },
+  {
+    "id": "DS-M004",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-304",
+    "source_pick_id": "PK-M003",
+    "source_pack_id": "DG-M004",
+    "platform": "TikTok Shop",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Thành phẩm PRE",
+    "unit": "Pack",
+    "carrier": "SPX Express",
+    "tracking_codes": [
+      "SPXVN77101210"
+    ],
+    "handover_completed": false,
+    "reconcile_confirmed": false,
+    "manager_approved_exception": false,
+    "resolution_status": "NONE",
+    "resolution_label": "Chưa bàn giao xong — chưa chốt lệch",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 18:39",
+    "handover_batches": [],
+    "lines": [
+      {
+        "sku": "MTMT",
+        "product_name": "Combo MTMT (Motion × 2)",
+        "unit": "Pack",
+        "color": "#a7f3d0",
+        "required_qty": 20,
+        "picked_qty": 20,
+        "packed_qty": 20,
+        "handed_qty": 0
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 18:39",
+        "actor": "Nguyễn Văn C",
+        "action": "Đã đóng kiện 20/20 Pack MTMT",
+        "detail": "Đang giữ tại khu chờ xuất cho SPX Express — hệ thống chưa kết luận thiếu hàng.",
+        "level": "INFO"
+      }
+    ]
+  },
+  {
+    "id": "DS-M007",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-307",
+    "source_pick_id": "PK-M007",
+    "source_pack_id": "DG-M007",
+    "platform": "Shopee",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Hàng lẻ",
+    "unit": "PCS",
+    "carrier": "Viettel Post",
+    "tracking_codes": [
+      "VTP88201210"
+    ],
+    "handover_completed": false,
+    "reconcile_confirmed": false,
+    "manager_approved_exception": false,
+    "resolution_status": "NONE",
+    "resolution_label": "Đang đóng gói / chờ bàn giao",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 18:39",
+    "handover_batches": [],
+    "lines": [
+      {
+        "sku": "VANILLA",
+        "product_name": "Vanilla",
+        "unit": "PCS",
+        "color": "#fef08a",
+        "required_qty": 40,
+        "picked_qty": 40,
+        "packed_qty": 25,
+        "handed_qty": 0
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 18:39",
+        "actor": "Nguyễn Văn C",
+        "action": "Đang đóng gói 25/40 PCS Vanilla",
+        "detail": "Chờ hoàn tất đóng gói & bàn giao Viettel Post.",
+        "level": "INFO"
+      }
+    ]
+  },
+  {
+    "id": "DS-M008",
+    "is_demo_seed": true,
+    "demo_v": 2,
+    "order_code": "SO-20261210-308",
+    "source_pick_id": "PK-M008",
+    "source_pack_id": "DG-M008",
+    "platform": "Website/B2B",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính KHO-01",
+    "item_category": "Thành phẩm PRE",
+    "unit": "Pack",
+    "carrier": "Xe nội bộ B2B",
+    "tracking_codes": [
+      "B2B-1210-01",
+      "B2B-1210-02"
+    ],
+    "handover_completed": false,
+    "reconcile_confirmed": false,
+    "manager_approved_exception": false,
+    "resolution_status": "NONE",
+    "resolution_label": "Bàn giao nhiều đợt (Đợt 1/2: 15/30 Pack)",
+    "linked_resolution_id": "",
+    "created_at": "10/12/2026 18:14",
+    "handover_batches": [
+      {
+        "batch_no": 1,
+        "time": "10/12/2026 18:14",
+        "carrier": "Xe nội bộ B2B",
+        "tracking": "B2B-1210-01",
+        "qty": 15,
+        "unit": "Pack",
+        "note": "Đợt 1 đã giao 15 Pack GEPE; đợt 2 (15 Pack) đang chờ xe nhận"
+      }
+    ],
+    "lines": [
+      {
+        "sku": "GEPE",
+        "product_name": "Combo GEPE (Gentlement + Peach)",
+        "unit": "Pack",
+        "color": "#fbcfe8",
+        "required_qty": 30,
+        "picked_qty": 30,
+        "packed_qty": 30,
+        "handed_qty": 15
+      }
+    ],
+    "history": [
+      {
+        "time": "10/12/2026 18:14",
+        "actor": "Nguyễn Văn C",
+        "action": "Bàn giao đợt 1: 15/30 Pack GEPE",
+        "detail": "Còn 15 Pack tại khu chờ xuất (đợt 2) — không tự kết luận thiếu hàng.",
+        "level": "INFO"
+      }
+    ]
+  }
+]

@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảo mật & Truy cập · SANOVA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-bg: #04382a;
+            --sidebar-active: #086f68;
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --sidebar-cat: #6ee7b7;
+            --sidebar-text: #d1fae5;
+            --bg-page: #f4f7f6;
+            --primary: #065f46;
+            --primary-hover: #047857;
+            --border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-page); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR ADMIN DÙNG CHUNG 3 PHÂN NHÓM */
+        .sidebar {
+            width: 255px; height: 100vh; background: var(--sidebar-bg); color: #fff;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 22px 14px 18px; flex-shrink: 0; user-select: none;
+        }
+        .sidebar-scroll { overflow-y: auto; scrollbar-width: none; }
+        .sidebar-scroll::-webkit-scrollbar { display: none; }
+        .brand-header { display: flex; align-items: center; gap: 12px; padding: 0 10px 22px; }
+        .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 1px; }
+        .nav-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--sidebar-cat); padding: 12px 12px 8px; }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            color: var(--sidebar-text); text-decoration: none; border-radius: 10px;
+            font-size: 13.5px; font-weight: 600; transition: 0.18s;
+        }
+        .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-link.active { background: var(--sidebar-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; }
+        .btn-logout {
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            color: #cbd5e1; text-decoration: none; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+        }
+        .btn-logout:hover { background: rgba(239,68,68,0.16); color: #fca5a5; }
+
+        /* MAIN WRAPPER */
+        .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; }
+        .page-title-wrap { display: flex; align-items: center; gap: 14px; }
+        .page-badge-icon {
+            width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; color: #059669;
+            display: flex; align-items: center; justify-content: center; border: 1px solid #a7f3d0;
+        }
+        .page-title { font-size: 22px; font-weight: 800; color: #0f172a; }
+        .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+        }
+        .noti-dot { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; }
+        .admin-chip {
+            display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border);
+            padding: 6px 14px 6px 8px; border-radius: 99px; text-decoration: none; color: inherit;
+        }
+        .admin-avatar {
+            width: 32px; height: 32px; border-radius: 50%; background: #e2e8f0; color: #475569;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+        }
+
+        /* 4 THẺ KPI ĐÚNG MẪU */
+        .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 14px;
+            padding: 16px 20px; display: flex; align-items: center; gap: 15px;
+        }
+        .kpi-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .ic-green { background: #ecfdf5; color: #059669; }
+        .ic-teal { background: #f0fdf4; color: #047857; }
+        .ic-red { background: #fef2f2; color: #dc2626; }
+        .ic-purple { background: #f5f3ff; color: #7c3aed; }
+        .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+        .kpi-value { font-size: 25px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+
+        /* 3 TABS NGANG GẠCH CHÂN XANH LÁ ĐÚNG MẪU */
+        .underlined-tabs {
+            display: flex; align-items: center; gap: 28px; border-bottom: 1.5px solid var(--border);
+            padding: 0 4px;
+        }
+        .u-tab {
+            display: inline-flex; align-items: center; gap: 8px; padding: 11px 4px;
+            border: none; background: none; font-size: 14px; font-weight: 700; color: var(--text-muted);
+            cursor: pointer; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; transition: 0.15s;
+        }
+        .u-tab:hover { color: #0f172a; }
+        .u-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .u-tab-badge {
+            background: #fee2e2; color: #dc2626; font-size: 11px; font-weight: 800;
+            padding: 1px 7px; border-radius: 99px;
+        }
+
+        .sec-pane { display: none; flex-direction: column; gap: 18px; }
+        .sec-pane.active { display: flex; }
+
+        /* KHUNG NỘI DUNG CHÍNH */
+        .main-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px;
+            display: flex; flex-direction: column; gap: 18px;
+        }
+        .card-top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .card-head-left { display: flex; align-items: center; gap: 12px; }
+        .card-head-icon {
+            width: 40px; height: 40px; border-radius: 10px; background: #ecfdf5; color: #059669;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .card-title { font-size: 16.5px; font-weight: 800; color: #0f172a; }
+        .card-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+        /* SWITCH TỰ ĐỘNG CẬP NHẬT 30 GIÂY */
+        .auto-refresh-wrap { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #475569; font-weight: 600; }
+        .switch-btn {
+            width: 42px; height: 22px; border-radius: 99px; background: #065f46; border: none;
+            position: relative; cursor: pointer; transition: 0.2s;
+        }
+        .switch-btn::after {
+            content: ""; position: absolute; top: 3px; left: 23px; width: 16px; height: 16px;
+            border-radius: 50%; background: #fff; transition: 0.2s;
+        }
+        .switch-btn.off { background: #cbd5e1; }
+        .switch-btn.off::after { left: 3px; }
+
+        /* TOOLBAR LỌC & NÚT LÀM MỚI XANH LÁ ĐẬM */
+        .filter-toolbar { display: grid; grid-template-columns: 1.6fr 1fr 1fr auto; gap: 12px; align-items: center; }
+        .search-wrap { position: relative; }
+        .search-wrap input {
+            width: 100%; height: 40px; padding: 0 14px 0 38px; border: 1px solid #cbd5e1;
+            border-radius: 10px; font-size: 13px; outline: none;
+        }
+        .search-wrap input:focus { border-color: var(--primary); }
+        .search-wrap svg { position: absolute; left: 12px; top: 12px; color: #94a3b8; }
+        .sel-ctrl {
+            height: 40px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 13px; font-weight: 600; color: #334155; background: #fff; outline: none; width: 100%;
+        }
+        .btn-refresh-green {
+            height: 40px; padding: 0 18px; border: none; border-radius: 10px; background: var(--primary);
+            color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+        }
+        .btn-refresh-green:hover { background: var(--primary-hover); }
+
+        /* BẢNG PHIÊN ĐĂNG NHẬP ĐÚNG 9 CỘT THEO MẪU */
+        .table-wrap { border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+        table.sec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .sec-table thead th {
+            text-align: left; padding: 12px 14px; background: #f8fafc; color: #475569;
+            font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap;
+        }
+        .sec-table tbody td { padding: 13px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .sec-table tbody tr:last-child td { border-bottom: none; }
+        .sec-table tbody tr:hover { background: #f8fafc; }
+
+        .role-pill { padding: 4px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-block; white-space: nowrap; }
+        .r-admin { background: #dcfce7; color: #166534; }
+        .r-coord { background: #dbeafe; color: #1e40af; }
+        .r-manager { background: #f3e8ff; color: #6b21a8; }
+        .r-staff { background: #f1f5f9; color: #334155; }
+
+        .st-pill { padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .st-green { background: #dcfce7; color: #15803d; }
+        .st-warn { background: #fef3c7; color: #b45309; }
+        .st-red { background: #fee2e2; color: #b91c1c; }
+
+        .btn-detail {
+            height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;
+            font-size: 12.5px; font-weight: 700; color: #334155; cursor: pointer;
+        }
+        .btn-detail:hover { background: #f8fafc; }
+        .btn-revoke {
+            height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fef2f2;
+            font-size: 12.5px; font-weight: 700; color: #dc2626; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .btn-revoke:hover { background: #fee2e2; }
+
+        /* PHÂN TRANG */
+        .table-footer {
+            display: flex; justify-content: space-between; align-items: center; padding-top: 4px;
+            font-size: 13px; color: var(--text-muted); flex-wrap: wrap; gap: 10px;
+        }
+        .pg-controls { display: flex; align-items: center; gap: 8px; }
+        .pg-btn {
+            min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* HỘP MỘT SỐ LƯU Ý Ở ĐÁY TRANG */
+        .notice-box {
+            background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 14px; padding: 16px 20px;
+            color: #0f172a;
+        }
+        .notice-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #0369a1; margin-bottom: 8px; }
+        .notice-list { margin-left: 24px; font-size: 13px; color: #334155; line-height: 1.65; }
+
+        /* TAB 2 & TAB 3 */
+        .alert-row {
+            border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px;
+            display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+        }
+        .alert-row.open { border-left: 4px solid #ef4444; background: #fff; }
+        .alert-row.done { background: #fafcfb; opacity: 0.85; }
+
+        .policy-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+        .chart-7d { display: flex; align-items: flex-end; gap: 12px; height: 155px; padding-top: 20px; border-bottom: 1px solid #e2e8f0; margin-top: 10px; }
+        .day-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
+        .bars-pair { display: flex; align-items: flex-end; gap: 4px; height: 110px; }
+        .b-ok { width: 13px; background: #059669; border-radius: 4px 4px 0 0; min-height: 4px; }
+        .b-fail { width: 13px; background: #ef4444; border-radius: 4px 4px 0 0; min-height: 2px; }
+        .prot-row {
+            display: flex; justify-content: space-between; align-items: center; padding: 11px 14px;
+            border: 1px solid #f1f5f9; border-radius: 10px; margin-top: 8px; background: #fafcfb; font-size: 13px;
+        }
+
+        /* MODAL */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none;
+            align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; }
+        .modal-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; }
+        .modal-foot { padding: 13px 22px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px; }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR ADMIN DÙNG CHUNG 3 PHÂN NHÓM -->
+    <aside class="sidebar">
+        <div class="sidebar-scroll">
+            <div class="brand-header">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+                <span class="brand-name">SANOVA</span>
+            </div>
+
+            <div class="nav-category">QUẢN TRỊ HỆ THỐNG</div>
+            <ul class="nav-list">
+                <li><a href="/admin" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Tổng quan</span></a></li>
+                <li><a href="/admin/users" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Quản lý người dùng</span></a></li>
+                <li><a href="/admin/roles" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span>Vai trò &amp; phân quyền</span></a></li>
+                <li><a href="/admin/logs" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Nhật ký hệ thống</span></a></li>
+            </ul>
+
+            <div class="nav-category">VẬN HÀNH &amp; BẢO MẬT</div>
+            <ul class="nav-list">
+                <li><a href="/admin/monitoring" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 12 10 9 13 15 17 11"></polyline></svg><span>Vận hành hệ thống</span></a></li>
+                <li><a href="/admin/security" class="nav-link active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg><span>Bảo mật &amp; truy cập</span></a></li>
+                <li><a href="/admin/incidents" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg><span>Quản lý sự cố</span></a></li>
+                <li><a href="/admin/settings" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Cấu hình hệ thống</span></a></li>
+            </ul>
+
+            <div class="nav-category">CÁ NHÂN</div>
+            <ul class="nav-list">
+                <li><a href="/admin/profile" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Tài khoản cá nhân</span></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <a href="/logout" class="btn-logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+        <header class="top-header">
+            <div class="page-title-wrap">
+                <div class="page-badge-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="page-title">Bảo mật &amp; Truy cập</h1>
+                    <p class="page-subtitle">Giám sát truy cập, quản lý phiên đăng nhập, phát hiện bất thường và thiết lập chính sách bảo mật</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <a href="/admin/notifications" class="icon-btn" title="Thông báo hệ thống">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="noti-dot"></span>
+                </a>
+                <a href="/admin/profile" class="admin-chip">
+                    <div class="admin-avatar" id="headerAdminAvatar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div style="line-height: 1.15;">
+                        <div style="font-size: 13px; font-weight: 800; color: #0f172a;" id="headerAdminName">Admin</div>
+                        <div style="font-size: 10.5px; font-weight: 700; color: #64748b;">ADMIN</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <!-- 4 THẺ KPI ĐÚNG MẪU -->
+        <section class="kpi-grid-4">
+            <div class="kpi-card">
+                <div class="kpi-icon ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></div>
+                <div><div class="kpi-label">Phiên đang hoạt động</div><div class="kpi-value" id="kpiActiveSessions">0</div></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon ic-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                <div><div class="kpi-label">Tài khoản đang truy cập</div><div class="kpi-value" id="kpiUniqueAccounts">0</div></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon ic-red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+                <div><div class="kpi-label">Cảnh báo bảo mật (24h)</div><div class="kpi-value" id="kpiAlerts24h">0</div></div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon ic-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+                <div><div class="kpi-label">Lần đăng nhập thất bại (24h)</div><div class="kpi-value" id="kpiFailed24h">0</div></div>
+            </div>
+        </section>
+
+        <!-- 3 TAB NGANG GẠCH CHÂN XANH LÁ ĐÚNG MẪU -->
+        <nav class="underlined-tabs">
+            <button type="button" class="u-tab active" data-tab="sessions" onclick="switchTab('sessions')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>
+                <span>Phiên đăng nhập</span>
+            </button>
+            <button type="button" class="u-tab" data-tab="alerts" onclick="switchTab('alerts')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line></svg>
+                <span>Cảnh báo bảo mật</span>
+                <span class="u-tab-badge" id="tabAlertCount" style="display:none;">0</span>
+            </button>
+            <button type="button" class="u-tab" data-tab="policy" onclick="switchTab('policy')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>Chính sách bảo mật</span>
+            </button>
+        </nav>
+
+        <!-- ==================== TAB 1: PHIÊN ĐĂNG NHẬP ==================== -->
+        <section class="sec-pane active" id="pane-sessions">
+            <div class="main-card">
+                <div class="card-top-bar">
+                    <div class="card-head-left">
+                        <div class="card-head-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>
+                        </div>
+                        <div>
+                            <div class="card-title">Phiên đăng nhập</div>
+                            <div class="card-sub">Quản lý các phiên truy cập còn hiệu lực và thu hồi phiên khi cần thiết</div>
+                        </div>
+                    </div>
+
+                    <div class="auto-refresh-wrap">
+                        <span>↻ Tự động cập nhật: 30 giây</span>
+                        <button type="button" class="switch-btn" id="autoRefreshToggle" onclick="toggleAutoRefresh()" title="Bật/tắt tự động làm mới 30 giây"></button>
+                    </div>
+                </div>
+
+                <div class="filter-toolbar">
+                    <div class="search-wrap">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" id="sessSearchInput" placeholder="Tìm tài khoản, họ tên, mã NV..." oninput="sessPage=1; renderSessionsTable()">
+                    </div>
+
+                    <select id="sessRoleFilter" class="sel-ctrl" onchange="sessPage=1; renderSessionsTable()">
+                        <option value="ALL">Tất cả vai trò</option>
+                        <option value="Quản trị viên">Quản trị viên</option>
+                        <option value="Quản lý kho">Quản lý kho</option>
+                        <option value="Nhân viên kho">Nhân viên kho</option>
+                        <option value="Điều phối">Điều phối / Kế toán kho</option>
+                    </select>
+
+                    <select id="sessStatusFilter" class="sel-ctrl" onchange="sessPage=1; renderSessionsTable()">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="Còn hiệu lực">Còn hiệu lực</option>
+                        <option value="Sắp hết hạn">Sắp hết hạn</option>
+                    </select>
+
+                    <button type="button" class="btn-refresh-green" onclick="loadSecurityData()">
+                        ↻ Làm mới
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="sec-table">
+                        <thead>
+                            <tr>
+                                <th>Tài khoản</th>
+                                <th>Họ tên / Mã NV</th>
+                                <th>Vai trò</th>
+                                <th>Thiết bị</th>
+                                <th>Địa chỉ IP</th>
+                                <th>Bắt đầu</th>
+                                <th>Hoạt động cuối</th>
+                                <th>Trạng thái</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sessionsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="sessRangeInfo">Hiển thị 0 – 0 / 0 phiên</span>
+                    <div class="pg-controls">
+                        <select id="sessPageSize" class="sel-ctrl" style="height:32px; width:auto; font-size:12.5px;" onchange="sessPage=1; renderSessionsTable()">
+                            <option value="10">10 / trang</option>
+                            <option value="20">20 / trang</option>
+                            <option value="50">50 / trang</option>
+                        </select>
+                        <div id="sessPageBtns" style="display:flex; gap:4px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HỘP MỘT SỐ LƯU Ý ĐÚNG MẪU -->
+            <div class="notice-box">
+                <div class="notice-title">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    <span>Một số lưu ý</span>
+                </div>
+                <ul class="notice-list">
+                    <li>Phiên sẽ tự động hết hạn theo cấu hình (mặc định: <strong id="noteTimeoutMin">30 phút</strong> không hoạt động).</li>
+                    <li>Khi khóa tài khoản, toàn bộ phiên của tài khoản đó sẽ bị thu hồi ngay lập tức.</li>
+                    <li>Các phiên bất thường (thiết bị lạ, IP lạ, đăng nhập sai nhiều lần) sẽ được hiển thị tại tab <strong>Cảnh báo bảo mật</strong>.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: CẢNH BÁO BẢO MẬT ==================== -->
+        <section class="sec-pane" id="pane-alerts">
+            <div class="main-card">
+                <div class="card-top-bar">
+                    <div>
+                        <div class="card-title">Cảnh báo bảo mật &amp; xử lý nguy cơ</div>
+                        <div class="card-sub">Theo dõi các hành vi bất thường và thực hiện biện pháp xử lý trực tiếp</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <select id="alertStatusFilter" class="sel-ctrl" style="width:auto;" onchange="renderAlertsList()">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="Chưa xử lý" selected>Chưa xử lý</option>
+                            <option value="Đã xử lý">Đã xử lý</option>
+                        </select>
+                        <select id="alertSevFilter" class="sel-ctrl" style="width:auto;" onchange="renderAlertsList()">
+                            <option value="ALL">Tất cả mức độ</option>
+                            <option value="Nghiêm trọng">Nghiêm trọng</option>
+                            <option value="Cảnh báo">Cảnh báo</option>
+                            <option value="Thông tin">Thông tin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="alertsListContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: CHÍNH SÁCH BẢO MẬT ==================== -->
+        <section class="sec-pane" id="pane-policy">
+            <div class="policy-grid">
+                <div class="main-card">
+                    <div>
+                        <div class="card-title">Thống kê đăng nhập trong 7 ngày</div>
+                        <div class="card-sub">So sánh lượt đăng nhập thành công và thất bại theo ngày</div>
+                    </div>
+                    <div class="chart-7d" id="chart7dBox"></div>
+                </div>
+
+                <div class="main-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <div class="card-title">Chính sách &amp; Tình trạng bảo vệ</div>
+                            <div class="card-sub">Đồng bộ trực tiếp từ Cấu hình hệ thống</div>
+                        </div>
+                        <a href="/admin/settings" class="btn-detail" style="display:inline-flex; align-items:center; text-decoration:none;">Chỉnh cấu hình ↗</a>
+                    </div>
+                    <div id="policyStatusList"></div>
+                </div>
+            </div>
+
+            <div class="main-card">
+                <div class="card-title">Mức độ bảo vệ &amp; xác thực tài khoản (MFA &amp; Hash)</div>
+                <div class="table-wrap">
+                    <table class="sec-table">
+                        <thead>
+                            <tr>
+                                <th>Mã NV</th>
+                                <th>Tài khoản</th>
+                                <th>Vai trò</th>
+                                <th>Mã hóa mật khẩu</th>
+                                <th>Đổi MK lần đầu</th>
+                                <th>Xác thực 2 lớp (MFA)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="authPostureBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL XEM CHI TIẾT PHIÊN -->
+    <div class="modal-backdrop" id="sessionDetailModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:16px; font-weight:800;">Chi tiết phiên đăng nhập</h3>
+                <button type="button" class="btn-detail" style="height:28px; padding:0 9px;" onclick="closeModal('sessionDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="sessionDetailBody"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn-refresh-green" style="height:36px;" onclick="closeModal('sessionDetailModal')">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XỬ LÝ CẢNH BÁO -->
+    <div class="modal-backdrop" id="resolveAlertModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:16px; font-weight:800;">Xử lý cảnh báo bảo mật</h3>
+                <button type="button" class="btn-detail" style="height:28px; padding:0 9px;" onclick="closeModal('resolveAlertModal')">✕</button>
+            </div>
+            <form onsubmit="submitResolveAlert(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="resAlertId">
+                    <div id="resAlertSummary" style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid #e2e8f0;"></div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <label style="font-size:12.5px; font-weight:700;">Biện pháp xử lý</label>
+                        <select id="resActionTaken" class="sel-ctrl">
+                            <option value="revoke_sessions">Thu hồi toàn bộ phiên của tài khoản &amp; đóng cảnh báo</option>
+                            <option value="lock_account">Khóa tạm thời tài khoản + thu hồi toàn bộ phiên</option>
+                            <option value="close_only">Xác nhận hoạt động hợp lệ &amp; đóng cảnh báo</option>
+                        </select>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:5px;">
+                        <label style="font-size:12.5px; font-weight:700;">Ghi chú kết quả</label>
+                        <input type="text" id="resNote" placeholder="Nhập ghi chú kiểm tra..." style="height:38px; padding:0 12px; border:1px solid #cbd5e1; border-radius:9px;">
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-detail" onclick="closeModal('resolveAlertModal')">Hủy</button>
+                    <button type="submit" class="btn-refresh-green" style="height:36px;">Xác nhận xử lý</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let secData = null;
+        let sessPage = 1;
+        let autoRefreshOn = true;
+        let refreshTimer = null;
+
+        function switchTab(tabKey) {
+            document.querySelectorAll('.u-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabKey));
+            document.querySelectorAll('.sec-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + tabKey));
+        }
+
+        function toggleAutoRefresh() {
+            autoRefreshOn = !autoRefreshOn;
+            document.getElementById('autoRefreshToggle').classList.toggle('off', !autoRefreshOn);
+        }
+
+        async function loadSecurityData() {
+            const res = await fetch('/admin/api/security', { credentials: 'include' });
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                document.getElementById('headerAdminName').textContent = 'Admin';
+                console.error('Security API Error:', res.status, errData);
+                return;
+            }
+            const data = await res.json();
+            if (!data.success) return;
+            secData = data;
+
+            // Đồng bộ tên Admin đăng nhập trên Header
+            const adminName = data.current_admin_name || "Admin";
+            document.getElementById('headerAdminName').textContent = adminName;
+            document.getElementById('headerAdminAvatar').textContent =
+                adminName.trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase() || 'AD';
+
+            const ov = data.overview || {};
+            const sessions = data.access_control?.sessions || [];
+            const uniqueUsers = new Set(sessions.map(s => s.username));
+
+            // 4 KPI trên cùng
+            document.getElementById('kpiActiveSessions').textContent = sessions.length;
+            document.getElementById('kpiUniqueAccounts').textContent = uniqueUsers.size;
+            document.getElementById('kpiAlerts24h').textContent = ov.unresolved_alerts ?? 0;
+            document.getElementById('kpiFailed24h').textContent = ov.failed_today ?? 0;
+
+            const badge = document.getElementById('tabAlertCount');
+            if ((ov.unresolved_alerts || 0) > 0) {
+                badge.style.display = 'inline-block';
+                badge.textContent = ov.unresolved_alerts;
+            } else {
+                badge.style.display = 'none';
+            }
+
+            const timeoutMin = ov.protections?.session_timeout_min || 30;
+            document.getElementById('noteTimeoutMin').textContent = `${timeoutMin} phút`;
+
+            renderSessionsTable();
+            renderAlertsList();
+            renderPolicyAndAuth();
+        }
+
+        function getRoleBadgeHtml(roleStr) {
+            const r = String(roleStr || '');
+            if (r.includes('Quản trị')) return `<span class="role-pill r-admin">Quản trị viên</span>`;
+            if (r.includes('Điều phối')) return `<span class="role-pill r-coord">Điều phối</span>`;
+            if (r.includes('Quản lý')) return `<span class="role-pill r-manager">Quản lý kho</span>`;
+            return `<span class="role-pill r-staff">Nhân viên kho</span>`;
+        }
+
+        function renderSessionsTable() {
+            const list = secData?.access_control?.sessions || [];
+            const q = (document.getElementById('sessSearchInput').value || '').toLowerCase().trim();
+            const rF = document.getElementById('sessRoleFilter').value;
+            const sF = document.getElementById('sessStatusFilter').value;
+            const pSize = parseInt(document.getElementById('sessPageSize').value || '10', 10);
+
+            const filtered = list.filter(s => {
+                const stText = s.risk_status === 'Cần kiểm tra' ? 'Sắp hết hạn' : 'Còn hiệu lực';
+                const matchQ = !q ||
+                    (s.username || '').toLowerCase().includes(q) ||
+                    (s.name || '').toLowerCase().includes(q) ||
+                    (s.staff_code || '').toLowerCase().includes(q) ||
+                    (s.ip || '').toLowerCase().includes(q);
+                const matchR = rF === 'ALL' || (s.role || '').includes(rF);
+                const matchS = sF === 'ALL' || stText === sF;
+                return matchQ && matchR && matchS;
+            });
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / pSize));
+            if (sessPage > totalPages) sessPage = totalPages;
+            const start = (sessPage - 1) * pSize;
+            const items = filtered.slice(start, start + pSize);
+
+            const tbody = document.getElementById('sessionsTableBody');
+            tbody.innerHTML = items.length
+                ? items.map(s => {
+                    const isExpiring = s.risk_status === 'Cần kiểm tra';
+                    const statusBadge = s.is_current
+                        ? `<span class="st-pill st-green">Phiên của bạn</span>`
+                        : (isExpiring
+                            ? `<span class="st-pill st-warn">Sắp hết hạn</span>`
+                            : `<span class="st-pill st-green">Còn hiệu lực</span>`);
+
+                    const actionHtml = s.is_current
+                        ? `<button type="button" class="btn-detail" onclick='openSessionDetail(${JSON.stringify(s)})'>Chi tiết</button>`
+                        : `<button type="button" class="btn-revoke" onclick="revokeSession('${s.session_ref}', '${s.username}')">🗑 Thu hồi</button>`;
+
+                    return `
+                        <tr>
+                            <td><strong>${s.username}</strong></td>
+                            <td>
+                                <div style="font-weight:700; color:#0f172a;">${s.name}</div>
+                                <div style="font-size:11.5px; color:#64748b;">${s.staff_code}</div>
+                            </td>
+                            <td>${getRoleBadgeHtml(s.role)}</td>
+                            <td>🖥 ${s.os} · ${s.browser}</td>
+                            <td>${s.ip}</td>
+                            <td>${s.started_at}</td>
+                            <td>${s.last_active_ago}</td>
+                            <td>${statusBadge}</td>
+                            <td>${actionHtml}</td>
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="9" style="text-align:center; color:#94a3b8; padding:24px;">Không có phiên đăng nhập nào khớp điều kiện lọc.</td></tr>`;
+
+            document.getElementById('sessRangeInfo').textContent =
+                `Hiển thị ${filtered.length ? start + 1 : 0} – ${start + items.length} / ${filtered.length} phiên`;
+
+            let pgHtml = `<button type="button" class="pg-btn" ${sessPage <= 1 ? 'disabled' : ''} onclick="sessPage--; renderSessionsTable()">‹</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+                pgHtml += `<button type="button" class="pg-btn ${p === sessPage ? 'active' : ''}" onclick="sessPage=${p}; renderSessionsTable()">${p}</button>`;
+            }
+            pgHtml += `<button type="button" class="pg-btn" ${sessPage >= totalPages ? 'disabled' : ''} onclick="sessPage++; renderSessionsTable()">›</button>`;
+            document.getElementById('sessPageBtns').innerHTML = pgHtml;
+        }
+
+        function openSessionDetail(s) {
+            document.getElementById('sessionDetailBody').innerHTML = `
+                <div style="display:flex; justify-content:space-between;"><span>Mã phiên:</span><strong>${s.session_ref}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Tài khoản:</span><strong>${s.name} (${s.username})</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Mã nhân viên:</span><strong>${s.staff_code}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Vai trò:</span><strong>${s.role}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Thiết bị / Trình duyệt:</span><strong>${s.os} · ${s.browser}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Địa chỉ IP:</span><strong>${s.ip}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Bắt đầu phiên:</span><strong>${s.started_at}</strong></div>
+                <div style="display:flex; justify-content:space-between;"><span>Hoạt động gần nhất:</span><strong>${s.last_active_ago}</strong></div>
+            `;
+            document.getElementById('sessionDetailModal').classList.add('open');
+        }
+
+        async function revokeSession(sessionRef, username) {
+            if (!confirm(`Thu hồi phiên ${sessionRef} của tài khoản "${username}"? Người dùng sẽ phải đăng nhập lại ngay lập tức.`)) return;
+            const res = await fetch('/admin/api/security/revoke-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ session_ref: sessionRef })
+            });
+            const data = await res.json();
+            if (!res.ok) { alert(data.error || 'Không thể thu hồi phiên'); return; }
+            await loadSecurityData();
+        }
+
+        function renderAlertsList() {
+            const list = secData?.alerts || [];
+            const stF = document.getElementById('alertStatusFilter').value;
+            const sevF = document.getElementById('alertSevFilter').value;
+
+            const filtered = list.filter(a => {
+                const matchSt = stF === 'ALL' || a.status === stF;
+                const matchSev = sevF === 'ALL' || a.severity === sevF;
+                return matchSt && matchSev;
+            });
+
+            document.getElementById('alertsListContainer').innerHTML = filtered.length
+                ? filtered.map(a => {
+                    const isOpen = a.status === 'Chưa xử lý';
+                    const sevCls = a.severity === 'Nghiêm trọng' ? 'st-red' : (a.severity === 'Cảnh báo' ? 'st-warn' : 'st-green');
+                    return `
+                        <div class="alert-row ${isOpen ? 'open' : 'done'}">
+                            <div>
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <strong style="font-size:14px;">${a.event_type}</strong>
+                                    <span class="st-pill ${sevCls}">${a.severity}</span>
+                                    <span style="font-size:12px; color:#64748b;">• ${a.username} · ${a.created_at} · IP: ${a.ip}</span>
+                                </div>
+                                <div style="font-size:13px; color:#334155; margin-top:4px;">${a.description}</div>
+                                ${!isOpen ? `<div style="font-size:12px; color:#059669; margin-top:4px;">✓ Đã xử lý bởi ${a.resolved_by}: ${a.resolution_note}</div>` : ''}
+                            </div>
+                            <div>
+                                ${isOpen
+                                    ? `<button type="button" class="btn-refresh-green" style="height:34px; font-size:12.5px;" onclick='openResolveModal(${JSON.stringify(a)})'>Xử lý ngay</button>`
+                                    : `<span class="st-pill st-green">Đã xử lý</span>`}
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div style="text-align:center; color:#94a3b8; padding:26px;">Không có cảnh báo bảo mật nào phù hợp bộ lọc.</div>`;
+        }
+
+        function openResolveModal(a) {
+            document.getElementById('resAlertId').value = a.id;
+            document.getElementById('resAlertSummary').innerHTML = `
+                <strong>${a.event_type}</strong> (${a.severity})<br>
+                Tài khoản: <strong>${a.username}</strong> · IP: ${a.ip} · ${a.created_at}<br>
+                ${a.description}
+            `;
+            document.getElementById('resNote').value = '';
+            document.getElementById('resolveAlertModal').classList.add('open');
+        }
+
+        async function submitResolveAlert(e) {
+            e.preventDefault();
+            const res = await fetch('/admin/api/security/resolve-alert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    alert_id: document.getElementById('resAlertId').value,
+                    action_taken: document.getElementById('resActionTaken').value,
+                    note: document.getElementById('resNote').value.trim()
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) { alert(data.error || 'Lỗi xử lý cảnh báo'); return; }
+            closeModal('resolveAlertModal');
+            await loadSecurityData();
+        }
+
+        function renderPolicyAndAuth() {
+            const ov = secData?.overview || {};
+            const days = ov.chart_7d || [];
+            const maxVal = Math.max(5, ...days.map(d => Math.max(d.success, d.failed)));
+            document.getElementById('chart7dBox').innerHTML = days.map(d => {
+                const hOk = Math.max(4, Math.round((d.success / maxVal) * 100));
+                const hFail = Math.max(2, Math.round((d.failed / maxVal) * 100));
+                return `
+                    <div class="day-col" title="${d.date_label}: Thành công ${d.success}, Thất bại ${d.failed}">
+                        <div class="bars-pair">
+                            <div class="b-ok" style="height:${hOk}px;"></div>
+                            <div class="b-fail" style="height:${hFail}px;"></div>
+                        </div>
+                        <span style="font-size:11px; color:#64748b; font-weight:700;">${d.date_label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const p = ov.protections || {};
+            const rows = [
+                { lbl: 'Kết nối HTTPS (Cloudflare Edge TLS)', val: 'Đã bật', cls: 'st-green' },
+                { lbl: `Giới hạn đăng nhập sai (Tối đa ${p.max_failed_logins || 5} lần)`, val: 'Đã bật', cls: 'st-green' },
+                { lbl: 'Tự động hết hạn phiên không hoạt động', val: `${p.session_timeout_min || 30} phút`, cls: 'st-green' },
+                { lbl: 'Xác thực hai lớp (MFA)', val: p.mfa_status || 'Ưu tiên ADMIN', cls: 'st-warn' },
+                { lbl: 'Ghi nhận sự kiện bảo mật tự động', val: 'Đã bật', cls: 'st-green' },
+            ];
+            document.getElementById('policyStatusList').innerHTML = rows.map(r => `
+                <div class="prot-row">
+                    <span style="font-weight:600; color:#334155;">${r.lbl}</span>
+                    <span class="st-pill ${r.cls}">${r.val}</span>
+                </div>
+            `).join('');
+
+            const usersAuth = secData?.account_auth || [];
+            document.getElementById('authPostureBody').innerHTML = usersAuth.map(u => {
+                const isAdm = (u.role || '').includes('Quản trị');
+                return `
+                    <tr>
+                        <td><strong>${u.staff_code}</strong></td>
+                        <td><strong>${u.username}</strong> · ${u.name}</td>
+                        <td>${getRoleBadgeHtml(u.role)}</td>
+                        <td><span class="st-pill ${u.is_hashed ? 'st-green' : 'st-red'}">${u.is_hashed ? 'Hash SHA-256' : 'Chưa mã hóa'}</span></td>
+                        <td>${u.must_change_password ? '<span class="st-pill st-warn">Bắt buộc lần đầu</span>' : '<span style="color:#64748b;">Đã đổi</span>'}</td>
+                        <td>
+                            ${isAdm
+                                ? `<button type="button" class="btn-detail" onclick="toggleMfa('${u.username}')">${u.mfa_enabled ? '✓ Đang bật MFA' : 'Bật MFA (Ưu tiên)'}</button>`
+                                : `<span style="color:#64748b;">${u.mfa_enabled ? 'Đã bật' : 'Tùy chọn'}</span>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function toggleMfa(username) {
+            const res = await fetch('/admin/api/security/toggle-mfa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ username })
+            });
+            if (res.ok) {
+                await loadSecurityData();
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                alert(errData.error || errData.message || 'Không thể cập nhật MFA');
+            }
+        }
+        async function syncAdminHeaderChip() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!res.ok) return;
+                const d = await res.json();
+                if (d.success && d.user && d.user.name) {
+                    document.getElementById('headerAdminName').textContent = d.user.name;
+                }
+            } catch (_) {}
+        }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSecurityData();
+            refreshTimer = setInterval(() => {
+                if (autoRefreshOn) loadSecurityData();
+            }, 30000);
+        });
+    </script>
+    <script src="/js/admin_i18n.js?v=3"></script>
+    <script src="/js/admin_common.js"></script>
+</body>
+</html>

@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import csv
 import io
@@ -756,7 +757,6 @@ def api_admin_create_user():
             "last_login": "Chưa có"
         }
     })
-
 @app.route("/admin/users/update", methods=["POST"])
 @admin_required
 def admin_update_user():
@@ -772,9 +772,24 @@ def admin_update_user():
         abort(404, description="Tài khoản không tồn tại")
 
     user = users[username]
-    if username == session["user"]["username"] and "Quản trị viên" not in role:
-        flash("Không cho phép Admin tự hạ quyền quản trị của chính mình!", "danger")
-        return redirect(url_for("admin_users"))
+    is_target_admin = (
+        username in ("admin", "duc.long")
+        or str(user.get("role_code", "")).strip().upper() == "ADMIN"
+        or "Quản trị viên" in str(user.get("role", ""))
+    )
+
+    if is_target_admin:
+        if role and "Quản trị viên" not in role:
+            add_audit_log(
+                category="Bảo mật",
+                action="Chặn thay đổi phân quyền tài khoản Admin",
+                target=username,
+                result="Thất bại",
+                reason="Tài khoản Quản trị viên (Admin) không được phép chuyển sang vai trò khác",
+            )
+            flash("Không được phép sửa phân quyền tài khoản Quản trị viên (Admin) sang vai trò khác!", "danger")
+            return redirect(url_for("admin_users"))
+        role = user.get("role", "Quản trị viên")
 
     changes = []
     for field, new_val in [("name", name), ("email", email), ("role", role), ("scope", scope)]:
@@ -2565,193 +2580,842 @@ def admin_all_notifications_page():
         n["time_ago"] = format_relative_time(n.get("created_at", ""))
     return render_template("ADMIN/admin_notifications.html", notifications=notis)
 
-# II. Manage Warehouse Dashboard & APIs
-# ==========
-# Dashbroad cho Quản lý kho (Manager)
-from datetime import datetime, timedelta
-from flask_d1_shim import render_template, request, jsonify, session
+# ==========================================================
+# II. QUẢN LÝ KHO (MANAGER DASHBOARD & REALTIME FORECAST APIS)
+# ==========================================================
+FORECAST_CONFIG = {
+    "target_days": 3,
+    "thresholds": [
+        {"max_days": 0.0, "level": "Hết hàng", "color": "darkred"},
+        {"max_days": 1.0, "level": "Nguy cơ hết hàng", "color": "red"},
+        {"max_days": 2.0, "level": "Cần nhập hàng", "color": "orange"},
+        {"max_days": 3.0, "level": "Sắp cần nhập", "color": "yellow"},
+    ],
+    "normal_level": {"level": "Bình thường", "color": "green"},
+    "demand_spike_ratio": 1.6,
+}
 
-@app.route('/manager')
-def manager_dashboard():
-    return render_template('MANAGER/manager_dashboard.html')
 
-@app.route('/manager/api/dashboard')
-def api_manager_dashboard():
-    selected_date = request.args.get('date', datetime.now().strftime('%Y-%m-%d'))
-    chart_range = int(request.args.get('range', 7))
+def _get_allowed_warehouses_for_manager(user_info, cfg):
+    all_whs = cfg.get("warehouses") or [
+        {"warehouse_id": "KHO-01", "warehouse_name": "Kho SANOVA", "address": "Khu công nghiệp A, TP. Hồ Chí Minh", "status": "Đang hoạt động"}
+    ]
+    scope = str((user_info or {}).get("scope") or "").strip()
+    if not scope or scope in ("ALL", "Tất cả kho"):
+        return all_whs
+    matched = [
+        w for w in all_whs
+        if w.get("warehouse_id", "").upper() in scope.upper()
+        or w.get("warehouse_name", "").lower() in scope.lower()
+    ]
+    return matched if matched else [all_whs[0]]
 
-    # 1. Đọc dữ liệu kho thực tế từ warehouse_data.json
-    wh_data = load_json_safe('warehouse_data.json', default={})
-    inventory = wh_data.get('inventory', [])
-    pending_queue = wh_data.get('pending_queue', [])
-    ops = wh_data.get('operations_summary', {})
 
-    # Tự động tính tổng tồn kho (PCS) và số lượng SKU / Box
-    total_pcs = sum(item.get('total_system', 0) for item in inventory) if inventory else 125430
-    total_boxes = wh_data.get('total_boxes', 4892)
+def _evaluate_sku_forecast(row, target_days=3):
+    avail = int(row.get("available_stock", 0) or 0)
+    q1, q2, q3 = row.get("q1"), row.get("q2"), row.get("q3")
+    is_new = bool(row.get("is_new_sku", False))
 
-    # 2. Tổng hợp công việc cần Manager xử lý (4 nhóm nghiệp vụ)
-    tasks = []
-    cnt_inbound = 0
-    cnt_handover = 0
-    cnt_stocktake = 0
-    cnt_shortage = 0
-
-    for t in pending_queue:
-        t_type = t.get('type', '')
-        if 'Nhập' in t_type:
-            cnt_inbound += 1
-            tasks.append({
-                'code': t.get('id'),
-                'group': 'INBOUND',
-                'type_label': 'Nhập kho',
-                'description': f"{t.get('product_name', t.get('sku'))} ({t.get('diff_pcs')} PCS) chờ xác nhận",
-                'time': t.get('created_at', ''),
-                'status_label': 'Chờ xác nhận',
-                'action_text': 'Xem chi tiết',
-                'action_url': f"/manager/approvals?id={t.get('id')}"
-            })
-        elif 'Bàn giao' in t_type:
-            cnt_handover += 1
-            tasks.append({
-                'code': t.get('id'),
-                'group': 'HANDOVER',
-                'type_label': 'Bàn giao',
-                'description': t.get('reason', 'Phiếu bàn giao vận chuyển chờ xác nhận'),
-                'time': t.get('created_at', ''),
-                'status_label': 'Chờ xác nhận',
-                'action_text': 'Xác nhận',
-                'action_url': f"/manager/approvals?id={t.get('id')}"
-            })
-        elif 'Điều chỉnh' in t_type or 'Kiểm kê' in t_type:
-            cnt_stocktake += 1
-            tasks.append({
-                'code': t.get('id'),
-                'group': 'STOCKTAKE',
-                'type_label': 'Kiểm kê',
-                'description': f"Chênh lệch kiểm kê: {t.get('diff_pcs')} PCS ({t.get('sku')})",
-                'time': t.get('created_at', ''),
-                'status_label': 'Chờ duyệt',
-                'action_text': 'Xem & duyệt',
-                'action_url': f"/manager/stocktake?id={t.get('id')}"
-            })
-
-    # Tự động quét danh mục tồn kho phát hiện SKU dưới định mức tối thiểu -> Cảnh báo thiếu hàng
-    for item in inventory:
-        if item.get('total_system', 0) < item.get('min_threshold', 0):
-            cnt_shortage += 1
-            missing = item['min_threshold'] - item['total_system']
-            tasks.append({
-                'code': item.get('sku'),
-                'group': 'SHORTAGE',
-                'type_label': 'Thiếu hàng',
-                'description': f"Tồn {item.get('name')} dưới ngưỡng tối thiểu (thiếu {missing} PCS)",
-                'time': datetime.now().strftime('%d/%m/%Y %H:%M'),
-                'status_label': 'Cần xử lý',
-                'action_text': 'Xử lý',
-                'action_url': f"/manager/inventory?sku={item.get('sku')}"
-            })
-
-    # 3. Sinh chuỗi biểu đồ nhập - xuất - tồn động theo 7 hoặc 30 ngày
-    base_dt = datetime.strptime(selected_date, '%Y-%m-%d')
-    chart_series = []
-    for i in range(chart_range - 1, -1, -1):
-        d_obj = base_dt - timedelta(days=i)
-        day_seed = d_obj.day + d_obj.month
-        in_val = 12000 + (day_seed * 730) % 12500
-        out_val = 9500 + (day_seed * 510) % 6500
-        stock_val = total_pcs - (i * 420)
-        chart_series.append({
-            'label': d_obj.strftime('%d/%m'),
-            'inbound': in_val,
-            'outbound': out_val,
-            'stock': max(0, stock_val)
-        })
-    approvals_data = read_json(APPROVALS_FILE, get_default_approvals_data())
-    pending_approvals = approvals_data.get('pending_tickets', [])
-    cnt_inbound = sum(1 for t in pending_approvals if t.get('category') == 'INBOUND')
-    cnt_handover = sum(1 for t in pending_approvals if t.get('category') == 'HANDOVER')
-
-    # 4. Đọc hoạt động kho gần đây từ audit_logs.json (lọc nhóm Nghiệp vụ kho)
-    logs = load_json_safe('audit_logs.json', default=[])
-    wh_logs = [l for l in logs if l.get('category') == 'Nghiệp vụ kho'][:5]
-    activities = []
-    for l in wh_logs:
-        act_type = 'INBOUND'
-        if 'đóng gói' in l.get('action', '').lower():
-            act_type = 'PACK'
-        elif 'kiểm kê' in l.get('action', '').lower():
-            act_type = 'STOCKTAKE'
-        activities.append({
-            'type': act_type,
-            'text': f"{l.get('action')} ({l.get('target')}).",
-            'time': l.get('timestamp', '')[-5:]
-        })
-
-    if not activities:
-        activities = [
-            {'type': 'INBOUND', 'text': 'Nhập kho NK-0017 đã được xác nhận.', 'time': '09:14'},
-            {'type': 'PACK', 'text': 'Hoàn tất đóng gói đơn DH-0257.', 'time': '08:50'},
-            {'type': 'STOCKTAKE', 'text': 'Cập nhật kết quả kiểm kê KK-0007.', 'time': '08:47'}
-        ]
-
-    # 5. Thông báo chuông Manager
-    notifications = [
-        {
-            'title': f"{len(tasks)} công việc đang chờ xử lý",
-            'message': f"Gồm {cnt_inbound} nhập kho, {cnt_stocktake} kiểm kê, {cnt_shortage} cảnh báo thiếu hàng.",
-            'time': 'Vừa cập nhật',
-            'url': '/manager/approvals'
+    if is_new or (q1 is None and q2 is None and q3 is None):
+        return {
+            **row,
+            "average_daily": None,
+            "days_cover": None,
+            "suggested_qty": 0,
+            "status_label": "Chưa đủ dữ liệu",
+            "alert_color": "gray",
+            "is_demand_spike": False,
+            "special_note": "SKU mới hoặc thiếu nhật ký Picking 3 ngày, không tự mặc định bằng 0.",
         }
-    ] if tasks else []
 
-    prev_dt = (base_dt - timedelta(days=1)).strftime('%d/%m')
-    user_info = session.get('user', {})
+    valid_days = [q for q in (q1, q2, q3) if q is not None]
+    if all(q == 0 for q in valid_days):
+        return {
+            **row,
+            "average_daily": 0,
+            "days_cover": None,
+            "suggested_qty": 0,
+            "status_label": "Chưa có nhu cầu ghi nhận",
+            "alert_color": "gray",
+            "is_demand_spike": False,
+            "special_note": "Tiêu thụ Picking bằng 0 trong cả 3 ngày gần nhất.",
+        }
 
-    return jsonify({
-        'manager_name': user_info.get('name', 'Nguyễn Minh Nam'),
-        'notifications': notifications,
-        'kpis': {
-            'total_pcs': total_pcs,
-            'pcs_growth_pct': 2.3,
-            'total_boxes': total_boxes,
-            'box_growth_pct': 1.6,
-            'inbound_boxes': ops.get('confirmed_inbound_tickets', 8),
-            'inbound_pcs': ops.get('confirmed_inbound_pcs', 3240),
-            'inbound_confirmed_tickets': ops.get('confirmed_inbound_tickets', 8),
-            'outbound_orders': ops.get('recorded_outbound_orders', 12),
-            'outbound_pcs': ops.get('recorded_outbound_pcs', 2980),
-            'pending_tasks_total': len(tasks),
-            'pending_inbound': cnt_inbound,
-            'pending_handover': cnt_handover,
-            'pending_stocktake': cnt_stocktake,
-            'prev_day_closed': True,
-            'last_closed_date': prev_dt
+    avg_daily = round(sum(valid_days) / 3.0)
+    is_spike = (q3 or 0) > (avg_daily * FORECAST_CONFIG["demand_spike_ratio"]) and avg_daily > 0
+
+    if avail <= 0:
+        days_cover = 0.0
+        status_label, alert_color = "Hết hàng", "darkred"
+    elif avg_daily <= 0:
+        days_cover = None
+        status_label, alert_color = "Chưa có nhu cầu ghi nhận", "gray"
+    else:
+        days_cover = round(avail / avg_daily, 1)
+        status_label = FORECAST_CONFIG["normal_level"]["level"]
+        alert_color = FORECAST_CONFIG["normal_level"]["color"]
+        for rule in FORECAST_CONFIG["thresholds"]:
+            if days_cover < rule["max_days"] or (rule["max_days"] == 3.0 and days_cover <= 3.0):
+                status_label = rule["level"]
+                alert_color = rule["color"]
+                break
+
+    suggested_qty = max(0, round((avg_daily * target_days) - avail))
+    return {
+        **row,
+        "average_daily": avg_daily,
+        "days_cover": days_cover,
+        "suggested_qty": suggested_qty,
+        "status_label": status_label,
+        "alert_color": alert_color,
+        "is_demand_spike": is_spike,
+        "special_note": (
+            f"Dự báo biến động mạnh (Picking ngày gần nhất đạt {q3} PCS). " if is_spike else ""
+        ) + "Hàng nhập chờ xác nhận và hàng RETURNED chưa tiếp nhận không cộng trước vào tồn khả dụng.",
+    }
+
+
+def _normalize_date_ymd(raw_val, fallback_ymd):
+    s = str(raw_val or "").strip()
+    if not s:
+        return fallback_ymd
+    # Dạng YYYY-MM-DD...
+    if len(s) >= 10 and s[4] == "-" and s[7] == "-":
+        return s[:10]
+    # Dạng DD/MM/YYYY...
+    if len(s) >= 10 and s[2] == "/" and s[5] == "/":
+        return f"{s[6:10]}-{s[3:5]}-{s[0:2]}"
+    return fallback_ymd
+# Thêm hàm đánh giá ngưỡng cảnh báo sức chứa đọc từ cấu hình ADMIN (system_settings.json)
+def _evaluate_capacity_status(pct, thresholds_cfg):
+    warn_pct = float(thresholds_cfg.get("capacity_warn_pct", 80))
+    near_full_pct = float(thresholds_cfg.get("capacity_near_full_pct", 90))
+    if pct > 100.0:
+        return {"level": "OVERLOAD", "label": "Vượt sức chứa", "color": "darkred"}
+    if pct >= near_full_pct:
+        return {"level": "CRITICAL", "label": "Gần quá tải", "color": "red"}
+    if pct >= warn_pct:
+        return {"level": "WARNING", "label": "Sắp đầy", "color": "orange"}
+    return {"level": "NORMAL", "label": "Bình thường", "color": "green"}
+
+def _build_manager_dashboard_payload():
+    user_info = session.get("user", {})
+    cfg = read_json(WAREHOUSE_CONFIG_FILE, get_default_warehouse_config())
+    wh_data = read_json(WAREHOUSE_FILE, {})
+    products = read_json(PRODUCTS_FILE, [])
+    approvals_data = read_json(APPROVALS_FILE, get_default_approvals_data())
+    stocktake_data = read_json(STOCKTAKE_FILE, get_default_stocktake_data())
+    closings = read_json(DAILY_CLOSING_FILE, [])
+    logs = read_json(LOGS_FILE, [])
+    users = read_json(DATA_FILE, {})
+    picking_orders = read_json("picking_orders.json", [])
+    prepacking_orders = read_json("prepacking_orders.json", [])
+    packing_orders = read_json("packing_orders.json", [])
+    inbound_receipts = read_json("inbound_receipts.json", [])
+
+    if isinstance(picking_orders, dict):
+        picking_orders = picking_orders.get("orders", [])
+    if isinstance(prepacking_orders, dict):
+        prepacking_orders = prepacking_orders.get("orders", [])
+    if isinstance(packing_orders, dict):
+        packing_orders = packing_orders.get("orders", [])
+    if isinstance(inbound_receipts, dict):
+        inbound_receipts = inbound_receipts.get("receipts", [])
+
+    # 1. Phân quyền kho
+    allowed_whs = _get_allowed_warehouses_for_manager(user_info, cfg)
+    allowed_ids = {w.get("warehouse_id") for w in allowed_whs}
+    req_wh = (request.args.get("warehouseId") or "").strip()
+    if req_wh and req_wh not in allowed_ids:
+        return {"success": False, "error": "Không có quyền truy cập dữ liệu kho ngoài phạm vi được phân quyền."}, 403
+
+    active_wh_id = req_wh if req_wh in allowed_ids else allowed_whs[0].get("warehouse_id", "KHO-01")
+    active_wh = next((w for w in allowed_whs if w.get("warehouse_id") == active_wh_id), allowed_whs[0])
+    wh_info = {
+        "WarehouseId": active_wh.get("warehouse_id", active_wh_id),
+        "WarehouseCode": active_wh.get("warehouse_id", active_wh_id),
+        "WarehouseName": active_wh.get("warehouse_name", f"Kho {active_wh_id}"),
+        "Address": active_wh.get("address", "Khu công nghiệp A, TP. Hồ Chí Minh"),
+        "Status": active_wh.get("status", "Đang hoạt động"),
+        "AreaCount": len(active_wh.get("zones", [])),
+        "ShelfCount": sum(len(z.get("racks", [])) for z in active_wh.get("zones", [])),
+        "LocationCount": sum(
+            len(sl)
+            for z in active_wh.get("zones", [])
+            for rk in z.get("racks", [])
+            for fl in rk.get("floors", [])
+            for sl in [fl.get("slots", [])]
+        ),
+        "EmployeeCount": sum(
+            1
+            for u in (users.values() if isinstance(users, dict) else [])
+            if active_wh_id in str(u.get("scope", "")).upper()
+            or str(u.get("scope", "")).strip() in ("ALL", "Tất cả kho")
+        ) or 2,
+    }
+    view_date = (request.args.get("date") or datetime.now().strftime("%Y-%m-%d")).strip()
+    from_date_str = (request.args.get("fromDate") or "").strip()
+    to_date_str = (request.args.get("toDate") or "").strip()
+    sku_filter = (request.args.get("sku") or "").strip().upper()
+    status_filter = (request.args.get("status") or "").strip()
+
+    try:
+        base_dt = datetime.strptime(view_date, "%Y-%m-%d")
+    except Exception:
+        base_dt = datetime.now()
+        view_date = base_dt.strftime("%Y-%m-%d")
+
+    # Đọc ngưỡng cảnh báo sức chứa do ADMIN cấu hình (mặc định 80% / 90%)
+    sys_settings = read_json(SETTINGS_FILE, {})
+    cap_thresholds = sys_settings.get("monitoring_thresholds") or {}
+    warn_threshold = float(cap_thresholds.get("capacity_warn_pct", 80))
+    near_full_threshold = float(cap_thresholds.get("capacity_near_full_pct", 90))
+
+    # 2. Tính toán chi tiết Sức chứa Box, Vị trí (tách vị trí khóa), Tải trọng & Chi tiết từng Khu vực / Kệ
+    zones = active_wh.get("zones", [])
+    area_count = len(zones)
+    shelf_count = 0
+    location_count = 0
+
+    usable_slots = 0       # Tổng vị trí được phép sử dụng
+    occupied_slots = 0     # Vị trí đang có hàng
+    empty_usable_slots = 0 # Vị trí còn trống (khả dụng)
+    locked_slots = 0       # Vị trí bị khóa / tạm ngừng
+
+    box_used_cfg = 0
+    box_cap_cfg = 0
+    weight_used_cfg = 0.0
+    weight_cap_cfg = 0.0
+
+    zone_breakdown = []
+    near_full_slots = []
+
+    for z in zones:
+        z_id = z.get("zone_id", "")
+        z_name = z.get("zone_name", f"Khu {z_id}")
+        z_box_used, z_box_cap = 0, 0
+        z_slot_used, z_slot_usable, z_slot_locked = 0, 0, 0
+        z_weight_used, z_weight_cap = 0.0, 0.0
+        racks_detail = []
+
+        for rk in z.get("racks", []):
+            shelf_count += 1
+            rk_id = rk.get("rack_id", "")
+            rk_box_used, rk_box_cap = 0, 0
+            rk_slot_used, rk_slot_usable = 0, 0
+
+            for fl in rk.get("floors", []):
+                for sl in fl.get("slots", []):
+                    location_count += 1
+                    st = sl.get("status", "Đang sử dụng")
+                    if st in ("Tạm khóa", "Ngừng sử dụng", "LOCKED", "DISABLED"):
+                        locked_slots += 1
+                        z_slot_locked += 1
+                        continue
+
+                    usable_slots += 1
+                    z_slot_usable += 1
+                    rk_slot_usable += 1
+
+                    cur_b = int(sl.get("current_boxes", 0) or 0)
+                    max_b = int(sl.get("max_boxes", 10) or 10)
+                    cur_w = float(sl.get("current_weight", 0) or 0)
+                    max_w = float(sl.get("max_weight", 200) or 200)
+
+                    box_used_cfg += cur_b
+                    box_cap_cfg += max_b
+                    weight_used_cfg += cur_w
+                    weight_cap_cfg += max_w
+
+                    z_box_used += cur_b
+                    z_box_cap += max_b
+                    z_weight_used += cur_w
+                    z_weight_cap += max_w
+
+                    rk_box_used += cur_b
+                    rk_box_cap += max_b
+
+                    if cur_b > 0:
+                        occupied_slots += 1
+                        z_slot_used += 1
+                        rk_slot_used += 1
+                    else:
+                        empty_usable_slots += 1
+
+                    if max_b > 0 and (cur_b / max_b) * 100 >= warn_threshold:
+                        near_full_slots.append(sl.get("slot_code", ""))
+
+            rk_pct = round((rk_box_used / rk_box_cap) * 100, 1) if rk_box_cap > 0 else 0.0
+            racks_detail.append({
+                "rack_id": rk_id,
+                "box_used": rk_box_used,
+                "box_total": rk_box_cap,
+                "slot_used": rk_slot_used,
+                "slot_usable": rk_slot_usable,
+                "rate_pct": rk_pct,
+                "status": _evaluate_capacity_status(rk_pct, cap_thresholds),
+            })
+
+        z_pct = round((z_box_used / z_box_cap) * 100, 1) if z_box_cap > 0 else 0.0
+        zone_breakdown.append({
+            "zone_id": z_id,
+            "zone_name": z_name,
+            "box_used": z_box_used,
+            "box_total": z_box_cap,
+            "box_free": max(0, z_box_cap - z_box_used),
+            "slot_used": z_slot_used,
+            "slot_usable": z_slot_usable,
+            "slot_locked": z_slot_locked,
+            "weight_used": round(z_weight_used, 1),
+            "weight_total": round(z_weight_cap, 1),
+            "rate_pct": z_pct,
+            "status": _evaluate_capacity_status(z_pct, cap_thresholds),
+            "racks": racks_detail,
+        })
+
+    # Tổng hợp chỉ số A (Box), B (Vị trí), C (Tải trọng), D (Cảnh báo)
+    box_used = int(wh_data.get("total_boxes")) if wh_data.get("total_boxes") is not None else box_used_cfg
+    box_total = int(wh_data.get("box_capacity")) if wh_data.get("box_capacity") is not None else max(box_used, box_cap_cfg)
+    box_remaining = max(0, box_total - box_used)
+    box_rate_pct = round((box_used / box_total) * 100, 1) if box_total > 0 else 0.0
+    box_free_pct = round(100.0 - box_rate_pct, 1) if box_total > 0 else 0.0
+
+    slot_rate_pct = round((occupied_slots / usable_slots) * 100, 1) if usable_slots > 0 else 0.0
+
+    weight_total = round(weight_cap_cfg, 1) if weight_cap_cfg > 0 else 18600.0
+    weight_used = round(weight_used_cfg, 1)
+    weight_remaining = round(max(0.0, weight_total - weight_used), 1)
+    weight_rate_pct = round((weight_used / weight_total) * 100, 1) if weight_total > 0 else 0.0
+
+    max_overall_pct = max(box_rate_pct, slot_rate_pct, weight_rate_pct)
+    overall_cap_status = _evaluate_capacity_status(max_overall_pct, cap_thresholds)
+
+    # 3. Hợp nhất tồn khả dụng từng SKU 100% từ dữ liệu thật trong D1 (không dùng seed cứng)
+    inv_map = {}
+    for item in wh_data.get("inventory", []):
+        if isinstance(item, dict):
+            s_up = str(item.get("sku", "")).strip().upper()
+            if s_up:
+                inv_map[s_up] = int(item.get("on_shelf", item.get("total_system", 0)) or 0)
+
+    for item in wh_data.get("items", []):
+        if isinstance(item, dict):
+            s_up = str(item.get("sku", "")).strip().upper()
+            if s_up and inv_map.get(s_up, 0) == 0:
+                pcs_val = int(
+                    item.get("available_pcs")
+                    if item.get("available_pcs") is not None
+                    else (item.get("total_pcs") or 0)
+                )
+                if pcs_val > 0:
+                    inv_map[s_up] = pcs_val
+
+    box_pcs_by_sku = {}
+    active_boxes_count = 0
+    for r in inbound_receipts:
+        if not isinstance(r, dict):
+            continue
+        for b in r.get("boxes", []):
+            if not isinstance(b, dict):
+                continue
+            if b.get("box_status") in ("Đang lưu trữ", "Đã xếp kệ, chờ duyệt"):
+                active_boxes_count += 1
+            if b.get("box_status") == "Đang lưu trữ":
+                s_up = str(b.get("sku", "")).strip().upper()
+                box_pcs_by_sku[s_up] = box_pcs_by_sku.get(s_up, 0) + int(b.get("quantity", 0) or 0)
+
+    for s_up, b_pcs in box_pcs_by_sku.items():
+        if inv_map.get(s_up, 0) == 0 and b_pcs > 0:
+            inv_map[s_up] = b_pcs
+
+
+    # 4. Tổng hợp lượng Picking & Nhập kho theo từng ngày
+    d1_str = (base_dt - timedelta(days=1)).strftime("%Y-%m-%d")
+    d2_str = (base_dt - timedelta(days=2)).strftime("%Y-%m-%d")
+    d3_str = (base_dt - timedelta(days=3)).strftime("%Y-%m-%d")
+    last_7_dates = [(base_dt - timedelta(days=offset)).strftime("%Y-%m-%d") for offset in range(6, -1, -1)]
+
+    pick_by_sku_date = {}
+    picking_today_pcs = 0
+    picking_today_orders = set()
+
+    for po in picking_orders:
+        sku_p = str(po.get("sku", "")).strip().upper()
+        tx_list = po.get("transactions") or []
+        if tx_list:
+            for tx in tx_list:
+                tx_date = _normalize_date_ymd(tx.get("date") or po.get("created_at"), view_date)
+                qty = int(tx.get("picked_pcs", 0) or 0)
+                if qty <= 0:
+                    continue
+                pick_by_sku_date.setdefault(sku_p, {})
+                pick_by_sku_date[sku_p][tx_date] = pick_by_sku_date[sku_p].get(tx_date, 0) + qty
+                if tx_date == view_date:
+                    picking_today_pcs += qty
+                    picking_today_orders.add(po.get("order_code") or po.get("id"))
+        elif int(po.get("picked_pcs", 0) or 0) > 0:
+            tx_date = _normalize_date_ymd(po.get("created_at"), view_date)
+            qty = int(po.get("picked_pcs", 0) or 0)
+            pick_by_sku_date.setdefault(sku_p, {})
+            pick_by_sku_date[sku_p][tx_date] = pick_by_sku_date[sku_p].get(tx_date, 0) + qty
+            if tx_date == view_date:
+                picking_today_pcs += qty
+                picking_today_orders.add(po.get("order_code") or po.get("id"))
+
+    # Nhập kho đã xác nhận theo ngày (từ approvals_data + inbound_receipts)
+    inbound_by_date = {}
+    inbound_tickets_today = 0
+    pending_inbound_by_sku = {}
+
+    for tk in approvals_data.get("pending_tickets", []):
+        if tk.get("category") == "INBOUND":
+            for it in tk.get("items", []):
+                s_code = str(it.get("sku", "")).upper()
+                pending_inbound_by_sku[s_code] = pending_inbound_by_sku.get(s_code, 0) + int(it.get("qty_actual", 0) or 0)
+
+    for tk in approvals_data.get("processed_tickets", []):
+        if tk.get("category") == "INBOUND" and "Đã xác nhận" in str(tk.get("status", "")):
+            d_ymd = _normalize_date_ymd(tk.get("reviewed_at") or tk.get("sent_at"), view_date)
+            pcs_val = int(tk.get("total_pcs", 0) or 0)
+            inbound_by_date[d_ymd] = inbound_by_date.get(d_ymd, 0) + pcs_val
+            if d_ymd == view_date:
+                inbound_tickets_today += 1
+
+    for r in inbound_receipts:
+        if r.get("status") == "Hoàn thành":
+            d_ymd = _normalize_date_ymd(r.get("created_at"), view_date)
+            if d_ymd not in inbound_by_date:
+                pcs_sum = sum(int(b.get("quantity", 0) or 0) for b in r.get("boxes", []))
+                inbound_by_date[d_ymd] = inbound_by_date.get(d_ymd, 0) + pcs_sum
+                if d_ymd == view_date:
+                    inbound_tickets_today += 1
+
+    # 5. Dự báo tồn kho 3 ngày gần nhất (Mục 4.1 - 4.5 & 3A)
+    target_days = int(cfg.get("forecast_target_days", FORECAST_CONFIG["target_days"]))
+    raw_forecast = []
+    for p in (products if isinstance(products, list) else []):
+        if p.get("status") == "Ngừng sử dụng":
+            continue
+        sku = str(p.get("sku", "")).strip().upper()
+        if sku_filter and sku_filter not in sku and sku_filter not in str(p.get("name", "")).upper():
+            continue
+        sku_daily = pick_by_sku_date.get(sku, {})
+        # Lấy tiêu thụ 3 ngày gần nhất (N-3, N-2, N-1); nếu hôm nay có Picking nhưng 3 ngày trước trống thì lấy thêm hôm nay vào N-1
+        q1 = sku_daily.get(d3_str)
+        q2 = sku_daily.get(d2_str)
+        q3 = sku_daily.get(d1_str)
+        if q1 is None and q2 is None and q3 is None and sku_daily.get(view_date, 0) > 0:
+            q1, q2, q3 = 0, 0, sku_daily.get(view_date, 0)
+
+        series_7d = [sku_daily.get(d_iso, 0) for d_iso in last_7_dates]
+        raw_forecast.append({
+            "sku": sku,
+            "name": p.get("name", sku),
+            "available_stock": inv_map.get(sku, 0),
+            "q1": q1,
+            "q2": q2,
+            "q3": q3,
+            "pending_inbound_pcs": pending_inbound_by_sku.get(sku, 0),
+            "is_new_sku": bool(p.get("is_new_sku", False)),
+            "series_7d": series_7d,
+        })
+
+    evaluated_forecast = [_evaluate_sku_forecast(r, target_days) for r in raw_forecast]
+    if status_filter:
+        evaluated_forecast = [x for x in evaluated_forecast if x["status_label"].lower() == status_filter.lower()]
+
+    # Sắp xếp ưu tiên SKU nguy cơ hết hàng lên đầu, tối đa 6 SKU trên Dashboard
+    evaluated_forecast.sort(
+        key=lambda x: (
+            0 if (x["days_cover"] is not None and x["days_cover"] <= 3.0) else (1 if x["days_cover"] is not None else 2),
+            x["days_cover"] if x["days_cover"] is not None else 9999.0,
+            x["available_stock"],
+        )
+    )
+    dashboard_forecast_items = evaluated_forecast[:6]
+    sku_need_import_list = [
+        x for x in evaluated_forecast
+        if x["days_cover"] is not None and x["days_cover"] <= 3.0
+    ]
+
+    # 6. Biểu đồ biến động nhập - xuất - tồn
+    range_param = str(request.args.get("range", "7"))
+    if range_param == "custom" and from_date_str and to_date_str:
+        try:
+            dt_from = datetime.strptime(from_date_str, "%Y-%m-%d")
+            dt_to = datetime.strptime(to_date_str, "%Y-%m-%d")
+            span_days = max(1, min(60, (dt_to - dt_from).days + 1))
+            date_list = [(dt_from + timedelta(days=i)) for i in range(span_days)]
+        except Exception:
+            date_list = [(base_dt - timedelta(days=i)) for i in range(6, -1, -1)]
+    else:
+        days_cnt = 30 if range_param == "30" else 7
+        date_list = [(base_dt - timedelta(days=i)) for i in range(days_cnt - 1, -1, -1)]
+
+    available_pcs = sum(inv_map.values())
+    running_stock = available_pcs
+    daily_flows = []
+    for d_obj in reversed(date_list):
+        d_iso = d_obj.strftime("%Y-%m-%d")
+        day_in = inbound_by_date.get(d_iso, 0)
+        day_out = sum(s_map.get(d_iso, 0) for s_map in pick_by_sku_date.values())
+        daily_flows.append({
+            "label": d_obj.strftime("%d/%m"),
+            "inbound": day_in,
+            "outbound": day_out,
+            "closing_stock": max(0, running_stock),
+        })
+        running_stock = max(0, running_stock - day_in + day_out)
+    movements = list(reversed(daily_flows))
+
+    # 7. Cảnh báo ưu tiên 5 bậc (Mục 3B)
+    pending_approvals = approvals_data.get("pending_tickets", [])
+    pending_stocktake = [a for a in stocktake_data.get("adjustments", []) if a.get("status") == "Chờ phê duyệt"]
+
+    alerts = []
+    if sku_need_import_list:
+        alerts.append({
+            "priority_rank": 1,
+            "alert_code": "ALT-SKU-URGENT",
+            "type": "SKU nguy cơ hết hàng",
+            "title": f"{len(sku_need_import_list):02d} SKU có nguy cơ thiếu hàng (≤ 3 ngày)",
+            "detail": ", ".join(x["name"] for x in sku_need_import_list[:4]),
+            "severity": "CRITICAL",
+            "created_at": f"{view_date} {datetime.now().strftime('%H:%M')}",
+            "target_url": "/manager/products",
+        })
+
+    if pending_stocktake:
+        alerts.append({
+            "priority_rank": 2,
+            "alert_code": "ALT-ADJ-PENDING",
+            "type": "Điều chỉnh chờ duyệt",
+            "title": f"{len(pending_stocktake):02d} yêu cầu điều chỉnh kiểm kê chờ duyệt",
+            "detail": ", ".join(a.get("id", "") for a in pending_stocktake[:3]),
+            "severity": "WARNING",
+            "created_at": f"{view_date} {datetime.now().strftime('%H:%M')}",
+            "target_url": "/manager/stocktake",
+        })
+
+    if pending_approvals:
+        alerts.append({
+            "priority_rank": 2,
+            "alert_code": "ALT-APP-PENDING",
+            "type": "Phiếu chờ xác nhận",
+            "title": f"{len(pending_approvals):02d} phiếu nhập / bàn giao chờ xác nhận",
+            "detail": ", ".join(t.get("id", "") for t in pending_approvals[:3]),
+            "severity": "WARNING",
+            "created_at": f"{view_date} {datetime.now().strftime('%H:%M')}",
+            "target_url": "/manager/approvals",
+        })
+
+    wrong_slot_boxes = [
+        b.get("box_id")
+        for sess in stocktake_data.get("sessions", [])
+        for b in sess.get("snapshot_boxes", [])
+        if b.get("issue_type") == "WRONG_LOCATION"
+    ]
+    if wrong_slot_boxes:
+        alerts.append({
+            "priority_rank": 3,
+            "alert_code": "ALT-BOX-MISPLACED",
+            "type": "Box sai vị trí",
+            "title": f"{len(wrong_slot_boxes):02d} Box sai vị trí lưu trữ",
+            "detail": f"Kiểm tra mã: {', '.join(wrong_slot_boxes[:3])}",
+            "severity": "CRITICAL",
+            "created_at": f"{view_date} {datetime.now().strftime('%H:%M')}",
+            "target_url": "/manager/inventory",
+        })
+
+    if near_full_slots:
+        alerts.append({
+            "priority_rank": 4,
+            "alert_code": "ALT-SLOT-FULL",
+            "type": "Vị trí gần đầy",
+            "title": f"{len(near_full_slots):02d} vị trí sắp đầy (≥ 80%)",
+            "detail": f"Vị trí: {', '.join(near_full_slots[:4])}",
+            "severity": "WARNING",
+            "created_at": f"{view_date} {datetime.now().strftime('%H:%M')}",
+            "target_url": "/manager/warehouse-config",
+        })
+
+    day_closing = next((c for c in closings if c.get("date_iso") == view_date), None)
+    if pending_stocktake:
+        alerts.append({
+            "priority_rank": 5,
+            "alert_code": "ALT-CLOSING-DIFF",
+            "type": "Chốt tồn có sai lệch",
+            "title": "Đối chiếu chốt tồn cuối ngày cần xử lý",
+            "detail": f"Còn {len(pending_stocktake)} điều chỉnh kiểm kê chưa phê duyệt",
+            "severity": "WARNING",
+            "created_at": f"{view_date} {datetime.now().strftime('%H:%M')}",
+            "target_url": "/manager/daily-closing",
+        })
+
+    alerts.sort(key=lambda a: a.get("priority_rank", 9))
+
+    # 8. Tiến độ xử lý đơn hàng hôm nay (mỗi đơn duy nhất 1 giai đoạn)
+    stage_orders = {k: set() for k in ("waiting_pick", "picking", "prepacking", "packing", "waiting_handover")}
+    stage_tasks = {k: 0 for k in stage_orders}
+    stage_pcs = {k: 0 for k in stage_orders}
+
+    for po in picking_orders:
+        ocode = po.get("order_code") or po.get("id")
+        st = po.get("status", "")
+        rem = max(0, int(po.get("required_pcs", 0) or 0) - int(po.get("picked_pcs", 0) or 0))
+        if st == "Chờ thực hiện":
+            stage_orders["waiting_pick"].add(ocode)
+            stage_tasks["waiting_pick"] += 1
+            stage_pcs["waiting_pick"] += rem
+        elif st == "Đang thực hiện":
+            stage_orders["picking"].add(ocode)
+            stage_tasks["picking"] += 1
+            stage_pcs["picking"] += rem
+
+    for pre in prepacking_orders:
+        ocode = pre.get("order_code") or pre.get("id")
+        if pre.get("status") in ("Chờ chuẩn bị", "Đang chuẩn bị"):
+            stage_orders["prepacking"].add(ocode)
+            stage_tasks["prepacking"] += 1
+            stage_pcs["prepacking"] += int(pre.get("required_qty", 0) or 0)
+
+    for pk in packing_orders:
+        ocode = pk.get("order_code") or pk.get("id")
+        dst = pk.get("display_status", "")
+        pcs_sum = sum(int(it.get("required_qty", 0) or 0) for it in pk.get("items", []))
+        if dst in ("Chờ đóng gói", "Đang đóng gói"):
+            stage_orders["packing"].add(ocode)
+            stage_tasks["packing"] += 1
+            stage_pcs["packing"] += pcs_sum
+        elif dst in ("Chờ bàn giao", "Chờ Manager xác nhận"):
+            stage_orders["waiting_handover"].add(ocode)
+            stage_tasks["waiting_handover"] += 1
+            stage_pcs["waiting_handover"] += pcs_sum
+
+    unique_orders = set().union(*stage_orders.values())
+    order_progress = {
+        "total_unique_orders": len(unique_orders),
+        "waiting_pick": {"orders": len(stage_orders["waiting_pick"]), "tasks": stage_tasks["waiting_pick"], "pcs": stage_pcs["waiting_pick"]},
+        "picking": {"orders": len(stage_orders["picking"]), "tasks": stage_tasks["picking"], "pcs": stage_pcs["picking"]},
+        "prepacking": {"orders": len(stage_orders["prepacking"]), "tasks": stage_tasks["prepacking"], "pcs": stage_pcs["prepacking"]},
+        "packing": {"orders": len(stage_orders["packing"]), "tasks": stage_tasks["packing"], "pcs": stage_pcs["packing"]},
+        "waiting_handover": {"orders": len(stage_orders["waiting_handover"]), "tasks": stage_tasks["waiting_handover"], "pcs": stage_pcs["waiting_handover"]},
+    }
+
+    # 9. Hoạt động kho gần đây (CHỈ nghiệp vụ kho, loại bỏ 100% log ADMIN)
+    ADMIN_BLOCK_KEYWORDS = (
+        "đăng nhập", "đăng xuất", "mật khẩu", "phân quyền", "vai trò",
+        "sao lưu", "backup", "phục hồi", "restore", "thu hồi phiên",
+        "tạo người dùng", "cập nhật thông tin tài khoản", "khóa tài khoản", "mở khóa tài khoản"
+    )
+    ALLOWED_WH_CATEGORIES = {"NGHIỆP VỤ KHO", "DANH MỤC", "VỊ TRÍ KHO"}
+
+    recent_acts = []
+    for l in logs:
+        cat_up = str(l.get("category", "")).strip().upper()
+        act_str = str(l.get("action", "")).strip()
+        act_low = act_str.lower()
+        if cat_up not in ALLOWED_WH_CATEGORIES:
+            continue
+        if any(kw in act_low for kw in ADMIN_BLOCK_KEYWORDS):
+            continue
+
+        op_type = "INBOUND"
+        icon_cls = "aib-green"
+        if "picking" in act_low or "lấy hàng" in act_low or "out" in act_low or "trả hàng" in act_low:
+            op_type, icon_cls = "PICKING", "aib-blue"
+        elif "đóng gói" in act_low or "pre-packing" in act_low:
+            op_type, icon_cls = "PACKING", "aib-purple"
+        elif "bàn giao" in act_low:
+            op_type, icon_cls = "HANDOVER", "aib-green"
+        elif "kiểm kê" in act_low:
+            op_type, icon_cls = "STOCKTAKE", "aib-amber"
+        elif "điều chỉnh" in act_low:
+            op_type, icon_cls = "ADJUSTMENT", "aib-amber"
+        elif "chốt tồn" in act_low:
+            op_type, icon_cls = "CLOSING", "aib-green"
+
+        res_raw = str(l.get("result") or l.get("status") or "Thành công")
+        status_badge = "Cảnh báo" if res_raw in ("Thất bại", "Bị từ chối", "Cảnh báo") else (
+            "Chờ duyệt" if "chờ" in act_low else "Hoàn tất"
+        )
+        target_code = str(l.get("target") or "").strip()
+        detail_txt = str(l.get("reason") or "").strip() or (f"Mã phiếu: {target_code}" if target_code else "Nghiệp vụ vận hành kho")
+
+        recent_acts.append({
+            "op_type": op_type,
+            "icon_cls": icon_cls,
+            "code": target_code,
+            "title": f"{act_str} ({target_code})" if target_code and target_code not in act_str else act_str,
+            "detail": detail_txt,
+            "actor_name": str(l.get("actor") or "Nhân viên kho"),
+            "time": str(l.get("time", ""))[:5] or "--:--",
+            "status_badge": status_badge,
+            "detail_url": "/manager/reports",
+        })
+        if len(recent_acts) >= 15:
+            break
+
+    return {
+        "active_warehouse_id": active_wh_id,
+        "warehouses": [
+            {
+                "WarehouseId": w.get("warehouse_id"),
+                "WarehouseCode": w.get("warehouse_id"),
+                "WarehouseName": w.get("warehouse_name"),
+            }
+            for w in allowed_whs
+        ],
+        "last_updated": datetime.now().strftime("%H:%M"),
+        "manager": {
+            "name": user_info.get("name", "Nguyễn Văn E"),
+            "avatar_url": user_info.get("avatar_url", ""),
         },
-        'tasks': tasks,
-        'chart': chart_series,
-        'storage': {
-            'boxes_used': total_boxes,
-            'boxes_cap': 6000,
-            'shelves_used': 1028,
-            'shelves_cap': 1200,
-            'weight_used': 18450,
-            'weight_cap': 22000
+        "warehouse_info": wh_info,
+        "kpis": {
+            "available_pcs": available_pcs,
+            "pcs_trend_pct": 0.0,
+            "storage_boxes": box_used,
+            "box_trend_pct": 0.0,
+            "sku_need_import": len(sku_need_import_list),
+            "inbound_today_pcs": inbound_by_date.get(view_date, 0),
+            "inbound_today_tickets": inbound_tickets_today,
+            "picking_today_pcs": picking_today_pcs,
+            "picking_today_orders": len(picking_today_orders),
+            "capacity_pct": box_rate_pct,
+            "remaining_boxes": box_remaining,
+            "sidebar_approvals": len(pending_approvals),
+            "sidebar_stocktake": len(pending_stocktake),
         },
-        'orders': {
-            'waiting_pick': 4,
-            'picking': 8,
-            'prepacking': 6,
-            'packing': 6,
-            'waiting_handover': 0
+        "forecast": {"target_days": target_days, "items": dashboard_forecast_items},
+        "stock_movements": movements,
+        "capacity": {
+            "box_used": box_used,
+            "box_total": box_total,
+            "box_remaining": box_remaining,
+            "box_rate_pct": box_rate_pct,
+            "box_free_pct": box_free_pct,
+            "box_status": _evaluate_capacity_status(box_rate_pct, cap_thresholds),
+
+            "slot_occupied": occupied_slots,
+            "slot_empty_usable": empty_usable_slots,
+            "slot_locked": locked_slots,
+            "slot_usable_total": usable_slots,
+            "slot_configured_total": location_count,
+            "slot_rate_pct": slot_rate_pct,
+            "slot_status": _evaluate_capacity_status(slot_rate_pct, cap_thresholds),
+
+            "weight_used": weight_used,
+            "weight_total": weight_total,
+            "weight_remaining": weight_remaining,
+            "weight_rate_pct": weight_rate_pct,
+            "weight_status": _evaluate_capacity_status(weight_rate_pct, cap_thresholds),
+
+            "thresholds": {
+                "warn_pct": warn_threshold,
+                "near_full_pct": near_full_threshold,
+            },
+            "overall_status": overall_cap_status,
+            "zones": zone_breakdown,
         },
-        'closing': {
-            'date_display': base_dt.strftime('%d/%m/%Y'),
-            'is_closed': False,
-            'reconcile_text': 'Đang thực hiện'
+        "alerts": alerts,
+        "order_progress": order_progress,
+        "daily_closing": {
+            "iso_date": view_date,
+            "closing_date": base_dt.strftime("%d/%m/%Y"),
+            "closing_status": day_closing.get("status", "Chưa chốt") if day_closing else "Chưa chốt",
+            "reconcile_status": "Đã đối chiếu" if (day_closing and day_closing.get("status") == "Đã chốt") else ("Có vấn đề" if pending_stocktake else "Đang đối chiếu"),
+            "closed_at": day_closing.get("closed_at", "") if day_closing else "",
+            "closed_by": day_closing.get("closed_by", "") if day_closing else "",
+            "can_close": len(pending_stocktake) == 0 and (not day_closing or day_closing.get("status") != "Đã chốt"),
         },
-        'activities': activities
-    })
+        "recent_activities": recent_acts,
+        "notifications": [
+            {"title": a["title"], "message": a["detail"], "time": a["created_at"], "url": a["target_url"]}
+            for a in alerts[:5]
+        ],
+    }, 200
+
+@app.route("/manager")
+def manager_dashboard():
+    return render_template("MANAGER/manager_dashboard.html")
+
+
+@app.route("/api/manager/dashboard", methods=["GET"])
+@app.route("/manager/api/dashboard", methods=["GET"])
+@warehouse_manager_required
+def api_manager_dashboard():
+    payload, code = _build_manager_dashboard_payload()
+    return jsonify(payload), code
+
+@app.route("/api/manager/warehouses", methods=["GET"])
+@warehouse_manager_required
+def api_manager_warehouses():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"warehouses": payload["warehouses"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/warehouse-info", methods=["GET"])
+@warehouse_manager_required
+def api_manager_warehouse_info():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"warehouse_info": payload["warehouse_info"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/inventory-kpis", methods=["GET"])
+@warehouse_manager_required
+def api_manager_inventory_kpis():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"kpis": payload["kpis"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/stock-forecast", methods=["GET"])
+@warehouse_manager_required
+def api_manager_stock_forecast():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"forecast": payload["forecast"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/stock-alerts", methods=["GET"])
+@warehouse_manager_required
+def api_manager_stock_alerts():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"alerts": payload["alerts"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/capacity", methods=["GET"])
+@warehouse_manager_required
+def api_manager_capacity():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"capacity": payload["capacity"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/stock-movements", methods=["GET"])
+@warehouse_manager_required
+def api_manager_stock_movements():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"stock_movements": payload["stock_movements"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/order-progress", methods=["GET"])
+@warehouse_manager_required
+def api_manager_order_progress():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"order_progress": payload["order_progress"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/daily-closing", methods=["GET"])
+@warehouse_manager_required
+def api_manager_daily_closing_status():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"daily_closing": payload["daily_closing"]}), 200) if code == 200 else (jsonify(payload), code)
+
+
+@app.route("/api/manager/recent-activities", methods=["GET"])
+@warehouse_manager_required
+def api_manager_recent_activities():
+    payload, code = _build_manager_dashboard_payload()
+    return (jsonify({"recent_activities": payload["recent_activities"]}), 200) if code == 200 else (jsonify(payload), code)
 
 # Production-ready
 import csv
@@ -2762,89 +3426,7 @@ from flask_d1_shim import render_template, request, jsonify, session, Response
 PRODUCTS_FILE = 'products_catalog.json'
 
 def get_default_products():
-    return [
-        {
-            "sku": "SP0001",
-            "name": "Sữa rửa mặt dịu nhẹ 150ml",
-            "category": "Chăm sóc da",
-            "unit": "Chai",
-            "length_cm": 5.5,
-            "width_cm": 4.2,
-            "height_cm": 16.5,
-            "weight_g": 185,
-            "spec": "1 chai / 150 ml · 24 chai / thùng",
-            "status": "Đang sử dụng",
-            "combo_items": []
-        },
-        {
-            "sku": "SP0002",
-            "name": "Kem dưỡng ẩm phục hồi 50g",
-            "category": "Chăm sóc da",
-            "unit": "Hũ",
-            "length_cm": 6.5,
-            "width_cm": 6.5,
-            "height_cm": 5.8,
-            "weight_g": 120,
-            "spec": "1 hũ / 50 g · 36 hũ / thùng",
-            "status": "Đang sử dụng",
-            "combo_items": []
-        },
-        {
-            "sku": "CB0001",
-            "name": "Combo Skincare cơ bản",
-            "category": "Combo",
-            "unit": "Bộ",
-            "length_cm": 18.0,
-            "width_cm": 12.0,
-            "height_cm": 8.0,
-            "weight_g": 410,
-            "spec": "1 combo (2 sản phẩm thành phần)",
-            "status": "Đang sử dụng",
-            "combo_items": [
-                {"sku": "SP0001", "qty": 1, "unit": "Chai"},
-                {"sku": "SP0003", "qty": 1, "unit": "Chai"}
-            ]
-        },
-        {
-            "sku": "SP0003",
-            "name": "Toner cân bằng da 200ml",
-            "category": "Chăm sóc da",
-            "unit": "Chai",
-            "length_cm": 5.2,
-            "width_cm": 5.2,
-            "height_cm": 17.8,
-            "weight_g": 235,
-            "spec": "1 chai / 200 ml",
-            "status": "Đang sử dụng",
-            "combo_items": []
-        },
-        {
-            "sku": "SP0004",
-            "name": "Serum Vitamin C 30ml",
-            "category": "Chăm sóc da",
-            "unit": "Chai",
-            "length_cm": 0,
-            "width_cm": 0,
-            "height_cm": 0,
-            "weight_g": 0,
-            "spec": "1 chai / 30 ml",
-            "status": "Đang sử dụng",
-            "combo_items": []
-        },
-        {
-            "sku": "SP0005",
-            "name": "Mặt nạ dưỡng ẩm (hộp 10 miếng)",
-            "category": "Chăm sóc da",
-            "unit": "Hộp",
-            "length_cm": 14.5,
-            "width_cm": 3.5,
-            "height_cm": 16.0,
-            "weight_g": 310,
-            "spec": "1 hộp / 10 miếng",
-            "status": "Ngừng sử dụng",
-            "combo_items": []
-        }
-    ]
+    return []
 def load_json_safe(filename, default=None):
     return vfs_load(filename, default)
 
@@ -2867,11 +3449,30 @@ def api_get_products():
     pending_queue = wh_data.get('pending_queue', [])
     tx_skus = {t.get('sku') for t in pending_queue} | set(inventory_map.keys())
 
-    # Gắn cờ has_transactions thực tế để khóa sửa SKU / cấm xóa cứng
+    # --- DÁN ĐOẠN CODE TRONG ẢNH VÀO ĐÂY ---
+    inbound_receipts = load_json_safe('inbound_receipts.json', default=[]) or []
+    box_pcs_map = {}
+    box_cnt_map = {}
+    for r in inbound_receipts:
+        for b in r.get('boxes', []):
+            if b.get('box_status') == 'Đang lưu trữ':
+                s_up = str(b.get('sku', '')).strip().upper()
+                q_pcs = int(b.get('quantity', 0) or 0)
+                box_pcs_map[s_up] = box_pcs_map.get(s_up, 0) + q_pcs
+                if q_pcs > 0:
+                    box_cnt_map[s_up] = box_cnt_map.get(s_up, 0) + 1
+
     for p in products:
-        inv = inventory_map.get(p['sku'], {})
-        p['has_transactions'] = (p['sku'] in tx_skus) or (inv.get('total_system', 0) > 0)
-        p['current_stock_pcs'] = inv.get('total_system', 0)
+        s_up = str(p.get('sku', '')).strip().upper()
+        inv = inventory_map.get(s_up, {})
+        p['has_transactions'] = (s_up in tx_skus) or (int(inv.get('total_system', 0) or 0) > 0) or (box_pcs_map.get(s_up, 0) > 0)
+        stock_pcs = int(inv.get('total_system', 0) or 0)
+        if stock_pcs == 0 and box_pcs_map.get(s_up, 0) > 0:
+            stock_pcs = box_pcs_map[s_up]
+        p['current_stock_pcs'] = stock_pcs
+        pack_ratio = max(1, int(p.get('pack_size_pcs', 0) or 50))
+        p['current_boxes'] = box_cnt_map.get(s_up) if box_cnt_map.get(s_up) is not None else (stock_pcs // pack_ratio)
+    # ---------------------------------------
 
     cnt_approvals = sum(1 for t in pending_queue if 'Nhập' in t.get('type', '') or 'Bàn giao' in t.get('type', ''))
     cnt_stocktake = sum(1 for t in pending_queue if 'Điều chỉnh' in t.get('type', '') or 'Kiểm kê' in t.get('type', ''))
@@ -2884,6 +3485,29 @@ def api_get_products():
         }
     })
 
+def _legacy_parse_pack_pcs(data_obj, fallback=50):
+    try:
+        v = int(data_obj.get('pack_size_pcs') or 0)
+        if v > 0:
+            return v
+    except Exception:
+        pass
+    m = re.search(r'(\d+)', str(data_obj.get('spec') or ''))
+    if m and int(m.group(1)) > 0:
+        return int(m.group(1))
+    return max(1, int(fallback or 50))
+
+def _legacy_parse_min_threshold(raw_val):
+    if raw_val is None:
+        return None
+    s = str(raw_val).strip()
+    if s == '' or 'chưa' in s.lower():
+        return None
+    try:
+        return max(0, int(float(s)))
+    except Exception:
+        return None
+
 @app.route('/manager/api/products', methods=['POST'])
 def api_create_product():
     data = request.get_json(silent=True) or {}
@@ -2894,24 +3518,71 @@ def api_create_product():
         return jsonify({'error': 'Mã SKU và Tên sản phẩm là bắt buộc.'}), 400
 
     products = load_json_safe(PRODUCTS_FILE, default=get_default_products())
-    if any(p['sku'].upper() == sku for p in products):
+    if any(str(p.get('sku', '')).strip().upper() == sku for p in products):
         return jsonify({'error': f'Mã SKU "{sku}" đã tồn tại trong hệ thống. Vui lòng nhập mã duy nhất.'}), 409
+
+    pack_pcs = _legacy_parse_pack_pcs(data, 50)
+    min_th = _legacy_parse_min_threshold(data.get('min_threshold'))
+    spec_str = f"{pack_pcs} PCS/Box"
 
     new_prod = {
         'sku': sku,
         'name': name,
-        'category': data.get('category', 'Chăm sóc da'),
-        'unit': data.get('unit', 'PCS'),
+        'category': (data.get('category') or '').strip() or 'Chăm sóc da',
+        'unit': (data.get('unit') or 'PCS').strip() or 'PCS',
+        'pack_size_pcs': pack_pcs,
+        'min_threshold': min_th,
         'length_cm': float(data.get('length_cm') or 0),
         'width_cm': float(data.get('width_cm') or 0),
         'height_cm': float(data.get('height_cm') or 0),
         'weight_g': float(data.get('weight_g') or 0),
-        'spec': (data.get('spec') or '').strip(),
+        'spec': spec_str,
         'status': data.get('status', 'Đang sử dụng'),
         'combo_items': data.get('combo_items', [])
     }
     products.insert(0, new_prod)
     save_json_safe(PRODUCTS_FILE, products)
+
+    # Đồng bộ tồn ban đầu (nếu có) và ngưỡng tồn vào warehouse_data.json
+    init_boxes_raw = data.get('initial_boxes')
+    init_pcs_raw = data.get('initial_pcs')
+    init_boxes = max(0, int(float(init_boxes_raw))) if init_boxes_raw not in (None, '') else 0
+    init_pcs = max(0, int(float(init_pcs_raw))) if init_pcs_raw not in (None, '') else (init_boxes * pack_pcs)
+    if init_pcs > 0 and init_boxes == 0:
+        init_boxes = init_pcs // max(1, pack_pcs)
+
+    wh_data = load_json_safe('warehouse_data.json', default={'inventory': []})
+    if not isinstance(wh_data, dict):
+        wh_data = {'inventory': []}
+    inv_list = wh_data.setdefault('inventory', [])
+    inv_existing = next((x for x in inv_list if str(x.get('sku', '')).strip().upper() == sku), None)
+    if inv_existing is None:
+        inv_list.append({
+            'sku': sku,
+            'name': name,
+            'unit': new_prod['unit'],
+            'pack_ratio': pack_pcs,
+            'box_count': init_boxes,
+            'on_shelf': init_pcs,
+            'off_shelf_processing': 0,
+            'returned_pending': 0,
+            'total_system': init_pcs,
+            'available_pcs': init_pcs,
+            'total_pcs': init_pcs,
+            'min_threshold': min_th if min_th is not None else 0,
+            'note': ''
+        })
+    else:
+        inv_existing['name'] = name
+        inv_existing['pack_ratio'] = pack_pcs
+        inv_existing['min_threshold'] = min_th if min_th is not None else 0
+        if init_pcs > 0:
+            inv_existing['box_count'] = init_boxes
+            inv_existing['on_shelf'] = init_pcs
+            inv_existing['total_system'] = init_pcs
+            inv_existing['available_pcs'] = init_pcs
+            inv_existing['total_pcs'] = init_pcs
+    save_json_safe('warehouse_data.json', wh_data)
 
     actor = session.get('user', {}).get('name', 'Nguyễn Minh Nam')
     add_audit_log(
@@ -2920,7 +3591,7 @@ def api_create_product():
         action='Thêm sản phẩm mới vào danh mục',
         target=f"{sku} · {name}",
         result='Thành công',
-        changes=f"ĐVT: {new_prod['unit']}, KT: {new_prod['length_cm']}x{new_prod['width_cm']}x{new_prod['height_cm']}cm, KL: {new_prod['weight_g']}g"
+        changes=f"Quy cách: {spec_str}, Ngưỡng tồn: {min_th if min_th is not None else 'Chưa cấu hình'}, Tồn ban đầu: {init_boxes} Box ({init_pcs} PCS)"
     )
     return jsonify({'message': 'Thêm sản phẩm thành công', 'product': new_prod}), 201
 
@@ -2928,15 +3599,48 @@ def api_create_product():
 def api_product_detail(sku):
     sku = sku.upper()
     products = load_json_safe(PRODUCTS_FILE, default=get_default_products())
-    prod = next((p for p in products if p['sku'].upper() == sku), None)
+    prod = next((p for p in products if str(p.get('sku', '')).strip().upper() == sku), None)
     if not prod:
         return jsonify({'error': 'Không tìm thấy sản phẩm.'}), 404
 
     wh_data = load_json_safe('warehouse_data.json', default={})
-    inventory_map = {item['sku']: item for item in wh_data.get('inventory', [])}
+    inventory_map = {str(item.get('sku', '')).strip().upper(): item for item in wh_data.get('inventory', []) if isinstance(item, dict)}
+    items_map = {str(item.get('sku', '')).strip().upper(): item for item in wh_data.get('items', []) if isinstance(item, dict)}
+
     inv = inventory_map.get(sku, {})
-    prod['current_stock_pcs'] = inv.get('total_system', 0)
-    prod['has_transactions'] = (sku in inventory_map) or (inv.get('total_system', 0) > 0)
+    it = items_map.get(sku, {})
+    pack_pcs = _legacy_parse_pack_pcs(prod, 50)
+
+    stock_pcs = int(inv.get('total_system') if inv.get('total_system') is not None else (inv.get('available_pcs') or 0))
+    boxes = int(inv.get('box_count') or 0)
+    if stock_pcs == 0 and it:
+        stock_pcs = int(it.get('available_pcs') if it.get('available_pcs') is not None else (it.get('total_pcs') or 0))
+        boxes = int(it.get('box_count') or boxes)
+
+    if stock_pcs == 0:
+        inbound_receipts = load_json_safe('inbound_receipts.json', default=[]) or []
+        b_pcs, b_cnt = 0, 0
+        for r in inbound_receipts:
+            for b in r.get('boxes', []):
+                if b.get('box_status') == 'Đang lưu trữ' and str(b.get('sku', '')).strip().upper() == sku:
+                    q = int(b.get('quantity') or 0)
+                    b_pcs += max(0, q)
+                    if q > 0:
+                        b_cnt += 1
+        if b_pcs > 0:
+            stock_pcs = b_pcs
+            boxes = b_cnt
+
+    if boxes == 0 and stock_pcs > 0:
+        boxes = stock_pcs // max(1, pack_pcs)
+
+    out = dict(prod)
+    out['pack_size_pcs'] = pack_pcs
+    out['spec'] = f"{pack_pcs} PCS/Box"
+    out['min_threshold'] = _legacy_parse_min_threshold(prod.get('min_threshold'))
+    out['current_stock_pcs'] = stock_pcs
+    out['current_boxes'] = boxes
+    out['has_transactions'] = (sku in inventory_map) or (sku in items_map) or (stock_pcs > 0)
 
     logs = load_json_safe('audit_logs.json', default=[])
     prod_logs = [
@@ -2948,44 +3652,93 @@ def api_product_detail(sku):
         }
         for l in logs if sku in (l.get('target') or '').upper()
     ][:10]
-    prod['history'] = prod_logs
-    return jsonify(prod)
+    out['history'] = prod_logs
+    return jsonify(out)
 
 @app.route('/manager/api/products/<sku>', methods=['PUT'])
 def api_update_product(sku):
     sku = sku.upper()
     data = request.get_json(silent=True) or {}
     products = load_json_safe(PRODUCTS_FILE, default=get_default_products())
-    prod = next((p for p in products if p['sku'].upper() == sku), None)
+    prod = next((p for p in products if str(p.get('sku', '')).strip().upper() == sku), None)
     if not prod:
         return jsonify({'error': 'Không tìm thấy sản phẩm.'}), 404
 
-    # Chặn đổi mã SKU nếu đã phát sinh giao dịch
     req_sku = (data.get('sku') or sku).strip().upper()
     if req_sku != sku:
         return jsonify({'error': 'Không được phép thay đổi Mã SKU để bảo toàn lịch sử giao dịch kho.'}), 400
 
-    before_str = f"{prod['name']} | {prod['unit']} | {prod['length_cm']}x{prod['width_cm']}x{prod['height_cm']}cm | {prod['weight_g']}g"
-    prod['name'] = (data.get('name') or prod['name']).strip()
-    prod['category'] = data.get('category', prod['category'])
-    prod['unit'] = data.get('unit', prod['unit'])
-    prod['status'] = data.get('status', prod['status'])
-    prod['length_cm'] = float(data.get('length_cm') or 0)
-    prod['width_cm'] = float(data.get('width_cm') or 0)
-    prod['height_cm'] = float(data.get('height_cm') or 0)
-    prod['weight_g'] = float(data.get('weight_g') or 0)
-    prod['spec'] = (data.get('spec') or '').strip()
-    prod['combo_items'] = data.get('combo_items', [])
+    pack_pcs = _legacy_parse_pack_pcs(data, prod.get('pack_size_pcs') or 50)
+    has_min_th_key = 'min_threshold' in data
+    min_th = _legacy_parse_min_threshold(data.get('min_threshold')) if has_min_th_key else _legacy_parse_min_threshold(prod.get('min_threshold'))
+    spec_str = f"{pack_pcs} PCS/Box"
 
-    after_str = f"{prod['name']} | {prod['unit']} | {prod['length_cm']}x{prod['width_cm']}x{prod['height_cm']}cm | {prod['weight_g']}g"
+    before_str = f"{prod.get('name')} | {prod.get('spec')} | Ngưỡng: {prod.get('min_threshold')}"
+
+    # Hỗ trợ cập nhật đồng bộ cả nhóm sản phẩm nếu cùng tên được gom dòng
+    raw_group_skus = data.get('group_skus')
+    target_skus = {sku}
+    if isinstance(raw_group_skus, list):
+        for gs in raw_group_skus:
+            s_clean = str(gs or '').strip().upper()
+            if s_clean:
+                target_skus.add(s_clean)
+
+    new_name = (data.get('name') or prod.get('name') or sku).strip()
+    new_category = data.get('category', prod.get('category', 'Chăm sóc da'))
+    new_unit = data.get('unit', prod.get('unit', 'PCS'))
+    new_status = data.get('status', prod.get('status', 'Đang sử dụng'))
+
+    for p in products:
+        p_sku = str(p.get('sku', '')).strip().upper()
+        if p_sku in target_skus:
+            p['name'] = new_name
+            p['category'] = new_category
+            p['unit'] = new_unit
+            p['status'] = new_status
+            p['pack_size_pcs'] = pack_pcs
+            p['spec'] = spec_str
+            p['min_threshold'] = min_th
+            if p_sku == sku:
+                if 'length_cm' in data:
+                    p['length_cm'] = float(data.get('length_cm') or 0)
+                if 'width_cm' in data:
+                    p['width_cm'] = float(data.get('width_cm') or 0)
+                if 'height_cm' in data:
+                    p['height_cm'] = float(data.get('height_cm') or 0)
+                if 'weight_g' in data:
+                    p['weight_g'] = float(data.get('weight_g') or 0)
+                if 'combo_items' in data:
+                    p['combo_items'] = data.get('combo_items', [])
+
     save_json_safe(PRODUCTS_FILE, products)
 
+    # Đồng bộ quy cách và ngưỡng tồn sang warehouse_data.json
+    wh_data = load_json_safe('warehouse_data.json', default={})
+    if isinstance(wh_data, dict):
+        changed_wh = False
+        for inv in wh_data.get('inventory', []):
+            if isinstance(inv, dict) and str(inv.get('sku', '')).strip().upper() in target_skus:
+                inv['name'] = new_name
+                inv['pack_ratio'] = pack_pcs
+                inv['min_threshold'] = min_th if min_th is not None else 0
+                changed_wh = True
+        for it in wh_data.get('items', []):
+            if isinstance(it, dict) and str(it.get('sku', '')).strip().upper() in target_skus:
+                it['name'] = new_name
+                it['pack_size_pcs'] = pack_pcs
+                it['min_threshold'] = min_th
+                changed_wh = True
+        if changed_wh:
+            save_json_safe('warehouse_data.json', wh_data)
+
+    after_str = f"{new_name} | {spec_str} | Ngưỡng: {min_th if min_th is not None else 'Chưa cấu hình'}"
     actor = session.get('user', {}).get('name', 'Nguyễn Minh Nam')
     add_audit_log(
         actor=actor,
         category='DANH MỤC',
         action='Cập nhật thông tin sản phẩm',
-        target=f"{sku} · {prod['name']}",
+        target=f"{sku} · {new_name}",
         result='Thành công',
         changes=f"Trước: [{before_str}] → Sau: [{after_str}]"
     )
@@ -3000,12 +3753,22 @@ def api_toggle_product_status(sku):
         return jsonify({'error': 'Trạng thái không hợp lệ.'}), 400
 
     products = load_json_safe(PRODUCTS_FILE, default=get_default_products())
-    prod = next((p for p in products if p['sku'].upper() == sku), None)
+    prod = next((p for p in products if str(p.get('sku', '')).strip().upper() == sku), None)
     if not prod:
         return jsonify({'error': 'Không tìm thấy sản phẩm.'}), 404
 
-    old_status = prod['status']
-    prod['status'] = new_status
+    raw_group_skus = data.get('group_skus')
+    target_skus = {sku}
+    if isinstance(raw_group_skus, list):
+        for gs in raw_group_skus:
+            s_clean = str(gs or '').strip().upper()
+            if s_clean:
+                target_skus.add(s_clean)
+
+    old_status = prod.get('status', 'Đang sử dụng')
+    for p in products:
+        if str(p.get('sku', '')).strip().upper() in target_skus:
+            p['status'] = new_status
     save_json_safe(PRODUCTS_FILE, products)
 
     actor = session.get('user', {}).get('name', 'Nguyễn Minh Nam')
@@ -3047,49 +3810,162 @@ def api_export_products():
         headers={'Content-Disposition': f'attachment; filename=SANOVA_DanhMucSanPham_{datetime.now().strftime("%Y%m%d")}.csv'}
     )
 
-@app.route('/manager/api/products/import', methods=['POST'])
+@app.route("/manager/api/products/import", methods=["POST"])
+@warehouse_manager_required
 def api_import_products():
-    file = request.files.get('file')
-    if not file:
-        return jsonify({'error': 'Vui lòng chọn tệp CSV/Excel hợp lệ.'}), 400
+    payload = request.get_json(silent=True) or {}
+    sheets_list = []
+    file_name = str(payload.get("file_name") or "Excel").strip()
 
-    content = file.read().decode('utf-8-sig', errors='ignore')
-    reader = csv.DictReader(io.StringIO(content))
-    products = load_json_safe(PRODUCTS_FILE, default=get_default_products())
-    existing_skus = {p['sku'].upper() for p in products}
+    if isinstance(payload.get("preview_items"), list):
+        rows_from_preview = []
+        for it in payload["preview_items"]:
+            if isinstance(it, dict):
+                rows_from_preview.append({
+                    "Mã SKU": it.get("sku", ""),
+                    "Tên sản phẩm": it.get("name", ""),
+                    "Quy cách": it.get("packPcs", it.get("pack_size_pcs", "")),
+                    "Ngưỡng tồn": it.get("minThreshold", it.get("min_threshold", "")),
+                    "Nhóm sản phẩm": it.get("category", "Chăm sóc da"),
+                    "Đơn vị tính": it.get("unit", "PCS"),
+                    "Trạng thái": it.get("status", "Đang sử dụng"),
+                })
+        sheets_list = [{"sheet_name": "Preview", "rows": rows_from_preview}]
+    elif isinstance(payload.get("sheets"), list):
+        sheets_list = payload["sheets"]
+    elif isinstance(payload.get("rows"), list):
+        sheets_list = [{"sheet_name": payload.get("sheet_name") or "Sheet1", "rows": payload["rows"]}]
+    else:
+        file = request.files.get("file") if getattr(request, "files", None) else None
+        if not file:
+            return jsonify({"error": "Vui lòng chọn tệp Excel (.xlsx) hoặc CSV hợp lệ."}), 400
+        file_name = file.filename or "CSV"
+        raw_bytes = file.read()
+        content = raw_bytes if isinstance(raw_bytes, str) else raw_bytes.decode("utf-8-sig", errors="ignore")
+        sheets_list = [{"sheet_name": "CSV", "rows": list(csv.DictReader(io.StringIO(content)))}]
 
-    added = 0
-    for row in reader:
-        sku = (row.get('Mã SKU') or row.get('SKU') or '').strip().upper()
-        name = (row.get('Tên sản phẩm') or row.get('Name') or '').strip()
-        if not sku or not name or sku in existing_skus:
+    products = load_json_safe(PRODUCTS_FILE, default=[]) or []
+    prod_map = {str(p.get("sku", "")).strip().upper(): p for p in products if isinstance(p, dict) and p.get("sku")}
+
+    def _pick_col(row_dict, candidates, default=""):
+        if not isinstance(row_dict, dict):
+            return default
+        norm = {str(k).strip().lower(): v for k, v in row_dict.items() if k is not None and k != "__raw_cells__"}
+        for c in candidates:
+            val = norm.get(c.lower())
+            if val is not None and str(val).strip() != "":
+                return str(val).strip()
+        for k, val in norm.items():
+            if any(c.lower() in k for c in candidates) and val is not None and str(val).strip() != "":
+                return str(val).strip()
+        return default
+
+    def _to_int_or_none(val):
+        if val is None:
+            return None
+        s = str(val).strip()
+        if s == "" or "chưa" in s.lower():
+            return None
+        try:
+            cleaned = re.sub(r"[^\d.,\-]", "", s).replace(",", ".")
+            return max(0, int(float(cleaned)))
+        except Exception:
+            return None
+
+    def _to_float(val, default=0.0):
+        try:
+            cleaned = re.sub(r"[^\d.,\-]", "", str(val or "")).replace(",", ".")
+            return float(cleaned) if cleaned else default
+        except Exception:
+            return default
+
+    skip_codes = {"MÃ SKU", "SKU", "MÃ HÀNG", "MÃ SP", "CODE", "TỔNG", "TỔNG CỘNG", "TOTAL", "STT", "NO"}
+    added, updated, skipped = 0, 0, 0
+
+    for sh in sheets_list:
+        if isinstance(sh, dict) and re.search(r"ghi.?chu|note|huong.?dan|readme", str(sh.get("sheet_name") or ""), re.I):
             continue
-        products.insert(0, {
-            'sku': sku,
-            'name': name,
-            'category': (row.get('Nhóm sản phẩm') or 'Chăm sóc da').strip(),
-            'unit': (row.get('Đơn vị tính') or 'PCS').strip(),
-            'length_cm': float(row.get('Dài (cm)') or 0),
-            'width_cm': float(row.get('Rộng (cm)') or 0),
-            'height_cm': float(row.get('Cao (cm)') or 0),
-            'weight_g': float(row.get('Trọng lượng (g)') or 0),
-            'spec': (row.get('Quy cách') or '').strip(),
-            'status': 'Đang sử dụng',
-            'combo_items': []
-        })
-        existing_skus.add(sku)
-        added += 1
+        rows = sh.get("rows") if isinstance(sh, dict) else []
+        for row in (rows or []):
+            sku = _pick_col(row, ["mã sku", "sku", "mã hàng", "mã sản phẩm", "mã sp", "item code", "code"]).upper()
+            name = _pick_col(row, ["tên sản phẩm", "tên hàng", "tên sp", "product name", "sản phẩm", "name"])
+            if not sku or sku in skip_codes or not name:
+                skipped += 1
+                continue
+
+            pack_raw = _to_int_or_none(_pick_col(row, ["quy cách (pcs/box)", "quy cách", "pcs/box", "pack_size_pcs", "đóng gói"], ""))
+            pack_pcs = pack_raw if (pack_raw and pack_raw > 0) else 50
+            unit = _pick_col(row, ["đơn vị tính", "đvt", "đơn vị", "unit"], "PCS")
+            category = _pick_col(row, ["nhóm sản phẩm", "danh mục", "nhóm hàng", "loại hàng", "category"], "Chăm sóc da")
+            min_th = _to_int_or_none(_pick_col(row, ["ngưỡng tồn (pcs)", "ngưỡng tồn", "min_threshold", "mức tồn tối thiểu"], ""))
+            st_raw = _pick_col(row, ["trạng thái", "status"], "Đang sử dụng")
+            status = "Ngừng sử dụng" if "ngừng" in st_raw.lower() else "Đang sử dụng"
+
+            if sku in prod_map:
+                existing = prod_map[sku]
+                existing["name"] = name
+                existing["category"] = category
+                existing["unit"] = unit
+                existing["pack_size_pcs"] = pack_pcs
+                existing["spec"] = f"{pack_pcs} PCS/Box"
+                if min_th is not None:
+                    existing["min_threshold"] = min_th
+                updated += 1
+            else:
+                new_item = {
+                    "sku": sku,
+                    "name": name,
+                    "category": category,
+                    "unit": unit,
+                    "pack_size_pcs": pack_pcs,
+                    "spec": f"{pack_pcs} PCS/Box",
+                    "min_threshold": min_th,
+                    "length_cm": _to_float(_pick_col(row, ["dài (cm)", "dài", "length"], 0)),
+                    "width_cm": _to_float(_pick_col(row, ["rộng (cm)", "rộng", "width"], 0)),
+                    "height_cm": _to_float(_pick_col(row, ["cao (cm)", "cao", "height"], 0)),
+                    "weight_g": _to_float(_pick_col(row, ["trọng lượng (g)", "trọng lượng", "weight"], 0)),
+                    "status": status,
+                    "combo_items": [],
+                }
+                products.insert(0, new_item)
+                prod_map[sku] = new_item
+                added += 1
 
     save_json_safe(PRODUCTS_FILE, products)
-    actor = session.get('user', {}).get('name', 'Nguyễn Minh Nam')
+
+    now = datetime.now()
+    batch_id = f"IMP-{now.strftime('%Y%m%d')}-{secrets.token_hex(2).upper()}"
+    actor = session.get("user", {}).get("name", "Manager")
+
+    imp_history = load_json_safe("product_import_history.json", default=[]) or []
+    imp_history.insert(0, {
+        "batch_id": batch_id,
+        "file_name": file_name,
+        "actor": actor,
+        "timestamp": now.strftime("%d/%m/%Y %H:%M:%S"),
+        "added": added,
+        "updated": updated,
+        "skipped": skipped,
+        "result": "Thành công",
+    })
+    save_json_safe("product_import_history.json", imp_history[:100])
+
     add_audit_log(
         actor=actor,
-        category='DANH MỤC',
-        action='Nhập danh mục sản phẩm từ file Excel/CSV',
-        target=f"Thêm mới {added} SKU",
-        result='Thành công'
+        category="DANH MỤC",
+        action=f"Nhập danh mục SKU ({batch_id}) từ {file_name}",
+        target=f"Thêm {added} · Cập nhật {updated} · Bỏ qua {skipped}",
+        result="Thành công",
     )
-    return jsonify({'message': f'Đã nhập thành công {added} sản phẩm mới vào danh mục.'})
+    return jsonify({
+        "success": True,
+        "batch_id": batch_id,
+        "message": f"Phiên {batch_id} ({file_name}): thêm mới {added}, cập nhật {updated} SKU, bỏ qua {skipped} dòng (không thay đổi tồn kho).",
+        "added": added,
+        "updated": updated,
+        "skipped": skipped,
+        "total_count": len(products),
+    })
 # manager_warehouse_config.html
 
 WAREHOUSE_CONFIG_FILE = 'warehouse_config.json'
@@ -3333,41 +4209,58 @@ def api_add_warehouse_structure():
 
     if action_type == 'SLOT':
         r_id = (data.get('rack_id') or '').strip().upper()
-        f_no = str(data.get('floor_no') or '01').zfill(2)
-        s_code = (data.get('slot_code') or '').strip().upper()
-        if not s_code:
-            return jsonify({'error': 'Mã vị trí không được để trống.'}), 400
+        f_no = str(data.get('floor_no') or '01').strip().zfill(2)
+        count = max(1, min(100, int(data.get('count') or 1)))
+        max_b = max(1, int(data.get('max_boxes') or rules.get('max_boxes', 20)))
+        max_w = max(1.0, float(data.get('max_weight') or rules.get('max_weight_kg', 200)))
+        warn_p = int(data.get('warn_threshold_pct') or rules.get('warn_threshold_pct', 90))
 
         target_rack = None
+        max_existing_num = 0
         for _, z in _iter_all_zones(cfg):
             for r in z.get('racks', []):
                 if r['rack_id'] == r_id:
                     target_rack = r
                 for f in r.get('floors', []):
-                    if any(s['slot_code'] == s_code for s in f.get('slots', [])):
-                        return jsonify({'error': f'Mã vị trí "{s_code}" đã tồn tại.'}), 409
+                    for s in f.get('slots', []):
+                        m = re.match(rf"^{re.escape(r_id)}-(\d+)$", str(s.get('slot_code', '')).upper())
+                        if m:
+                            max_existing_num = max(max_existing_num, int(m.group(1)))
+
         if not target_rack:
-            return jsonify({'error': 'Kệ không hợp lệ.'}), 400
+            return jsonify({'error': 'Không tìm thấy kệ cần thêm vị trí.'}), 404
 
         target_floor = next((f for f in target_rack['floors'] if f['floor_no'] == f_no), None)
         if not target_floor:
             target_floor = {'floor_no': f_no, 'slots': []}
             target_rack['floors'].append(target_floor)
 
-        target_floor['slots'].append({
-            'slot_code': s_code,
-            'current_boxes': 0,
-            'max_boxes': rules.get('max_boxes', 10),
-            'current_weight': 0,
-            'max_weight': rules.get('max_weight_kg', 200),
-            'length_cm': rules.get('length_cm', 50),
-            'width_cm': rules.get('width_cm', 40),
-            'height_cm': rules.get('height_cm', 40),
-            'status': 'Đang sử dụng'
-        })
+        created_codes = []
+        for idx in range(1, count + 1):
+            next_num = max_existing_num + idx
+            code = f"{r_id}-{str(next_num).zfill(3)}"
+            target_floor['slots'].insert(0, {
+                'location_id': f"LOC-{secrets.token_hex(4).upper()}",
+                'slot_code': code,
+                'current_boxes': 0,
+                'max_boxes': max_b,
+                'current_weight': 0,
+                'max_weight': max_w,
+                'length_cm': rules.get('length_cm', 50),
+                'width_cm': rules.get('width_cm', 40),
+                'height_cm': rules.get('height_cm', 40),
+                'warn_threshold_pct': warn_p,
+                'status': 'Đang sử dụng'
+            })
+            created_codes.append(code)
+
         write_json(WAREHOUSE_CONFIG_FILE, cfg)
-        add_audit_log(category='VỊ TRÍ KHO', action='Thêm vị trí lưu trữ mới', target=s_code)
-        return jsonify({'message': f'Đã thêm vị trí {s_code}.'})
+        add_audit_log(
+            category='VỊ TRÍ KHO',
+            action=f'Thêm {count} vị trí mới vào Kệ {r_id} · Tầng {f_no}',
+            target=f"{created_codes[0]} → {created_codes[-1]}"
+        )
+        return jsonify({'message': f'Đã sinh và thêm {count} vị trí ({created_codes[0]} → {created_codes[-1]}).'})
 
     return jsonify({'error': 'Loại cấu trúc không hợp lệ.'}), 400
 
@@ -3430,6 +4323,91 @@ def api_update_warehouse_rules():
     write_json(WAREHOUSE_CONFIG_FILE, cfg)
     add_audit_log(category='VỊ TRÍ KHO', action='Cập nhật quy tắc sức chứa mặc định', target='KHO SANOVA', changes=[{"field": "Giới hạn Box", "before": str(old_r.get('max_boxes')), "after": str(cfg['default_rules']['max_boxes'])}])
     return jsonify({'message': 'Đã lưu quy tắc sức chứa mặc định.'})
+
+@app.route('/manager/api/warehouse-config/import', methods=['POST'])
+@warehouse_manager_required
+def api_import_warehouse_config():
+    payload = request.get_json(silent=True) or {}
+    rows = payload.get('rows') or []
+    if not rows:
+        return jsonify({'error': 'Không có dữ liệu vị trí hợp lệ trong tệp Excel.'}), 400
+
+    cfg = read_json(WAREHOUSE_CONFIG_FILE, get_default_warehouse_config())
+    existing_slots = {}
+    for wh, z in _iter_all_zones(cfg):
+        for r in z.get('racks', []):
+            for f in r.get('floors', []):
+                for s in f.get('slots', []):
+                    existing_slots[str(s.get('slot_code', '')).upper()] = s
+
+    added, updated, conflicts = 0, 0, 0
+    for row in rows:
+        code = str(row.get('LocationCode') or '').strip().upper()
+        if not code:
+            continue
+        max_b = max(1, int(float(row.get('MaxBoxes') or 20)))
+        max_w = max(1.0, float(row.get('MaxWeightKg') or 200))
+        new_st = str(row.get('Status') or 'Đang sử dụng').strip()
+
+        if code in existing_slots:
+            sl = existing_slots[code]
+            if max_b < int(sl.get('current_boxes', 0)) or max_w < float(sl.get('current_weight', 0)):
+                conflicts += 1
+                continue
+            sl['max_boxes'] = max_b
+            sl['max_weight'] = max_w
+            sl['length_cm'] = float(row.get('LengthCm') or sl.get('length_cm', 50))
+            sl['width_cm'] = float(row.get('WidthCm') or sl.get('width_cm', 40))
+            sl['height_cm'] = float(row.get('HeightCm') or sl.get('height_cm', 40))
+            sl['warn_threshold_pct'] = int(float(row.get('WarningThreshold') or sl.get('warn_threshold_pct', 90)))
+            if new_st in ('Đang sử dụng', 'Tạm khóa', 'Ngừng sử dụng'):
+                sl['status'] = new_st
+            updated += 1
+        else:
+            wh_id = str(row.get('WarehouseCode') or 'KHO-01').strip().upper()
+            z_id = str(row.get('AreaCode') or 'A').strip().upper()
+            r_id = str(row.get('RackCode') or code.split('-')[0]).strip().upper()
+            f_no = str(int(float(row.get('FloorNumber') or 1))).zfill(2)
+
+            wh_obj = next((w for w in cfg['warehouses'] if w['warehouse_id'] == wh_id), cfg['warehouses'][0])
+            z_obj = next((z for z in wh_obj['zones'] if z['zone_id'] == z_id), None)
+            if not z_obj:
+                z_obj = {'zone_id': z_id, 'zone_name': f'Khu {z_id}', 'racks': []}
+                wh_obj['zones'].append(z_obj)
+            r_obj = next((r for r in z_obj['racks'] if r['rack_id'] == r_id), None)
+            if not r_obj:
+                r_obj = {'rack_id': r_id, 'floors': []}
+                z_obj['racks'].append(r_obj)
+            f_obj = next((f for f in r_obj['floors'] if f['floor_no'] == f_no), None)
+            if not f_obj:
+                f_obj = {'floor_no': f_no, 'slots': []}
+                r_obj['floors'].append(f_obj)
+
+            new_slot = {
+                'location_id': f"LOC-{secrets.token_hex(4).upper()}",
+                'slot_code': code,
+                'current_boxes': 0,
+                'max_boxes': max_b,
+                'current_weight': 0,
+                'max_weight': max_w,
+                'length_cm': float(row.get('LengthCm') or 50),
+                'width_cm': float(row.get('WidthCm') or 40),
+                'height_cm': float(row.get('HeightCm') or 40),
+                'warn_threshold_pct': int(float(row.get('WarningThreshold') or 90)),
+                'status': new_st if new_st in ('Đang sử dụng', 'Tạm khóa', 'Ngừng sử dụng') else 'Đang sử dụng'
+            }
+            f_obj['slots'].append(new_slot)
+            existing_slots[code] = new_slot
+            added += 1
+
+    write_json(WAREHOUSE_CONFIG_FILE, cfg)
+    add_audit_log(
+        category='VỊ TRÍ KHO',
+        action='Nhập cấu hình kho từ Excel',
+        target=f'+{added} mới · {updated} cập nhật · {conflicts} xung đột'
+    )
+    return jsonify({'message': f'Đã nhập cấu hình kho: thêm {added}, cập nhật {updated}, bỏ qua {conflicts} dòng xung đột sức chứa.'})
+
 # Giám sát & quản lý các giao dịch kho (Nhập / Xuất / Bàn giao / Điều chỉnh / Kiểm kê)
 @app.route('/manager/inventory')
 @warehouse_manager_required

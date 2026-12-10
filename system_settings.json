@@ -21,8 +21,19 @@
     "auto_backup_enabled": true,
     "backup_frequency": "daily",
     "retention_count": 7,
-    "last_backup_time": "12/11/2026 – 02:00:00",
+    "last_backup_time": "06/12/2026 01:16",
     "history": [
+      {
+        "id": "SNAP-20261206-011643",
+        "filename": "SNAP-20261206-011643.json",
+        "created_at": "06/12/2026 01:16",
+        "size": "29.9 KB",
+        "status": "Thành công",
+        "type": "Sao lưu thủ công",
+        "by": "Phạm Đức Long",
+        "checksum": "834417af621177b47b414aef1df5c35ce02408eb50b04b13a8aa2f79a5740acf",
+        "error_detail": ""
+      },
       {
         "id": "BK-20261112-0200",
         "filename": "sanova_backup_20261112.zip",

@@ -1,0 +1,10 @@
+[
+  {
+    "id": "RST-20261206011714",
+    "timestamp": "06/12/2026 01:17:14",
+    "source_backup": "SNAP-20261206-011643",
+    "safety_backup": "PRE-RESTORE-20261206-011714",
+    "actor": "Phạm Đức Long (admin)",
+    "result": "Thành công"
+  }
+]

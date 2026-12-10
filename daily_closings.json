@@ -1,5 +1,83 @@
 [
   {
+    "id": "CLOSE-20261208",
+    "date_iso": "2026-12-08",
+    "date_display": "08/12/2026",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "closed_time_display": "Chưa chốt sổ",
+    "total_sku": 171,
+    "total_box": 0,
+    "opening_pcs": 182208,
+    "inbound_pcs": 180691,
+    "outbound_pcs": 180691,
+    "adj_plus_pcs": 0,
+    "adj_minus_pcs": 0,
+    "closing_pcs": 182208,
+    "available_pcs": 1493,
+    "out_pcs": 180691,
+    "returned_pcs": 24,
+    "capacity_pct": 34.5,
+    "status": "Có vấn đề",
+    "actor": null,
+    "approved_by": null,
+    "closed_at": null,
+    "locked_snapshot": false,
+    "warehouses_detail": [
+      {
+        "warehouse_id": "KHO-01",
+        "total_pcs": 182208,
+        "available_pcs": 1493,
+        "status": "Đang đối chiếu"
+      },
+      {
+        "warehouse_id": "KHO-02",
+        "total_pcs": 0,
+        "available_pcs": 0,
+        "status": "Đạt"
+      }
+    ]
+  },
+  {
+    "id": "CLOSE-20261207",
+    "date_iso": "2026-12-07",
+    "date_display": "07/12/2026",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "closed_time_display": "Chưa chốt sổ",
+    "total_sku": 171,
+    "total_box": 0,
+    "opening_pcs": 1587,
+    "inbound_pcs": 361312,
+    "outbound_pcs": 180691,
+    "adj_plus_pcs": 0,
+    "adj_minus_pcs": 0,
+    "closing_pcs": 182208,
+    "available_pcs": 1493,
+    "out_pcs": 180691,
+    "returned_pcs": 24,
+    "capacity_pct": 34.5,
+    "status": "Có vấn đề",
+    "actor": null,
+    "approved_by": null,
+    "closed_at": null,
+    "locked_snapshot": false,
+    "warehouses_detail": [
+      {
+        "warehouse_id": "KHO-01",
+        "total_pcs": 182208,
+        "available_pcs": 1493,
+        "status": "Đang đối chiếu"
+      },
+      {
+        "warehouse_id": "KHO-02",
+        "total_pcs": 0,
+        "available_pcs": 0,
+        "status": "Đạt"
+      }
+    ]
+  },
+  {
     "date_iso": "2026-11-13",
     "date_display": "13/11/2026",
     "total_sku": 6,

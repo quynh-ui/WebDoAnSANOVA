@@ -1,1228 +1,1420 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pre-packing & Combo · SANOVA WMS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pre-packing &amp; Combo - SANOVA WMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/js/role_common.js"></script>
+    <script src="/js/sanova_codes.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
     <style>
         :root {
-            --sidebar-bg: #063b2c;
-            --sidebar-active: #167963;
-            --brand-mint: #79b49f;
-            --primary: #0f766e;
-            --primary-hover: #0d5c56;
-            --bg-main: #f4f7f6;
-            --card-bg: #ffffff;
-            --border: #e2e8f0;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
+            --sb-bg: #053829;
+            --sb-active: #0d7a61;
+            --brand: #066e56;
+            --brand-dark: #045643;
+            --brand-mint: #e8f5f0;
+            --bg: #f3f7f5;
+            --card: #ffffff;
+            --border: #dfe8e4;
+            --text: #0f172a;
+            --muted: #64748b;
             --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --warning: #d97706;
-            --warning-bg: #fffbeb;
-            --info: #0284c7;
-            --info-bg: #f0f9ff;
-            --success: #059669;
-            --success-bg: #ecfdf5;
+            --warn: #d97706;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { display: flex; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-
-        body {
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-main);
-            color: var(--text-dark);
-        }
-
-        /* ================= 1. SIDEBAR CỐ ĐỊNH ================= */
+        /* SIDEBAR CHUẨN NHÂN VIÊN KHO */
         .sidebar {
-            width: 260px;
-            height: 100vh;
-            position: sticky;
-            top: 0;
-            left: 0;
-            background-color: var(--sidebar-bg);
-            color: #ffffff;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px;
-            flex-shrink: 0;
-            user-select: none;
+            width: 240px; min-height: 100vh; position: sticky; top: 0; height: 100vh;
+            background: var(--sb-bg); color: #fff; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 12px; flex-shrink: 0;
         }
-
-        .sidebar-top {
-            overflow-y: auto;
-            scrollbar-width: none;
+        .sb-brand { padding: 4px 10px 16px; }
+        .sb-logo { font-size: 22px; font-weight: 800; letter-spacing: 0.6px; color: #fff; }
+        .sb-role-pill {
+            display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px;
+            background: rgba(255,255,255,0.12); color: #c7f0e2; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
         }
-        .sidebar-top::-webkit-scrollbar { display: none; }
-
-        .brand-header {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 0 10px 22px;
-        }
-
-        .brand-name {
-            font-size: 20px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-category {
-            font-size: 12.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--brand-mint);
-            letter-spacing: 0.6px;
-            padding: 0 10px 14px;
-        }
-
-        .nav-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 12px 14px;
-            color: #e2ece9;
-            text-decoration: none;
-            font-size: 14.5px;
-            font-weight: 500;
-            border-radius: 10px;
-            transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d7ebe4; text-decoration: none; font-size: 13.5px; font-weight: 600; transition: all 0.16s ease;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-link.active { background: var(--sb-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sb-footer { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .nav-link.logout-link { color: #fecaca; }
+
+        /* MAIN */
+        .main-wrap { flex: 1; min-width: 0; padding: 20px 26px 34px; display: flex; flex-direction: column; }
+        .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+        .page-title { font-size: 26px; font-weight: 800; color: #053829; letter-spacing: -0.4px; }
+        .page-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+        .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .mode-pill { font-size: 11.5px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: #d1fae5; color: #065f46; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .coord-pill {
+            display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px;
+            background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; font-weight: 800;
+        }
+        .icon-bell {
+            width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: #fff;
+            display: grid; place-items: center; color: #334155; text-decoration: none;
+        }
+        .user-pill {
+            display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border);
+            border-radius: 999px; padding: 4px 12px 4px 4px; text-decoration: none; color: var(--text);
+        }
+        .avatar-circle {
+            width: 30px; height: 30px; border-radius: 50%; background: #0d7a61; color: #fff;
+            font-size: 11.5px; font-weight: 800; display: grid; place-items: center;
         }
 
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
+        /* TOAST */
+        .toast-bar {
+            display: none; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 14px; border-radius: 11px; margin-bottom: 12px; font-size: 13px; font-weight: 700;
         }
+        .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .toast-bar.warn { display: flex; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
 
-        .nav-link.active {
-            background-color: var(--sidebar-active);
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
-        }
-
-        .sidebar-footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.14);
-            padding-top: 14px;
-            margin-top: 10px;
-        }
-
-        .logout-link:hover {
-            background-color: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-        }
-
-        /* ================= 2. VÙNG NỘI DUNG CHÍNH ================= */
-        .main-content {
-            flex-grow: 1;
-            height: 100vh;
-            overflow-y: auto;
-            padding: 24px 32px 48px;
-        }
-
-        .top-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .page-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #063b2c;
-            letter-spacing: -0.3px;
-        }
-
-        .page-sub {
-            font-size: 13.5px;
-            color: var(--text-muted);
-            margin-top: 4px;
-        }
-
-        .header-icons {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .circle-icon-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 1px solid var(--border);
-            background: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #334155;
-            text-decoration: none;
-            transition: all 0.15s;
-        }
-
-        .circle-icon-btn:hover {
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-
-        /* 4 THẺ KPI ĐẦU TRANG (GIỐNG ẢNH MẪU) */
-        .kpi-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
+        /* 4 KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
         .kpi-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-            cursor: pointer;
-            transition: all 0.15s;
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px;
+            display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; transition: all 0.15s;
         }
-
-        .kpi-card:hover {
-            border-color: #99f6e4;
-            transform: translateY(-2px);
+        .kpi-card:hover { border-color: #9ed3c1; transform: translateY(-1px); }
+        .kpi-card.active { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(6,110,86,0.14); }
+        .kpi-ic {
+            width: 42px; height: 42px; border-radius: 12px; background: var(--brand-mint); color: var(--brand);
+            display: grid; place-items: center; flex-shrink: 0;
         }
+        .kpi-lbl { font-size: 12px; color: #475569; font-weight: 600; }
+        .kpi-val { font-size: 20px; font-weight: 800; color: #053829; margin-top: 2px; }
+        .kpi-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-        .kpi-icon-box {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: #f0fdf9;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
+        /* CARDS & TABLES */
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); margin-bottom: 16px; }
+        .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .card-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; color: #0f172a; }
+        .filter-row { display: grid; grid-template-columns: 1fr 190px; gap: 10px; margin-bottom: 12px; }
+        .search-wrap { position: relative; }
+        .search-wrap svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+        .inp-search, .sel-filter {
+            width: 100%; height: 37px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 13px;
+            background: #fff; color: var(--text); outline: none;
         }
+        .inp-search { padding: 0 12px 0 34px; }
+        .sel-filter { padding: 0 10px; }
 
-        .kpi-icon-warn { background: #fef2f2; color: var(--danger); }
+        .table-box { border: 1px solid #e6efeb; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { background: #f2f8f5; color: #334155; font-weight: 700; text-align: left; padding: 9px 11px; border-bottom: 1px solid #e2ece8; white-space: nowrap; }
+        td { padding: 10px 11px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr.pp-row { cursor: pointer; transition: background 0.12s; }
+        tr.pp-row:hover { background: #f8fcfa; }
+        tr.pp-row.selected { background: #e8f7f1; }
 
-        .kpi-val {
-            font-size: 26px;
-            font-weight: 800;
-            color: #063b2c;
-            line-height: 1.1;
-            margin-bottom: 4px;
+        .st-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .st-wait { background: #f1f5f9; color: #475569; }
+        .st-proc { background: #dbeafe; color: #1d4ed8; }
+        .st-warn { background: #fef3c7; color: #b45309; }
+        .st-err { background: #fee2e2; color: #b91c1c; }
+        .st-done { background: #d1fae5; color: #065f46; }
+
+        .prog-track { width: 92px; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 4px; }
+        .prog-fill { height: 100%; background: var(--brand); border-radius: 999px; }
+
+        .btn-act-sm {
+            padding: 5px 11px; border-radius: 8px; border: 1px solid #0f766e; background: #fff; color: #065f46;
+            font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
         }
-
-        .kpi-lbl {
-            font-size: 13px;
-            color: var(--text-muted);
-            font-weight: 500;
+        .btn-act-sm:hover { background: #ecfdf5; }
+        .btn-primary-full {
+            width: 100%; height: 42px; border-radius: 10px; border: none; background: var(--brand); color: #fff;
+            font-size: 13.5px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
         }
-
-        /* KHUNG DANH SÁCH CÔNG VIỆC */
-        .workspace-card {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 20px 24px 28px;
-            margin-bottom: 20px;
+        .btn-primary-full:hover:not(:disabled) { background: var(--brand-dark); }
+        .btn-primary-full:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-soft {
+            padding: 9px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #334155;
+            font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         }
+        .btn-soft:hover:not(:disabled) { background: #f8fafc; }
+        .btn-soft:disabled { opacity: 0.45; cursor: not-allowed; }
 
-        .section-head-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 14px;
-            gap: 12px;
+        /* 4-STEP HORIZONTAL STEPPER */
+        .h-stepper { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 18px; position: relative; }
+        .h-stepper::before { content: ''; position: absolute; top: 15px; left: 12%; right: 12%; height: 2px; background: #dce7e2; z-index: 0; }
+        .h-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; cursor: pointer; }
+        .h-circle {
+            width: 30px; height: 30px; border-radius: 50%; border: 2px solid #cbd5e1; background: #fff; color: #64748b;
+            font-size: 12.5px; font-weight: 800; display: grid; place-items: center; margin-bottom: 5px;
         }
+        .h-step.done .h-circle { background: #10b981; border-color: #10b981; color: #fff; }
+        .h-step.active .h-circle { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 0 0 4px rgba(6,110,86,0.16); }
+        .h-lbl { font-size: 12px; font-weight: 600; color: #64748b; }
+        .h-step.active .h-lbl { color: #065f46; font-weight: 800; }
 
-        .section-title {
-            font-size: 18px;
-            font-weight: 800;
-            color: #063b2c;
+        .step-badge { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+        .fb-banner {
+            display: flex; align-items: flex-start; gap: 9px; padding: 11px 13px; border-radius: 12px;
+            font-size: 12.5px; font-weight: 600; margin-bottom: 12px; line-height: 1.45;
         }
+        .fb-banner.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .fb-banner.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .fb-banner.err { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
 
-        .section-sub {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 2px;
+        .info-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+        .meta-box { background: #f8faf9; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; }
+        .meta-kv { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+        .meta-kv:last-child { border-bottom: none; }
+        .meta-kv span { color: var(--muted); }
+
+        /* STEP 2 SCAN DROPZONE */
+        .scan-drop {
+            border: 1.5px dashed #7cc4ad; border-radius: 14px; background: #f7fcfa; padding: 16px;
+            text-align: center; margin-bottom: 12px;
         }
-
-        .count-pill {
-            padding: 5px 12px;
-            border-radius: 99px;
-            background: #f1f5f9;
-            color: #334155;
-            font-size: 12.5px;
-            font-weight: 700;
+        .scan-row { display: grid; grid-template-columns: 1fr 110px auto auto; gap: 8px; margin-top: 10px; }
+        .scan-row input {
+            height: 40px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font-size: 13px; font-weight: 600; outline: none;
         }
-
-        .search-bar {
-            position: relative;
-            margin-bottom: 14px;
+        .scan-row input:focus { border-color: var(--brand); }
+        #inlineCamBox {
+            display: none; max-width: 320px; width: 100%; margin: 12px auto 0;
+            border-radius: 12px; overflow: hidden; border: 1.5px solid #a7f3d0; background: #0f172a;
         }
-
-        .search-bar svg {
-            position: absolute;
-            left: 15px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: #94a3b8;
+        #inlineCamBox video {
+            width: 100% !important; max-height: 210px !important; object-fit: cover; display: block;
         }
-
-        .search-input {
-            width: 100%;
-            height: 44px;
-            border: 1px solid var(--border);
-            border-radius: 99px;
-            padding: 0 18px 0 42px;
-            font-size: 14px;
-            outline: none;
+        .btn-sync-green {
+            height: 36px; padding: 0 14px; border-radius: 10px; border: none;
+            background: var(--brand); color: #fff; font-size: 12.5px; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+            box-shadow: 0 2px 6px rgba(6,110,86,0.22); transition: all 0.15s ease;
         }
+        .btn-sync-green:hover:not(:disabled) { background: var(--brand-dark); transform: translateY(-1px); }
+        .btn-sync-green:disabled { opacity: 0.65; cursor: wait; }
 
-        .search-input:focus { border-color: var(--primary); }
-
-        .filter-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 16px;
+        /* STEP 3 COMBO VISUAL & 4 STAT BOXES */
+        .combo-visual-box {
+            background: #f8fcf9; border: 1px solid #d2e7df; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
         }
-
-        .chip-btn {
-            border: 1px solid var(--border);
-            background: #ffffff;
-            color: #475569;
-            padding: 7px 15px;
-            border-radius: 99px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
+        .formula-pill {
+            display: inline-block; background: #e6f6ef; color: #065f46; font-size: 14px; font-weight: 800;
+            padding: 6px 14px; border-radius: 10px; margin-bottom: 12px;
         }
-
-        .chip-btn.active {
-            background: #eef2f1;
-            color: #063b2c;
-            border-color: #cbd5e1;
+        .formula-icons { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 8px 0 12px; }
+        .f-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #1e293b; }
+        .f-bottle {
+            width: 34px; height: 42px; border-radius: 8px 8px 6px 6px; border: 2px solid #0f172a;
+            display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #0f172a; position: relative;
         }
+        .f-bottle::before { content: ''; position: absolute; top: -7px; width: 14px; height: 5px; border: 2px solid #0f172a; border-bottom: none; border-radius: 3px 3px 0 0; background: #fff; }
+        .f-op { font-size: 20px; font-weight: 800; color: #475569; }
 
-        .tasks-table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        .stat-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+        .stat-mini { background: #fbfdfc; border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; }
+        .stat-mini span { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+        .stat-mini strong { display: block; font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 3px; }
+        .stat-mini.mint { background: #ecfdf5; border-color: #a7f3d0; }
+        .stat-mini.mint strong { color: #065f46; }
 
-        .tasks-table th {
-            text-align: left;
-            padding: 10px 12px;
-            font-size: 12.5px;
-            font-weight: 700;
-            color: var(--text-muted);
-            border-bottom: 1px solid #f1f5f9;
-        }
-
-        .tasks-table td {
-            padding: 14px 12px;
-            border-bottom: 1px solid #f1f5f9;
-            font-size: 13.5px;
-            vertical-align: middle;
-        }
-
-        .tasks-table tbody tr {
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .tasks-table tbody tr:hover { background: #f8fafc; }
-        .tasks-table tbody tr.selected-row { background: #f0fdf9; }
-
-        .code-primary {
-            font-weight: 800;
-            color: var(--primary);
-            font-size: 14px;
-        }
-
-        .code-secondary {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        .status-pill {
-            display: inline-block;
-            padding: 5px 12px;
-            border-radius: 99px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #f1f5f9;
-            color: #334155;
-        }
-
-        .st-doing { background: #eef2f1; color: #063b2c; }
-        .st-issue { background: #fee2e2; color: #b91c1c; }
-        .st-done { background: #dcfce7; color: #15803d; }
-        .st-transferred { background: #e0f2fe; color: #0369a1; }
-
-        /* ================= PANEL CHI TIẾT 5 KHU VỰC ================= */
-        .detail-workspace {
-            background: #ffffff;
-            border: 1.5px solid #ccebe3;
-            border-radius: 16px;
-            padding: 22px 24px;
-            display: none;
-        }
-
-        .detail-workspace.open { display: block; }
-
-        .zone-block {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-            background: #f8fafc;
-            margin-bottom: 16px;
-        }
-
-        .zone-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .zone-tag {
-            background: #063b2c;
-            color: #ffffff;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 3px 9px;
-            border-radius: 6px;
-        }
-
-        .zone-title {
-            font-size: 14.5px;
-            font-weight: 800;
-            color: #063b2c;
-        }
-
-        .info-grid-4 {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-        }
-
-        .info-cell {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px 12px;
-        }
-
-        .info-cell span {
-            display: block;
-            font-size: 11.5px;
-            color: var(--text-muted);
-            margin-bottom: 3px;
-        }
-
-        .info-cell strong {
-            font-size: 14px;
-            font-weight: 800;
-            color: #0f172a;
-        }
-
-        .inner-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .inner-table th {
-            background: #f1f5f9;
-            padding: 9px 12px;
-            text-align: left;
-            font-size: 12px;
-            color: #475569;
-        }
-
-        .inner-table td {
-            padding: 10px 12px;
-            border-top: 1px solid #f1f5f9;
-            font-size: 13px;
-        }
-
-        .num-input-sm {
-            width: 76px;
-            height: 32px;
-            border: 1px solid #cbd5e1;
-            border-radius: 7px;
-            padding: 0 8px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #ffffff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-primary:hover { background: var(--primary-hover); }
-        .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .btn-dark {
-            background: #0f172a;
-            color: #ffffff;
-            border: none;
-            padding: 10px 18px;
-            border-radius: 10px;
-            font-size: 13.5px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-dark:disabled { opacity: 0.45; cursor: not-allowed; }
-
-        .btn-outline {
-            background: #ffffff;
-            color: var(--text-dark);
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .btn-danger-outline {
-            background: #fef2f2;
-            color: #b91c1c;
-            border: 1px solid #fecaca;
-            padding: 8px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        /* Modal Công thức Combo & Báo bất thường */
+        /* LABEL MODAL (SANOVA — PRE-PACKING) */
         .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.5);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 200;
+            position: fixed; inset: 0; background: rgba(15,23,42,0.52); display: none;
+            align-items: center; justify-content: center; z-index: 9999; padding: 16px;
         }
         .modal-backdrop.open { display: flex; }
-
-        .modal-card {
-            background: #ffffff;
-            border-radius: 16px;
-            width: 480px;
-            max-width: 94vw;
-            padding: 22px;
+        .modal-box { background: #fff; border-radius: 16px; max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.22); }
+        .label-card {
+            border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 16px 18px; background: #fff; margin-bottom: 12px;
         }
+        .label-head { text-align: center; font-size: 16px; font-weight: 800; color: #065f46; letter-spacing: 0.6px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; }
+        .label-mid { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+        .label-meta { font-size: 12.5px; line-height: 1.6; color: #1e293b; }
+        .label-bar-wrap { text-align: center; border-top: 1px dashed #e2e8f0; padding-top: 10px; }
 
-        .form-field { margin-bottom: 12px; }
-        .form-field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 5px; }
-        .form-input, .form-select { width: 100%; height: 40px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font-size: 13.5px; }
+        .f-field label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+        .f-field input, .f-field select { width: 100%; height: 39px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 0 10px; font-size: 13px; }
 
-        @media (max-width: 960px) {
-            .kpi-grid-4, .info-grid-4 { grid-template-columns: 1fr; }
+        @media (max-width: 1120px) {
+            .kpi-grid, .stat-grid-4 { grid-template-columns: repeat(2, 1fr); }
+            .info-grid-2 { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 760px) {
+            .sidebar { display: none; }
+            .scan-row { grid-template-columns: 1fr; }
         }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-
-    <!-- 1. SIDEBAR NHÂN VIÊN KHO SANOVA CỐ ĐỊNH -->
+    <!-- SIDEBAR NHÂN VIÊN KHO ĐỒNG BỘ -->
     <aside class="sidebar">
-        <div class="sidebar-top">
-            <div class="brand-header">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path>
-                    <polyline points="7 5 12 8 17 5"></polyline>
-                    <line x1="12" y1="8" x2="12" y2="13"></line>
-                    <path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path>
-                    <polyline points="2 13 7 16 12 13"></polyline>
-                    <line x1="7" y1="16" x2="7" y2="21"></line>
-                    <path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path>
-                    <polyline points="12 13 17 16 22 13"></polyline>
-                    <line x1="17" y1="16" x2="17" y2="21"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+        <div>
+            <div class="sb-brand">
+                <div class="sb-logo">SANOVA</div>
+                <div class="sb-role-pill">NHÂN VIÊN KHO</div>
             </div>
-
-            <div class="nav-category">NHÂN VIÊN KHO</div>
-
             <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/dashboard" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/dashboard">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan công việc</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/inbound" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><line x1="16" y1="19" x2="22" y2="19"></line><line x1="19" y1="16" x2="19" y2="22"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/inbound">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
                         <span>Nhập kho &amp; lưu trữ</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/scan" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
+                <li>
+                    <a class="nav-link" href="/staff/scan">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><line x1="7" y1="12" x2="17" y2="12"></line></svg>
                         <span>Quét QR / Barcode</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/picking-returns" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"></path><path d="M3 11v-1a4 4 0 0 1 4-4h14"></path><path d="m7 22-4-4 4-4"></path><path d="M21 13v1a4 4 0 0 1-4 4H3"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/picking-returns">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Lấy hàng &amp; Trả hàng</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/prepacking" class="nav-link active">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L17 5V10L12 13L7 10V5L12 2Z"></path><path d="M7 10L12 13V18L7 21L2 18V13L7 10Z"></path><path d="M17 10L22 13V18L17 21L12 18V13L17 10Z"></path></svg>
+                <li>
+                    <a class="nav-link active" href="/staff/prepacking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
                         <span>Pre-packing &amp; Combo</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/packing-handover" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><line x1="12" y1="22" x2="12" y2="12"></line><polyline points="16 16 18 18 22 14"></polyline></svg>
+                <li>
+                    <a class="nav-link" href="/staff/packing">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
                         <span>Đóng gói &amp; Bàn giao</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/stocktake" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/stocktake">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
                         <span>Kiểm kê kho</span>
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a href="/staff/history" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
+                <li>
+                    <a class="nav-link" href="/staff/history">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         <span>Lịch sử giao dịch</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <ul class="nav-list">
-                <li class="nav-item">
-                    <a href="/staff/profile" class="nav-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                        <span>Tài khoản cá nhân</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="/logout" class="nav-link logout-link">
-                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                        <span>Đăng xuất</span>
-                    </a>
-                </li>
-            </ul>
+        <div class="sb-footer">
+            <a class="nav-link" href="/staff/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Tài khoản cá nhân</span>
+            </a>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Đăng xuất</span>
+            </a>
         </div>
     </aside>
 
-    <!-- 2. VÙNG NỘI DUNG PRE-PACKING & COMBO -->
-    <main class="main-content">
-
+    <div class="main-wrap">
+        <!-- HEADER -->
         <header class="top-header">
             <div>
-                <h1 class="page-title">Pre-packing &amp; Combo</h1>
-                <p class="page-sub">Kiểm tra hàng đã OUT, chuẩn bị sản phẩm và ghép Combo theo đơn</p>
+                <div class="title-row">
+                    <h1 class="page-title">Pre-packing &amp; Combo</h1>
+                    <span class="mode-pill" id="modeBadge">Dữ liệu minh họa · Sẵn sàng dữ liệu thật</span>
+                </div>
+                <p class="page-sub">Tiếp nhận nhiệm vụ đóng gói sẵn &amp; kết hợp Combo do Điều phối giao · Đồng bộ hai chiều Tồn kho &amp; Bàn giao</p>
             </div>
-            <div class="header-icons">
-                <a href="/staff/dashboard" class="circle-icon-btn" title="Thông báo công việc">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <div class="header-right">
+                <button type="button" class="btn-sync-green" id="btnSyncPrepack" onclick="syncPrepackingData()">↻ Đồng bộ</button>
+                <a class="icon-bell" href="/staff/dashboard" title="Thông báo &amp; tổng quan">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 </a>
-                <a href="/staff/profile" class="circle-icon-btn" title="Tài khoản cá nhân">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <a class="user-pill" href="/staff/profile">
+                    <div class="avatar-circle" id="staffAvatar">NV</div>
+                    <span style="font-size:12.5px;font-weight:700;" id="staffTopName" data-sanova-user-name>Nhân viên kho</span>
                 </a>
             </div>
         </header>
 
-        <!-- 4 THẺ KPI ĐẦU TRANG (GIỐNG ẢNH MẪU) -->
-        <section class="kpi-grid-4">
-            <div class="kpi-card" onclick="filterPreByStatus('Chờ chuẩn bị')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>
-                </div>
-                <div class="kpi-val" id="kpiPreWait">00</div>
-                <div class="kpi-lbl">Chờ chuẩn bị</div>
-            </div>
+        <div class="toast-bar" id="toastBar">
+            <span id="toastMsg"></span>
+            <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
+        </div>
 
-            <div class="kpi-card" onclick="filterPreByStatus('Đang chuẩn bị')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        <!-- 4 KPI CARDS -->
+        <section class="kpi-grid">
+            <button type="button" class="kpi-card" id="kpiWait" onclick="toggleKpiFilter('WAIT')">
+                <div class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Chờ tiếp nhận</div>
+                    <div class="kpi-val" id="kpiWaitVal">—</div>
+                    <div class="kpi-sub">Phiếu Điều phối giao</div>
                 </div>
-                <div class="kpi-val" id="kpiPreDoing">00</div>
-                <div class="kpi-lbl">Đang thực hiện</div>
-            </div>
-
-            <div class="kpi-card" onclick="filterPreByStatus('ISSUE')">
-                <div class="kpi-icon-box kpi-icon-warn">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </button>
+            <button type="button" class="kpi-card" id="kpiActive" onclick="toggleKpiFilter('ACTIVE')">
+                <div class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></div>
+                <div>
+                    <div class="kpi-lbl">Đang thực hiện</div>
+                    <div class="kpi-val" id="kpiActiveVal">—</div>
+                    <div class="kpi-sub" id="kpiActiveSub">Đang kiểm / Tạo Combo</div>
                 </div>
-                <div class="kpi-val" id="kpiPreIssue">00</div>
-                <div class="kpi-lbl">Có vấn đề</div>
-            </div>
-
-            <div class="kpi-card" onclick="filterPreByStatus('DONE')">
-                <div class="kpi-icon-box">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+            </button>
+            <button type="button" class="kpi-card" id="kpiIssue" onclick="toggleKpiFilter('ISSUE')">
+                <div class="kpi-ic" style="background:#fef3c7;color:#b45309;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
+                <div>
+                    <div class="kpi-lbl">Thiếu hàng / Ngoại lệ</div>
+                    <div class="kpi-val" id="kpiIssueVal">—</div>
+                    <div class="kpi-sub">Chờ Điều phối bổ sung</div>
                 </div>
-                <div class="kpi-val" id="kpiPreDone">00</div>
-                <div class="kpi-lbl">Hoàn thành</div>
-            </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpiDone" onclick="toggleKpiFilter('DONE')">
+                <div class="kpi-ic" style="background:#d1fae5;color:#065f46;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Đã đóng Combo</div>
+                    <div class="kpi-val" id="kpiDoneVal">—</div>
+                    <div class="kpi-sub" id="kpiDoneSub">Pack / PCS tiêu hao</div>
+                </div>
+            </button>
         </section>
 
-        <!-- DANH SÁCH CÔNG VIỆC PRE-PACKING -->
-        <section class="workspace-card">
-            <div class="section-head-row">
-                <div>
-                    <h2 class="section-title">Danh sách công việc Pre-packing</h2>
-                    <p class="section-sub">Các phiếu được tự động tạo từ đơn hàng và dữ liệu OUT đã ghi nhận. Không trừ tồn kho lần hai.</p>
+        <!-- 3.2 DANH SÁCH PHIẾU PRE-PACKING (KHÔNG CÓ NÚT TẠO PHIẾU CHO NHÂN VIÊN KHO) -->
+        <section class="card">
+            <div class="card-head">
+                <div class="card-title">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    <span>Danh sách phiếu Pre-packing (Điều phối giao)</span>
                 </div>
-                <span class="count-pill" id="totalPreCountBadge">0 phiếu</span>
+                <span style="font-size:12px;color:var(--muted);">Nhân viên không tự tạo phiếu hoặc quy cách Combo — chỉ tiếp nhận &amp; thực hiện đúng định mức</span>
             </div>
-
-            <div class="search-bar">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input type="text" class="search-input" id="searchPreInput" placeholder="Tìm phiếu, đơn hàng, sản phẩm..." oninput="renderPrepackingTable()">
+            <div class="filter-row">
+                <div class="search-wrap">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input class="inp-search" id="searchInp" type="text" placeholder="Tìm theo mã phiếu, mã Combo (LPV, LPM, MTMT...), đơn hàng..." oninput="renderOrdersTable()" />
+                </div>
+                <select class="sel-filter" id="statusFilter" onchange="renderOrdersTable()">
+                    <option value="ALL">Tất cả trạng thái</option>
+                    <option value="WAIT">Chờ tiếp nhận</option>
+                    <option value="ACTIVE">Đang thực hiện</option>
+                    <option value="ISSUE">Thiếu hàng / Ngoại lệ</option>
+                    <option value="DONE">Hoàn thành</option>
+                </select>
             </div>
-
-            <div class="filter-chips" id="preFilterChips">
-                <button type="button" class="chip-btn active" data-st="ALL" onclick="filterPreByStatus('ALL')">Tất cả</button>
-                <button type="button" class="chip-btn" data-st="Chờ chuẩn bị" onclick="filterPreByStatus('Chờ chuẩn bị')">Chờ làm</button>
-                <button type="button" class="chip-btn" data-st="Đang chuẩn bị" onclick="filterPreByStatus('Đang chuẩn bị')">Đang làm</button>
-                <button type="button" class="chip-btn" data-st="ISSUE" onclick="filterPreByStatus('ISSUE')">Có vấn đề</button>
-                <button type="button" class="chip-btn" data-st="DONE" onclick="filterPreByStatus('DONE')">Hoàn thành</button>
-            </div>
-
-            <div style="overflow-x:auto;">
-                <table class="tasks-table">
+            <div class="table-box">
+                <table>
                     <thead>
                         <tr>
-                            <th>Phiếu / Đơn</th>
-                            <th>Sản phẩm / Tiến độ</th>
+                            <th>Mã phiếu</th>
+                            <th>Tên Combo</th>
+                            <th>Số lượng yêu cầu</th>
+                            <th>Tiến độ</th>
+                            <th>Thời hạn</th>
+                            <th>Ưu tiên</th>
                             <th>Trạng thái</th>
+                            <th style="text-align:right;">Thao tác</th>
                         </tr>
                     </thead>
-                    <tbody id="preTasksTbody"></tbody>
+                    <tbody id="ordersTbody"></tbody>
                 </table>
             </div>
         </section>
 
-        <!-- PANEL CHI TIẾT PHIẾU PRE-PACKING (5 KHU VỰC THEO TRÌNH TỰ NGHIỆP VỤ) -->
-        <section class="detail-workspace" id="preDetailWorkspace">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <h3 class="section-title" id="detPreId">PRE-0001</h3>
-                    <span class="status-pill" id="detPreStatusBadge">--</span>
+        <!-- 4. QUY TRÌNH XỬ LÝ 4 BƯỚC (CHỈ HIỂN THỊ NỘI DUNG BƯỚC HIỆN TẠI) -->
+        <section class="card" id="workspaceCard">
+            <div class="card-head" style="margin-bottom:8px;">
+                <div class="card-title">
+                    <span id="wsTitle">Chi tiết xử lý phiếu Pre-packing</span>
+                    <span class="step-badge" id="wsStepBadge">Bước 1/4</span>
                 </div>
-                <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn-outline" id="btnViewComboFormula" style="display:none;" onclick="openComboFormulaModal()">Xem công thức Combo</button>
-                    <button type="button" class="btn-outline" onclick="document.getElementById('preDetailWorkspace').classList.remove('open')">Đóng</button>
-                </div>
+                <div id="wsMetaRight" style="font-size:12px;color:var(--muted);font-weight:700;"></div>
             </div>
-
-            <!-- KHU VỰC 1: THÔNG TIN PHIẾU -->
-            <div class="zone-block">
-                <div class="zone-header">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="zone-tag">KHU VỰC 1</span>
-                        <span class="zone-title">Thông tin phiếu &amp; Liên kết nguồn OUT</span>
-                    </div>
-                    <button type="button" class="btn-primary" id="btnStartPre" style="padding:7px 14px; font-size:12.5px;" onclick="startPrepackingTask()">Bắt đầu chuẩn bị</button>
-                </div>
-                <div class="info-grid-4">
-                    <div class="info-cell"><span>Mã đơn hàng / Nền tảng</span><strong id="z1OrderPlatform">--</strong></div>
-                    <div class="info-cell"><span>Loại đơn</span><strong id="z1OrderType">--</strong></div>
-                    <div class="info-cell"><span>Phiếu OUT nguồn</span><strong id="z1OutRefs" style="color:#0f766e;">--</strong></div>
-                    <div class="info-cell"><span>Nhân viên phụ trách</span><strong id="z1Assignee">--</strong></div>
-                </div>
-            </div>
-
-            <!-- KHU VỰC 2: KIỂM TRA HÀNG NHẬN TỪ OUT (KHÔNG CHO NHẬP TỰ DO TỔNG OUT) -->
-            <div class="zone-block">
-                <div class="zone-header">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="zone-tag">KHU VỰC 2</span>
-                        <span class="zone-title">Đối chiếu hàng nhận từ OUT (Theo Box nguồn)</span>
-                    </div>
-                    <button type="button" class="btn-outline" id="btnSaveReceiveCheck" onclick="saveReceiveVerification()">Lưu kiểm đếm thực nhận</button>
-                </div>
-                <div style="overflow-x:auto;">
-                    <table class="inner-table">
-                        <thead>
-                            <tr>
-                                <th>SKU · Sản phẩm</th>
-                                <th>Box nguồn / OUT</th>
-                                <th>Đã OUT (Hệ thống khóa)</th>
-                                <th>Thực nhận tại bàn *</th>
-                                <th>Hàng lỗi / Hỏng</th>
-                                <th>Chênh lệch</th>
-                            </tr>
-                        </thead>
-                        <tbody id="z2ReceiveTbody"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- KHU VỰC 3: CHUẨN BỊ ĐƠN THƯỜNG / GHÉP COMBO THEO ĐỊNH MỨC -->
-            <div class="zone-block">
-                <div class="zone-header">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="zone-tag">KHU VỰC 3</span>
-                        <span class="zone-title" id="z3SectionTitle">Chuẩn bị &amp; Ghép Combo theo định mức</span>
-                    </div>
-                    <span id="z3MaxComboHint" style="font-size:12.5px; font-weight:800; color:#0f766e;">--</span>
-                </div>
-
-                <div style="overflow-x:auto; margin-bottom:14px;">
-                    <table class="inner-table">
-                        <thead>
-                            <tr>
-                                <th>Thành phần SKU</th>
-                                <th>Định mức / 1 đơn vị</th>
-                                <th>Yêu cầu tổng</th>
-                                <th>PCS đạt khả dụng</th>
-                                <th>Bộ / Đơn vị tối đa ghép được</th>
-                            </tr>
-                        </thead>
-                        <tbody id="z3FormulaTbody"></tbody>
-                    </table>
-                </div>
-
-                <!-- Ghi nhận từng lượt chuẩn bị / ghép Combo (Batch) -->
-                <div style="background:#ffffff; border:1px solid #cbd5e1; border-radius:10px; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
-                    <div style="font-size:13px;">
-                        Tiến độ hiện tại: <strong id="z3ProgressSummary" style="color:#063b2c; font-size:15px;">0/0</strong>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <label style="font-size:12.5px; font-weight:700;">Số bộ / PCS hoàn thành lượt này:</label>
-                        <input type="number" class="num-input-sm" id="batchCompletedInput" min="1" value="1">
-                        <button type="button" class="btn-primary" id="btnRecordBatch" onclick="recordPrepackingBatch()">+ Ghi nhận lượt chuẩn bị</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- KHU VỰC 4: XỬ LÝ BẤT THƯỜNG (THIẾU, DƯ, HÀNG LỖI) -->
-            <div class="zone-block">
-                <div class="zone-header">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="zone-tag" style="background:#b45309;">KHU VỰC 4</span>
-                        <span class="zone-title">Xử lý thiếu hàng, dư hàng &amp; hàng lỗi</span>
-                    </div>
-                    <button type="button" class="btn-danger-outline" id="btnOpenIssueModal" onclick="openIssueModal()">+ Báo thiếu / Tạo RETURNED hàng dư / Báo lỗi</button>
-                </div>
-                <div id="z4IssuesContainer" style="font-size:13px; color:#64748b;">Không có sai lệch hoặc bất thường nào được ghi nhận.</div>
-            </div>
-
-            <!-- KHU VỰC 5: HOÀN TẤT & CHUYỂN ĐÓNG GÓI -->
-            <div class="zone-block" style="background:#f0fdf9; border-color:#a7f3d0; margin-bottom:0;">
-                <div class="zone-header" style="margin-bottom:8px;">
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span class="zone-tag" style="background:#0f766e;">KHU VỰC 5</span>
-                        <span class="zone-title">Kiểm tra điều kiện &amp; Chuyển sang Đóng gói</span>
-                    </div>
-                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                        <button type="button" class="btn-primary" id="btnCompletePre" onclick="completePrepackingOrder()">Hoàn thành Pre-packing</button>
-                        <button type="button" class="btn-dark" id="btnTransferPacking" onclick="transferToPackingOrder()">Chuyển đóng gói →</button>
-                    </div>
-                </div>
-                <p style="font-size:12.5px; color:#065f46;">
-                    * Quy tắc SANOVA: Chỉ được hoàn thành khi đủ 100% số lượng yêu cầu và đã xử lý hết hàng thiếu/dư/lỗi. Tồn kho không bị trừ lại tại bước này.
-                </p>
-            </div>
+            <div class="h-stepper" id="stepperEl"></div>
+            <div id="stepBodyEl"></div>
         </section>
+    </div>
 
-    </main>
-
-    <!-- MODAL XEM CÔNG THỨC COMBO (CHỈ ĐỌC) -->
-    <div class="modal-backdrop" id="comboFormulaModal">
-        <div class="modal-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                <h3 style="font-size:16px; font-weight:800; color:#063b2c;">Công thức Combo đã khóa theo đơn</h3>
-                <button type="button" class="btn-outline" style="padding:5px 10px;" onclick="document.getElementById('comboFormulaModal').classList.remove('open')">Đóng</button>
+    <!-- MODAL XÁC NHẬN KHI QUÉT THÊM SẢN PHẨM ĐÃ ĐỦ / VƯỢT ĐỊNH MỨC -->
+    <div class="modal-backdrop" id="overScanModal" onclick="if(event.target.id==='overScanModal') closeOverScanModal()">
+        <div class="modal-box" style="max-width:460px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                <div style="width:38px;height:38px;border-radius:10px;background:#fef3c7;color:#b45309;display:grid;place-items:center;font-size:19px;flex-shrink:0;">⚠</div>
+                <div>
+                    <h3 style="font-size:15.5px;font-weight:800;color:#92400e;">Sản phẩm đã đủ số lượng yêu cầu</h3>
+                    <div style="font-size:11.5px;color:#64748b;">Xác nhận lại trước khi cộng thêm vượt định mức</div>
+                </div>
             </div>
-            <p style="font-size:12.5px; color:#64748b; margin-bottom:12px;">Định mức do Quản lý kho cấu hình trong Danh mục sản phẩm. Nhân viên không được tự ý thay đổi thành phần.</p>
-            <table class="inner-table">
-                <thead><tr><th>Mã SKU</th><th>Tên thành phần</th><th>Định mức / 1 Combo</th></tr></thead>
-                <tbody id="modalFormulaTbody"></tbody>
-            </table>
+            <div id="overScanMsg" style="font-size:13px;line-height:1.55;color:#1e293b;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 13px;margin:10px 0 14px;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn-soft" onclick="closeOverScanModal()">✕ Hủy — Không cộng thêm</button>
+                <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;background:#d97706;" onclick="confirmOverScan()">✓ Đồng ý cộng thêm</button>
+            </div>
         </div>
     </div>
 
-    <!-- MODAL BÁO BẤT THƯỜNG (THIẾU / DƯ -> RETURNED / LỖI) -->
-    <div class="modal-backdrop" id="issueModal">
-        <div class="modal-card">
-            <h3 style="font-size:16px; font-weight:800; color:#063b2c; margin-bottom:10px;">Ghi nhận bất thường tại Pre-packing</h3>
-            <div class="form-field">
-                <label>Loại xử lý *</label>
-                <select class="form-select" id="issueTypeSelect">
-                    <option value="SURPLUS_RETURN">Hàng lấy dư → Tự động tạo phiếu RETURNED về kệ</option>
-                    <option value="DEFECTIVE">Hàng bị lỗi / Hư hỏng → Chuyển khu cách ly (Không cộng tồn)</option>
-                    <option value="SHORTAGE_OUT">Thiếu thực tế so với phiếu OUT → Báo Manager điều tra</option>
-                </select>
+    <!-- MODAL BÁO THIẾU / HÀNG HỎNG CHO ĐIỀU PHỐI -->
+    <div class="modal-backdrop" id="shortageModal" onclick="if(event.target.id==='shortageModal') closeShortageModal()">
+        <div class="modal-box" style="max-width:480px;">
+            <h3 style="font-size:16px;font-weight:800;margin-bottom:6px;">⚠ Báo thiếu thành phần / Hàng hỏng cho Điều phối</h3>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Hàng hỏng được ghi nhận riêng (không đưa vào tồn khả dụng) và đồng bộ ngay về Điều phối để cấp bổ sung.</p>
+            <div class="f-field" style="margin-bottom:10px;">
+                <label>Sản phẩm bị hỏng (nếu có)</label>
+                <select id="shDamagedSku"></select>
             </div>
-            <div class="form-field">
-                <label>Sản phẩm (SKU) *</label>
-                <select class="form-select" id="issueSkuSelect"></select>
+            <div class="f-field" style="margin-bottom:10px;">
+                <label>Số PCS hỏng (nếu có)</label>
+                <input type="number" id="shDamagedQty" min="0" value="0" />
             </div>
-            <div class="form-field">
-                <label>Số lượng (PCS) *</label>
-                <input type="number" class="form-input" id="issueQtyInput" min="1" value="1">
+            <div class="f-field">
+                <label>Lý do / Yêu cầu bổ sung gửi Điều phối *</label>
+                <input type="text" id="shReason" placeholder="VD: Thiếu 20 PCS Motion hoặc 2 chai bị vỡ nắp..." />
             </div>
-            <div class="form-field">
-                <label>Lý do chi tiết *</label>
-                <input type="text" class="form-input" id="issueReasonInput" placeholder="Nhập lý do cụ thể...">
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+                <button type="button" class="btn-soft" onclick="closeShortageModal()">Hủy</button>
+                <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;background:#d97706;" onclick="submitShortage()">Gửi Điều phối bổ sung</button>
             </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-                <button type="button" class="btn-outline" onclick="document.getElementById('issueModal').classList.remove('open')">Hủy</button>
-                <button type="button" class="btn-primary" onclick="submitPrepackingIssue()">Xác nhận xử lý</button>
+        </div>
+    </div>
+
+    <!-- MODAL IN TEM QR / BARCODE COMBO CHUẨN SANOVA — PRE-PACKING -->
+    <div class="modal-backdrop" id="labelModal" onclick="if(event.target.id==='labelModal') closeLabelModal()">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <div>
+                    <h3 style="font-size:16px;font-weight:800;color:#065f46;">🖨 Tem QR / Barcode Combo (Chuẩn ISO quét thực tế)</h3>
+                    <div style="font-size:11.5px;color:var(--muted);" id="labelModalSub">Mỗi Combo có mã định danh duy nhất · In lại dùng đúng mã đã cấp, không tạo Combo mới</div>
+                </div>
+                <button type="button" onclick="closeLabelModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <div id="labelCardsWrap"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+                <button type="button" class="btn-soft" onclick="closeLabelModal()">Đóng</button>
+                <button type="button" class="btn-primary-full" style="width:auto;padding:0 18px;" onclick="printComboLabels('ALL')">🖨 In toàn bộ tem đã cấp</button>
             </div>
         </div>
     </div>
 
     <script>
-        let preState = {
+        const ppState = {
+            isDemo: true,
             orders: [],
-            statusFilter: 'ALL',
-            activeOrder: null
+            slotsMain: [],
+            kpi: {},
+            kpiFilter: 'ALL',
+            activeId: null,
+            activeStep: 1,
+            scanCode: '',
+            scanQty: 1,
+            batchAddPacks: 10,
+            batchFailPacks: 0,
+            selectedSlot: '',
+            step4ScanCode: '',
+            step4ConfirmedPut: false,
+            camRunning: false,
+            camTarget: 'STEP2',
+            html5Qr: null
         };
 
-        function filterPreByStatus(st) {
-            preState.statusFilter = st;
-            document.querySelectorAll('#preFilterChips .chip-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.st === st);
-            });
-            renderPrepackingTable();
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function showToast(msg, kind = 'ok') {
+            const b = document.getElementById('toastBar');
+            b.className = 'toast-bar ' + kind;
+            document.getElementById('toastMsg').textContent = msg;
+        }
+        function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
+
+        function bucketStatus(st) {
+            if (st === 'Chờ tiếp nhận' || st === 'Chờ xử lý' || st === 'Chờ chuẩn bị') return 'WAIT';
+            if (st === 'Thiếu thành phần' || st === 'Có ngoại lệ') return 'ISSUE';
+            if (st === 'Hoàn thành' || st === 'Hoàn tất' || st === 'Đã lưu trữ' || st === 'Đã bàn giao') return 'DONE';
+            return 'ACTIVE';
+        }
+        function renderStatusBadge(st) {
+            const b = bucketStatus(st);
+            if (b === 'WAIT') return `<span class="st-pill st-wait">${esc(st)}</span>`;
+            if (b === 'ISSUE') return `<span class="st-pill st-err">⚠ ${esc(st)}</span>`;
+            if (b === 'DONE') return `<span class="st-pill st-done">✓ ${esc(st)}</span>`;
+            return `<span class="st-pill st-proc">${esc(st)}</span>`;
+        }
+        function renderPriorityBadge(prio, lbl) {
+            const p = String(prio || 'NORMAL').toUpperCase();
+            if (p === 'URGENT') return `<span class="st-pill st-err">🔥 ${esc(lbl || 'Khẩn cấp')}</span>`;
+            if (p === 'HIGH') return `<span class="st-pill st-warn">⚡ ${esc(lbl || 'Cao')}</span>`;
+            return `<span class="st-pill st-wait">${esc(lbl || 'Bình thường')}</span>`;
         }
 
-        async function loadPrepackingOrders(selectId = null) {
-            try {
-                const res = await fetch('/api/staff/prepacking', { credentials: 'same-origin', cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                preState.orders = data.orders || [];
+        function getActiveOrder() { return ppState.orders.find(x => x.id === ppState.activeId) || null; }
 
-                const stats = data.stats || {};
-                document.getElementById('kpiPreWait').textContent = String(stats.waiting ?? 0).padStart(2, '0');
-                document.getElementById('kpiPreDoing').textContent = String(stats.in_progress ?? 0).padStart(2, '0');
-                document.getElementById('kpiPreIssue').textContent = String(stats.issues ?? 0).padStart(2, '0');
-                document.getElementById('kpiPreDone').textContent = String(stats.completed ?? 0).padStart(2, '0');
-                document.getElementById('totalPreCountBadge').textContent = `${preState.orders.length} phiếu`;
-
-                renderPrepackingTable();
-
-                const targetId = selectId || (preState.activeOrder && preState.activeOrder.id);
-                if (targetId) {
-                    openPrepackingDetail(targetId);
-                }
-            } catch (e) {}
+        function toggleKpiFilter(f) {
+            ppState.kpiFilter = ppState.kpiFilter === f ? 'ALL' : f;
+            document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
+            const map = { WAIT: 'kpiWait', ACTIVE: 'kpiActive', ISSUE: 'kpiIssue', DONE: 'kpiDone' };
+            if (ppState.kpiFilter !== 'ALL' && map[ppState.kpiFilter]) document.getElementById(map[ppState.kpiFilter]).classList.add('active');
+            renderOrdersTable();
         }
 
-        function getPreStatusClass(st) {
-            if (st === 'Đang chuẩn bị') return 'st-doing';
-            if (st === 'Chờ bổ sung' || st === 'Chờ xử lý lỗi') return 'st-issue';
-            if (st === 'Sẵn sàng đóng gói') return 'st-done';
-            if (st === 'Đã chuyển đóng gói') return 'st-transferred';
-            return '';
+        function selectOrder(id) {
+            stopCam();
+            ppState.activeId = id;
+            const ord = getActiveOrder();
+            if (ord) {
+                ppState.activeStep = Math.max(1, Math.min(4, Number(ord.current_step || 1)));
+                ppState.batchAddPacks = Math.max(1, Math.min(ord.remaining_combos || 1, 10));
+                ppState.batchFailPacks = 0;
+                ppState.step4ScanCode = '';
+                ppState.step4ConfirmedPut = Boolean(ord.stored_to_pre);
+                ppState.selectedSlot = pickSuggestedPreSlot(ord);
+            }
+            renderOrdersTable();
+            renderWorkspace();
         }
 
-        function renderPrepackingTable() {
-            const tbody = document.getElementById('preTasksTbody');
-            const kw = (document.getElementById('searchPreInput').value || '').trim().toLowerCase();
+        function setStep(st) {
+            const ord = getActiveOrder();
+            if (!ord) return;
+            // Không cho nhảy vượt sang bước sau khi chưa đủ điều kiện ở bước 1
+            if (st > 1 && !ord.is_eligible && bucketStatus(ord.status) !== 'DONE') {
+                return showToast('Phiếu chưa đủ điều kiện thực hiện — vui lòng báo Điều phối bổ sung trước.', 'warn');
+            }
+            stopCam();
+            ppState.activeStep = st;
+            renderWorkspace();
+        }
 
-            const filtered = preState.orders.filter(o => {
-                if (preState.statusFilter === 'ISSUE') {
-                    if (o.status !== 'Chờ bổ sung' && o.status !== 'Chờ xử lý lỗi') return false;
-                } else if (preState.statusFilter === 'DONE') {
-                    if (o.status !== 'Sẵn sàng đóng gói' && o.status !== 'Đã chuyển đóng gói') return false;
-                } else if (preState.statusFilter !== 'ALL' && o.status !== preState.statusFilter) {
-                    return false;
-                }
+        function renderKpis() {
+            const k = ppState.kpi || {};
+            document.getElementById('kpiWaitVal').textContent = `${fmtInt(k.pending_count)} phiếu`;
+            document.getElementById('kpiActiveVal').textContent = `${fmtInt(k.active_count)} phiếu`;
+            document.getElementById('kpiIssueVal').textContent = `${fmtInt(k.issue_count)} phiếu`;
+            document.getElementById('kpiDoneVal').textContent = `${fmtInt(k.total_done_packs)} Pack`;
+            document.getElementById('kpiDoneSub').textContent = `${fmtInt(k.total_used_pcs)} PCS đã đóng · ${fmtInt(k.done_count)} phiếu xong`;
+            const mb = document.getElementById('modeBadge');
+            mb.textContent = ppState.isDemo ? 'Dữ liệu minh họa · Sẵn sàng dữ liệu thật' : 'Dữ liệu vận hành thực tế D1';
+            mb.style.background = ppState.isDemo ? '#d1fae5' : '#dbeafe';
+            mb.style.color = ppState.isDemo ? '#065f46' : '#1d4ed8';
+        }
 
+        function renderOrdersTable() {
+            const kw = (document.getElementById('searchInp').value || '').trim().toLowerCase();
+            const sf = document.getElementById('statusFilter').value;
+            const rows = ppState.orders.filter(o => {
+                const b = bucketStatus(o.status);
+                if (ppState.kpiFilter !== 'ALL' && b !== ppState.kpiFilter) return false;
+                if (sf !== 'ALL' && b !== sf) return false;
                 if (kw) {
-                    const hay = `${o.id} ${o.order_code} ${o.title} ${o.platform}`.toLowerCase();
+                    const hay = `${o.id} ${o.combo_code} ${o.combo_name} ${o.plan_code} ${o.assigned_by}`.toLowerCase();
                     if (!hay.includes(kw)) return false;
                 }
                 return true;
             });
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#64748b; padding:28px;">Chưa có công việc Pre-packing nào từ các phiếu OUT.</td></tr>`;
+            const tbody = document.getElementById('ordersTbody');
+            if (!rows.length) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:22px;">Chưa có phiếu Pre-packing phù hợp.</td></tr>`;
                 return;
             }
-
-            tbody.innerHTML = filtered.map(o => {
-                const unitLabel = o.is_combo ? 'Combo' : 'PCS';
-                const statusDisplay = (o.status === 'Chờ bổ sung' || o.status === 'Chờ xử lý lỗi') ? 'Có vấn đề'
-                    : (o.status === 'Đang chuẩn bị' ? 'Đang làm'
-                    : (o.status === 'Chờ chuẩn bị' ? 'Chờ làm' : o.status));
-
+            tbody.innerHTML = rows.map(o => {
+                const b = bucketStatus(o.status);
+                const actTxt = b === 'WAIT' ? 'Tiếp nhận' : (b === 'DONE' ? 'Xem kết quả' : 'Tiếp tục');
                 return `
-                    <tr class="${preState.activeOrder && preState.activeOrder.id === o.id ? 'selected-row' : ''}" onclick="openPrepackingDetail('${o.id}')">
+                    <tr class="pp-row ${o.id === ppState.activeId ? 'selected' : ''}" onclick="selectOrder('${esc(o.id)}')">
                         <td>
-                            <div class="code-primary">${o.id}</div>
-                            <div class="code-secondary">${o.order_code} · ${o.platform || 'Sàn TMĐT'}</div>
+                            <strong style="color:#066e56;">${esc(o.id)}</strong>
+                            ${o.is_demo_seed ? ' <span style="font-size:10px;background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:99px;font-weight:700;">Mẫu</span>' : ''}
+                            <div style="font-size:11px;color:#64748b;">KH/Đơn: ${esc(o.plan_code)}</div>
                         </td>
                         <td>
-                            <div style="font-weight:700; color:#0f172a;">${o.title}</div>
-                            <div class="code-secondary">${o.is_combo ? 'Combo' : 'Đơn thường'} · ${o.prepared_qty}/${o.required_qty} ${unitLabel}</div>
+                            <strong>${esc(o.combo_name)}</strong>
+                            <div style="font-size:11px;color:#066e56;font-weight:600;">${esc(o.formula_text)} (${o.pcs_per_pack} PCS/Pack)</div>
                         </td>
-                        <td><span class="status-pill ${getPreStatusClass(o.status)}">${statusDisplay}</span></td>
+                        <td><strong>${fmtInt(o.required_combos)} Pack</strong><div style="font-size:11px;color:#64748b;">${fmtInt(o.required_combos * o.pcs_per_pack)} PCS</div></td>
+                        <td>
+                            <strong>${fmtInt(o.completed_combos)} / ${fmtInt(o.required_combos)} Pack</strong>
+                            <div class="prog-track"><div class="prog-fill" style="width:${o.progress_pct}%;"></div></div>
+                        </td>
+                        <td><strong>${esc(o.deadline || '—')}</strong></td>
+                        <td>${renderPriorityBadge(o.priority, o.priority_label)}</td>
+                        <td>${renderStatusBadge(o.status)}</td>
+                        <td style="text-align:right;"><button type="button" class="btn-act-sm" onclick="event.stopPropagation();selectOrder('${esc(o.id)}')">${actTxt}</button></td>
                     </tr>
                 `;
             }).join('');
         }
 
-        async function openPrepackingDetail(preId) {
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preId)}`, { credentials: 'same-origin', cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            const o = data.order;
-            preState.activeOrder = o;
+        function renderWorkspace() {
+            const ord = getActiveOrder();
+            const stEl = document.getElementById('stepperEl');
+            const body = document.getElementById('stepBodyEl');
+            const steps = ['Tiếp nhận', 'Kiểm tra', 'Đóng Combo', 'Lưu trữ'];
 
-            const panel = document.getElementById('preDetailWorkspace');
-            panel.classList.add('open');
+            if (!ord) {
+                document.getElementById('wsTitle').textContent = 'Chi tiết xử lý phiếu Pre-packing';
+                document.getElementById('wsStepBadge').textContent = '—';
+                document.getElementById('wsMetaRight').textContent = '';
+                stEl.innerHTML = '';
+                body.innerHTML = `<div style="text-align:center;padding:32px;color:var(--muted);">Chọn một phiếu Pre-packing từ danh sách phía trên để xử lý.</div>`;
+                return;
+            }
 
-            document.getElementById('detPreId').textContent = o.id;
-            const badge = document.getElementById('detPreStatusBadge');
-            badge.textContent = o.status;
-            badge.className = `status-pill ${getPreStatusClass(o.status)}`;
+            const isDone = bucketStatus(ord.status) === 'DONE';
+            const progStep = isDone ? 5 : Number(ord.current_step || 1);
+            document.getElementById('wsTitle').textContent = `Xử lý phiếu ${ord.id} — ${ord.combo_name}`;
+            document.getElementById('wsStepBadge').textContent = `Bước ${ppState.activeStep}/4`;
+            document.getElementById('wsMetaRight').textContent = `Điều phối: ${ord.coordinator_status || ord.status}`;
 
-            document.getElementById('btnViewComboFormula').style.display = o.is_combo ? 'inline-block' : 'none';
-
-            // Khu vực 1
-            document.getElementById('z1OrderPlatform').textContent = `${o.order_code} · ${o.platform || 'Shopee'}`;
-            document.getElementById('z1OrderType').textContent = o.is_combo ? `Đơn Combo (${o.title})` : 'Đơn thường';
-            document.getElementById('z1OutRefs').textContent = (o.out_refs || []).join(', ') || '--';
-            document.getElementById('z1Assignee').textContent = o.assignee || 'Nhân viên kho';
-
-            const isLocked = (o.status === 'Đã chuyển đóng gói' || o.status === 'Hủy');
-            document.getElementById('btnStartPre').disabled = (o.status !== 'Chờ chuẩn bị');
-            document.getElementById('btnSaveReceiveCheck').disabled = isLocked;
-            document.getElementById('btnRecordBatch').disabled = isLocked || (o.prepared_qty >= o.required_qty);
-            document.getElementById('btnOpenIssueModal').disabled = isLocked;
-            document.getElementById('btnCompletePre').disabled = isLocked || (o.status === 'Sẵn sàng đóng gói');
-            document.getElementById('btnTransferPacking').disabled = (o.status !== 'Sẵn sàng đóng gói');
-
-            // Khu vực 2: Hàng nhận từ OUT
-            const items = o.items || [];
-            document.getElementById('z2ReceiveTbody').innerHTML = items.map(it => {
-                const diff = Number(it.received_pcs) - Number(it.out_pcs);
+            stEl.innerHTML = steps.map((lbl, idx) => {
+                const n = idx + 1;
+                const done = n < progStep;
+                const act = n === ppState.activeStep;
                 return `
-                    <tr data-sku="${it.sku}">
-                        <td><strong>${it.sku}</strong> · ${it.product_name}</td>
-                        <td><span style="font-family:monospace; font-size:12px;">${(it.source_boxes || []).join(', ') || '--'}</span></td>
-                        <td><strong>${it.out_pcs} PCS</strong></td>
-                        <td><input type="number" class="num-input-sm inp-recv" min="0" max="${it.out_pcs}" value="${it.received_pcs}" ${isLocked ? 'disabled' : ''}></td>
-                        <td><input type="number" class="num-input-sm inp-defect" min="0" max="${it.received_pcs}" value="${it.defective_pcs || 0}" ${isLocked ? 'disabled' : ''}></td>
-                        <td style="font-weight:700; color:${diff < 0 ? '#dc2626' : '#059669'};">${diff >= 0 ? '+' + diff : diff}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            // Khu vực 3: Chuẩn bị / Ghép Combo theo định mức
-            const unitLabel = o.is_combo ? 'Combo' : 'PCS';
-            document.getElementById('z3SectionTitle').textContent = o.is_combo
-                ? `Ghép Combo theo định mức (${o.title})`
-                : 'Kiểm tra & Chuẩn bị sản phẩm đơn thường';
-            document.getElementById('z3MaxComboHint').textContent =
-                `Tối đa khả dụng từ nguyên liệu đạt: ${o.max_possible_qty}/${o.required_qty} ${unitLabel}`;
-            document.getElementById('z3ProgressSummary').textContent =
-                `${o.prepared_qty} / ${o.required_qty} ${unitLabel} đã chuẩn bị`;
-
-            const remToPrep = Math.max(0, o.max_possible_qty - o.prepared_qty);
-            document.getElementById('batchCompletedInput').value = remToPrep > 0 ? remToPrep : 1;
-            document.getElementById('batchCompletedInput').max = remToPrep;
-
-            document.getElementById('z3FormulaTbody').innerHTML = items.map(it => {
-                const validPcs = Math.max(0, Number(it.received_pcs) - Number(it.defective_pcs || 0));
-                const perUnit = Number(it.qty_per_unit || 1);
-                const maxByItem = Math.floor(validPcs / perUnit);
-                return `
-                    <tr>
-                        <td><strong>${it.sku}</strong> · ${it.product_name}</td>
-                        <td>${perUnit} PCS / ${unitLabel}</td>
-                        <td>${Number(o.required_qty) * perUnit} PCS</td>
-                        <td><strong style="color:#0f766e;">${validPcs} PCS</strong></td>
-                        <td><strong>${maxByItem} ${unitLabel}</strong></td>
-                    </tr>
-                `;
-            }).join('');
-
-            // Khu vực 4: Bất thường
-            const issues = o.issues || [];
-            const z4El = document.getElementById('z4IssuesContainer');
-            if (issues.length === 0) {
-                z4El.innerHTML = `<span>Không có sai lệch hoặc bất thường nào được ghi nhận.</span>`;
-            } else {
-                z4El.innerHTML = issues.map(iss => `
-                    <div style="background:#ffffff; border:1px solid #fecaca; border-radius:8px; padding:8px 12px; margin-bottom:6px; color:#991b1b;">
-                        <strong>[${iss.type_label}]</strong> ${iss.sku} · ${iss.qty} PCS — ${iss.reason} <em>(${iss.status})</em>
+                    <div class="h-step ${done ? 'done' : ''} ${act ? 'active' : ''}" onclick="setStep(${n})">
+                        <span class="h-circle">${done && !act ? '✓' : n}</span>
+                        <span class="h-lbl">${lbl}</span>
                     </div>
-                `).join('');
+                `;
+            }).join('');
+
+            // BƯỚC 1: TIẾP NHẬN PHIẾU & KIỂM TRA KHẢ NĂNG THỰC HIỆN
+            if (ppState.activeStep === 1) {
+                body.innerHTML = `
+                    <div class="info-grid-2">
+                        <div class="meta-box">
+                            <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:6px;">📋 Thông tin nhiệm vụ từ Điều phối</div>
+                            <div class="meta-kv"><span>Mã phiếu &amp; Người giao</span><strong>${esc(ord.id)} · ${esc(ord.assigned_by)}</strong></div>
+                            <div class="meta-kv"><span>Đơn hàng / Kế hoạch</span><strong>${esc(ord.plan_code)}</strong></div>
+                            <div class="meta-kv"><span>Tên Combo (Quy cách đã duyệt)</span><strong style="color:var(--brand);">${esc(ord.combo_name)}</strong></div>
+                            <div class="meta-kv"><span>Số lượng Combo yêu cầu 🔒</span><strong>${fmtInt(ord.required_combos)} Pack (${fmtInt(ord.required_combos * ord.pcs_per_pack)} PCS)</strong></div>
+                            <div class="meta-kv"><span>Thời hạn hoàn thành</span><strong style="color:#b45309;">${esc(ord.deadline)}</strong></div>
+                            <div class="meta-kv"><span>Phiếu lấy hàng liên quan</span><strong>${esc(ord.source_pick_id || '—')}</strong></div>
+                            <div class="meta-kv"><span>Hướng xử lý thành phẩm</span><strong style="color:#0369a1;">${esc(ord.handover_label)}</strong></div>
+                        </div>
+                        <div class="meta-box">
+                            <div style="font-size:12.5px;font-weight:800;color:#065f46;margin-bottom:6px;">📦 Thành phần &amp; Vật tư theo định mức (${esc(ord.formula_text)})</div>
+                            <div class="table-box" style="margin-bottom:8px;">
+                                <table>
+                                    <thead><tr><th>Sản phẩm / Vật tư</th><th>Định mức</th><th>Yêu cầu</th><th>Đã cấp</th></tr></thead>
+                                    <tbody>
+                                        ${ord.components.map(c => `
+                                            <tr>
+                                                <td><strong>${esc(c.product_name)}</strong> (${esc(c.sku)})</td>
+                                                <td>${c.qty_per_combo}/Combo</td>
+                                                <td><strong>${fmtInt(c.required_pcs)} PCS</strong></td>
+                                                <td style="font-weight:800;color:${c.is_enough_supplied ? '#065f46' : '#dc2626'};">${fmtInt(c.supplied_pcs)} PCS ${c.is_enough_supplied ? '✓' : '⚠'}</td>
+                                            </tr>
+                                        `).join('')}
+                                        ${ord.materials.map(m => `
+                                            <tr style="background:#fafcfb;">
+                                                <td>${esc(m.name)}</td>
+                                                <td>${m.qty_per_combo} ${esc(m.unit)}</td>
+                                                <td>${fmtInt(m.required_qty)} ${esc(m.unit)}</td>
+                                                <td style="font-weight:700;color:${m.supplied_qty >= m.required_qty ? '#065f46' : '#dc2626'};">${fmtInt(m.supplied_qty)} ${esc(m.unit)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:12.5px;font-weight:800;color:#334155;margin-bottom:6px;">Phản hồi tự động từ hệ thống</div>
+                    ${ord.is_eligible ? `
+                        <div class="fb-banner ok">
+                            <span>✓</span>
+                            <div><strong>Đủ điều kiện thực hiện</strong><div>Đã cấp đủ sản phẩm thành phần và vật tư theo quy cách Combo ${esc(ord.combo_code)}.</div></div>
+                        </div>
+                    ` : `
+                        <div class="fb-banner warn">
+                            <span>⚠</span>
+                            <div><strong>Chưa đủ điều kiện thực hiện</strong><div>Thiếu sản phẩm hoặc vật tư: ${esc(ord.missing_items.join(', '))}. Vui lòng báo điều phối để bổ sung.</div></div>
+                        </div>
+                    `}
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="acceptOrder()" ${(!ord.is_eligible || isDone) ? 'disabled' : ''}>
+                            ✓ Tiếp nhận phiếu &amp; chuyển Bước 2 (Kiểm tra thành phần) →
+                        </button>
+                        <button type="button" class="btn-soft" style="color:#b45309;border-color:#fde68a;background:#fffbeb;" onclick="openShortageModal()">⚠ Báo Điều phối bổ sung</button>
+                    </div>
+                `;
+                return;
             }
 
-            renderPrepackingTable();
-        }
+            // BƯỚC 2: KIỂM TRA VÀ QUÉT SẢN PHẨM THÀNH PHẦN
+            if (ppState.activeStep === 2) {
+                const sampleBoxChips = ord.components.map((c) => {
+                    const remC = c.required_pcs - c.checked_pcs;
+                    if (remC <= 0) {
+                        return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;border-color:#a7f3d0;background:#ecfdf5;color:#065f46;" onclick="quickScanComp('${esc(c.sku)}', 1)">✓ Đủ ${esc(c.product_name)} (${fmtInt(c.checked_pcs)}/${fmtInt(c.required_pcs)})</button>`;
+                    }
+                    return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;" onclick="quickScanComp('${esc(c.sku)}', ${remC})">Quét nhanh ${esc(c.product_name)} (+${remC} PCS)</button>`;
+                }).join('');
+                body.innerHTML = `
+                    <div class="scan-drop">
+                        <div style="font-size:22px;color:var(--brand);margin-bottom:4px;">[ ||| ]</div>
+                        <div style="font-size:15px;font-weight:800;color:#0f172a;">Quét QR / Barcode sản phẩm thành phần</div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Tự động nhận diện mã Box (chống quét trùng) hoặc Barcode dùng chung theo SKU kèm số lượng thực tế</div>
+                        <div class="scan-row">
+                            <input id="inpCompScan" type="text" value="${esc(ppState.scanCode)}" placeholder="Quét mã Box (BOX-...) hoặc Barcode SKU (LAVENDER, PEACH...)" oninput="ppState.scanCode=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanComp();}" />
+                            <input id="inpCompQty" type="number" min="1" value="${ppState.scanQty}" title="Số lượng thực tế (cho Barcode SKU dùng chung)" oninput="ppState.scanQty=Math.max(1,Number(this.value||1))" />
+                            <button type="button" class="btn-soft" onclick="toggleCam()">📷 Camera</button>
+                            <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanComp()" ${isDone ? 'disabled' : ''}>✓ Xác nhận quét</button>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;">${sampleBoxChips}</div>
+                        <div id="inlineCamBox"></div>
+                    </div>
 
-        async function startPrepackingTask() {
-            if (!preState.activeOrder) return;
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preState.activeOrder.id)}/start`, {
-                method: 'POST', credentials: 'same-origin'
-            });
-            if (res.ok) await loadPrepackingOrders(preState.activeOrder.id);
-        }
+                    <div class="table-box" style="margin-bottom:12px;">
+                        <table>
+                            <thead><tr><th>Sản phẩm / Vật tư (tự tải từ định mức Combo)</th><th>Định mức</th><th>Yêu cầu</th><th>Đã kiểm tra</th><th>Trạng thái</th></tr></thead>
+                            <tbody>
+                                ${ord.components.map(c => {
+                                    const stP = c.is_over_checked
+                                        ? `<span class="st-pill st-warn">⚠ Vượt định mức (cần đối chiếu)</span>`
+                                        : (c.is_enough_checked
+                                            ? `<span class="st-pill st-done">✓ Đủ thành phần</span>`
+                                            : `<span class="st-pill st-wait">Thiếu ${fmtInt(c.required_pcs - c.checked_pcs)} PCS</span>`);
+                                    return `
+                                        <tr>
+                                            <td><strong>${esc(c.product_name)}</strong> (${esc(c.sku)})</td>
+                                            <td>${c.qty_per_combo} PCS / Pack</td>
+                                            <td><strong>${fmtInt(c.required_pcs)} PCS</strong></td>
+                                            <td><strong style="color:${c.is_over_checked ? '#b45309' : '#065f46'};">${fmtInt(c.checked_pcs)} PCS</strong>${c.damaged_pcs > 0 ? ` <span style="color:#dc2626;font-size:11px;">(Hỏng: ${c.damaged_pcs})</span>` : ''}</td>
+                                            <td>${stP}</td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                                ${ord.materials.map(m => `
+                                    <tr style="background:#fafcfb;">
+                                        <td><strong>Vật tư:</strong> ${esc(m.name)}</td>
+                                        <td>${m.qty_per_combo} ${esc(m.unit)}/Pack</td>
+                                        <td>${fmtInt(m.required_qty)} ${esc(m.unit)}</td>
+                                        <td><strong>${fmtInt(m.checked_qty)} ${esc(m.unit)}</strong></td>
+                                        <td>
+                                            ${m.checked_qty >= m.required_qty
+                                                ? `<span class="st-pill st-done">✓ Đã kiểm đếm</span>`
+                                                : `<button type="button" class="btn-act-sm" onclick="confirmMaterials('${esc(m.code)}')">✓ Xác nhận đủ vật tư</button>`}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
 
-        async function saveReceiveVerification() {
-            if (!preState.activeOrder) return;
-            const rows = [];
-            document.querySelectorAll('#z2ReceiveTbody tr').forEach(tr => {
-                rows.push({
-                    sku: tr.dataset.sku,
-                    received_pcs: Number(tr.querySelector('.inp-recv').value || 0),
-                    defective_pcs: Number(tr.querySelector('.inp-defect').value || 0)
+                    <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;margin-bottom:12px;">
+                        Hệ thống tự động đối chiếu mã sản phẩm, chống quét trùng mã Box (đã quét ${ord.scanned_box_ids.length} Box), cảnh báo khi vượt yêu cầu và ghi nhận ngoại lệ khi hàng hỏng/thiếu.
+                    </div>
+
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn-soft" onclick="setStep(1)">‹ Quay lại Bước 1</button>
+                        <button type="button" class="btn-soft" style="color:#b45309;border-color:#fde68a;background:#fffbeb;" onclick="openShortageModal()">⚠ Hàng hỏng / Thiếu</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmComponents()" ${(!ord.all_components_checked || isDone) ? 'disabled' : ''}>
+                            ✓ Xác nhận đủ thành phần &amp; sang Tạo Combo →
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            // BƯỚC 3: THỰC HIỆN PRE-PACKING & TẠO TEM QR/BARCODE COMBO
+            if (ppState.activeStep === 3) {
+                const formulaNodes = [];
+                ord.components.forEach((c, i) => {
+                    if (i > 0) formulaNodes.push(`<span class="f-op">+</span>`);
+                    formulaNodes.push(`
+                        <div class="f-item">
+                            <div class="f-bottle" style="background:${esc(c.color || '#e2e8f0')};">${c.qty_per_combo}×</div>
+                            <span>${esc(c.product_name)}</span>
+                        </div>
+                    `);
                 });
-            });
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preState.activeOrder.id)}/receive`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ items: rows })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Lỗi lưu kiểm đếm thực nhận');
+                formulaNodes.push(`<span class="f-op">=</span>`);
+                formulaNodes.push(`
+                    <div class="f-item">
+                        <div style="width:46px;height:42px;border-radius:10px;background:#ecfdf5;border:2px solid #066e56;display:grid;place-items:center;color:#066e56;font-weight:800;font-size:12px;">1 Pack</div>
+                        <span style="color:#065f46;">${esc(ord.combo_code)}</span>
+                    </div>
+                `);
+
+                body.innerHTML = `
+                    <div class="info-grid-2">
+                        <div class="combo-visual-box" style="margin-bottom:0;">
+                            <div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;">Quy cách Combo (tự động từ danh mục đã phê duyệt)</div>
+                            <div class="formula-pill">${esc(ord.formula_text)}</div>
+                            <div class="formula-icons">${formulaNodes.join('')}</div>
+                            <div class="table-box">
+                                <table>
+                                    <thead><tr><th>Thành phần</th><th>Tiêu hao đã dùng</th><th>Số Pack</th></tr></thead>
+                                    <tbody>
+                                        ${ord.components.map(c => `
+                                            <tr>
+                                                <td><strong>${esc(c.product_name)}</strong></td>
+                                                <td>${fmtInt(c.used_pcs)} PCS</td>
+                                                <td>${fmtInt(ord.completed_combos)} Pack</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+                            <div class="stat-grid-4" style="grid-template-columns:1fr 1fr;margin-bottom:0;">
+                                <div class="stat-mini"><span>Số Combo yêu cầu</span><strong>${fmtInt(ord.required_combos)} Pack</strong></div>
+                                <div class="stat-mini"><span>Có thể thực hiện</span><strong>${fmtInt(ord.can_produce_combos)} Pack</strong></div>
+                                <div class="stat-mini mint"><span>Đã hoàn thành</span><strong>${fmtInt(ord.completed_combos)} Pack</strong></div>
+                                <div class="stat-mini"><span>Còn phải thực hiện</span><strong style="color:${ord.remaining_combos > 0 ? '#b45309' : '#065f46'};">${fmtInt(ord.remaining_combos)} Pack</strong></div>
+                            </div>
+
+                            <div class="meta-box">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                                    <div class="f-field">
+                                        <label>Cộng thêm số Pack hoàn thành đợt này</label>
+                                        <input type="number" id="inpAddPacks" min="0" max="${ord.remaining_combos}" value="${ppState.batchAddPacks}" oninput="ppState.batchAddPacks=Math.max(0,Number(this.value||0))" />
+                                    </div>
+                                    <div class="f-field">
+                                        <label>Combo không đạt / lỗi (nếu có)</label>
+                                        <input type="number" id="inpFailPacks" min="0" value="${ppState.batchFailPacks}" oninput="ppState.batchFailPacks=Math.max(0,Number(this.value||0))" />
+                                    </div>
+                                </div>
+                                <div style="font-size:12px;color:#065f46;background:#ecfdf5;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-weight:700;">
+                                    ✓ Định mức hợp lệ · ${ord.pcs_per_pack} PCS/Pack · Tổng tiêu hao dự kiến sau lưu: ${fmtInt((ord.completed_combos + ppState.batchAddPacks) * ord.pcs_per_pack)} PCS
+                                </div>
+                                <button type="button" class="btn-soft" style="width:100%;border-color:#066e56;color:#065f46;" onclick="saveProduceProgress()" ${isDone ? 'disabled' : ''}>
+                                    💾 Lưu tiến độ đóng Combo (tự lưu D1, có thể tạm dừng &amp; tiếp tục)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
+                        <button type="button" class="btn-soft" style="width:100%;height:42px;font-size:13.5px;" onclick="generateAndShowLabels()" ${ord.completed_combos <= 0 ? 'disabled' : ''}>
+                            🖨 ${ord.labels_issued_count >= ord.completed_combos && ord.completed_combos > 0 ? `Xem & In lại ${fmtInt(ord.labels_issued_count)} tem QR / Barcode Combo (không tạo mã mới)` : `Tạo và in tem QR / Barcode cho ${fmtInt(ord.completed_combos)} Combo đã hoàn thành`}
+                        </button>
+                        <div style="display:flex;gap:10px;">
+                            <button type="button" class="btn-soft" onclick="setStep(2)">‹ Quay lại Bước 2</button>
+                            <button type="button" class="btn-primary-full" style="flex:1;" onclick="finishStep3()" ${(ord.completed_combos <= 0 || isDone) ? 'disabled' : ''}>
+                                ✓ Xác nhận hoàn thành đóng Combo &amp; sang Bước 4 Lưu trữ →
+                            </button>
+                        </div>
+                    </div>
+                `;
                 return;
             }
-            await loadPrepackingOrders(preState.activeOrder.id);
+
+            // BƯỚC 4: ĐỐI SOÁT & LƯU TRỮ THÀNH PHẨM VÀO KHU PRE (MẶC ĐỊNH KHO CHÍNH · KHÔNG TỰ XUẤT VẬN CHUYỂN)
+            const preSlotsAvail = getEligiblePreSlots(ord);
+            if (!ppState.selectedSlot || !preSlotsAvail.some(s => s.slot_code === ppState.selectedSlot)) {
+                ppState.selectedSlot = pickSuggestedPreSlot(ord);
+            }
+            const selSlotObj = preSlotsAvail.find(s => s.slot_code === ppState.selectedSlot) || preSlotsAvail[0] || null;
+            const totalSuppliedPcs = Number(ord.total_supplied_pcs ?? (ord.components || []).reduce((a, c) => a + Number(c.supplied_pcs || 0), 0));
+            const labelsOk = Number(ord.labels_issued_count || 0) >= Number(ord.completed_combos || 0) && Number(ord.completed_combos || 0) > 0;
+            const lifecycleNow = ord.combo_lifecycle_status || (isDone ? 'Đã lưu trữ' : 'Chờ lưu trữ');
+            const lifecycleChain = ['Đang đóng', 'Chờ lưu trữ', 'Đã lưu trữ', 'Đã phân bổ', 'Chờ bàn giao', 'Đã bàn giao'];
+            const firstComboId = (ord.combo_labels && ord.combo_labels[0] && ord.combo_labels[0].combo_id) ? ord.combo_labels[0].combo_id : ord.combo_code;
+            const canSubmitStore = !isDone && Number(ord.completed_combos || 0) > 0 && labelsOk && Boolean(ppState.selectedSlot) && (ppState.step4ConfirmedPut || (ord.verify_combo_scanned && ord.verify_slot_scanned));
+
+            body.innerHTML = `
+                <div class="stat-grid-4">
+                    <div class="stat-mini mint"><span>Yêu cầu</span><strong>${fmtInt(ord.required_combos)} Pack</strong></div>
+                    <div class="stat-mini mint"><span>Hoàn thành</span><strong>${fmtInt(ord.completed_combos)} Pack</strong></div>
+                    <div class="stat-mini" style="${ord.failed_combos > 0 ? 'background:#fef2f2;border-color:#fecaca;' : 'background:#eefaf4;border-color:#cce8dc;'}">
+                        <span>Không đạt</span>
+                        <strong style="color:${ord.failed_combos > 0 ? '#dc2626' : '#065f46'};">${fmtInt(ord.failed_combos)} Pack</strong>
+                    </div>
+                    <div class="stat-mini mint"><span>PCS sử dụng</span><strong>${fmtInt(ord.total_used_pcs)} PCS</strong></div>
+                </div>
+
+                <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">Đối soát thành phẩm</div>
+                <div class="table-box" style="margin-bottom:12px;">
+                    <table>
+                        <thead><tr><th>Nội dung</th><th style="text-align:right;">Kết quả</th></tr></thead>
+                        <tbody>
+                            <tr><td>Sản phẩm đã cấp <span style="font-size:11px;color:#64748b;">(từ ${esc(ord.source_pick_id || 'Lấy hàng')})</span></td><td style="text-align:right;"><strong>${fmtInt(totalSuppliedPcs)} PCS</strong></td></tr>
+                            <tr><td>Sản phẩm đã sử dụng <span style="font-size:11px;color:#066e56;">(${ord.pcs_per_pack} PCS/Pack · không trừ tồn lần 2)</span></td><td style="text-align:right;"><strong>${fmtInt(ord.total_used_pcs)} PCS</strong></td></tr>
+                            <tr><td>Sản phẩm còn thừa ${ord.total_leftover_pcs > 0 ? '<span style="font-size:11px;color:#b45309;">(tự chuyển Trả hàng, chưa cộng tồn)</span>' : ''}</td><td style="text-align:right;"><strong style="color:${ord.total_leftover_pcs > 0 ? '#b45309' : '#0f172a'};">${fmtInt(ord.total_leftover_pcs)} PCS</strong></td></tr>
+                            <tr><td>Tem QR / Barcode</td><td style="text-align:right;"><strong style="color:${labelsOk ? '#065f46' : '#dc2626'};">${fmtInt(ord.labels_issued_count)}/${fmtInt(ord.completed_combos)} tem</strong></td></tr>
+                            <tr><td><strong>Thành phẩm cần lưu trữ</strong></td><td style="text-align:right;"><strong style="color:#065f46;">${fmtInt(ord.completed_combos)} Pack</strong></td></tr>
+                            <tr><td>Trạng thái thành phẩm chuẩn</td><td style="text-align:right;"><span class="st-pill ${isDone ? 'st-done' : 'st-proc'}">${esc(lifecycleNow)}</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="fb-banner ${!labelsOk ? 'err' : (ord.total_leftover_pcs > 0 ? 'warn' : 'ok')}">
+                    <span>${!labelsOk ? '✕' : (ord.total_leftover_pcs > 0 ? '⚠' : '✓')}</span>
+                    <div>
+                        ${!labelsOk
+                            ? `<strong>Chưa đủ tem QR / Barcode.</strong> Vui lòng quay lại Bước 3 cấp đủ tem cho ${fmtInt(ord.completed_combos)} Pack trước khi lưu trữ.`
+                            : `<strong>${isDone ? `Đã đối soát &amp; lưu trữ thành công ${fmtInt(ord.completed_combos)} Pack tại Khu PRE (${esc(ord.stored_slot || ppState.selectedSlot)}).` : `Đối soát hợp lệ. ${fmtInt(ord.completed_combos)} Pack đủ điều kiện lưu trữ vào Khu PRE.`}</strong>`}
+                        ${ord.total_leftover_pcs > 0 ? `<div style="margin-top:2px;font-weight:600;">Phát sinh ${fmtInt(ord.total_leftover_pcs)} PCS dư — tự động tạo phiếu Trả hàng nội bộ (chỉ cộng tồn khả dụng sau khi trả kệ).</div>` : ''}
+                    </div>
+                </div>
+
+                <div style="border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;">
+                    <div style="font-size:14px;font-weight:800;color:#0f172a;margin-bottom:10px;display:flex;align-items:center;gap:7px;">
+                        <span>🏭</span> Thông tin lưu trữ thành phẩm
+                    </div>
+                    <div class="info-grid-2" style="margin-bottom:12px;">
+                        <div class="meta-box" style="padding:10px 13px;">
+                            <div style="font-size:11.5px;color:#64748b;font-weight:600;">Kho lưu trữ</div>
+                            <div style="font-size:14px;font-weight:800;color:#0f172a;margin-top:2px;">KHO-01 – Kho chính</div>
+                        </div>
+                        <div class="meta-box" style="padding:10px 13px;">
+                            <div style="font-size:11.5px;color:#64748b;font-weight:600;">Khu vực</div>
+                            <div style="font-size:14px;font-weight:800;color:#065f46;margin-top:2px;">PRE – Pre-packing</div>
+                        </div>
+                    </div>
+
+                    <div class="f-field" style="margin-bottom:12px;">
+                        <label>Vị trí lưu trữ được đề xuất (đồng bộ Cấu hình kho Quản lý kho · Khu PRE)</label>
+                        <select onchange="onChangeStep4PreSlot(this.value)" ${isDone ? 'disabled' : ''}>
+                            ${preSlotsAvail.map(s => {
+                                const tag = s.combo_code === ord.combo_code
+                                    ? `Đang lưu ${s.combo_code} · Đề xuất ưu tiên`
+                                    : (!s.combo_code ? 'Vị trí trống Khu PRE' : `Đang lưu ${s.combo_code}`);
+                                return `<option value="${esc(s.slot_code)}" ${s.slot_code === ppState.selectedSlot ? 'selected' : ''}>${esc(s.slot_code)} — ${tag} (Kệ ${esc(s.rack_id)} / Tầng ${String(s.floor_no).padStart(2,'0')} · Còn ${fmtInt(s.rem_boxes)}/${fmtInt(s.max_boxes)} Pack)</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
+
+                    <div class="scan-drop" style="padding:14px;margin-bottom:12px;">
+                        <div style="font-size:20px;color:var(--brand);margin-bottom:3px;">[ ||| ]</div>
+                        <div style="font-size:14px;font-weight:800;color:#0f172a;">Quét mã Combo và vị trí lưu trữ</div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Đối chiếu đúng thành phẩm ${esc(ord.combo_code)}, đúng vị trí ${esc(ppState.selectedSlot || 'PRE-01-001')}</div>
+                        ${!isDone ? `
+                            <div class="scan-row" style="max-width:560px;">
+                                <input id="inpStep4Scan" type="text" value="${esc(ppState.step4ScanCode)}" placeholder="Quét mã tem Combo (${esc(firstComboId)}) hoặc mã vị trí (${esc(ppState.selectedSlot)})" oninput="ppState.step4ScanCode=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitStep4Verify();}" />
+                                <button type="button" class="btn-soft" onclick="toggleCam('STEP4')">📷 Camera</button>
+                                <button type="button" class="btn-primary-full" style="width:auto;padding:0 14px;height:40px;" onclick="submitStep4Verify()">✓ Đối chiếu</button>
+                            </div>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:9px;">
+                                <button type="button" class="btn-soft" style="padding:4px 10px;font-size:11.5px;${ord.verify_combo_scanned ? 'border-color:#86efac;background:#ecfdf5;color:#065f46;' : ''}" onclick="quickVerifyStep4('${esc(firstComboId)}')">${ord.verify_combo_scanned ? '✓ Đã quét mã Combo' : `Quét nhanh mã Combo (${esc(firstComboId)})`}</button>
+                                <button type="button" class="btn-soft" style="padding:4px 10px;font-size:11.5px;${ord.verify_slot_scanned ? 'border-color:#86efac;background:#ecfdf5;color:#065f46;' : ''}" onclick="quickVerifyStep4('${esc(ppState.selectedSlot)}')">${ord.verify_slot_scanned ? `✓ Đã quét vị trí ${esc(ppState.selectedSlot)}` : `Quét nhanh vị trí ${esc(ppState.selectedSlot)}`}</button>
+                            </div>
+                            <div id="inlineCamBox"></div>
+                        ` : `
+                            <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
+                                <span class="st-pill st-done">✓ Đã đối chiếu mã Combo ${esc(ord.combo_code)}</span>
+                                <span class="st-pill st-done">✓ Đã đối chiếu vị trí ${esc(ord.stored_slot || ppState.selectedSlot)}</span>
+                            </div>
+                        `}
+                    </div>
+
+                    <label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:#334155;margin-bottom:12px;cursor:${isDone ? 'default' : 'pointer'};user-select:none;">
+                        <input type="checkbox" ${ppState.step4ConfirmedPut || isDone ? 'checked' : ''} ${isDone ? 'disabled' : ''} onchange="ppState.step4ConfirmedPut=this.checked;renderWorkspace();" style="width:17px;height:17px;accent-color:#066e56;cursor:pointer;" />
+                        <span>Xác nhận đã đưa đủ <strong>${fmtInt(ord.completed_combos)} Pack</strong> ${esc(ord.combo_code)} vào vị trí <strong>${esc(ppState.selectedSlot || '—')}</strong> (Khu PRE)</span>
+                    </label>
+
+                    <div style="display:flex;gap:10px;margin-bottom:14px;">
+                        <button type="button" class="btn-soft" onclick="setStep(3)">‹ Quay lại Bước 3</button>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="completePrepacking()" ${!canSubmitStore ? 'disabled' : ''}>
+                            ${isDone ? `✓ Đã lưu trữ ${fmtInt(ord.completed_combos)} Pack vào ${esc(ord.stored_slot || ppState.selectedSlot)} &amp; hoàn thành Pre-packing` : '✓ Xác nhận lưu trữ &amp; hoàn thành Pre-packing'}
+                        </button>
+                    </div>
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px 14px;">
+                    <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:9px;">
+                        ${isDone ? '✓ Kết quả hệ thống đã cập nhật &amp; đồng bộ 5 bộ phận' : 'Dự kiến hệ thống cập nhật sau khi xác nhận lưu trữ'}
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">
+                        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                            <div style="font-size:11px;color:#64748b;font-weight:600;">Tồn thành phẩm khu PRE</div>
+                            <strong style="font-size:16px;color:#059669;">+${fmtInt(ord.completed_combos)} Pack</strong>
+                            <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Vị trí ${esc(ord.stored_slot || ppState.selectedSlot || 'PRE-01-001')}</div>
+                        </div>
+                        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                            <div style="font-size:11px;color:#64748b;font-weight:600;">Số PCS quy đổi</div>
+                            <strong style="font-size:16px;color:#0f172a;">${fmtInt(ord.total_used_pcs)} PCS</strong>
+                            <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Không trừ tồn lần 2</div>
+                        </div>
+                        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                            <div style="font-size:11px;color:#64748b;font-weight:600;">Xuất kho vận chuyển</div>
+                            <strong style="font-size:16px;color:#0f172a;">0 Pack</strong>
+                            <div style="font-size:10.5px;color:#64748b;margin-top:2px;">Điều phối phân bổ sau</div>
+                        </div>
+                        <div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                            <div style="font-size:11px;color:#64748b;font-weight:600;">Phiếu Pre-packing</div>
+                            <div style="margin-top:4px;"><span class="st-pill ${isDone ? 'st-done' : 'st-proc'}">${isDone ? 'Hoàn thành' : esc(lifecycleNow)}</span></div>
+                            <div style="font-size:10.5px;color:#64748b;margin-top:3px;">Trạng thái: ${esc(lifecycleNow)}</div>
+                        </div>
+                    </div>
+                    <div style="font-size:11.5px;color:#475569;line-height:1.5;margin-bottom:9px;">
+                        • Hệ thống chỉ chuyển trạng thái từ <strong>Chờ lưu trữ</strong> sang <strong>Đã lưu trữ</strong> (không tạo thêm ${fmtInt(ord.completed_combos)} Pack lần thứ hai) và <strong>không tự động chuyển sang Đóng gói &amp; Bàn giao</strong>.<br/>
+                        • Phản hồi đồng bộ: <strong>Quản lý kho</strong> (vị trí &amp; sức chứa Khu PRE) · <strong>Điều phối</strong> (tồn Combo khả dụng để phân bổ &amp; tạo yêu cầu lấy hàng nguồn Khu PRE) · <strong>Tổng quan</strong> (sản lượng ngày) · <strong>Lịch sử giao dịch</strong>.
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px;">
+                        <span style="color:#64748b;font-weight:700;">Chuỗi trạng thái chuẩn:</span>
+                        ${lifecycleChain.map((stLbl, i) => {
+                            const isCur = stLbl === lifecycleNow;
+                            return `<span style="padding:2px 8px;border-radius:999px;font-weight:700;${isCur ? 'background:#066e56;color:#fff;' : 'background:#fff;border:1px solid #e2e8f0;color:#64748b;'}">${stLbl}</span>${i < lifecycleChain.length - 1 ? '<span style="color:#94a3b8;">→</span>' : ''}`;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
         }
 
-        async function recordPrepackingBatch() {
-            if (!preState.activeOrder) return;
-            const qty = Number(document.getElementById('batchCompletedInput').value || 0);
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preState.activeOrder.id)}/batches`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ batch_qty: qty })
+        function getEligiblePreSlots(ord) {
+            const cCode = String(ord?.combo_code || '').toUpperCase();
+            return (ppState.slotsMain || []).filter(s =>
+                s.status === 'Đang sử dụng' &&
+                (!s.combo_code || String(s.combo_code).toUpperCase() === cCode)
+            );
+        }
+
+        function pickSuggestedPreSlot(ord) {
+            const avail = getEligiblePreSlots(ord);
+            const cCode = String(ord?.combo_code || '').toUpperCase();
+            if (ord?.stored_slot && avail.some(s => s.slot_code === ord.stored_slot)) return ord.stored_slot;
+            if (ord?.target_slot && avail.some(s => s.slot_code === ord.target_slot)) return ord.target_slot;
+            const sameCombo = avail.find(s => String(s.combo_code || '').toUpperCase() === cCode);
+            if (sameCombo) return sameCombo.slot_code;
+            const emptySlot = avail.find(s => !s.combo_code);
+            return emptySlot ? emptySlot.slot_code : (avail[0]?.slot_code || '');
+        }
+
+        function onChangeStep4PreSlot(slotCode) {
+            ppState.selectedSlot = slotCode;
+            renderWorkspace();
+        }
+
+        function quickVerifyStep4(code) {
+            ppState.step4ScanCode = code;
+            const inp = document.getElementById('inpStep4Scan');
+            if (inp) inp.value = code;
+            submitStep4Verify(code);
+        }
+
+        async function submitStep4Verify(overrideCode = null) {
+            const ord = getActiveOrder(); if (!ord) return;
+            const code = (overrideCode !== null ? overrideCode : (document.getElementById('inpStep4Scan')?.value || ppState.step4ScanCode || '')).trim();
+            if (!code) return showToast('Vui lòng quét mã tem Combo hoặc mã vị trí Khu PRE.', 'err');
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/verify-storage`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, target_slot: ppState.selectedSlot })
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể ghi nhận lượt chuẩn bị');
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Mã đối chiếu không khớp.', 'err');
+            ppState.step4ScanCode = '';
+            if (d.order && d.order.verify_combo_scanned && d.order.verify_slot_scanned) {
+                ppState.step4ConfirmedPut = true;
+            }
+            showToast(d.message, 'ok');
+            await loadAllData(ord.id, 4);
+        }
+
+        // API ACTIONS
+        async function acceptOrder() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/accept`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể tiếp nhận.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 2);
+        }
+
+        let pendingOverScan = null;
+        function closeOverScanModal() {
+            pendingOverScan = null;
+            document.getElementById('overScanModal').classList.remove('open');
+        }
+        async function confirmOverScan() {
+            if (!pendingOverScan) return;
+            const { code, qty } = pendingOverScan;
+            closeOverScanModal();
+            await submitScanComp(true, code, qty);
+        }
+
+        function quickScanComp(sku, qty) {
+            ppState.scanCode = sku; ppState.scanQty = qty;
+            const i1 = document.getElementById('inpCompScan'); const i2 = document.getElementById('inpCompQty');
+            if (i1) i1.value = sku; if (i2) i2.value = qty;
+            submitScanComp(false, sku, qty);
+        }
+        async function submitScanComp(confirmOver = false, overrideCode = null, overrideQty = null) {
+            const ord = getActiveOrder(); if (!ord) return;
+            const code = (overrideCode !== null ? overrideCode : (document.getElementById('inpCompScan')?.value || ppState.scanCode || '')).trim();
+            const qty = Math.max(1, Number(overrideQty !== null ? overrideQty : (document.getElementById('inpCompQty')?.value || ppState.scanQty || 1)));
+            if (!code) return showToast('Vui lòng quét mã QR/Barcode hoặc nhập mã sản phẩm.', 'err');
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/scan-component`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, qty, qty_manual: true, confirm_over: Boolean(confirmOver) })
+            });
+            const d = await res.json();
+            if (d.require_confirm_over) {
+                pendingOverScan = { code: d.code || code, qty: d.qty || qty };
+                document.getElementById('overScanMsg').innerHTML = `
+                    <div>${esc(d.message)}</div>
+                    <div style="margin-top:8px;font-size:12px;color:#92400e;font-weight:700;">
+                        • Đã kiểm hiện tại: <strong>${fmtInt(d.current_checked)} / ${fmtInt(d.required_pcs)} PCS</strong><br/>
+                        • Quét thêm lần này: <strong>+${fmtInt(d.qty)} PCS</strong> → Tổng mới: <strong>${fmtInt(d.new_total)} PCS</strong>
+                    </div>
+                `;
+                document.getElementById('overScanModal').classList.add('open');
                 return;
             }
-            await loadPrepackingOrders(preState.activeOrder.id);
+            if (!res.ok || !d.success) return showToast(d.error || 'Lỗi quét sản phẩm.', 'err');
+            ppState.scanCode = '';
+            showToast(d.message, d.over_warning ? 'warn' : 'ok');
+            await loadAllData(ord.id, 2);
         }
 
-        function openComboFormulaModal() {
-            if (!preState.activeOrder) return;
-            const items = preState.activeOrder.items || [];
-            document.getElementById('modalFormulaTbody').innerHTML = items.map(it => `
-                <tr>
-                    <td><strong>${it.sku}</strong></td>
-                    <td>${it.product_name}</td>
-                    <td><strong>${it.qty_per_unit} PCS</strong></td>
-                </tr>
-            `).join('');
-            document.getElementById('comboFormulaModal').classList.add('open');
-        }
-
-        function openIssueModal() {
-            if (!preState.activeOrder) return;
-            const items = preState.activeOrder.items || [];
-            document.getElementById('issueSkuSelect').innerHTML = items.map(it =>
-                `<option value="${it.sku}">${it.sku} · ${it.product_name}</option>`
-            ).join('');
-            document.getElementById('issueReasonInput').value = '';
-            document.getElementById('issueModal').classList.add('open');
-        }
-
-        async function submitPrepackingIssue() {
-            const payload = {
-                issue_type: document.getElementById('issueTypeSelect').value,
-                sku: document.getElementById('issueSkuSelect').value,
-                qty: Number(document.getElementById('issueQtyInput').value || 0),
-                reason: document.getElementById('issueReasonInput').value.trim()
-            };
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preState.activeOrder.id)}/issues`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Lỗi ghi nhận bất thường');
-                return;
+        async function syncPrepackingData() {
+            const btn = document.getElementById('btnSyncPrepack');
+            if (btn) { btn.disabled = true; btn.textContent = '↻ Đang đồng bộ...'; }
+            try {
+                await loadAllData(ppState.activeId, ppState.activeStep);
+                showToast('✓ Đã đồng bộ dữ liệu Pre-packing & Tồn kho mới nhất từ hệ thống.', 'ok');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '↻ Đồng bộ'; }
             }
-            alert(data.message || 'Đã ghi nhận xử lý bất thường.');
-            document.getElementById('issueModal').classList.remove('open');
-            await loadPrepackingOrders(preState.activeOrder.id);
         }
 
-        async function completePrepackingOrder() {
-            if (!preState.activeOrder) return;
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preState.activeOrder.id)}/complete`, {
-                method: 'POST', credentials: 'same-origin'
+        async function confirmMaterials(matCode) {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/confirm-materials`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: matCode })
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Chưa đủ điều kiện hoàn thành Pre-packing');
-                return;
-            }
-            await loadPrepackingOrders(preState.activeOrder.id);
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi xác nhận vật tư.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 2);
         }
 
-        async function transferToPackingOrder() {
-            if (!preState.activeOrder) return;
-            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(preState.activeOrder.id)}/transfer`, {
-                method: 'POST', credentials: 'same-origin'
+        async function confirmComponents() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/confirm-components`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Chưa đủ thành phần.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 3);
+        }
+
+        async function saveProduceProgress() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const addP = Math.max(0, Number(document.getElementById('inpAddPacks')?.value || 0));
+            const failP = Math.max(0, Number(document.getElementById('inpFailPacks')?.value || 0));
+            if (addP === 0 && failP === 0) return showToast('Nhập ít nhất 1 Pack hoàn thành hoặc lỗi để lưu tiến độ.', 'warn');
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/produce`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ completed_delta: addP, failed_delta: failP })
             });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể chuyển sang công đoạn Đóng gói');
-                return;
-            }
-            alert('Đã chuyển phiếu sang Đóng gói & Bàn giao thành công (Không trừ tồn kho lần hai).');
-            await loadPrepackingOrders(preState.activeOrder.id);
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi lưu tiến độ.', 'err');
+            ppState.batchFailPacks = 0;
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 3);
         }
 
-        loadPrepackingOrders();
+        async function generateAndShowLabels() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/generate-labels`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Không thể cấp tem Combo.', 'err');
+            showToast(d.message, 'ok');
+            await loadAllData(ord.id, 3);
+            openLabelModal(getActiveOrder());
+        }
+
+        function openLabelModal(ord) {
+            if (!ord) return;
+            const labels = ord.combo_labels || [];
+            document.getElementById('labelModalSub').textContent = `Tổng ${fmtInt(ord.labels_issued_count)} tem đã cấp (hiển thị ${labels.length} tem đầu) · In lại dùng đúng mã đã cấp, không tạo Combo mới`;
+            const wrap = document.getElementById('labelCardsWrap');
+            wrap.innerHTML = labels.map((lb, idx) => {
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(lb.qr_payload || lb.combo_id, { quietZone: 4 }) : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(lb.barcode || lb.combo_id, { height: 48, showText: true }) : '';
+                return `
+                    <div class="label-card" id="lblCard_${idx}">
+                        <div class="label-head">SANOVA — PRE-PACKING</div>
+                        <div class="label-mid">
+                            <div style="width:112px;height:112px;border:1px solid #e2e8f0;border-radius:8px;padding:3px;flex-shrink:0;background:#fff;">${qrSvg}</div>
+                            <div class="label-meta">
+                                <div style="font-size:15px;font-weight:800;color:#0f172a;margin-bottom:3px;">${esc(ord.combo_name)}</div>
+                                <div><strong>Mã Combo:</strong> ${esc(lb.combo_id)}</div>
+                                <div><strong>Mã phiếu:</strong> ${esc(ord.id)} (${esc(ord.plan_code)})</div>
+                                <div><strong>Ngày thực hiện:</strong> ${esc(lb.created_at || '')}</div>
+                                <div><strong>Quy cách:</strong> ${esc(ord.formula_text)}</div>
+                            </div>
+                            <button type="button" class="btn-soft" style="margin-left:auto;align-self:flex-start;" onclick="printComboLabels(${idx})">🖨 In tem này</button>
+                        </div>
+                        <div class="label-bar-wrap">
+                            <div style="max-width:440px;margin:0 auto;">${barSvg}</div>
+                            <div style="font-size:11px;color:#475569;margin-top:3px;font-weight:700;">QR &amp; Barcode cùng mã định danh: ${esc(lb.combo_id)} · Lần in: ${lb.printed_count || 1}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('labelModal').classList.add('open');
+        }
+        function closeLabelModal() { document.getElementById('labelModal').classList.remove('open'); }
+
+        function printComboLabels(targetIdx) {
+            const ord = getActiveOrder(); if (!ord) return;
+            const labels = ord.combo_labels || [];
+            const idxs = targetIdx === 'ALL' ? labels.map((_, i) => i) : [targetIdx];
+            const blocks = idxs.map(i => {
+                const lb = labels[i];
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(lb.qr_payload || lb.combo_id, { quietZone: 4 }) : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(lb.barcode || lb.combo_id, { height: 52, showText: true }) : '';
+                return `
+                    <div style="border:1.5px solid #0f172a;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid;font-family:Arial,sans-serif;">
+                        <div style="text-align:center;font-weight:800;font-size:15px;color:#065f46;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">SANOVA — PRE-PACKING</div>
+                        <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;">
+                            <div style="width:108px;height:108px;flex-shrink:0;">${qrSvg}</div>
+                            <div style="font-size:12px;line-height:1.6;">
+                                <div style="font-size:14px;font-weight:800;">${esc(ord.combo_name)}</div>
+                                <div><b>Mã Combo:</b> ${esc(lb.combo_id)}</div>
+                                <div><b>Mã phiếu:</b> ${esc(ord.id)}</div>
+                                <div><b>Ngày thực hiện:</b> ${esc(lb.created_at || '')}</div>
+                                <div><b>Quy cách:</b> ${esc(ord.formula_text)}</div>
+                            </div>
+                        </div>
+                        <div style="text-align:center;border-top:1px dashed #cbd5e1;padding-top:8px;">
+                            <div style="max-width:440px;margin:0 auto;">${barSvg}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            const w = window.open('', '_blank', 'width=680,height=780');
+            if (!w) return showToast('Trình duyệt chặn cửa sổ in tem.', 'err');
+            w.document.write(`<!doctype html><html><head><title>In tem Combo ${esc(ord.id)}</title></head><body style="padding:16px;">${blocks}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.close();
+        }
+
+        async function finishStep3() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/finish-step3`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Chưa thể chuyển Bước 4.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 4);
+        }
+
+        async function completePrepacking() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/complete`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ target_slot: ppState.selectedSlot, idempotency_key: `PP-DONE-${ord.id}` })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi xác nhận hoàn thành.', 'err');
+            showToast(d.message, 'ok'); await loadAllData(ord.id, 4);
+        }
+
+        // SHORTAGE / DAMAGED MODAL
+        function openShortageModal() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const sel = document.getElementById('shDamagedSku');
+            sel.innerHTML = `<option value="">-- Không có hàng hỏng (chỉ báo thiếu) --</option>` + (ord.components || []).map(c => `<option value="${esc(c.sku)}">${esc(c.product_name)} (${esc(c.sku)})</option>`).join('');
+            document.getElementById('shDamagedQty').value = 0;
+            document.getElementById('shReason').value = ord.missing_items?.length ? `Thiếu thành phần: ${ord.missing_items.join(', ')}` : '';
+            document.getElementById('shortageModal').classList.add('open');
+        }
+        function closeShortageModal() { document.getElementById('shortageModal').classList.remove('open'); }
+        async function submitShortage() {
+            const ord = getActiveOrder(); if (!ord) return;
+            const reason = document.getElementById('shReason').value.trim();
+            if (!reason) return showToast('Vui lòng nhập lý do gửi Điều phối.', 'err');
+            const res = await fetch(`/api/staff/prepacking/${encodeURIComponent(ord.id)}/report-shortage`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    reason,
+                    damaged_sku: document.getElementById('shDamagedSku').value,
+                    damaged_pcs: Number(document.getElementById('shDamagedQty').value || 0)
+                })
+            });
+            const d = await res.json();
+            if (!res.ok) return showToast(d.error || 'Lỗi gửi báo cáo.', 'err');
+            closeShortageModal(); showToast(d.message, 'warn'); await loadAllData(ord.id);
+        }
+
+        // CAMERA
+        async function toggleCam(target = 'STEP2') {
+            if (ppState.camRunning) { await stopCam(); return; }
+            if (typeof Html5Qrcode === 'undefined') return showToast('Trình duyệt chưa tải thư viện camera.', 'err');
+            const el = document.getElementById('inlineCamBox');
+            if (!el) return;
+            ppState.camTarget = target;
+            el.style.display = 'block';
+            try {
+                ppState.html5Qr = new Html5Qrcode('inlineCamBox');
+                await ppState.html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 175, height: 100 }, aspectRatio: 1.5 }, (txt) => {
+                    stopCam();
+                    if (ppState.camTarget === 'STEP4') {
+                        ppState.step4ScanCode = txt;
+                        const inp4 = document.getElementById('inpStep4Scan');
+                        if (inp4) inp4.value = txt;
+                        submitStep4Verify(txt);
+                    } else {
+                        ppState.scanCode = txt;
+                        const inp = document.getElementById('inpCompScan');
+                        if (inp) inp.value = txt;
+                        submitScanComp();
+                    }
+                }, () => {});
+                ppState.camRunning = true;
+            } catch (err) {
+                el.style.display = 'none';
+                showToast('Không mở được camera: ' + (err?.message || 'Chưa cấp quyền'), 'err');
+            }
+        }
+        async function stopCam() {
+            if (ppState.html5Qr && ppState.camRunning) {
+                try { await ppState.html5Qr.stop(); await ppState.html5Qr.clear(); } catch (_) {}
+            }
+            ppState.camRunning = false;
+            const el = document.getElementById('inlineCamBox');
+            if (el) el.style.display = 'none';
+        }
+
+        async function loadAllData(preferId = null, forceStep = null) {
+            try {
+                const res = await fetch('/api/staff/prepacking', { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                const d = await res.json();
+                if (!d.success) throw new Error(d.error || 'Lỗi tải dữ liệu Pre-packing');
+                ppState.isDemo = Boolean(d.is_demo_seed);
+                ppState.orders = Array.isArray(d.orders) ? d.orders : [];
+                ppState.slotsMain = Array.isArray(d.slots_main) ? d.slots_main : [];
+                ppState.kpi = d.kpi || {};
+
+                if (d.staff && d.staff.name) {
+                    document.getElementById('staffTopName').textContent = d.staff.name;
+                    const w = d.staff.name.trim().split(/\s+/);
+                    document.getElementById('staffAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : d.staff.name.slice(0, 2).toUpperCase();
+                }
+
+                if (preferId && ppState.orders.some(x => x.id === preferId)) ppState.activeId = preferId;
+                else if (!ppState.activeId || !ppState.orders.some(x => x.id === ppState.activeId)) {
+                    const def = ppState.orders.find(x => bucketStatus(x.status) === 'ACTIVE') || ppState.orders[0];
+                    ppState.activeId = def ? def.id : null;
+                }
+                const cur = getActiveOrder();
+                if (cur) {
+                    ppState.activeStep = forceStep || Math.max(1, Math.min(4, Number(cur.current_step || 1)));
+                    ppState.batchAddPacks = Math.max(1, Math.min(cur.remaining_combos || 1, 10));
+                    if (!ppState.selectedSlot) ppState.selectedSlot = pickSuggestedPreSlot(cur);
+                    if (cur.stored_to_pre) ppState.step4ConfirmedPut = true;
+                }
+                renderKpis(); renderOrdersTable(); renderWorkspace();
+            } catch (err) {
+                showToast(err.message || 'Lỗi kết nối máy chủ', 'err');
+            }
+        }
+
+        (function init() {
+            const qs = new URLSearchParams(window.location.search);
+            loadAllData(qs.get('ticket') || null);
+        })();
     </script>
 </body>
 </html>
