@@ -1,5 +1,22 @@
 [
   {
+    "id": "LOG-20261210-C2F582B4",
+    "timestamp": "10/12/2026 – 14:00:30",
+    "date": "2026-12-10",
+    "time": "14:00:30",
+    "actor": "Nguyên Văn D",
+    "by": "Nguyên Văn D (staffD)",
+    "category": "Bảo mật",
+    "action": "Đăng nhập hệ thống",
+    "target": "staffD",
+    "result": "Thành công",
+    "status": "Thành công",
+    "ip": "127.0.0.1",
+    "device": "Windows · Chrome",
+    "changes": [],
+    "reason": ""
+  },
+  {
     "id": "LOG-20261210-36C0F657",
     "timestamp": "10/12/2026 – 11:59:39",
     "date": "2026-12-10",
