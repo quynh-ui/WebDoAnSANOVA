@@ -48,138 +48,345 @@
         }
         .btn-logout:hover { background: rgba(239,68,68,0.16); color: #fca5a5; }
 
-        /* MAIN WRAPPER */
-        .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; }
-        .top-header { display: flex; justify-content: space-between; align-items: center; }
+        /* MAIN WRAPPER - ĐẢM BẢO CUỘN LĂN CHUỘT MƯỢT */
+        .main-wrapper {
+            flex: 1; height: 100vh; overflow-y: auto; overflow-x: hidden;
+            padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 16px;
+        }
+        .main-wrapper > * { flex-shrink: 0; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
         .page-title-wrap { display: flex; align-items: center; gap: 12px; }
         .page-badge-icon {
-            width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; color: #059669;
-            display: flex; align-items: center; justify-content: center; border: 1px solid #a7f3d0;
+            width: 42px; height: 42px; border-radius: 12px; background: #ecfdf5; color: #059669;
+            display: flex; align-items: center; justify-content: center; border: 1px solid #a7f3d0; flex-shrink: 0;
         }
-        .page-title { font-size: 22px; font-weight: 800; color: #0f172a; }
-        .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .page-title { font-size: 21px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+        .page-subtitle { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
 
-        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .header-actions { display: flex; align-items: center; gap: 10px; }
         .icon-btn {
-            width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid var(--border);
+            width: 38px; height: 38px; border-radius: 50%; background: #fff; border: 1px solid var(--border);
             display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
         }
-        .noti-dot { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; }
+        .noti-dot { position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; }
         .admin-chip {
-            display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border);
-            padding: 6px 16px 6px 8px; border-radius: 99px; text-decoration: none; color: inherit;
+            display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--border);
+            padding: 5px 14px 5px 7px; border-radius: 99px; text-decoration: none; color: inherit;
         }
         .admin-avatar {
-            width: 32px; height: 32px; border-radius: 50%; background: #e2e8f0; color: #475569;
-            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
+            width: 30px; height: 30px; border-radius: 50%; background: #e2e8f0; color: #475569;
+            display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11.5px;
         }
 
         /* 3 TABS TRÊN CÙNG 1 TRANG */
-        .ops-tabs-bar {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-        }
+        .ops-tabs-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .ops-tab-card {
-            background: #fff; border: 1.5px solid var(--border); border-radius: 14px; padding: 14px 18px;
-            display: flex; align-items: center; gap: 13px; cursor: pointer; text-align: left; transition: 0.16s;
+            background: #fff; border: 1.5px solid var(--border); border-radius: 13px; padding: 12px 16px;
+            display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; transition: 0.16s;
         }
         .ops-tab-card:hover { border-color: #94a3b8; }
         .ops-tab-card.active {
-            background: #ecfdf5; border-color: #059669; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
+            background: #ecfdf5; border-color: #059669; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.08);
         }
         .ops-tab-icon {
-            width: 40px; height: 40px; border-radius: 11px; background: #f1f5f9; color: #475569;
+            width: 38px; height: 38px; border-radius: 10px; background: #f1f5f9; color: #475569;
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .ops-tab-card.active .ops-tab-icon { background: #065f46; color: #fff; }
-        .ops-tab-title { font-size: 14.5px; font-weight: 800; color: #0f172a; }
-        .ops-tab-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        .ops-tab-title { font-size: 14px; font-weight: 800; color: #0f172a; }
+        .ops-tab-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
-        .ops-pane { display: none; flex-direction: column; gap: 20px; }
+        .ops-pane { display: none; flex-direction: column; gap: 16px; }
         .ops-pane.active { display: flex; }
+        .ops-pane > * { flex-shrink: 0; }
 
-        /* 4 KPI SERVERLESS */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-        .kpi-card {
-            background: #fff; border: 1px solid var(--border); border-radius: 14px;
-            padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+        /* RANGE TOOLBAR */
+        .range-toolbar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
         }
-        .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .range-pills {
+            display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 10px; gap: 3px;
+        }
+        .range-pill {
+            border: none; background: transparent; padding: 6px 14px; border-radius: 8px;
+            font-size: 12.5px; font-weight: 700; color: #475569; cursor: pointer; transition: 0.15s;
+        }
+        .range-pill.active { background: #fff; color: #065f46; box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+        .scope-hint { font-size: 12px; color: #64748b; font-weight: 500; }
+
+        /* 6 KPI CARDS (1 HÀNG TRÊN DESKTOP) */
+        .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+        .kpi-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 13px;
+            padding: 13px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+        }
+        .kpi-top-row { display: flex; align-items: center; gap: 10px; }
+        .kpi-icon {
+            width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
         .ic-green { background: #ecfdf5; color: #059669; }
         .ic-blue { background: #eff6ff; color: #2563eb; }
         .ic-purple { background: #f5f3ff; color: #7c3aed; }
         .ic-red { background: #fef2f2; color: #dc2626; }
-        .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-        .kpi-value { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 2px; }
-        .kpi-foot { font-size: 11.5px; color: #64748b; margin-top: 2px; }
+        .ic-amber { background: #fffbeb; color: #d97706; }
+        .ic-teal { background: #f0fdfa; color: #0d9488; }
+        .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-value { font-size: 19px; font-weight: 800; color: #0f172a; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-foot { font-size: 11px; color: #64748b; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         /* CARDS & CHARTS */
-        .charts-grid { display: grid; grid-template-columns: 1.2fr 1.2fr 0.9fr; gap: 16px; }
-        .panel-box { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; }
-        .panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-        .panel-title { font-size: 15px; font-weight: 800; color: #0f172a; }
-        .panel-sub { font-size: 12px; color: var(--text-muted); }
+        .charts-grid { display: grid; grid-template-columns: 1.15fr 1.15fr 0.92fr; gap: 14px; }
+        .panel-box { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 16px 18px; min-width: 0; }
+        .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+        .panel-title { font-size: 14.5px; font-weight: 800; color: #0f172a; }
+        .panel-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
-        .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 145px; padding-top: 16px; border-bottom: 1px solid #e2e8f0; }
-        .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; height: 100%; justify-content: flex-end; }
-        .bar-fill { width: 100%; max-width: 26px; border-radius: 6px 6px 0 0; background: #086f68; transition: height 0.3s; min-height: 6px; }
-        .bar-fill.latency { background: #2563eb; }
-        .bar-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+        .chart-svg-wrap { position: relative; width: 100%; height: 190px; }
+        .chart-legend { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 8px; font-size: 12px; font-weight: 600; color: #334155; }
+        .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; }
 
-        .donut-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 165px; gap: 12px; }
-        .donut-ring {
-            width: 114px; height: 114px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
+        .latency-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+        .lat-stat-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+        .lat-stat-val { font-size: 16px; font-weight: 800; margin-top: 1px; }
+
+        .donut-layout { display: flex; align-items: center; gap: 16px; padding: 8px 0; }
+        .donut-svg-box { position: relative; width: 128px; height: 128px; flex-shrink: 0; }
+        .donut-center {
+            position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            pointer-events: none;
         }
-        .donut-inner {
-            width: 78px; height: 78px; border-radius: 50%; background: #fff;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            font-weight: 800; font-size: 16px; color: #065f46;
+        .donut-rows { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .donut-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .donut-row-left { display: flex; align-items: flex-start; gap: 7px; min-width: 0; }
+        .donut-row-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+        .donut-row-title { font-size: 12.5px; font-weight: 700; color: #0f172a; }
+        .donut-row-sub { font-size: 11px; color: #64748b; }
+        .donut-row-pct { font-size: 13px; font-weight: 800; color: #0f172a; white-space: nowrap; }
+        .donut-total-bar {
+            margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9;
+            display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: #475569;
         }
 
-        /* 2 CỘT DỊCH VỤ & TÀI NGUYÊN */
-        .mid-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+        /* 2 CỘT KẾT NỐI & TÀI NGUYÊN CLOUDFLARE */
+        .mid-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
+        .env-strip {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+            margin-bottom: 10px; font-size: 12.5px;
+        }
         .svc-row {
-            display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
-            border: 1px solid #f1f5f9; border-radius: 12px; margin-bottom: 10px; background: #fafcfb;
+            display: flex; justify-content: space-between; align-items: center; padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9; gap: 10px;
         }
-        .svc-row:last-child { margin-bottom: 0; }
-        .st-ok-pill { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #dcfce7; color: #15803d; }
-        .st-err-pill { padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #fee2e2; color: #b91c1c; }
+        .svc-row:last-child { border-bottom: none; }
+        .svc-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .svc-ico {
+            width: 32px; height: 32px; border-radius: 9px; background: #f1f5f9; color: #475569;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .svc-right { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+        .svc-lat { font-size: 11.5px; color: #64748b; font-weight: 600; }
 
-        .res-item { margin-bottom: 14px; }
-        .res-item:last-child { margin-bottom: 0; }
-        .res-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-        .res-track { width: 100%; height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-        .res-bar { height: 100%; background: #059669; border-radius: 99px; transition: width 0.3s; }
+        /* STATUS PILLS */
+        .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+        .pill-ok { background: #dcfce7; color: #15803d; }
+        .pill-warn { background: #fef3c7; color: #b45309; }
+        .pill-danger { background: #ffedd5; color: #c2410c; }
+        .pill-err { background: #fee2e2; color: #b91c1c; }
+        .pill-off { background: #ffedd5; color: #c2410c; }
+        .pill-unknown { background: #f1f5f9; color: #475569; }
+
+        /* RESOURCE QUOTAS */
+        .res-item { padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+        .res-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .res-item:first-child { padding-top: 0; }
+        .res-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12.5px; }
+        .res-name { font-weight: 700; color: #0f172a; }
+        .res-val { font-weight: 700; color: #0f172a; }
+        .res-track { width: 100%; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .res-bar { height: 100%; border-radius: 99px; transition: width 0.3s; }
+        .res-bar-ok { background: #059669; }
+        .res-bar-warn { background: #d97706; }
+        .res-bar-danger { background: #ea580c; }
+        .res-bar-critical { background: #dc2626; }
+        .res-bar-unknown { background: #cbd5e1; }
+        .res-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 11px; color: #64748b; gap: 8px; }
+
+        /* BACKUP CONFIG & 2-COLUMN SCOPE PANEL */
+        .bk-mid-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .auto-cfg-grid { display: flex; flex-direction: column; }
+        .auto-cfg-row {
+            display: flex; justify-content: space-between; align-items: center; padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9; font-size: 13px;
+        }
+        .auto-cfg-row:last-child { border-bottom: none; }
+
+        .sched-ok-bar {
+            margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+            background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+            font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 8px;
+        }
+        .sched-off-bar {
+            margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+            background: #f8fafc; border: 1px solid #e2e8f0; color: #475569;
+            font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+        }
+        .sched-warn-card {
+            margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+            background: #fffbeb; border: 1px solid #fcd34d;
+        }
+        .sched-warn-head { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 8px; }
+        .sched-warn-rows { border-top: 1px solid #fde68a; padding-top: 8px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; }
+        .sched-warn-row { display: flex; justify-content: space-between; align-items: center; }
+
+        .scope-2col {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 9px 14px;
+        }
+        .scope-item {
+            display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #0f172a;
+        }
+        .scope-check-ico {
+            width: 18px; height: 18px; border-radius: 50%; background: #ecfdf5; color: #059669;
+            border: 1px solid #a7f3d0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; font-weight: 800;
+        }
+        .scope-notes-row {
+            margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        }
+        .scope-note-card {
+            display: flex; align-items: flex-start; gap: 9px; padding: 10px 11px;
+            border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a;
+        }
+        .scope-note-card.sec { background: #f8fafc; border-color: #e2e8f0; }
+
+        /* BACKUP CONFIG MODAL FORM */
+        .cfg-field { display: flex; flex-direction: column; gap: 5px; }
+        .cfg-field label { font-size: 12.5px; font-weight: 700; color: #334155; }
+        .cfg-select {
+            height: 40px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 13px; font-weight: 600; color: #0f172a; background: #fff; outline: none;
+        }
+        .cfg-select:focus { border-color: #059669; }
+        .cfg-readonly-box {
+            height: 42px; padding: 0 14px; border: 1px solid #e2e8f0; border-radius: 10px;
+            background: #f8fafc; display: flex; align-items: center; justify-content: space-between;
+            font-size: 13px; color: #0f172a;
+        }
+        .toggle-switch {
+            position: relative; width: 42px; height: 24px; appearance: none; -webkit-appearance: none;
+            background: #cbd5e1; border-radius: 99px; cursor: pointer; transition: 0.18s; flex-shrink: 0;
+        }
+        .toggle-switch:checked { background: #065f46; }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+            border-radius: 50%; background: #fff; transition: 0.18s; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .toggle-switch:checked::after { transform: translateX(18px); }
+
+        .pill-type-auto { background: #eff6ff; color: #1d4ed8; }
+        .pill-type-manual { background: #f5f3ff; color: #6d28d9; }
+        .pill-type-pre { background: #f1f5f9; color: #475569; }
 
         /* BUTTONS */
         .btn-primary {
-            height: 38px; padding: 0 16px; border: none; border-radius: 10px; background: var(--primary);
-            color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+            height: 36px; padding: 0 15px; border: none; border-radius: 10px; background: var(--primary);
+            color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
         }
         .btn-primary:hover { background: var(--primary-hover); }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
         .btn-outline {
-            height: 36px; padding: 0 13px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff;
-            font-size: 12.5px; font-weight: 700; color: #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+            height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff;
+            font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
         }
         .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-outline:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-sm { height: 28px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; }
 
         /* TABLES */
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th { text-align: left; padding: 11px 14px; background: #f8fafc; color: #475569; border-bottom: 1px solid var(--border); font-size: 12px; }
-        td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { text-align: left; padding: 10px 12px; background: #f8fafc; color: #475569; border-bottom: 1px solid var(--border); font-size: 11.5px; font-weight: 700; }
+        td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
 
-        /* INTEGRATIONS GRID (4 CARDS) */
-        .int-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        /* INTEGRATIONS TAB (4 KPI + 2x2 SERVICE CARDS + ARCHITECTURE DIAGRAM + OBSERVABILITY + HISTORY) */
+        .int-grid-2x2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
         .int-card {
-            background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-            display: flex; flex-direction: column; gap: 14px;
+            background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 16px 18px;
+            display: flex; flex-direction: column; gap: 12px;
         }
-        .int-meta {
-            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 14px;
-            display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;
+        .int-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .int-card-title-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
+        .int-card-ico {
+            width: 38px; height: 38px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .int-meta-row { display: flex; justify-content: space-between; }
+        .int-ico-workers { background: #fff7ed; color: #ea580c; }
+        .int-ico-d1 { background: #eff6ff; color: #2563eb; }
+        .int-ico-r2 { background: #fffbeb; color: #d97706; }
+        .int-ico-assets { background: #ecfdf5; color: #059669; }
+        .int-kv-list { border-top: 1px solid #f1f5f9; padding-top: 10px; display: flex; flex-direction: column; gap: 7px; font-size: 12.5px; }
+        .int-kv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .int-kv-lbl { color: #64748b; }
+        .int-kv-val { font-weight: 700; color: #0f172a; text-align: right; }
+        .int-actions {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            padding-top: 10px; border-top: 1px solid #f1f5f9;
+        }
+        .int-link-btn {
+            background: none; border: none; padding: 3px 0; font-size: 12.5px; font-weight: 700;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+        }
+        .int-link-btn.check { color: #059669; }
+        .int-link-btn.check:hover { color: #047857; text-decoration: underline; }
+        .int-link-btn.detail { color: #475569; }
+        .int-link-btn.detail:hover { color: #0f172a; text-decoration: underline; }
+        .int-link-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+        /* ARCHITECTURE DIAGRAM */
+        .arch-diagram {
+            display: flex; flex-direction: column; align-items: center; padding: 14px 10px 8px; gap: 0;
+        }
+        .arch-node {
+            border-radius: 12px; padding: 10px 18px; text-align: center; min-width: 210px;
+            border: 1.5px solid #e2e8f0; background: #f8fafc; position: relative;
+        }
+        .arch-node.domain { background: #f1f5f9; border-color: #cbd5e1; }
+        .arch-node.workers { background: #fff7ed; border-color: #fdba74; min-width: 280px; }
+        .arch-node.assets { background: #ecfdf5; border-color: #a7f3d0; min-width: 0; flex: 1; }
+        .arch-node.d1 { background: #eff6ff; border-color: #bfdbfe; min-width: 0; flex: 1; }
+        .arch-node.r2 { background: #fffbeb; border-color: #fde68a; min-width: 0; flex: 1; }
+        .arch-node-title { font-size: 13px; font-weight: 800; color: #0f172a; display: flex; align-items: center; justify-content: center; gap: 6px; }
+        .arch-node-sub { font-size: 11.5px; font-weight: 700; color: #334155; margin-top: 2px; }
+        .arch-node-desc { font-size: 11px; color: #64748b; margin-top: 2px; }
+        .arch-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .arch-arrow-v {
+            width: 2px; height: 22px; background: #94a3b8; position: relative;
+        }
+        .arch-arrow-v::after {
+            content: ''; position: absolute; bottom: -1px; left: -4px;
+            border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 6px solid #94a3b8;
+        }
+        .arch-branch-wrap {
+            width: 100%; max-width: 680px; display: flex; flex-direction: column; align-items: center;
+        }
+        .arch-stem { width: 2px; height: 18px; background: #94a3b8; }
+        .arch-rail { width: 68%; height: 2px; background: #94a3b8; }
+        .arch-legs { width: 68%; display: flex; justify-content: space-between; }
+        .arch-leg { width: 2px; height: 16px; background: #94a3b8; }
+        .arch-bottom-row {
+            width: 100%; max-width: 680px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+        }
+
+        .int-lower-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 14px; }
+
+        /* TOOLTIP */
+        .chart-tooltip {
+            position: fixed; z-index: 2000; pointer-events: none; display: none;
+            background: #0f172a; color: #fff; padding: 8px 11px; border-radius: 9px;
+            font-size: 11.5px; line-height: 1.45; box-shadow: 0 8px 20px rgba(15,23,42,0.28);
+            max-width: 240px;
+        }
 
         /* MODAL */
         .modal-backdrop {
@@ -187,10 +394,29 @@
             align-items: center; justify-content: center; z-index: 1000; padding: 16px;
         }
         .modal-backdrop.open { display: flex; }
-        .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 500px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); overflow: hidden; }
-        .modal-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .modal-body { padding: 18px 22px; }
-        .modal-foot { padding: 13px 22px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: flex-end; gap: 10px; }
+        .modal-box {
+            background: #fff; border-radius: 16px; width: 100%; max-width: 560px; max-height: 90vh;
+            display: flex; flex-direction: column; box-shadow: 0 20px 44px rgba(0,0,0,0.22); overflow: hidden;
+        }
+        .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); background: #f8fafc; display: flex; justify-content: flex-end; gap: 8px; }
+
+        .restore-steps-mini {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 11px;
+        }
+        .rstep-item {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 8px; color: #334155; font-weight: 600;
+        }
+
+        @media (max-width: 1320px) {
+            .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .charts-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 980px) {
+            .charts-grid, .mid-grid, .bk-mid-grid, .int-grid-2x2, .int-lower-grid, .arch-bottom-row, .scope-2col, .scope-notes-row, .ops-tabs-bar, .kpi-grid-4 { grid-template-columns: 1fr; }
+            .kpi-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
     </style>
 </head>
 <body>
@@ -237,25 +463,25 @@
         <header class="top-header">
             <div class="page-title-wrap">
                 <div class="page-badge-icon">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 12 10 9 13 15 17 11"></polyline></svg>
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 12 10 9 13 15 17 11"></polyline></svg>
                 </div>
                 <div>
                     <h1 class="page-title">Vận hành hệ thống</h1>
-                    <p class="page-subtitle">Theo dõi và đảm bảo hệ thống SANOVA hoạt động ổn định trên Cloudflare Workers, D1 &amp; R2</p>
+                    <p class="page-subtitle">Giám sát Cloudflare Workers, D1, R2, Assets và vận hành sao lưu · phục hồi dữ liệu SANOVA</p>
                 </div>
             </div>
 
             <div class="header-actions">
-                <button type="button" class="btn-outline" onclick="loadMonitoringData()">↻ Làm mới</button>
+                <button type="button" class="btn-outline" id="btnRefreshTop" onclick="loadMonitoringData()">↻ Làm mới</button>
                 <a href="/admin/notifications" class="icon-btn" title="Thông báo hệ thống">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     <span class="noti-dot"></span>
                 </a>
                 <a href="/admin/profile" class="admin-chip">
                     <div class="admin-avatar" id="headerAdminAvatar">AD</div>
                     <div>
-                        <div style="font-size:13px; font-weight:700;" id="headerAdminName">Đang tải...</div>
-                        <div style="font-size:11px; color:#64748b; font-weight:600;">ADMIN</div>
+                        <div style="font-size:12.5px; font-weight:700;" id="headerAdminName">Đang tải...</div>
+                        <div style="font-size:10.5px; color:#64748b; font-weight:600;">ADMIN</div>
                     </div>
                 </a>
             </div>
@@ -265,124 +491,200 @@
         <section class="ops-tabs-bar">
             <button type="button" class="ops-tab-card active" data-otab="monitor" onclick="switchOpsTab('monitor')">
                 <div class="ops-tab-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                 </div>
                 <div>
                     <div class="ops-tab-title">Giám sát hệ thống</div>
-                    <div class="ops-tab-sub">Hiệu suất và tình trạng hoạt động</div>
+                    <div class="ops-tab-sub">Hiệu suất API, kết nối &amp; tài nguyên</div>
                 </div>
             </button>
 
             <button type="button" class="ops-tab-card" data-otab="backup" onclick="switchOpsTab('backup')">
                 <div class="ops-tab-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
                 </div>
                 <div>
                     <div class="ops-tab-title">Sao lưu &amp; phục hồi</div>
-                    <div class="ops-tab-sub">Bảo vệ và khôi phục dữ liệu</div>
+                    <div class="ops-tab-sub">Bảo vệ và khôi phục dữ liệu có kiểm soát</div>
                 </div>
             </button>
 
             <button type="button" class="ops-tab-card" data-otab="integrations" onclick="switchOpsTab('integrations')">
                 <div class="ops-tab-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
                 </div>
                 <div>
                     <div class="ops-tab-title">Tích hợp hệ thống</div>
-                    <div class="ops-tab-sub">Quản lý các dịch vụ kết nối</div>
+                    <div class="ops-tab-sub">Kiểm tra các dịch vụ triển khai SANOVA</div>
                 </div>
             </button>
         </section>
 
         <!-- ==================== TAB 1: GIÁM SÁT HỆ THỐNG ==================== -->
         <div class="ops-pane active" id="opane-monitor">
-            <!-- A. 4 CHỈ SỐ TỔNG QUAN SERVERLESS -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-icon ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                    <div>
-                        <div class="kpi-label">Trạng thái hệ thống</div>
-                        <div class="kpi-value" style="color:#059669;" id="ovStatus">Bình thường</div>
-                        <div class="kpi-foot">Các dịch vụ hoạt động ổn định</div>
+            <div class="range-toolbar">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span style="font-size:12.5px; font-weight:700; color:#334155;">Phạm vi thống kê:</span>
+                    <div class="range-pills">
+                        <button type="button" class="range-pill active" data-range="24h" onclick="setMonitorRange('24h')">24 giờ</button>
+                        <button type="button" class="range-pill" data-range="7d" onclick="setMonitorRange('7d')">7 ngày</button>
+                        <button type="button" class="range-pill" data-range="30d" onclick="setMonitorRange('30d')">30 ngày</button>
                     </div>
                 </div>
+                <div class="scope-hint" id="monitorScopeNote">Đồng bộ số liệu 24 giờ gần nhất giữa thẻ KPI và biểu đồ</div>
+            </div>
+
+            <!-- A. 6 THẺ THỐNG KÊ -->
+            <div class="kpi-grid-6">
                 <div class="kpi-card">
-                    <div class="kpi-icon ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
-                    <div>
-                        <div class="kpi-label">Thời gian phản hồi API</div>
-                        <div class="kpi-value" id="ovLatency">0 ms</div>
-                        <div class="kpi-foot">Trung bình trong 24 giờ</div>
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-green" id="ovStatusIcon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label">Trạng thái hệ thống</div>
+                            <div class="kpi-value" style="font-size:16.5px; color:#059669;" id="ovStatus">Đang kiểm tra</div>
+                        </div>
                     </div>
+                    <div class="kpi-foot" id="ovStatusSub">Chưa kiểm tra</div>
                 </div>
+
                 <div class="kpi-card">
-                    <div class="kpi-icon ic-purple"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg></div>
-                    <div>
-                        <div class="kpi-label">Yêu cầu trong ngày</div>
-                        <div class="kpi-value" id="ovRequests">0</div>
-                        <div class="kpi-foot">Tổng số request ghi nhận</div>
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label">Phản hồi API</div>
+                            <div class="kpi-value" style="color:#2563eb;" id="ovLatency">—</div>
+                        </div>
                     </div>
+                    <div class="kpi-foot" id="ovLatencySub">Trung bình 24 giờ</div>
                 </div>
+
                 <div class="kpi-card">
-                    <div class="kpi-icon ic-red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
-                    <div>
-                        <div class="kpi-label">Lỗi hệ thống</div>
-                        <div class="kpi-value" id="ovErrors">0</div>
-                        <div class="kpi-foot">Phát sinh trong ngày</div>
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label" id="ovReqTitle">Yêu cầu (24 giờ)</div>
+                            <div class="kpi-value" style="color:#7c3aed;" id="ovRequests">0</div>
+                        </div>
                     </div>
+                    <div class="kpi-foot">Tổng số API Request</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label">Xử lý thành công</div>
+                            <div class="kpi-value" style="color:#059669;" id="ovSuccess">0</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot" id="ovSuccessSub">0% tổng yêu cầu</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label">Yêu cầu thất bại</div>
+                            <div class="kpi-value" style="color:#dc2626;" id="ovFailed">0</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot" id="ovFailedSub">0 bị từ chối · 0 lỗi máy chủ</div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-teal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label">Dịch vụ khả dụng</div>
+                            <div class="kpi-value" style="color:#059669;" id="ovServices">0/4</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot">Workers, D1, R2, Assets</div>
                 </div>
             </div>
 
-            <!-- B. 3 BIỂU ĐỒ HIỆU SUẤT HOẠT ĐỘNG -->
+            <!-- B. 3 BIỂU ĐỒ HIỆU SUẤT -->
             <div class="charts-grid">
+                <!-- Biểu đồ 1: Lưu lượng truy cập hệ thống -->
                 <div class="panel-box">
                     <div class="panel-head">
                         <div>
                             <div class="panel-title">Lưu lượng truy cập hệ thống</div>
-                            <div class="panel-sub">Số lượng yêu cầu trong 24 giờ (mốc 3h)</div>
+                            <div class="panel-sub">Phân loại yêu cầu thành công và thất bại</div>
                         </div>
+                        <span style="font-size:11.5px; color:#64748b; font-weight:600;" id="trafficRangeBadge">24 giờ gần nhất</span>
                     </div>
-                    <div class="bar-chart" id="trafficChartBox"></div>
+                    <div class="chart-svg-wrap" id="trafficChartBox"></div>
+                    <div class="chart-legend">
+                        <span><span class="legend-dot" style="background:#3b82f6;"></span>Thành công</span>
+                        <span><span class="legend-dot" style="background:#ef4444;"></span>Thất bại (Từ chối + Lỗi 5xx)</span>
+                    </div>
                 </div>
 
+                <!-- Biểu đồ 2: Thời gian phản hồi API -->
                 <div class="panel-box">
-                    <div class="panel-head">
+                    <div class="panel-head" style="margin-bottom:8px;">
                         <div>
                             <div class="panel-title">Thời gian phản hồi API</div>
-                            <div class="panel-sub">Độ trễ xử lý trung bình (ms)</div>
+                            <div class="panel-sub">Đo thực tế từng yêu cầu (mốc trống hiển thị chưa có dữ liệu)</div>
                         </div>
                     </div>
-                    <div class="bar-chart" id="latencyChartBox"></div>
+                    <div class="latency-summary">
+                        <div>
+                            <div class="lat-stat-lbl">Trung bình</div>
+                            <div class="lat-stat-val" style="color:#0f172a;" id="latAvgVal">—</div>
+                        </div>
+                        <div>
+                            <div class="lat-stat-lbl">Thấp nhất</div>
+                            <div class="lat-stat-val" style="color:#059669;" id="latMinVal">—</div>
+                        </div>
+                        <div>
+                            <div class="lat-stat-lbl">Cao nhất</div>
+                            <div class="lat-stat-val" style="color:#b45309;" id="latMaxVal">—</div>
+                        </div>
+                    </div>
+                    <div class="chart-svg-wrap" style="height:154px;" id="latencyChartBox"></div>
                 </div>
 
+                <!-- Biểu đồ 3: Tỷ lệ xử lý yêu cầu (3 nhóm) -->
                 <div class="panel-box">
                     <div class="panel-head">
                         <div>
                             <div class="panel-title">Tỷ lệ xử lý yêu cầu</div>
-                            <div class="panel-sub">Thành công / Lỗi</div>
+                            <div class="panel-sub">Phân biệt từ chối nghiệp vụ với lỗi máy chủ</div>
                         </div>
                     </div>
-                    <div class="donut-wrap" id="successDonutBox"></div>
+                    <div id="successDonutBox"></div>
                 </div>
             </div>
 
-            <!-- C. TRẠNG THÁI DỊCH VỤ & D. TÀI NGUYÊN CLOUDFLARE -->
+            <!-- C. TÌNH TRẠNG KẾT NỐI & D. TÀI NGUYÊN CLOUDFLARE -->
             <div class="mid-grid">
                 <div class="panel-box">
                     <div class="panel-head">
                         <div>
                             <div class="panel-title">Tình trạng kết nối hệ thống</div>
-                            <div class="panel-sub">Kiểm tra trực tiếp các dịch vụ cốt lõi</div>
+                            <div class="panel-sub">Kiểm tra trực tiếp chỉ đọc tới từng thành phần Cloudflare</div>
                         </div>
+                        <button type="button" class="btn-outline btn-sm" id="btnRecheckHealth" onclick="loadMonitoringData()">↻ Kiểm tra lại</button>
+                    </div>
+                    <div class="env-strip">
+                        <span style="color:#64748b; font-weight:600;">Môi trường triển khai</span>
+                        <strong id="monitorEnvLabel" style="color:#0f172a;">Đang kiểm tra...</strong>
                     </div>
                     <div id="monitorServicesList"></div>
+                    <div style="margin-top:10px; padding-top:9px; border-top:1px solid #f1f5f9; font-size:11.5px; color:#64748b;" id="monitorHealthFooter">
+                        Kiểm tra gần nhất: —
+                    </div>
                 </div>
 
                 <div class="panel-box">
                     <div class="panel-head">
                         <div>
-                            <div class="panel-title">Tài nguyên hệ thống (Gói Cloudflare Free)</div>
-                            <div class="panel-sub">Mức sử dụng thực tế so với hạn mức gói dịch vụ</div>
+                            <div class="panel-title">Tài nguyên hệ thống</div>
+                            <div class="panel-sub">Đo thực tế các nguồn khả dụng · Không giả lập chỉ số thiếu nguồn</div>
                         </div>
+                        <span class="pill pill-unknown" style="background:#ecfdf5; color:#065f46;">Cloudflare Free</span>
                     </div>
                     <div id="monitorResourcesList"></div>
                 </div>
@@ -391,29 +693,107 @@
 
         <!-- ==================== TAB 2: SAO LƯU & PHỤC HỒI ==================== -->
         <div class="ops-pane" id="opane-backup">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span class="st-ok-pill" id="bkAutoBadge">Tự động đã bật</span>
-                    <span style="font-size:13px; color:#334155;">Lịch sao lưu: <strong id="bkScheduleText">00:00 hằng ngày</strong> · Nơi lưu trữ: <strong id="bkStorageText">Cloudflare R2</strong></span>
-                    <a href="/admin/settings" class="btn-outline" style="height:30px; font-size:12px;">Thiết lập lịch tại Cấu hình ↗</a>
+            <!-- Header & 4 KPI Cards -->
+            <div class="panel-box" style="display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div class="panel-title" style="font-size:16px;">Sao lưu &amp; phục hồi</div>
+                        <div class="panel-sub">Sao lưu toàn bộ dữ liệu nghiệp vụ trên D1/R2 · Không dùng để nhập Excel (chức năng thuộc Quản lý kho)</div>
+                    </div>
+                    <button type="button" class="btn-primary" id="btnBackupNow" onclick="triggerBackupNow()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                        Sao lưu ngay
+                    </button>
                 </div>
-                <button type="button" class="btn-primary" id="btnBackupNow" onclick="triggerBackupNow()">
-                    + Sao lưu ngay
-                </button>
+
+                <div class="kpi-grid-4">
+                    <div class="kpi-card">
+                        <div class="kpi-top-row">
+                            <div class="kpi-icon ic-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></div>
+                            <div>
+                                <div class="kpi-label">Tổng bản sao lưu</div>
+                                <div class="kpi-value" id="bkTotal">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top-row">
+                            <div class="kpi-icon ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                            <div>
+                                <div class="kpi-label">Thành công</div>
+                                <div class="kpi-value" style="color:#059669;" id="bkSuccess">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top-row">
+                            <div class="kpi-icon ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+                            <div>
+                                <div class="kpi-label">Thất bại</div>
+                                <div class="kpi-value" style="color:#dc2626;" id="bkFailed">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-top-row">
+                            <div class="kpi-icon ic-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></div>
+                            <div>
+                                <div class="kpi-label">Tổng dung lượng</div>
+                                <div class="kpi-value" style="color:#2563eb;" id="bkTotalSize">0 KB</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="kpi-grid" style="grid-template-columns: repeat(3, 1fr);">
-                <div class="kpi-card">
-                    <div class="kpi-icon ic-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg></div>
-                    <div><div class="kpi-label">Tổng bản sao lưu</div><div class="kpi-value" id="bkTotal">0</div></div>
+            <!-- 2 CỘT: CẤU HÌNH SAO LƯU TỰ ĐỘNG (TRÁI) & PHẠM VI DỮ LIỆU SAO LƯU (PHẢI) -->
+            <div class="bk-mid-grid">
+                <div class="panel-box">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            <span class="panel-title">Cấu hình sao lưu tự động</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span class="pill pill-ok" id="bkAutoBadge">✓ Đã bật</span>
+                            <button type="button" class="btn-outline btn-sm" onclick="openBackupConfigModal()">⚙ Cấu hình sao lưu</button>
+                        </div>
+                    </div>
+                    <div class="auto-cfg-grid">
+                        <div class="auto-cfg-row"><span style="color:#64748b;">Tần suất</span><strong id="bkFreqVal">Hằng ngày</strong></div>
+                        <div class="auto-cfg-row"><span style="color:#64748b;">Thời gian thực hiện</span><strong id="bkTimeVal">00:00 (UTC+7)</strong></div>
+                        <div class="auto-cfg-row"><span style="color:#64748b;">Thời gian lưu giữ</span><strong id="bkRetentionVal">30 ngày</strong></div>
+                        <div class="auto-cfg-row"><span style="color:#64748b;">Bản sao lưu gần nhất</span><strong id="bkLastVal">—</strong></div>
+                        <div class="auto-cfg-row"><span style="color:#64748b;">Lần sao lưu tiếp theo</span><strong id="bkNextVal">—</strong></div>
+                        <div class="auto-cfg-row"><span style="color:#64748b;">Nơi lưu trữ</span><strong id="bkStorageText">sanova-storage</strong></div>
+                    </div>
+                    <div id="bkScheduleHealthBox"></div>
                 </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                    <div><div class="kpi-label">Thành công</div><div class="kpi-value" id="bkSuccess">0</div></div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon ic-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></div>
-                    <div><div class="kpi-label">Thất bại</div><div class="kpi-value" id="bkFailed">0</div></div>
+
+                <div class="panel-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#065f46" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                            <span class="panel-title">Phạm vi dữ liệu sao lưu</span>
+                        </div>
+                        <div class="scope-2col" id="bkScopeGrid"></div>
+                    </div>
+                    <div class="scope-notes-row">
+                        <div class="scope-note-card">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                            <div>
+                                <div style="font-size:12.5px; font-weight:800; color:#0f172a;">Tệp đính kèm trên R2</div>
+                                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Cơ chế sao lưu riêng</div>
+                            </div>
+                        </div>
+                        <div class="scope-note-card sec">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                            <div>
+                                <div style="font-size:12.5px; font-weight:800; color:#0f172a;">Token và phiên đăng nhập</div>
+                                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">Không phục hồi phiên đăng nhập cũ</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -421,18 +801,24 @@
                 <div class="panel-head">
                     <div>
                         <div class="panel-title">Danh sách bản sao lưu</div>
-                        <div class="panel-sub">Kiểm tra toàn vẹn SHA-256, tải xuống hoặc phục hồi dữ liệu khi có sự cố</div>
+                        <div class="panel-sub">Hỗ trợ xem chi tiết, tải xuống JSON, kiểm tra tính toàn vẹn SHA-256 và phục hồi dữ liệu</div>
                     </div>
+                    <select id="bkFilterRange" class="cfg-select" style="height:34px; font-size:12px;" onchange="renderBackupItemsTable()">
+                        <option value="all">Tất cả bản sao lưu</option>
+                        <option value="30" selected>30 ngày gần nhất</option>
+                        <option value="7">7 ngày gần nhất</option>
+                    </select>
                 </div>
                 <div style="overflow-x:auto;">
                     <table>
                         <thead>
                             <tr>
-                                <th>Mã bản sao</th>
+                                <th>Mã bản sao lưu</th>
                                 <th>Thời gian</th>
                                 <th>Loại</th>
                                 <th>Dung lượng</th>
-                                <th>Kết quả</th>
+                                <th>Trạng thái</th>
+                                <th>Tính toàn vẹn</th>
                                 <th>Thao tác</th>
                             </tr>
                         </thead>
@@ -445,7 +831,7 @@
                 <div class="panel-head">
                     <div>
                         <div class="panel-title">Lịch sử phục hồi dữ liệu</div>
-                        <div class="panel-sub">Ghi nhận người thực hiện, bản sao dự phòng tự động và kết quả khôi phục</div>
+                        <div class="panel-sub">Ghi nhận người thực hiện, bản sao dự phòng an toàn (PRE-RESTORE) và kết quả khôi phục</div>
                     </div>
                 </div>
                 <div style="overflow-x:auto;">
@@ -467,31 +853,260 @@
 
         <!-- ==================== TAB 3: TÍCH HỢP HỆ THỐNG ==================== -->
         <div class="ops-pane" id="opane-integrations">
-            <div class="int-grid" id="integrationsCardsGrid"></div>
+            <!-- A. 4 THẺ THỐNG KÊ TỔNG QUAN TÍCH HỢP -->
+            <div class="kpi-grid-4">
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg></div>
+                        <div>
+                            <div class="kpi-label">Dịch vụ tích hợp</div>
+                            <div class="kpi-value" style="color:#2563eb;" id="intTotalServices">4</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot">Workers, D1, R2, Assets</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                        <div>
+                            <div class="kpi-label">Kết nối thành công</div>
+                            <div class="kpi-value" style="color:#059669;" id="intConnectedCount">0</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot" id="intSlowNote">Đang kiểm tra kết nối...</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+                        <div>
+                            <div class="kpi-label">Lỗi kết nối</div>
+                            <div class="kpi-value" style="color:#dc2626;" id="intErrorCount">0</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot">Dịch vụ mất kết nối</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-top-row">
+                        <div class="kpi-icon ic-purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></div>
+                        <div style="min-width:0;">
+                            <div class="kpi-label">Tên miền</div>
+                            <div class="kpi-value" style="color:#7c3aed;" id="intDomainCount">1</div>
+                        </div>
+                    </div>
+                    <div class="kpi-foot" id="intDomainHost">—</div>
+                </div>
+            </div>
+
+            <!-- B. DANH SÁCH 4 DỊCH VỤ TÍCH HỢP (2 HÀNG x 2 CỘT, CHỈ ĐỌC) -->
+            <div class="panel-box" style="display:flex; flex-direction:column; gap:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <div class="panel-title" style="font-size:15.5px;">Dịch vụ tích hợp</div>
+                        <div class="panel-sub">Thông tin Worker và Binding hiển thị ở chế độ chỉ đọc · Chuẩn 4 trạng thái (Đã kết nối / Phản hồi chậm / Mất kết nối / Chưa xác định)</div>
+                    </div>
+                    <button type="button" class="btn-primary" id="btnCheckAllServices" onclick="checkAllServices()">↻ Kiểm tra tất cả</button>
+                </div>
+                <div class="int-grid-2x2" id="integrationsCardsGrid"></div>
+            </div>
+
+            <!-- C. SƠ ĐỒ TÍCH HỢP HỆ THỐNG & D. GIÁM SÁT TRUY VẾT CLOUDFLARE (OBSERVABILITY) -->
+            <div class="int-lower-grid">
+                <div class="panel-box">
+                    <div class="panel-head" style="margin-bottom:6px;">
+                        <div>
+                            <div class="panel-title">Sơ đồ tích hợp hệ thống SANOVA</div>
+                            <div class="panel-sub">Mối liên kết giữa Domain, Cloudflare Workers và 3 Binding hiện tại</div>
+                        </div>
+                    </div>
+                    <div id="intArchitectureDiagram"></div>
+                    <div style="margin-top:8px; font-size:11.5px; color:#64748b; text-align:center;">
+                        Sơ đồ dựa trên ba Binding hiện tại của Worker (DATABASE, STORAGE, ASSETS).
+                    </div>
+                </div>
+
+                <div class="panel-box" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
+                    <div>
+                        <div class="panel-head">
+                            <div>
+                                <div class="panel-title">Giám sát và truy vết Cloudflare</div>
+                                <div class="panel-sub">Trạng thái Observability &amp; nhật ký ứng dụng SANOVA</div>
+                            </div>
+                            <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer" class="btn-outline btn-sm" id="btnCloudflareDash">Cloudflare Dashboard ↗</a>
+                        </div>
+                        <div id="intObservabilityList"></div>
+                    </div>
+                    <div style="padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:12px; color:#475569; line-height:1.5;">
+                        Các thiết lập Observability (Workers Logs &amp; Traces) được quản lý tập trung tại Cloudflare Dashboard. SANOVA chỉ đọc trạng thái cấu hình và không lưu API Token trên Frontend.
+                    </div>
+                </div>
+            </div>
+
+            <!-- E. LỊCH SỬ KIỂM TRA KẾT NỐI (DÙNG CHUNG NGUỒN DỮ LIỆU VỚI NHẬT KÝ HỆ THỐNG) -->
+            <div class="panel-box">
+                <div class="panel-head">
+                    <div>
+                        <div class="panel-title">Lịch sử kiểm tra kết nối</div>
+                        <div class="panel-sub">Ghi nhận mỗi lần bấm Kiểm tra tất cả hoặc Kiểm tra từng dịch vụ (dùng chung nguồn Nhật ký hệ thống)</div>
+                    </div>
+                    <a href="/admin/logs?category=V%E1%BA%ADn+h%C3%A0nh+h%E1%BB%87+th%E1%BB%91ng" class="btn-outline btn-sm">Xem Nhật ký hệ thống →</a>
+                </div>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Thời gian</th>
+                                <th>Dịch vụ</th>
+                                <th>Phản hồi</th>
+                                <th>Kết quả</th>
+                            </tr>
+                        </thead>
+                        <tbody id="intCheckHistoryBody"></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </main>
 
-    <!-- MODAL XÁC NHẬN PHỤC HỒI DỮ LIỆU CÓ KIỂM SOÁT AN TOÀN -->
-    <div class="modal-backdrop" id="restoreModal">
+    <!-- FLOATING TOOLTIP CHO BIỂU ĐỒ -->
+    <div class="chart-tooltip" id="chartTooltip"></div>
+
+    <!-- MODAL XEM CHI TIẾT BẢN SAO LƯU -->
+    <div class="modal-backdrop" id="backupDetailModal">
         <div class="modal-box">
             <div class="modal-head">
-                <h3 style="font-size:16px; font-weight:800; color:#b91c1c;">Xác nhận phục hồi dữ liệu hệ thống</h3>
-                <button type="button" class="btn-outline" style="height:28px; padding:0 8px;" onclick="closeModal('restoreModal')">✕</button>
+                <h3 style="font-size:15.5px; font-weight:800; color:#0f172a;">Chi tiết bản sao lưu</h3>
+                <button type="button" class="btn-outline btn-sm" onclick="closeModal('backupDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="backupDetailBody">Đang tải...</div>
+            <div class="modal-foot">
+                <button type="button" class="btn-outline" onclick="closeModal('backupDetailModal')">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM CHI TIẾT DỊCH VỤ TÍCH HỢP (CHỈ ĐỌC) -->
+    <div class="modal-backdrop" id="serviceDetailModal">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:15.5px; font-weight:800; color:#0f172a;" id="svcModalTitle">Chi tiết dịch vụ</h3>
+                <button type="button" class="btn-outline btn-sm" onclick="closeModal('serviceDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="svcModalBody"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn-outline" onclick="closeModal('serviceDetailModal')">Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CẤU HÌNH SAO LƯU TỰ ĐỘNG TRỰC TIẾP -->
+    <div class="modal-backdrop" id="backupConfigModal">
+        <div class="modal-box" style="max-width:480px;">
+            <div class="modal-head">
+                <h3 style="font-size:15.5px; font-weight:800; color:#0f172a;">Cấu hình sao lưu tự động</h3>
+                <button type="button" class="btn-outline btn-sm" onclick="closeModal('backupConfigModal')">✕</button>
+            </div>
+            <form onsubmit="saveBackupConfig(event)">
+                <div class="modal-body" style="gap:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+                        <div>
+                            <div style="font-size:13.5px; font-weight:800; color:#0f172a;">Sao lưu tự động</div>
+                            <div style="font-size:12px; color:#64748b; margin-top:2px;">Tự động tạo bản sao lưu theo lịch (Cloudflare Cron Triggers)</div>
+                        </div>
+                        <input type="checkbox" class="toggle-switch" id="cfgAutoEnabled" onchange="updateBackupConfigPreview()">
+                    </div>
+
+                    <div class="cfg-field">
+                        <label for="cfgFrequency">Tần suất sao lưu</label>
+                        <select id="cfgFrequency" class="cfg-select" onchange="updateBackupConfigPreview()">
+                            <option value="daily">Hằng ngày</option>
+                            <option value="weekly">Hằng tuần (Chủ nhật)</option>
+                            <option value="manual">Thủ công</option>
+                        </select>
+                    </div>
+
+                    <div class="cfg-field">
+                        <label for="cfgTimeUtc7">Thời gian thực hiện (UTC+7)</label>
+                        <select id="cfgTimeUtc7" class="cfg-select" onchange="updateBackupConfigPreview()">
+                            <option value="00:00">00:00</option>
+                            <option value="01:00">01:00</option>
+                            <option value="02:00">02:00</option>
+                            <option value="03:00">03:00</option>
+                            <option value="04:00">04:00</option>
+                            <option value="06:00">06:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="18:00">18:00</option>
+                            <option value="22:00">22:00</option>
+                            <option value="23:00">23:00</option>
+                        </select>
+                    </div>
+
+                    <div class="cfg-field">
+                        <label for="cfgRetentionDays">Thời gian lưu giữ</label>
+                        <select id="cfgRetentionDays" class="cfg-select" onchange="updateBackupConfigPreview()">
+                            <option value="7">7 ngày</option>
+                            <option value="14">14 ngày</option>
+                            <option value="30">30 ngày</option>
+                            <option value="60">60 ngày</option>
+                            <option value="90">90 ngày</option>
+                        </select>
+                    </div>
+
+                    <div class="cfg-field">
+                        <label>Nơi lưu trữ</label>
+                        <div class="cfg-readonly-box">
+                            <span style="display:flex; align-items:center; gap:8px; font-weight:700;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                                sanova-storage
+                            </span>
+                            <span style="font-size:11.5px; color:#64748b; font-weight:600;">Chỉ đọc</span>
+                        </div>
+                    </div>
+
+                    <div style="padding-top:10px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; font-size:12.5px;">
+                        <span style="color:#64748b;">Thiết lập hiện chọn</span>
+                        <strong id="cfgPreviewLabel" style="color:#0f172a;">Hằng ngày · 00:00</strong>
+                    </div>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-outline" onclick="closeModal('backupConfigModal')">Hủy</button>
+                    <button type="submit" class="btn-primary" id="btnSaveBackupCfg">Lưu cấu hình</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN PHỤC HỒI DỮ LIỆU 9 BƯỚC AN TOÀN -->
+    <div class="modal-backdrop" id="restoreModal">
+        <div class="modal-box" style="max-width:620px;">
+            <div class="modal-head">
+                <h3 style="font-size:15.5px; font-weight:800; color:#b91c1c;">Quy trình phục hồi dữ liệu có kiểm soát</h3>
+                <button type="button" class="btn-outline btn-sm" onclick="closeModal('restoreModal')">✕</button>
             </div>
             <form onsubmit="executeRestoreBackup(event)">
-                <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div class="modal-body">
                     <input type="hidden" id="restoreSnapId">
-                    <div id="restoreWarningBox" style="padding:12px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; font-size:13px; color:#991b1b; line-height:1.5;"></div>
-                    <div style="font-size:12.5px; color:#334155; background:#f8fafc; padding:10px 12px; border-radius:9px; border:1px solid #e2e8f0;">
-                        <strong>Quy trình bảo vệ tự động trước khi phục hồi:</strong>
-                        <ul style="margin:6px 0 0 18px; line-height:1.5;">
-                            <li>Hệ thống tự động tạo bản sao lưu trạng thái hiện tại (<code>PRE-RESTORE-...</code>).</li>
-                            <li>Xác minh tính toàn vẹn dữ liệu bản sao <strong id="restoreTargetLabel"></strong>.</li>
-                            <li>Ghi nhận sự kiện phục hồi vào Nhật ký hệ thống.</li>
-                        </ul>
+                    <div id="restoreIntegrityBanner" style="padding:10px 12px; border-radius:10px; font-size:12.5px; background:#f8fafc; border:1px solid #e2e8f0;">
+                        Đang kiểm tra tính toàn vẹn SHA-256 của bản sao lưu...
                     </div>
+                    <div id="restoreWarningBox" style="padding:11px 12px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; font-size:12.5px; color:#991b1b; line-height:1.5;"></div>
+                    <div id="restoreScopePreview" style="font-size:12px; color:#334155; background:#f8fafc; padding:10px 12px; border-radius:10px; border:1px solid #e2e8f0;"></div>
+                    <div class="restore-steps-mini">
+                        <div class="rstep-item">1. Chọn bản sao lưu</div>
+                        <div class="rstep-item">2. Kiểm tra toàn vẹn</div>
+                        <div class="rstep-item">3. Xem trước phạm vi</div>
+                        <div class="rstep-item">4. Xác thực lại Admin</div>
+                        <div class="rstep-item">5. Tạm khóa ghi kho</div>
+                        <div class="rstep-item">6. Tạo PRE-RESTORE</div>
+                        <div class="rstep-item">7. Thực hiện phục hồi</div>
+                        <div class="rstep-item">8. Kiểm tra &amp; mở lại</div>
+                        <div class="rstep-item">9. Ghi nhật ký phục hồi</div>
+                    </div>
+                    <label style="display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#0f172a; cursor:pointer;">
+                        <input type="checkbox" id="restoreConfirmCheck" required style="margin-top:3px;">
+                        <span>Tôi đã kiểm tra phạm vi dữ liệu bị ảnh hưởng và hiểu rằng hệ thống sẽ tạm khóa ghi dữ liệu, tạo bản dự phòng tự động và vô hiệu hóa phiên đăng nhập của người dùng khác.</span>
+                    </label>
                     <div style="display:flex; flex-direction:column; gap:5px;">
-                        <label style="font-size:12.5px; font-weight:700;">Nhập mật khẩu Quản trị viên để xác nhận danh tính <span style="color:#dc2626;">*</span></label>
+                        <label style="font-size:12.5px; font-weight:700;">Xác thực lại mật khẩu Quản trị viên <span style="color:#dc2626;">*</span></label>
                         <input type="password" id="restoreAdminPwd" required placeholder="Nhập mật khẩu tài khoản Admin đang đăng nhập" style="height:38px; padding:0 12px; border:1px solid #cbd5e1; border-radius:9px;">
                     </div>
                 </div>
@@ -505,201 +1120,745 @@
 
     <script>
         let monitoringPayload = null;
+        let currentRange = '24h';
+
+        function escHtml(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function fmtPctVn(v) {
+            if (v === null || v === undefined || Number.isNaN(Number(v))) return '—';
+            return Number(v).toFixed(2).replace('.', ',') + '%';
+        }
 
         function switchOpsTab(tabKey) {
             document.querySelectorAll('.ops-tab-card').forEach(c => c.classList.toggle('active', c.dataset.otab === tabKey));
             document.querySelectorAll('.ops-pane').forEach(p => p.classList.toggle('active', p.id === 'opane-' + tabKey));
         }
 
-        async function loadMonitoringData() {
-            const res = await fetch('/admin/api/monitoring', { credentials: 'include' });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data.success) return;
-            monitoringPayload = data;
-
-            // Đồng bộ tên Admin trên Header
-            const adminName = data.current_admin_name || "Admin";
-            document.getElementById('headerAdminName').textContent = adminName;
-            document.getElementById('headerAdminAvatar').textContent =
-                adminName.trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase() || 'AD';
-
-            // Tab 1: Overview KPIs
-            const ov = data.overview || {};
-            document.getElementById('ovStatus').textContent = ov.system_status || 'Bình thường';
-            document.getElementById('ovLatency').textContent = `${ov.api_latency_ms || 0} ms`;
-            document.getElementById('ovRequests').textContent = Number(ov.today_requests || 0).toLocaleString('vi-VN');
-            document.getElementById('ovErrors').textContent = Number(ov.today_errors || 0).toLocaleString('vi-VN');
-
-            renderCharts(data.charts || {});
-            renderServicesAndResources(data.services || [], data.resources || {});
-            renderBackupsTab(data.backups || {});
-            renderIntegrationsTab(data.services || []);
+        function setMonitorRange(rng) {
+            currentRange = rng;
+            document.querySelectorAll('.range-pill').forEach(b => b.classList.toggle('active', b.dataset.range === rng));
+            loadMonitoringData();
         }
 
-        function renderCharts(charts) {
-            const traffic = charts.traffic_24h || [];
-            const maxReq = Math.max(10, ...traffic.map(x => x.requests));
-            document.getElementById('trafficChartBox').innerHTML = traffic.map(t => {
-                const h = Math.max(8, Math.round((t.requests / maxReq) * 115));
-                return `
-                    <div class="bar-col" title="${t.label}: ${t.requests} yêu cầu">
-                        <span style="font-size:10.5px; color:#475569; font-weight:700;">${t.requests}</span>
-                        <div class="bar-fill" style="height:${h}px;"></div>
-                        <span class="bar-lbl">${t.label}</span>
+        function showTooltip(evt, html) {
+            const tt = document.getElementById('chartTooltip');
+            tt.innerHTML = html;
+            tt.style.display = 'block';
+            const pad = 12;
+            const left = Math.min(window.innerWidth - tt.offsetWidth - pad, evt.clientX + 14);
+            const top = Math.max(pad, evt.clientY - tt.offsetHeight - 10);
+            tt.style.left = left + 'px';
+            tt.style.top = top + 'px';
+        }
+        function hideTooltip() {
+            document.getElementById('chartTooltip').style.display = 'none';
+        }
+
+        function pillClassForLevel(level) {
+            if (level === 'ok') return 'pill pill-ok';
+            if (level === 'warn') return 'pill pill-warn';
+            if (level === 'danger') return 'pill pill-danger';
+            if (level === 'off') return 'pill pill-off';
+            if (level === 'error' || level === 'critical') return 'pill pill-err';
+            return 'pill pill-unknown';
+        }
+
+        async function loadMonitoringData() {
+            const btnRef = document.getElementById('btnRefreshTop');
+            if (btnRef) btnRef.disabled = true;
+            try {
+                const res = await fetch('/admin/api/monitoring?range=' + encodeURIComponent(currentRange), { credentials: 'include' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data.success) return;
+                monitoringPayload = data;
+
+                // Header Admin
+                const adminName = data.current_admin_name || 'Admin';
+                document.getElementById('headerAdminName').textContent = adminName;
+                document.getElementById('headerAdminAvatar').textContent =
+                    adminName.trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase() || 'AD';
+
+                const ov = data.overview || {};
+                const rangeShort = data.range_short || '24 giờ';
+                const rangeLabel = data.range_label || '24 giờ gần nhất';
+                document.getElementById('monitorScopeNote').textContent =
+                    `Đồng bộ cùng phạm vi ${rangeLabel} giữa 6 thẻ KPI và 3 biểu đồ hiệu suất`;
+                document.getElementById('trafficRangeBadge').textContent = rangeLabel;
+
+                // 6 KPI Cards
+                const stEl = document.getElementById('ovStatus');
+                const stText = ov.system_status === 'Hoạt động bình thường' ? 'Bình thường' : (ov.system_status || 'Chưa xác định');
+                stEl.textContent = stText;
+                const lv = ov.system_level || 'unknown';
+                stEl.style.color = lv === 'ok' ? '#059669' : (lv === 'warn' ? '#d97706' : (lv === 'error' ? '#dc2626' : '#475569'));
+                document.getElementById('ovStatusSub').textContent = ov.checked_at ? `Kiểm tra lúc ${ov.checked_at}` : 'Chưa kiểm tra';
+
+                const latVal = ov.api_latency_ms;
+                const latEl = document.getElementById('ovLatency');
+                if (latVal !== null && latVal !== undefined) {
+                    latEl.textContent = `${latVal} ms`;
+                    latEl.style.fontSize = '19px';
+                } else {
+                    latEl.textContent = 'Chưa có dữ liệu';
+                    latEl.style.fontSize = '13.5px';
+                }
+                document.getElementById('ovLatencySub').textContent = `Trung bình ${rangeShort}`;
+
+                document.getElementById('ovReqTitle').textContent = currentRange === '24h' ? 'Yêu cầu (24 giờ)' : `Yêu cầu (${rangeShort})`;
+                document.getElementById('ovRequests').textContent = Number(ov.total_requests || 0).toLocaleString('vi-VN');
+                document.getElementById('ovSuccess').textContent = Number(ov.success_count || 0).toLocaleString('vi-VN');
+                document.getElementById('ovSuccessSub').textContent =
+                    ov.total_requests > 0 ? `${fmtPctVn(ov.success_rate)} tổng yêu cầu` : 'Chưa có yêu cầu';
+
+                document.getElementById('ovFailed').textContent = Number(ov.failed_count || 0).toLocaleString('vi-VN');
+                document.getElementById('ovFailedSub').textContent =
+                    `${Number(ov.rejected_count || 0)} bị từ chối · ${Number(ov.server_error_count || 0)} lỗi máy chủ`;
+
+                const avail = Number(ov.available_services ?? 0);
+                const totSvc = Number(ov.total_services ?? 4);
+                const svcEl = document.getElementById('ovServices');
+                svcEl.textContent = `${avail}/${totSvc}`;
+                svcEl.style.color = avail === totSvc ? '#059669' : (avail > 0 ? '#d97706' : '#dc2626');
+
+                renderTrafficChart(data.charts || {});
+                renderLatencyChart(data.charts || {});
+                renderRatioDonut(data.charts || {});
+                renderConnectionsAndResources(data.connection_services || [], data.health || {}, data.resources || {});
+                renderBackupsTab(data.backups || {});
+                renderIntegrationsTab(data.services || [], data.integrations || {});
+            } finally {
+                if (btnRef) btnRef.disabled = false;
+            }
+        }
+
+        function renderTrafficChart(charts) {
+            const box = document.getElementById('trafficChartBox');
+            const rows = charts.traffic || [];
+            if (!rows.length) {
+                box.innerHTML = `<div style="height:100%; display:flex; align-items:center; justify-content:center; color:#94a3b8; font-size:12.5px;">Chưa có dữ liệu</div>`;
+                return;
+            }
+            const maxVal = Math.max(4, ...rows.map(r => Math.max(r.success || 0, r.failed || 0)));
+            const niceMax = Math.ceil(maxVal / 4) * 4;
+            const W = 420, H = 185, padL = 32, padR = 10, padT = 14, padB = 26;
+            const plotW = W - padL - padR, plotH = H - padT - padB;
+            const slotW = plotW / rows.length;
+            const barW = Math.min(16, Math.max(6, slotW * 0.3));
+
+            let gridSvg = '';
+            for (let i = 0; i <= 4; i++) {
+                const v = Math.round((niceMax / 4) * i);
+                const y = padT + plotH - (i / 4) * plotH;
+                gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>`;
+                gridSvg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="10">${v}</text>`;
+            }
+
+            let barsSvg = '';
+            rows.forEach((r, idx) => {
+                const cx = padL + idx * slotW + slotW / 2;
+                const hOk = r.success > 0 ? Math.max(3, (r.success / niceMax) * plotH) : 0;
+                const hFail = r.failed > 0 ? Math.max(3, (r.failed / niceMax) * plotH) : 0;
+                const yOk = padT + plotH - hOk;
+                const yFail = padT + plotH - hFail;
+                const tip = escHtml(`<strong>${r.label}</strong><br>Tổng yêu cầu: ${r.requests}<br>Thành công: ${r.success}<br>Bị từ chối: ${r.rejected}<br>Lỗi máy chủ: ${r.server_error}`);
+                barsSvg += `
+                    <g class="tbar-grp" data-tip="${tip}" style="cursor:pointer;">
+                        <rect x="${cx - slotW / 2}" y="${padT}" width="${slotW}" height="${plotH}" fill="transparent"/>
+                        ${hOk > 0 ? `<rect x="${cx - barW - 1.5}" y="${yOk}" width="${barW}" height="${hOk}" rx="3" fill="#3b82f6"/>` : `<line x1="${cx - barW - 1.5}" y1="${padT + plotH}" x2="${cx - 1.5}" y2="${padT + plotH}" stroke="#cbd5e1" stroke-width="2"/>`}
+                        ${hFail > 0 ? `<rect x="${cx + 1.5}" y="${yFail}" width="${barW}" height="${hFail}" rx="3" fill="#ef4444"/>` : ''}
+                        <text x="${cx}" y="${H - 7}" text-anchor="middle" fill="#64748b" font-size="10" font-weight="600">${escHtml(r.label)}</text>
+                    </g>
+                `;
+            });
+
+            box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">${gridSvg}${barsSvg}</svg>`;
+            box.querySelectorAll('.tbar-grp').forEach(g => {
+                g.addEventListener('mousemove', e => showTooltip(e, g.getAttribute('data-tip')));
+                g.addEventListener('mouseleave', hideTooltip);
+            });
+        }
+
+        function renderLatencyChart(charts) {
+            const box = document.getElementById('latencyChartBox');
+            const avgMs = charts.latency_avg_ms;
+            const minMs = charts.latency_min_ms;
+            const maxMs = charts.latency_max_ms;
+
+            document.getElementById('latAvgVal').textContent = avgMs !== null && avgMs !== undefined ? `${avgMs} ms` : 'Chưa có dữ liệu';
+            document.getElementById('latMinVal').textContent = minMs !== null && minMs !== undefined ? `${minMs} ms` : '—';
+            document.getElementById('latMaxVal').textContent = maxMs !== null && maxMs !== undefined ? `${maxMs} ms` : '—';
+
+            const rows = charts.latency || [];
+            const validVals = rows.map(r => r.avg_ms).filter(v => v !== null && v !== undefined);
+            if (!rows.length || !validVals.length) {
+                box.innerHTML = `
+                    <div style="height:100%; border:1px dashed #cbd5e1; border-radius:12px; background:#f8fafc; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:#64748b; text-align:center; padding:12px;">
+                        <strong style="font-size:13px; color:#334155;">Chưa có dữ liệu đo độ trễ API</strong>
+                        <span style="font-size:11.5px;">Các mốc không phát sinh yêu cầu không tự gán 0 ms hay 2 ms.</span>
                     </div>
                 `;
-            }).join('');
+                return;
+            }
 
-            const lat = charts.latency_24h || [];
-            const maxMs = Math.max(180, ...lat.map(x => x.ms));
-            document.getElementById('latencyChartBox').innerHTML = lat.map(t => {
-                const h = Math.max(10, Math.round((t.ms / maxMs) * 115));
-                return `
-                    <div class="bar-col" title="${t.label}: ${t.ms} ms">
-                        <span style="font-size:10.5px; color:#2563eb; font-weight:700;">${t.ms}</span>
-                        <div class="bar-fill latency" style="height:${h}px;"></div>
-                        <span class="bar-lbl">${t.label}</span>
+            const maxVal = Math.max(40, ...validVals);
+            const niceMax = Math.ceil(maxVal / 40) * 40;
+            const W = 420, H = 152, padL = 42, padR = 12, padT = 12, padB = 24;
+            const plotW = W - padL - padR, plotH = H - padT - padB;
+            const stepX = rows.length > 1 ? plotW / (rows.length - 1) : 0;
+
+            let gridSvg = '';
+            for (let i = 0; i <= 4; i++) {
+                const v = Math.round((niceMax / 4) * i);
+                const y = padT + plotH - (i / 4) * plotH;
+                gridSvg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>`;
+                gridSvg += `<text x="${padL - 6}" y="${y + 3}" text-anchor="end" fill="#64748b" font-size="9.5">${v} ms</text>`;
+            }
+
+            // Vẽ các đoạn đường liên kết CHỈ giữa các mốc có dữ liệu (ngắt đoạn ở mốc trống)
+            let segments = [];
+            let curSeg = [];
+            const coords = rows.map((r, idx) => {
+                const x = padL + idx * stepX;
+                if (r.avg_ms === null || r.avg_ms === undefined) {
+                    if (curSeg.length) { segments.push(curSeg); curSeg = []; }
+                    return { x, y: null, r };
+                }
+                const y = padT + plotH - (r.avg_ms / niceMax) * plotH;
+                curSeg.push(`${x},${y}`);
+                return { x, y, r };
+            });
+            if (curSeg.length) segments.push(curSeg);
+
+            let pathSvg = segments.filter(s => s.length >= 2)
+                .map(s => `<polyline points="${s.join(' ')}" fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`)
+                .join('');
+
+            let dotsSvg = '';
+            coords.forEach(c => {
+                const r = c.r;
+                const tip = (c.y !== null)
+                    ? escHtml(`<strong>${r.label}</strong><br>Trung bình: ${r.avg_ms} ms<br>Thấp nhất: ${r.min_ms} ms · Cao nhất: ${r.max_ms} ms<br>Số mẫu đo: ${r.samples}`)
+                    : escHtml(`<strong>${r.label}</strong><br>Chưa có dữ liệu (0 yêu cầu)`);
+                dotsSvg += `<text x="${c.x}" y="${H - 6}" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600">${escHtml(r.label)}</text>`;
+                if (c.y !== null) {
+                    dotsSvg += `<circle class="ldot" cx="${c.x}" cy="${c.y}" r="4" fill="#3b82f6" stroke="#fff" stroke-width="1.8" data-tip="${tip}" style="cursor:pointer;"/>`;
+                } else {
+                    dotsSvg += `<circle class="ldot" cx="${c.x}" cy="${padT + plotH}" r="3" fill="#cbd5e1" stroke="#fff" stroke-width="1.2" data-tip="${tip}" style="cursor:pointer;"/>`;
+                }
+            });
+
+            box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">${gridSvg}${pathSvg}${dotsSvg}</svg>`;
+            box.querySelectorAll('.ldot').forEach(el => {
+                el.addEventListener('mousemove', e => showTooltip(e, el.getAttribute('data-tip')));
+                el.addEventListener('mouseleave', hideTooltip);
+            });
+        }
+
+        function renderRatioDonut(charts) {
+            const box = document.getElementById('successDonutBox');
+            const total = Number(charts.total_requests || 0);
+            const okC = Number(charts.success_count || 0);
+            const rejC = Number(charts.rejected_count || 0);
+            const errC = Number(charts.server_error_count || 0);
+            const okP = total > 0 ? Number(charts.success_pct ?? 0) : 0;
+            const rejP = total > 0 ? Number(charts.rejected_pct ?? 0) : 0;
+            const errP = total > 0 ? Number(charts.server_error_pct ?? 0) : 0;
+
+            const r = 46;
+            const circ = 2 * Math.PI * r;
+            const segOk = total > 0 ? (okC / total) * circ : 0;
+            const segRej = total > 0 ? (rejC / total) * circ : 0;
+            const segErr = total > 0 ? (errC / total) * circ : 0;
+
+            const svgDonut = `
+                <svg viewBox="0 0 120 120" width="128" height="128" style="transform:rotate(-90deg);">
+                    <circle cx="60" cy="60" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="13"/>
+                    ${total > 0 && segOk > 0 ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#059669" stroke-width="13" stroke-dasharray="${segOk} ${circ}" stroke-dashoffset="0"/>` : ''}
+                    ${total > 0 && segRej > 0 ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#f59e0b" stroke-width="13" stroke-dasharray="${segRej} ${circ}" stroke-dashoffset="${-segOk}"/>` : ''}
+                    ${total > 0 && segErr > 0 ? `<circle cx="60" cy="60" r="${r}" fill="none" stroke="#ef4444" stroke-width="13" stroke-dasharray="${segErr} ${circ}" stroke-dashoffset="${-(segOk + segRej)}"/>` : ''}
+                </svg>
+            `;
+
+            box.innerHTML = `
+                <div class="donut-layout">
+                    <div class="donut-svg-box">
+                        ${svgDonut}
+                        <div class="donut-center">
+                            <span style="font-size:${total > 0 ? '17px' : '11.5px'}; font-weight:800; color:#0f172a;">${total > 0 ? fmtPctVn(okP) : 'Chưa có'}</span>
+                            <span style="font-size:10px; color:#64748b; font-weight:600;">${total > 0 ? 'Thành công' : 'dữ liệu'}</span>
+                        </div>
                     </div>
-                `;
-            }).join('');
-
-            const okPct = charts.success_pct ?? 100;
-            const errPct = charts.error_pct ?? 0;
-            document.getElementById('successDonutBox').innerHTML = `
-                <div class="donut-ring" style="background: conic-gradient(#059669 0% ${okPct}%, #ef4444 ${okPct}% 100%);">
-                    <div class="donut-inner">
-                        <span>${okPct}%</span>
-                        <span style="font-size:10px; color:#64748b; font-weight:600;">Thành công</span>
+                    <div class="donut-rows">
+                        <div class="donut-row">
+                            <div class="donut-row-left">
+                                <span class="donut-row-dot" style="background:#059669;"></span>
+                                <div><div class="donut-row-title">Thành công</div><div class="donut-row-sub">${okC} yêu cầu</div></div>
+                            </div>
+                            <span class="donut-row-pct">${total > 0 ? fmtPctVn(okP) : '—'}</span>
+                        </div>
+                        <div class="donut-row">
+                            <div class="donut-row-left">
+                                <span class="donut-row-dot" style="background:#f59e0b;"></span>
+                                <div><div class="donut-row-title">Bị từ chối</div><div class="donut-row-sub">${rejC} yêu cầu (4xx)</div></div>
+                            </div>
+                            <span class="donut-row-pct">${total > 0 ? fmtPctVn(rejP) : '—'}</span>
+                        </div>
+                        <div class="donut-row">
+                            <div class="donut-row-left">
+                                <span class="donut-row-dot" style="background:#ef4444;"></span>
+                                <div><div class="donut-row-title">Lỗi máy chủ</div><div class="donut-row-sub">${errC} yêu cầu (5xx)</div></div>
+                            </div>
+                            <span class="donut-row-pct">${total > 0 ? fmtPctVn(errP) : '—'}</span>
+                        </div>
                     </div>
                 </div>
-                <div style="display:flex; gap:16px; font-size:12px; font-weight:700;">
-                    <span style="color:#059669;">● Thành công (${okPct}%)</span>
-                    <span style="color:#ef4444;">● Lỗi (${errPct}%)</span>
+                <div class="donut-total-bar">
+                    <span>Tổng yêu cầu</span>
+                    <strong style="font-size:14px; color:#0f172a;">${total.toLocaleString('vi-VN')}</strong>
                 </div>
             `;
         }
 
-        function renderServicesAndResources(services, res) {
-            document.getElementById('monitorServicesList').innerHTML = services.map(s => {
-                const isOk = !s.error_detail;
-                return `
-                    <div class="svc-row">
-                        <div>
-                            <div style="font-size:13.5px; font-weight:800; color:#0f172a;">${s.name} <span style="font-weight:600; color:#64748b;">(${s.resource})</span></div>
-                            <div style="font-size:12px; color:#64748b;">${s.subtitle}</div>
+        function serviceIconSvg(id) {
+            if (id === 'workers') return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>`;
+            if (id === 'd1') return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>`;
+            if (id === 'r2') return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>`;
+            if (id === 'assets') return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>`;
+            if (id === 'workers_logs') return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`;
+            return `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>`;
+        }
+
+        function renderConnectionsAndResources(connServices, health, resources) {
+            document.getElementById('monitorEnvLabel').textContent = health.environment || 'Chưa xác định';
+            document.getElementById('monitorHealthFooter').textContent =
+                `Kiểm tra gần nhất: ${health.checked_at_full || '—'} · Health Check chỉ đọc, không ảnh hưởng dữ liệu kho.`;
+
+            document.getElementById('monitorServicesList').innerHTML = connServices.map(s => `
+                <div class="svc-row">
+                    <div class="svc-left">
+                        <div class="svc-ico">${serviceIconSvg(s.id)}</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:13px; font-weight:800; color:#0f172a;">${escHtml(s.name)}</div>
+                            <div style="font-size:11.5px; color:#64748b;">${escHtml(s.subtitle)}</div>
+                            ${s.error_detail ? `<div style="font-size:11px; color:#dc2626; margin-top:2px;">${escHtml(s.error_detail)}</div>` : ''}
                         </div>
-                        <span class="${isOk ? 'st-ok-pill' : 'st-err-pill'}">${s.status}</span>
+                    </div>
+                    <div class="svc-right">
+                        <span class="${pillClassForLevel(s.level)}">${escHtml(s.status)}</span>
+                        <span class="svc-lat">${s.latency_ms !== null && s.latency_ms !== undefined ? `${s.latency_ms} ms` : '—'}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const resItems = resources.items || [];
+            document.getElementById('monitorResourcesList').innerHTML = resItems.map(it => {
+                const measured = !!it.measured;
+                const pct = measured ? Number(it.pct || 0) : 0;
+                const barW = measured ? Math.min(100, Math.max(pct > 0 ? 1.5 : 0, pct)) : 0;
+                const barCls = `res-bar res-bar-${it.status_level || 'unknown'}`;
+                const valHtml = measured
+                    ? `<span class="res-val">${escHtml(it.used_display)} <span style="color:#64748b; font-weight:600;">/ ${escHtml(it.limit_display)}</span></span>`
+                    : `<span class="pill pill-unknown">Chưa có dữ liệu</span>`;
+                return `
+                    <div class="res-item" title="${escHtml(it.note || '')}">
+                        <div class="res-top">
+                            <span class="res-name">${escHtml(it.label)}</span>
+                            ${valHtml}
+                        </div>
+                        <div class="res-track"><div class="${barCls}" style="width:${barW}%;"></div></div>
+                        <div class="res-foot">
+                            <span>${escHtml(it.cycle)}${!measured ? ' · Hạn mức gói: ' + escHtml(it.limit_display) : ''}</span>
+                            <span style="display:flex; align-items:center; gap:6px;">
+                                ${measured ? `<strong style="color:#334155;">${pct.toFixed(3)}%</strong>` : ''}
+                                <span class="${pillClassForLevel(it.status_level)}" style="padding:1px 7px; font-size:10.5px;">${escHtml(it.status_label)}</span>
+                            </span>
+                        </div>
                     </div>
                 `;
             }).join('');
-
-            const items = [
-                { label: 'Dung lượng Cloudflare D1 (sanova-db)', used: `${res.d1_used_mb} MB`, limit: `${(res.d1_limit_mb / 1024).toFixed(0)} GB`, pct: Math.min(100, Math.max(1, (res.d1_used_mb / res.d1_limit_mb) * 100)) },
-                { label: 'Dung lượng Cloudflare R2 (sanova-storage)', used: `${res.r2_used_gb} GB`, limit: `${res.r2_limit_gb} GB`, pct: Math.min(100, Math.max(1, (res.r2_used_gb / res.r2_limit_gb) * 100)) },
-                { label: 'R2 Class A – Thao tác ghi', used: Number(res.r2_class_a || 0).toLocaleString('vi-VN'), limit: Number(res.r2_class_a_limit || 1000000).toLocaleString('vi-VN'), pct: Math.min(100, Math.max(1, (res.r2_class_a / res.r2_class_a_limit) * 100)) },
-                { label: 'R2 Class B – Thao tác đọc', used: Number(res.r2_class_b || 0).toLocaleString('vi-VN'), limit: Number(res.r2_class_b_limit || 10000000).toLocaleString('vi-VN'), pct: Math.min(100, Math.max(1, (res.r2_class_b / res.r2_class_b_limit) * 100)) },
-                { label: 'Cloudflare Workers Requests / ngày', used: Number(res.workers_req || 0).toLocaleString('vi-VN'), limit: Number(res.workers_req_limit || 100000).toLocaleString('vi-VN'), pct: Math.min(100, Math.max(1, (res.workers_req / res.workers_req_limit) * 100)) },
-            ];
-
-            document.getElementById('monitorResourcesList').innerHTML = items.map(it => `
-                <div class="res-item">
-                    <div class="res-top">
-                        <span>${it.label}</span>
-                        <span style="color:#065f46;">${it.used} / ${it.limit}</span>
-                    </div>
-                    <div class="res-track"><div class="res-bar" style="width:${it.pct}%;"></div></div>
-                </div>
-            `).join('');
         }
 
         function renderBackupsTab(bk) {
             const autoBadge = document.getElementById('bkAutoBadge');
-            autoBadge.textContent = bk.auto_enabled ? 'Tự động đã bật' : 'Tự động đang tắt';
-            autoBadge.className = bk.auto_enabled ? 'st-ok-pill' : 'st-err-pill';
+            autoBadge.textContent = bk.auto_enabled ? '✓ Đã bật' : 'Đang tắt';
+            autoBadge.className = bk.auto_enabled ? 'pill pill-ok' : 'pill pill-err';
 
-            document.getElementById('bkScheduleText').textContent = bk.schedule_label || '00:00 hằng ngày';
-            document.getElementById('bkStorageText').textContent = bk.storage_location || 'Cloudflare R2';
             document.getElementById('bkTotal').textContent = bk.total ?? 0;
             document.getElementById('bkSuccess').textContent = bk.success ?? 0;
             document.getElementById('bkFailed').textContent = bk.failed ?? 0;
+            document.getElementById('bkTotalSize').textContent = bk.total_size_label || '0 KB';
 
-            const items = bk.items || [];
+            document.getElementById('bkFreqVal').textContent = bk.frequency_label || 'Hằng ngày';
+            document.getElementById('bkTimeVal').textContent = bk.schedule_time_label || '00:00 (UTC+7)';
+            document.getElementById('bkRetentionVal').textContent = bk.retention_label || '30 ngày';
+            document.getElementById('bkLastVal').textContent = bk.last_backup_time || 'Chưa có';
+            document.getElementById('bkNextVal').textContent = bk.next_time || '—';
+            document.getElementById('bkStorageText').textContent = bk.storage_location || 'sanova-storage';
+
+            // Trạng thái / cảnh báo bỏ lỡ lịch sao lưu tự động
+            const sh = bk.schedule_health || {};
+            const healthBox = document.getElementById('bkScheduleHealthBox');
+            if (sh.status === 'missed') {
+                healthBox.innerHTML = `
+                    <div class="sched-warn-card">
+                        <div class="sched-warn-head">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" style="flex-shrink:0; margin-top:1px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            <div>
+                                <div style="font-size:13px; font-weight:800; color:#0f172a;">Cảnh báo sao lưu tự động</div>
+                                <div style="font-size:11.5px; color:#b45309; font-weight:600;">Cần kiểm tra lịch thực thi (Cloudflare Cron Triggers)</div>
+                            </div>
+                        </div>
+                        <div class="sched-warn-rows">
+                            <div class="sched-warn-row"><span style="color:#64748b;">Bản sao lưu gần nhất</span><strong>${escHtml(sh.last_backup_time || 'Chưa có')}</strong></div>
+                            <div class="sched-warn-row"><span style="color:#64748b;">Lịch sao lưu</span><strong>${escHtml(sh.schedule_label || '—')}</strong></div>
+                            <div class="sched-warn-row"><span style="color:#64748b;">Số lịch cần kiểm tra</span><strong style="color:#dc2626;">${escHtml(sh.missed_label || '')}</strong></div>
+                            <div class="sched-warn-row"><span style="color:#64748b;">Lần thực hiện tiếp theo</span><strong>${escHtml(sh.next_time || '—')}</strong></div>
+                        </div>
+                    </div>
+                `;
+            } else if (sh.status === 'disabled') {
+                healthBox.innerHTML = `<div class="sched-off-bar"><span>ℹ</span><span>${escHtml(sh.message || 'Sao lưu tự động đang tắt.')}</span></div>`;
+            } else {
+                healthBox.innerHTML = `<div class="sched-ok-bar"><span>✓</span><span>${escHtml(sh.message || 'Lịch sao lưu hoạt động bình thường. Không bỏ lỡ lịch trong 7 ngày gần nhất.')}</span></div>`;
+            }
+
+            // Phạm vi dữ liệu sao lưu dạng 2 cột rõ ràng
+            const scopes = bk.scope_groups || [];
+            document.getElementById('bkScopeGrid').innerHTML = scopes.map(sc => `
+                <div class="scope-item">
+                    <span class="scope-check-ico">✓</span>
+                    <span>${escHtml(sc.group)}</span>
+                </div>
+            `).join('');
+
+            renderBackupItemsTable();
+
+            const rHist = bk.restore_history || [];
+            document.getElementById('restoreHistoryBody').innerHTML = rHist.length
+                ? rHist.map(r => {
+                    const okR = String(r.result || '').includes('Thành công');
+                    return `
+                        <tr>
+                            <td>${escHtml(r.timestamp)}</td>
+                            <td><strong>${escHtml(r.source_backup)}</strong></td>
+                            <td><code>${escHtml(r.safety_backup)}</code></td>
+                            <td>${escHtml(r.actor)}</td>
+                            <td><span class="${okR ? 'pill pill-ok' : 'pill pill-err'}">${escHtml(r.result)}</span></td>
+                        </tr>
+                    `;
+                }).join('')
+                : `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:18px;">Chưa có lịch sử phục hồi dữ liệu.</td></tr>`;
+        }
+
+        function renderBackupItemsTable() {
+            const bk = monitoringPayload?.backups || {};
+            const rawItems = bk.items || [];
+            const filterVal = document.getElementById('bkFilterRange')?.value || 'all';
+            const items = rawItems.filter(b => {
+                if (filterVal === 'all') return true;
+                const maxDays = parseInt(filterVal, 10);
+                if (b.age_days === null || b.age_days === undefined) return true;
+                return b.age_days <= maxDays;
+            });
+
             document.getElementById('backupsTableBody').innerHTML = items.length
                 ? items.map(b => {
                     const isOk = (b.status || 'Thành công') === 'Thành công';
+                    const safeId = escHtml(b.id);
+                    const typeLbl = b.type_short || b.type || 'Thủ công';
+                    const typeCls = typeLbl === 'Tự động' ? 'pill pill-type-auto' : (typeLbl === 'Dự phòng' ? 'pill pill-type-pre' : 'pill pill-type-manual');
+
+                    const integ = b.integrity_status || (isOk ? 'Chưa kiểm tra' : 'Không khả dụng');
+                    let integHtml = `<span class="pill pill-warn">⚠ Chưa kiểm tra</span>`;
+                    if (integ === 'Hợp lệ') integHtml = `<span class="pill pill-ok">✓ Hợp lệ</span>`;
+                    else if (integ === 'Không hợp lệ') integHtml = `<span class="pill pill-err">✕ Không hợp lệ</span>`;
+                    else if (!isOk) integHtml = `<span class="pill pill-unknown">—</span>`;
+
+                    const canRestore = isOk && integ !== 'Không hợp lệ';
                     return `
                         <tr>
-                            <td><strong>${b.id}</strong></td>
-                            <td>${b.created_at || ''}</td>
-                            <td>${b.type || 'Thủ công'}</td>
-                            <td>${isOk ? (b.size || '—') : '—'}</td>
-                            <td><span class="${isOk ? 'st-ok-pill' : 'st-err-pill'}">${b.status || 'Thành công'}</span></td>
+                            <td><strong>${safeId}</strong></td>
+                            <td>${escHtml(b.created_at || '—')}</td>
+                            <td><span class="${typeCls}">${escHtml(typeLbl)}</span></td>
+                            <td>${isOk ? escHtml(b.size || '—') : '—'}</td>
+                            <td><span class="${isOk ? 'pill pill-ok' : 'pill pill-err'}">● ${escHtml(b.status || 'Thành công')}</span></td>
+                            <td>${integHtml}</td>
                             <td>
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                                    <button type="button" class="btn-outline btn-sm" onclick="openBackupDetail('${safeId}')">Xem chi tiết</button>
                                     ${isOk ? `
-                                        <button type="button" class="btn-outline" style="height:30px; font-size:12px;" onclick="verifyBackup('${b.id}')">Kiểm tra</button>
-                                        <button type="button" class="btn-outline" style="height:30px; font-size:12px;" onclick="downloadBackup('${b.id}')">Tải về</button>
-                                        <button type="button" class="btn-outline" style="height:30px; font-size:12px; color:#b91c1c; border-color:#fecaca;" onclick="openRestoreModal('${b.id}')">Phục hồi</button>
-                                    ` : `<button type="button" class="btn-outline" style="height:30px; font-size:12px; color:#b91c1c;" onclick="alert('Chi tiết lỗi sao lưu: ${b.error_detail || 'Timeout kết nối'}')">Xem lỗi</button>`}
+                                        <button type="button" class="btn-outline btn-sm" onclick="downloadBackup('${safeId}')">Tải xuống</button>
+                                        <button type="button" class="btn-outline btn-sm" onclick="verifyBackup('${safeId}')">Kiểm tra</button>
+                                        <button type="button" class="btn-outline btn-sm" style="color:#b91c1c; border-color:#fecaca;" ${canRestore ? '' : 'disabled'} onclick="openRestoreModal('${safeId}')">Phục hồi</button>
+                                    ` : ''}
                                 </div>
                             </td>
                         </tr>
                     `;
                 }).join('')
-                : `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có bản sao lưu nào. Nhấn "+ Sao lưu ngay" để tạo bản sao đầu tiên.</td></tr>`;
-
-            const rHist = bk.restore_history || [];
-            document.getElementById('restoreHistoryBody').innerHTML = rHist.length
-                ? rHist.map(r => `
-                    <tr>
-                        <td>${r.timestamp}</td>
-                        <td><strong>${r.source_backup}</strong></td>
-                        <td><code>${r.safety_backup}</code></td>
-                        <td>${r.actor}</td>
-                        <td><span class="st-ok-pill">${r.result}</span></td>
-                    </tr>
-                `).join('')
-                : `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:18px;">Chưa có lịch sử phục hồi dữ liệu.</td></tr>`;
+                : `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:22px;">Không có bản sao lưu nào trong khoảng thời gian đã chọn.</td></tr>`;
         }
 
-        function renderIntegrationsTab(services) {
+        function openBackupConfigModal() {
+            const cfg = monitoringPayload?.backups?.config || {};
+            document.getElementById('cfgAutoEnabled').checked = cfg.auto_backup_enabled !== false;
+            document.getElementById('cfgFrequency').value = cfg.backup_frequency || 'daily';
+            const tVal = cfg.backup_time_utc7 || '00:00';
+            const tSel = document.getElementById('cfgTimeUtc7');
+            if (![...tSel.options].some(o => o.value === tVal)) {
+                const opt = document.createElement('option');
+                opt.value = tVal;
+                opt.textContent = tVal;
+                tSel.appendChild(opt);
+            }
+            tSel.value = tVal;
+            document.getElementById('cfgRetentionDays').value = String(cfg.retention_days || 30);
+            updateBackupConfigPreview();
+            document.getElementById('backupConfigModal').classList.add('open');
+        }
+
+        function updateBackupConfigPreview() {
+            const on = document.getElementById('cfgAutoEnabled').checked;
+            const freq = document.getElementById('cfgFrequency').value;
+            const tVal = document.getElementById('cfgTimeUtc7').value;
+            const freqText = freq === 'weekly' ? 'Hằng tuần (Chủ nhật)' : (freq === 'manual' ? 'Thủ công' : 'Hằng ngày');
+            const previewEl = document.getElementById('cfgPreviewLabel');
+            if (!on || freq === 'manual') {
+                previewEl.textContent = 'Thủ công (Sao lưu tự động đang tắt)';
+            } else {
+                previewEl.textContent = `${freqText} · ${tVal} (UTC+7)`;
+            }
+        }
+
+        async function saveBackupConfig(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSaveBackupCfg');
+            btn.disabled = true;
+            btn.textContent = 'Đang lưu...';
+            try {
+                const payload = {
+                    auto_backup_enabled: document.getElementById('cfgAutoEnabled').checked,
+                    backup_frequency: document.getElementById('cfgFrequency').value,
+                    backup_time_utc7: document.getElementById('cfgTimeUtc7').value,
+                    retention_days: parseInt(document.getElementById('cfgRetentionDays').value, 10)
+                };
+                const res = await fetch('/admin/api/monitoring/backup-config', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || 'Không thể lưu cấu hình sao lưu'); return; }
+                closeModal('backupConfigModal');
+                await loadMonitoringData();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Lưu cấu hình';
+            }
+        }
+
+        function dotColorForLevel(lv) {
+            if (lv === 'ok') return '#059669';
+            if (lv === 'warn') return '#d97706';
+            if (lv === 'error') return '#dc2626';
+            return '#94a3b8';
+        }
+
+        function renderIntegrationsTab(services, intData) {
+            const sum = intData.summary || {};
+            const dom = intData.domain || {};
+            document.getElementById('intTotalServices').textContent = sum.total_services ?? services.length;
+            document.getElementById('intConnectedCount').textContent = sum.connected_count ?? 0;
+            document.getElementById('intErrorCount').textContent = sum.error_count ?? 0;
+            document.getElementById('intDomainCount').textContent = sum.domain_count ?? 1;
+            document.getElementById('intDomainHost').textContent = `${dom.scheme || 'HTTPS'} · ${dom.host || 'webdoansanova.workers.dev'}`;
+            document.getElementById('intSlowNote').textContent =
+                (sum.slow_count || 0) > 0 ? `Gồm ${sum.slow_count} dịch vụ phản hồi chậm` : 'Tất cả dịch vụ phản hồi bình thường';
+
+            const icoClsMap = {
+                workers: 'int-ico-workers',
+                d1: 'int-ico-d1',
+                r2: 'int-ico-r2',
+                assets: 'int-ico-assets'
+            };
+
             document.getElementById('integrationsCardsGrid').innerHTML = services.map(s => {
-                const isOk = !s.error_detail;
+                const safeId = escHtml(s.id);
+                const rows = (s.display_rows && s.display_rows.length)
+                    ? s.display_rows
+                    : [
+                        { label: s.meta_label_1 || 'Binding', value: s.meta_value_1 || s.binding || '—' },
+                        { label: s.meta_label_2 || 'Chức năng', value: s.meta_value_2 || '—' },
+                    ];
                 return `
                     <div class="int-card">
-                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                            <div>
-                                <div style="font-size:16px; font-weight:800; color:#0f172a;">${s.name}</div>
-                                <div style="font-size:12.5px; color:#64748b; margin-top:2px;">${s.subtitle}</div>
+                        <div class="int-card-head">
+                            <div class="int-card-title-wrap">
+                                <div class="int-card-ico ${icoClsMap[s.id] || 'int-ico-assets'}">${serviceIconSvg(s.id)}</div>
+                                <div style="min-width:0;">
+                                    <div style="font-size:15px; font-weight:800; color:#0f172a;">${escHtml(s.name)}</div>
+                                    <div style="font-size:12px; color:#64748b;">${escHtml(s.subtitle)}</div>
+                                </div>
                             </div>
-                            <span class="${isOk ? 'st-ok-pill' : 'st-err-pill'}">${isOk ? 'Đã kết nối' : 'Lỗi kết nối'}</span>
+                            <span class="${pillClassForLevel(s.level)}">${escHtml(s.status)}</span>
                         </div>
-                        <div class="int-meta">
-                            <div class="int-meta-row"><span style="color:#64748b;">Tài nguyên:</span><strong>${s.resource}</strong></div>
-                            <div class="int-meta-row"><span style="color:#64748b;">Phiên bản / Môi trường:</span><strong>${s.version}</strong></div>
-                            <div class="int-meta-row"><span style="color:#64748b;">Kiểm tra gần nhất:</span><strong>${s.last_checked}</strong></div>
-                            ${s.error_detail ? `<div class="int-meta-row"><span style="color:#dc2626;">Chi tiết lỗi:</span><strong style="color:#dc2626;">${s.error_detail}</strong></div>` : ''}
+                        <div class="int-kv-list">
+                            ${rows.map(r => `
+                                <div class="int-kv-row">
+                                    <span class="int-kv-lbl">${escHtml(r.label)}</span>
+                                    <span class="int-kv-val">${escHtml(r.value)}</span>
+                                </div>
+                            `).join('')}
+                            ${s.error_detail ? `<div class="int-kv-row"><span class="int-kv-lbl" style="color:#dc2626;">Chi tiết lỗi</span><span class="int-kv-val" style="color:#dc2626;">${escHtml(s.error_detail)}</span></div>` : ''}
                         </div>
-                        <div style="display:flex; justify-content:flex-end; gap:8px;">
-                            <button type="button" class="btn-outline" onclick="checkSingleService('${s.id}')">Kiểm tra kết nối</button>
-                            <button type="button" class="btn-outline" onclick="alert('Dịch vụ: ${s.name}\\nTài nguyên: ${s.resource}\\nTrạng thái: ${s.status}\\nPhiên bản: ${s.version}\\nLưu ý bảo mật: Thông tin khóa bí mật được mã hóa tại Cloudflare Secrets.')">Chi tiết</button>
+                        <div class="int-actions">
+                            <button type="button" class="int-link-btn check" id="btnCheckSvc-${safeId}" onclick="checkSingleService('${safeId}')">↻ Kiểm tra kết nối</button>
+                            <button type="button" class="int-link-btn detail" onclick="openServiceDetail('${safeId}')">Xem chi tiết ›</button>
                         </div>
                     </div>
                 `;
             }).join('');
+
+            // Sơ đồ tích hợp hệ thống SANOVA
+            const byId = Object.fromEntries(services.map(s => [s.id, s]));
+            const wSvc = byId.workers || {};
+            const d1Svc = byId.d1 || {};
+            const r2Svc = byId.r2 || {};
+            const asSvc = byId.assets || {};
+            document.getElementById('intArchitectureDiagram').innerHTML = `
+                <div class="arch-diagram">
+                    <div class="arch-node domain">
+                        <div class="arch-node-title"><span class="arch-dot" style="background:${dotColorForLevel(dom.level)};"></span>Người dùng / Domain</div>
+                        <div class="arch-node-desc">${escHtml(dom.scheme || 'HTTPS')} · ${escHtml(dom.host || '—')}</div>
+                    </div>
+                    <div class="arch-arrow-v"></div>
+                    <div class="arch-node workers">
+                        <div class="arch-node-title" style="color:#c2410c;"><span class="arch-dot" style="background:${dotColorForLevel(wSvc.level)};"></span>Cloudflare Workers</div>
+                        <div class="arch-node-sub">${escHtml(wSvc.resource || 'webdoansanova')}</div>
+                        <div class="arch-node-desc">Xác thực · API · Nghiệp vụ</div>
+                    </div>
+                    <div class="arch-branch-wrap">
+                        <div class="arch-stem"></div>
+                        <div class="arch-rail"></div>
+                        <div class="arch-legs">
+                            <div class="arch-leg"></div>
+                            <div class="arch-leg"></div>
+                            <div class="arch-leg"></div>
+                        </div>
+                    </div>
+                    <div class="arch-bottom-row">
+                        <div class="arch-node assets">
+                            <div class="arch-node-title" style="color:#065f46;"><span class="arch-dot" style="background:${dotColorForLevel(asSvc.level)};"></span>Static Assets</div>
+                            <div class="arch-node-sub">ASSETS</div>
+                            <div class="arch-node-desc">Tài nguyên giao diện</div>
+                        </div>
+                        <div class="arch-node d1">
+                            <div class="arch-node-title" style="color:#1d4ed8;"><span class="arch-dot" style="background:${dotColorForLevel(d1Svc.level)};"></span>Cloudflare D1</div>
+                            <div class="arch-node-sub">DATABASE</div>
+                            <div class="arch-node-desc">sanova-db</div>
+                        </div>
+                        <div class="arch-node r2">
+                            <div class="arch-node-title" style="color:#b45309;"><span class="arch-dot" style="background:${dotColorForLevel(r2Svc.level)};"></span>Cloudflare R2</div>
+                            <div class="arch-node-sub">STORAGE</div>
+                            <div class="arch-node-desc">sanova-storage</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Giám sát và truy vết Cloudflare (Observability)
+            const obs = intData.observability || {};
+            if (obs.dashboard_url) {
+                document.getElementById('btnCloudflareDash').href = obs.dashboard_url;
+            }
+            const obsItems = obs.items || [];
+            document.getElementById('intObservabilityList').innerHTML = obsItems.map(it => `
+                <div class="svc-row">
+                    <div class="svc-left">
+                        <div class="svc-ico">${serviceIconSvg(it.id === 'sanova_app_logs' ? 'd1' : it.id)}</div>
+                        <div>
+                            <div style="font-size:13px; font-weight:800; color:#0f172a;">${escHtml(it.name)}</div>
+                            <div style="font-size:11.5px; color:#64748b;">${escHtml(it.subtitle)}</div>
+                        </div>
+                    </div>
+                    <span class="${pillClassForLevel(it.level)}">${escHtml(it.status)}</span>
+                </div>
+            `).join('');
+
+            // Lịch sử kiểm tra kết nối (dùng chung audit_logs)
+            const hist = intData.check_history || [];
+            document.getElementById('intCheckHistoryBody').innerHTML = hist.length
+                ? hist.map(h => `
+                    <tr>
+                        <td><strong>${escHtml(h.time)}</strong>${h.date ? ` <span style="color:#94a3b8; font-size:11.5px;">(${escHtml(h.date)})</span>` : ''}</td>
+                        <td><strong>${escHtml(h.service)}</strong></td>
+                        <td>${escHtml(h.latency || '—')}</td>
+                        <td><span class="${pillClassForLevel(h.level)}">${escHtml(h.result)}</span></td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:20px;">Chưa có lịch sử kiểm tra kết nối. Nhấn "Kiểm tra tất cả" hoặc "Kiểm tra kết nối" trên từng dịch vụ để ghi nhận.</td></tr>`;
+        }
+
+        async function checkAllServices() {
+            const btn = document.getElementById('btnCheckAllServices');
+            if (btn) { btn.disabled = true; btn.textContent = 'Đang kiểm tra tất cả...'; }
+            try {
+                const res = await fetch('/admin/api/monitoring/check-all', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include'
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || 'Lỗi kiểm tra kết nối hệ thống'); return; }
+                await loadMonitoringData();
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '↻ Kiểm tra tất cả'; }
+            }
+        }
+
+        function openServiceDetail(svcId) {
+            const s = (monitoringPayload?.services || []).find(x => x.id === svcId);
+            if (!s) return;
+            document.getElementById('svcModalTitle').textContent = `Chi tiết dịch vụ · ${s.name}`;
+            document.getElementById('svcModalBody').innerHTML = `
+                <div class="auto-cfg-grid">
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Dịch vụ</span><strong>${escHtml(s.name)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Tài nguyên</span><strong>${escHtml(s.resource)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">${escHtml(s.meta_label_1 || 'Binding')}</span><strong>${escHtml(s.meta_value_1 || s.binding)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Chức năng</span><strong>${escHtml(s.meta_value_2)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Trạng thái hiện tại</span><span class="${pillClassForLevel(s.level)}">${escHtml(s.status)}</span></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Độ trễ kiểm tra</span><strong>${s.latency_ms !== null && s.latency_ms !== undefined ? `${s.latency_ms} ms` : '—'}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Runtime / Engine</span><strong>${escHtml(s.version)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Kiểm tra gần nhất</span><strong>${escHtml(s.last_checked)}</strong></div>
+                    ${s.error_detail ? `<div class="auto-cfg-row"><span style="color:#dc2626;">Chi tiết lỗi</span><strong style="color:#dc2626;">${escHtml(s.error_detail)}</strong></div>` : ''}
+                </div>
+                <div style="padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid #e2e8f0; font-size:12px; color:#475569; line-height:1.5;">
+                    <strong>Bảo mật cấu hình:</strong> Thông tin Binding được hiển thị ở chế độ chỉ đọc để tránh thay đổi ngoài ý muốn làm gián đoạn hệ thống. API Token và bí mật Cloudflare được lưu phía máy chủ, không bao giờ gửi về trình duyệt.
+                </div>
+            `;
+            document.getElementById('serviceDetailModal').classList.add('open');
         }
 
         async function checkSingleService(svcId) {
-            const res = await fetch('/admin/api/monitoring/check-service', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ service_id: svcId })
-            });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || 'Lỗi kiểm tra dịch vụ'); return; }
-            await loadMonitoringData();
+            const btn = document.getElementById('btnCheckSvc-' + svcId);
+            if (btn) { btn.disabled = true; btn.textContent = 'Đang kiểm tra...'; }
+            try {
+                const res = await fetch('/admin/api/monitoring/check-service', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ service_id: svcId })
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || 'Lỗi kiểm tra dịch vụ'); return; }
+                await loadMonitoringData();
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = '↻ Kiểm tra kết nối'; }
+            }
         }
 
         async function triggerBackupNow() {
@@ -718,8 +1877,45 @@
                 await loadMonitoringData();
             } finally {
                 btn.disabled = false;
-                btn.textContent = '+ Sao lưu ngay';
+                btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg> Sao lưu ngay`;
             }
+        }
+
+        async function openBackupDetail(snapId) {
+            const bodyEl = document.getElementById('backupDetailBody');
+            bodyEl.innerHTML = '<div style="padding:16px; text-align:center; color:#64748b;">Đang tải chi tiết bản sao lưu...</div>';
+            document.getElementById('backupDetailModal').classList.add('open');
+            const res = await fetch('/admin/api/monitoring/backup-detail?id=' + encodeURIComponent(snapId), { credentials: 'include' });
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                bodyEl.innerHTML = `<div style="color:#dc2626;">${escHtml(data.error || 'Không tải được chi tiết bản sao.')}</div>`;
+                return;
+            }
+            const d = data.detail;
+            const colsHtml = (d.collections || []).length
+                ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+                    ${d.collections.map(c => `<div style="padding:6px 9px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; justify-content:space-between; font-size:12px;"><span>${escHtml(c.label)}</span><strong>${c.count}</strong></div>`).join('')}
+                   </div>`
+                : '<div style="color:#94a3b8; font-size:12px;">Không có dữ liệu snapshot.</div>';
+
+            bodyEl.innerHTML = `
+                <div class="auto-cfg-grid">
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Mã bản sao lưu</span><strong>${escHtml(d.id)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Thời gian tạo</span><strong>${escHtml(d.created_at)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Loại / Người thực hiện</span><strong>${escHtml(d.type)} · ${escHtml(d.by)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Dung lượng / Lưu trữ</span><strong>${escHtml(d.size)} · ${escHtml(d.storage_target)}</strong></div>
+                    <div class="auto-cfg-row"><span style="color:#64748b;">Trạng thái &amp; Toàn vẹn</span><span class="${d.integrity_valid ? 'pill pill-ok' : 'pill pill-err'}">${d.integrity_valid ? 'Toàn vẹn (SHA-256 khớp)' : (d.status === 'Thất bại' ? 'Sao lưu thất bại' : 'Cảnh báo sai lệch SHA-256')}</span></div>
+                    ${d.checksum ? `<div class="auto-cfg-row"><span style="color:#64748b;">Mã băm SHA-256</span><code style="font-size:11px; word-break:break-all; max-width:300px; text-align:right;">${escHtml(d.checksum)}</code></div>` : ''}
+                    ${d.error_detail ? `<div class="auto-cfg-row"><span style="color:#dc2626;">Chi tiết lỗi</span><strong style="color:#dc2626;">${escHtml(d.error_detail)}</strong></div>` : ''}
+                </div>
+                <div>
+                    <div style="font-size:12.5px; font-weight:700; color:#0f172a;">Các nhóm dữ liệu trong bản sao (${(d.collections || []).length} nhóm):</div>
+                    ${colsHtml}
+                </div>
+                <div style="padding:9px 11px; border-radius:9px; background:#fffbeb; border:1px solid #fde68a; font-size:12px; color:#92400e;">
+                    ${escHtml(d.excluded_note)}
+                </div>
+            `;
         }
 
         async function verifyBackup(snapId) {
@@ -731,17 +1927,19 @@
             });
             const data = await res.json();
             if (!res.ok) { alert(data.error || 'Không thể kiểm tra bản sao'); return; }
+            await loadMonitoringData();
             alert(
                 `KẾT QUẢ KIỂM TRA TOÀN VẸN BẢN SAO\n` +
                 `• Mã bản sao: ${data.snap_id}\n` +
+                `• Tính toàn vẹn: ${data.integrity_status}\n` +
                 `• Trạng thái: ${data.message}\n` +
                 `• Mã băm SHA-256: ${data.checksum}\n` +
-                `• Dữ liệu bao gồm: ${(data.collections || []).join(', ')}`
+                `• Dữ liệu bao gồm (${(data.collections || []).length} nhóm): ${(data.collections || []).join(', ')}`
             );
         }
 
         async function downloadBackup(snapId) {
-            const res = await fetch('/admin/api/settings/backup/download?id=' + encodeURIComponent(snapId), { credentials: 'include' });
+            const res = await fetch('/admin/api/monitoring/backup-download?id=' + encodeURIComponent(snapId), { credentials: 'include' });
             const data = await res.json();
             if (!res.ok) { alert(data.error || data.message || 'Không thể tải bản sao'); return; }
             const blob = new Blob([JSON.stringify(data.snapshot, null, 2)], { type: 'application/json' });
@@ -753,15 +1951,38 @@
             URL.revokeObjectURL(url);
         }
 
-        function openRestoreModal(snapId) {
+        async function openRestoreModal(snapId) {
             document.getElementById('restoreSnapId').value = snapId;
-            document.getElementById('restoreTargetLabel').textContent = snapId;
             document.getElementById('restoreAdminPwd').value = '';
+            document.getElementById('restoreConfirmCheck').checked = false;
+            const btnConfirm = document.getElementById('btnConfirmRestore');
+            btnConfirm.disabled = true;
+
             const activeTx = monitoringPayload?.backups?.active_warehouse_tx || 0;
             document.getElementById('restoreWarningBox').innerHTML = activeTx > 0
-                ? `<strong>Cảnh báo giao dịch kho đang diễn ra:</strong> Hiện có <strong>${activeTx}</strong> phiếu nhập/lấy hàng đang chờ xử lý. Phục hồi dữ liệu ngay lúc này sẽ ghi đè trạng thái hiện hành!`
-                : `<strong>Lưu ý quan trọng:</strong> Thao tác này sẽ khôi phục toàn bộ người dùng, vai trò, danh mục và cấu hình kho về thời điểm của bản sao <strong>${snapId}</strong>.`;
+                ? `<strong>Cảnh báo giao dịch kho đang diễn ra:</strong> Hiện có <strong>${activeTx}</strong> phiếu nhập/lấy hàng đang chờ xử lý. Phục hồi dữ liệu ngay lúc này sẽ tạm khóa ghi dữ liệu và ghi đè trạng thái hiện hành!`
+                : `<strong>Lưu ý quan trọng:</strong> Thao tác sẽ khôi phục toàn bộ dữ liệu nghiệp vụ về thời điểm của bản sao <strong>${escHtml(snapId)}</strong> (không phục hồi token &amp; phiên đăng nhập cũ).`;
+
+            document.getElementById('restoreIntegrityBanner').innerHTML = 'Đang kiểm tra cấu trúc và tính toàn vẹn SHA-256...';
+            document.getElementById('restoreScopePreview').innerHTML = 'Đang tải phạm vi dữ liệu bị ảnh hưởng...';
             document.getElementById('restoreModal').classList.add('open');
+
+            const res = await fetch('/admin/api/monitoring/backup-detail?id=' + encodeURIComponent(snapId), { credentials: 'include' });
+            const data = await res.json();
+            if (!res.ok || !data.success || !data.detail.has_snapshot_data || !data.detail.integrity_valid) {
+                document.getElementById('restoreIntegrityBanner').innerHTML =
+                    `<strong style="color:#b91c1c;">Không thể phục hồi:</strong> ${escHtml(data.error || 'Bản sao lưu không đạt kiểm tra toàn vẹn SHA-256.')}`;
+                document.getElementById('restoreScopePreview').innerHTML = 'Vui lòng chọn bản sao lưu hợp lệ khác.';
+                btnConfirm.disabled = true;
+                return;
+            }
+            const d = data.detail;
+            document.getElementById('restoreIntegrityBanner').innerHTML =
+                `<strong style="color:#15803d;">✓ Kiểm tra toàn vẹn đạt yêu cầu:</strong> Bản sao <strong>${escHtml(d.id)}</strong> (${escHtml(d.size)}) khớp mã băm SHA-256.`;
+            document.getElementById('restoreScopePreview').innerHTML =
+                `<strong>Phạm vi dữ liệu sẽ phục hồi (${(d.collections || []).length} nhóm):</strong> ` +
+                (d.collections || []).map(c => `${escHtml(c.label)} (${c.count})`).join(' · ');
+            btnConfirm.disabled = false;
         }
 
         function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -770,6 +1991,9 @@
             e.preventDefault();
             const snapId = document.getElementById('restoreSnapId').value;
             const adminPwd = document.getElementById('restoreAdminPwd').value;
+            const confirmed = document.getElementById('restoreConfirmCheck').checked;
+            if (!confirmed) { alert('Vui lòng tick xác nhận trước khi phục hồi.'); return; }
+
             const btn = document.getElementById('btnConfirmRestore');
             btn.disabled = true;
             btn.textContent = 'Đang phục hồi...';
@@ -779,7 +2003,7 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
-                    body: JSON.stringify({ id: snapId, admin_password: adminPwd })
+                    body: JSON.stringify({ id: snapId, admin_password: adminPwd, confirm_restore: true })
                 });
                 const data = await res.json();
                 if (!res.ok) { alert(data.error || 'Phục hồi thất bại'); return; }
@@ -792,9 +2016,15 @@
             }
         }
 
-        document.addEventListener('DOMContentLoaded', loadMonitoringData);
+        document.addEventListener('DOMContentLoaded', () => {
+            const p = new URLSearchParams(window.location.search);
+            const initTab = p.get('tab');
+            if (initTab && ['monitor', 'backup', 'integrations'].includes(initTab)) {
+                switchOpsTab(initTab);
+            }
+            loadMonitoringData();
+        });
     </script>
-    <script src="/js/admin_i18n.js?v=3"></script>
-    <script src="/js/admin_common.js"></script>
+    <script src="/js/admin_i18n.js?v=6"></script>
 </body>
 </html>

@@ -1,26 +1,53 @@
 {
+  "meta": {
+    "version": "v1.0.0",
+    "environment": "Production",
+    "last_updated": "12/12/2026 14:39",
+    "updated_by": "Phạm Đức Long"
+  },
+  "general": {
+    "system_name": "SANOVA WMS",
+    "company_name": "Công ty Cổ phần SANOVA",
+    "support_email": "support@sanova.vn",
+    "support_phone": "1900 6868",
+    "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
+    "date_format": "DD/MM/YYYY",
+    "time_format": "24 giờ (HH:mm)",
+    "maintenance_mode": false,
+    "log_retention_days": 90
+  },
   "security": {
     "session_timeout": 30,
-    "session_warning_enabled": true,
+    "max_session_hours": 8,
     "session_warning_minutes": 5,
     "max_failed_logins": 5,
+    "failed_window_minutes": 10,
     "lockout_duration": 15,
-    "log_failed_logins": true,
-    "single_session_only": false
-  },
-  "password": {
-    "min_length": 8,
+    "max_concurrent_sessions": 3,
+    "min_password_length": 8,
     "require_uppercase": true,
     "require_number": true,
     "require_special": false,
+    "block_common_passwords": true,
     "force_change_first_login": true,
-    "prevent_common_passwords": true,
-    "password_expiry_days": 90
+    "revoke_on_account_lock": true,
+    "revoke_on_password_reset": true,
+    "session_warning_enabled": true,
+    "log_failed_logins": true,
+    "single_session_only": false
   },
   "backup": {
     "auto_backup_enabled": true,
     "backup_frequency": "daily",
-    "retention_count": 7,
+    "backup_time_utc7": "00:00",
+    "retention_days": 30,
+    "scope_users_roles": true,
+    "scope_products_warehouse": true,
+    "scope_inventory_tx": true,
+    "scope_audit_logs": true,
+    "scope_system_settings": true,
+    "storage_target": "Cloudflare R2 / sanova-storage",
+    "notify_on_backup_fail": true,
     "last_backup_time": "06/12/2026 01:16",
     "history": [
       {
@@ -42,18 +69,48 @@
         "type": "Tự động",
         "by": "Hệ thống"
       }
-    ]
+    ],
+    "retention_count": 7
   },
   "notifications": {
+    "alert_pending_account": true,
+    "alert_auto_locked": true,
+    "alert_abnormal_login": true,
+    "alert_role_changed": true,
+    "alert_d1_error": true,
+    "alert_r2_error": true,
+    "alert_backup_failed": true,
+    "alert_perf_threshold": true,
+    "alert_new_incident": true,
+    "alert_critical_incident": true,
+    "alert_incident_reopened": true,
+    "alert_incident_overdue": true,
+    "channel_in_app": true,
+    "channel_email": false,
     "alert_failed_login": true,
     "alert_account_locked": true,
     "alert_system_error": true,
     "alert_stock_discrepancy": true
   },
-  "general": {
-    "system_name": "SANOVA WMS",
-    "timezone": "Asia/Ho_Chi_Minh (GMT+7)",
-    "date_format": "DD/MM/YYYY",
-    "log_retention_days": 90
+  "logs_policy": {
+    "online_retention_days": 90,
+    "archive_retention_months": 12,
+    "auto_archive_r2": true
+  },
+  "monitoring_thresholds": {
+    "api_latency_warn_ms": 250,
+    "error_rate_warn_pct": 5,
+    "r2_storage_warn_pct": 80,
+    "auto_create_incident_on_outage": true
+  },
+  "password": {
+    "min_length": 8,
+    "require_uppercase": true,
+    "require_number": true,
+    "require_special": false,
+    "force_change_first_login": true,
+    "prevent_common_passwords": true,
+    "password_expiry_days": 90,
+    "block_common_passwords": true
   }
 }

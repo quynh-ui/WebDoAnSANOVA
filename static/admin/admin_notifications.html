@@ -11,9 +11,12 @@
         :root {
             --brand-green: #034833;
             --brand-teal: #057a55;
-            --sidebar-bg: #033928;
-            --sidebar-active: #05593f;
-            --bg-page: #f8fafc;
+            --sidebar-bg: #04382a;
+            --sidebar-active: #086f68;
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --sidebar-cat: #6ee7b7;
+            --sidebar-text: #d1fae5;
+            --bg-page: #f4f7f6;
             --card-bg: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
@@ -23,20 +26,24 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
         body { background-color: var(--bg-page); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
 
-        /* SIDEBAR ĐỒNG BỘ */
+        /* SIDEBAR ADMIN DÙNG CHUNG 3 PHÂN NHÓM */
         .sidebar {
-            width: 250px; height: 100vh; background-color: var(--sidebar-bg); color: #ecfdf5;
-            display: flex; flex-direction: column; justify-content: space-between; padding: 24px 16px;
-            flex-shrink: 0; position: sticky; top: 0; left: 0; z-index: 90;
+            width: 255px; height: 100vh; background: var(--sidebar-bg); color: #fff;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 22px 14px 18px; flex-shrink: 0; user-select: none; z-index: 90;
         }
-        .brand-header { display: flex; align-items: center; gap: 10px; padding-bottom: 24px; }
-        .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 1.5px; color: #fff; }
-        .nav-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #a7f3d0; font-weight: 700; margin-bottom: 12px; padding-left: 8px; opacity: 0.8; }
-        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
-        .nav-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #a7f3d0; text-decoration: none; border-radius: 8px; font-size: 13.5px; font-weight: 600; transition: all 0.2s; }
-        .nav-link:hover { background-color: rgba(255, 255, 255, 0.08); color: #fff; }
-        .sidebar-footer { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-        .logout-link:hover { background-color: rgba(220, 38, 38, 0.2); color: #fca5a5; }
+        .sidebar-scroll { overflow-y: auto; scrollbar-width: none; }
+        .sidebar-scroll::-webkit-scrollbar { display: none; }
+        .brand-header { display: flex; align-items: center; gap: 12px; padding: 0 10px 22px; }
+        .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 1px; color: #fff; }
+        .nav-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--sidebar-cat); padding: 12px 12px 8px; }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: var(--sidebar-text); text-decoration: none; border-radius: 10px; font-size: 13.5px; font-weight: 600; transition: 0.18s; }
+        .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-link.active { background: var(--sidebar-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; }
+        .btn-logout { display: flex; align-items: center; gap: 12px; padding: 10px 14px; color: #cbd5e1; text-decoration: none; border-radius: 10px; font-size: 13.5px; font-weight: 600; }
+        .btn-logout:hover { background: rgba(239,68,68,0.16); color: #fca5a5; }
 
         /* MAIN CONTENT */
         .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; padding: 24px 32px; display: flex; flex-direction: column; gap: 18px; }
@@ -120,7 +127,7 @@
                 <li><a href="/admin" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Tổng quan</span></a></li>
                 <li><a href="/admin/users" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>Quản lý người dùng</span></a></li>
                 <li><a href="/admin/roles" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span>Vai trò &amp; phân quyền</span></a></li>
-                <li><a href="/admin/logs" class="nav-link active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Nhật ký hệ thống</span></a></li>
+                <li><a href="/admin/logs" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Nhật ký hệ thống</span></a></li>
             </ul>
 
             <div class="nav-category">VẬN HÀNH &amp; BẢO MẬT</div>
@@ -137,7 +144,7 @@
             </ul>
         </div>
         <div class="sidebar-footer">
-            <li><a href="/admin/logs" class="nav-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span>Nhật ký hệ thống</span></a></li>
+            <a href="/logout" class="btn-logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Đăng xuất</span></a>
         </div>
     </aside>
 
@@ -157,6 +164,9 @@
             <div class="header-actions">
                 <button type="button" class="btn" onclick="markAllReadPage()">✓ Đánh dấu tất cả đã đọc</button>
                 <button type="button" class="btn btn-primary" onclick="goBackSmart()">← Quay lại</button>
+                <a href="/admin/notifications" class="icon-btn sanova-bell-slot" title="Thông báo hệ thống">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                </a>
             </div>
         </header>
 
@@ -174,9 +184,13 @@
             <div class="filter-group">
                 <span style="font-size: 12.5px; font-weight: 700; color: #64748b;">Nhóm thông báo:</span>
                 <select id="groupFilterSelect" class="group-select" onchange="applyFilters()">
-                    <option value="ALL">Tất cả 5 nhóm</option>
+                    <option value="ALL">Tất cả nhóm</option>
                     <option value="account">Tài khoản</option>
-                    <option value="security">Bảo mật</option>
+                    <option value="security">Bảo mật &amp; truy cập</option>
+                    <option value="api_error">Lỗi API / Hệ thống</option>
+                    <option value="backup">Sao lưu &amp; phục hồi</option>
+                    <option value="incident">Sự cố hệ thống</option>
+                    <option value="tx_conflict">Xung đột giao dịch</option>
                     <option value="role">Phân quyền</option>
                     <option value="config">Cấu hình</option>
                     <option value="system">Hệ thống</option>
@@ -199,6 +213,13 @@
         const GROUP_META = {
             account: ['Tài khoản', 'tag-account'],
             security: ['Bảo mật', 'tag-security'],
+            unauthorized: ['Truy cập trái quyền', 'tag-security'],
+            api_error: ['Lỗi API', 'tag-security'],
+            db_error: ['Cơ sở dữ liệu', 'tag-security'],
+            backup_failed: ['Sao lưu thất bại', 'tag-account'],
+            backup_success: ['Sao lưu thành công', 'tag-system'],
+            tx_conflict: ['Xung đột giao dịch', 'tag-account'],
+            incident: ['Sự cố hệ thống', 'tag-account'],
             role: ['Phân quyền', 'tag-role'],
             config: ['Cấu hình', 'tag-config'],
             system: ['Hệ thống', 'tag-system']
@@ -273,7 +294,11 @@
                 const rowGroup = row.getAttribute('data-group');
 
                 const matchStatus = (currentStatusMode === 'all') || (currentStatusMode === 'unread' && isUnread);
-                const matchGroup = (selectedGroup === 'ALL') || (rowGroup === selectedGroup);
+                const matchGroup = (selectedGroup === 'ALL')
+                    || (rowGroup === selectedGroup)
+                    || (selectedGroup === 'security' && rowGroup === 'unauthorized')
+                    || (selectedGroup === 'api_error' && rowGroup === 'db_error')
+                    || (selectedGroup === 'backup' && (rowGroup === 'backup_failed' || rowGroup === 'backup_success'));
 
                 row.style.display = (matchStatus && matchGroup) ? 'flex' : 'none';
             });
@@ -293,7 +318,9 @@
                     counterEl.textContent = cur;
                 }
                 applyFilters();
-                fetch(`/admin/api/notifications/read/${item.id}`, { method: 'POST' }).catch(() => {});
+                fetch(`/admin/api/notifications/read/${item.id}`, { method: 'POST', credentials: 'include' })
+                    .then(() => { if (window.SanovaAdminBell) window.SanovaAdminBell.refresh(); })
+                    .catch(() => {});
             }
 
             const titleEl = document.getElementById("ndTitle");
@@ -319,10 +346,11 @@
         }
 
         async function markAllReadPage() {
-            await fetch('/admin/api/notifications/read-all', { method: 'POST' });
-            loadPageNotifications();
+            await fetch('/admin/api/notifications/read-all', { method: 'POST', credentials: 'include' });
+            await loadPageNotifications();
+            if (window.SanovaAdminBell) window.SanovaAdminBell.refresh();
         }
     </script>
-    <script src="/js/admin_i18n.js?v=3"></script>
+    <script src="/js/admin_i18n.js?v=6"></script>
 </body>
 </html>

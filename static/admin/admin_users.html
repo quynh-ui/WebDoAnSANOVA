@@ -69,19 +69,63 @@
             display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
         }
 
-        /* KPI CARDS */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+        /* KPI CARDS (5 THẺ CLICK ĐỂ LỌC) */
+        .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        @media (max-width: 1180px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .kpi-card {
-            background: #fff; border: 1px solid var(--border); border-radius: 14px;
-            padding: 16px 18px; display: flex; align-items: center; gap: 14px;
+            background: #fff; border: 1px solid var(--border); border-radius: 13px;
+            padding: 14px 15px; display: flex; flex-direction: column; gap: 8px;
+            transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
         }
-        .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .kpi-card.clickable { cursor: pointer; }
+        .kpi-card.clickable:hover { transform: translateY(-2px); border-color: #086f68; box-shadow: 0 6px 16px rgba(8, 111, 104, 0.08); }
+        .kpi-card.kpi-active { border-color: #086f68; box-shadow: 0 0 0 2px rgba(8, 111, 104, 0.14); }
+        .kpi-top-row { display: flex; align-items: center; gap: 12px; }
+        .kpi-icon { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .ic-blue { background: #eff6ff; color: #2563eb; }
         .ic-green { background: #ecfdf5; color: #059669; }
         .ic-amber { background: #fffbeb; color: #d97706; }
         .ic-purple { background: #f5f3ff; color: #7c3aed; }
-        .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-        .kpi-value { font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.2; margin-top: 2px; }
+        .ic-teal { background: #ecfdf5; color: #086f68; }
+        .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .kpi-value { font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.15; margin-top: 2px; }
+        .kpi-sub { font-size: 11.5px; color: #64748b; font-weight: 500; border-top: 1px solid #f1f5f9; padding-top: 6px; }
+
+        /* EXTENDED ACTION MENU (...) */
+        .more-wrap { position: relative; display: inline-flex; }
+        .more-menu {
+            position: absolute; right: 0; top: 34px; min-width: 205px; background: #fff;
+            border: 1px solid var(--border); border-radius: 12px; padding: 6px;
+            box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14); z-index: 60; display: none; flex-direction: column; gap: 2px;
+        }
+        .more-menu.open { display: flex; }
+        .more-item {
+            border: none; background: transparent; width: 100%; text-align: left; padding: 8px 10px;
+            border-radius: 8px; font-size: 12.5px; font-weight: 600; color: #1e293b; cursor: pointer;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .more-item:hover { background: #f8fafc; color: #065f46; }
+        .more-item.danger { color: #dc2626; }
+        .more-item.danger:hover { background: #fef2f2; color: #b91c1c; }
+        .more-item:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* DRAWER 30-DAY STATS & CHANGE DIFF BOXES */
+        .stats-30d-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+        .stat-30d-box { background: #f8fafc; border: 1px solid #f1f5f9; border-radius: 10px; padding: 10px 12px; }
+        .stat-30d-lbl { font-size: 11.5px; color: #64748b; font-weight: 600; }
+        .stat-30d-val { font-size: 20px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+        .diff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+        .diff-card { border-radius: 11px; padding: 12px 14px; }
+        .diff-before { background: #fef2f2; border: 1px solid #fecaca; }
+        .diff-after { background: #f0fdf4; border: 1px solid #bbf7d0; }
+        .diff-lbl { font-size: 11.5px; font-weight: 600; color: #64748b; margin-bottom: 4px; }
+        .diff-val { font-size: 14px; font-weight: 800; color: #0f172a; word-break: break-word; }
+        .btn-danger-solid {
+            height: 40px; padding: 0 18px; border: none; border-radius: 10px; background: #dc2626;
+            color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-danger-solid:hover { background: #b91c1c; }
 
         /* MAIN CARD & 4 TABS */
         .panel-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
@@ -357,36 +401,51 @@
             </div>
         </header>
 
-        <!-- 4 THẺ KPI -->
+        <!-- 5 THẺ KPI (BẤM VÀO TỪNG THẺ ĐỂ TỰ ĐỘNG LỌC DANH SÁCH NGƯỜI DÙNG) -->
         <section class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-icon ic-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
-                <div><div class="kpi-label">Tổng tài khoản</div><div class="kpi-value" id="statTotal">0</div></div>
+            <div class="kpi-card clickable kpi-active" id="kpiCardAll" onclick="filterByKpi('ALL')" title="Hiển thị toàn bộ tài khoản">
+                <div class="kpi-top-row">
+                    <div class="kpi-icon ic-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                    <div><div class="kpi-label">Tổng tài khoản</div><div class="kpi-value" id="statTotal">0</div></div>
+                </div>
+                <div class="kpi-sub">Toàn bộ tài khoản</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-                <div><div class="kpi-label">Đang hoạt động</div><div class="kpi-value" id="statActive">0</div></div>
+            <div class="kpi-card clickable" id="kpiCardActive" onclick="filterByKpi('ACTIVE')" title="Lọc tài khoản đã kích hoạt (được phép đăng nhập)">
+                <div class="kpi-top-row">
+                    <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg></div>
+                    <div><div class="kpi-label">Đã kích hoạt</div><div class="kpi-value" id="statActive" style="color:#059669;">0</div></div>
+                </div>
+                <div class="kpi-sub">Có quyền đăng nhập</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon ic-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
-                <div><div class="kpi-label">Tạm khóa</div><div class="kpi-value" id="statLocked">0</div></div>
+            <div class="kpi-card clickable" id="kpiCardLocked" onclick="filterByKpi('LOCKED')" title="Lọc tài khoản đang tạm khóa">
+                <div class="kpi-top-row">
+                    <div class="kpi-icon ic-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+                    <div><div class="kpi-label">Tạm khóa</div><div class="kpi-value" id="statLocked" style="color:#d97706;">0</div></div>
+                </div>
+                <div class="kpi-sub">Không được đăng nhập</div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon ic-purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
-                <div><div class="kpi-label">Chờ kích hoạt</div><div class="kpi-value" id="statPending">0</div></div>
+            <div class="kpi-card clickable" id="kpiCardPending" onclick="filterByKpi('PENDING')" title="Lọc tài khoản chờ kích hoạt">
+                <div class="kpi-top-row">
+                    <div class="kpi-icon ic-purple"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                    <div><div class="kpi-label">Chờ kích hoạt</div><div class="kpi-value" id="statPending" style="color:#7c3aed;">0</div></div>
+                </div>
+                <div class="kpi-sub">Chưa được cấp quyền sử dụng</div>
+            </div>
+            <div class="kpi-card clickable" id="kpiCardOnline" onclick="filterByKpi('ONLINE')" title="Lọc người dùng đang có phiên đăng nhập hợp lệ">
+                <div class="kpi-top-row">
+                    <div class="kpi-icon ic-teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg></div>
+                    <div><div class="kpi-label">Đang trực tuyến</div><div class="kpi-value" id="statOnline" style="color:#086f68;">0</div></div>
+                </div>
+                <div class="kpi-sub">Người dùng đang hoạt động</div>
             </div>
         </section>
 
-        <!-- KHỐI 4 TAB THEO MẪU -->
+        <!-- KHỐI 3 TAB QUẢN LÝ NGƯỜI DÙNG -->
         <section class="panel-card">
             <div class="tabs-bar">
                 <button class="tab-btn active" type="button" data-tab="users" onclick="switchSubTab('users')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     Danh sách người dùng
-                </button>
-                <button class="tab-btn" type="button" data-tab="logins" onclick="switchSubTab('logins')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    Lịch sử đăng nhập
                 </button>
                 <button class="tab-btn" type="button" data-tab="sessions" onclick="switchSubTab('sessions')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line></svg>
@@ -409,11 +468,16 @@
                         <select id="roleFilter" class="select-ctrl" onchange="renderUsersTable()">
                             <option value="ALL">Tất cả vai trò</option>
                         </select>
-                        <select id="statusFilter" class="select-ctrl" onchange="renderUsersTable()">
+                        <select id="statusFilter" class="select-ctrl" onchange="currentPage=1; syncKpiHighlight(); renderUsersTable()">
                             <option value="ALL">Tất cả trạng thái</option>
-                            <option value="Hoạt động">Hoạt động</option>
+                            <option value="Hoạt động">Đã kích hoạt</option>
                             <option value="Tạm khóa">Tạm khóa</option>
                             <option value="Chờ kích hoạt">Chờ kích hoạt</option>
+                        </select>
+                        <select id="onlineFilter" class="select-ctrl" onchange="currentPage=1; syncKpiHighlight(); renderUsersTable()">
+                            <option value="ALL">Trực tuyến / Ngoại tuyến</option>
+                            <option value="ONLINE">Đang trực tuyến</option>
+                            <option value="OFFLINE">Ngoại tuyến</option>
                         </select>
                     </div>
 
@@ -447,79 +511,7 @@
                 </div>
             </div>
 
-            <!-- TAB 2: LỊCH SỬ ĐĂNG NHẬP -->
-            <div class="tab-pane" id="pane-logins" style="padding: 20px 22px;">
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:18px;">
-        <div class="kpi-icon ic-green" style="width:42px; height:42px;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-        </div>
-        <div>
-            <h2 style="font-size:17px; font-weight:800;">Lịch sử đăng nhập</h2>
-            <p style="font-size:12.5px; color:#64748b;">Theo dõi hoạt động truy cập của người dùng</p>
-        </div>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:18px;">
-        <div class="kpi-card" style="background:#f0fdf4; border-color:#dcfce7;">
-            <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg></div>
-            <div><div class="kpi-label">Lượt đăng nhập hôm nay</div><div class="kpi-value" id="loginTodayCount">0</div></div>
-        </div>
-        <div class="kpi-card" style="background:#f0fdf4; border-color:#dcfce7;">
-            <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-            <div><div class="kpi-label">Thành công</div><div class="kpi-value" id="loginSuccessCount">0</div></div>
-        </div>
-        <div class="kpi-card" style="background:#fef2f2; border-color:#fee2e2;">
-            <div class="kpi-icon" style="background:#fee2e2; color:#dc2626;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
-            <div><div class="kpi-label">Thất bại</div><div class="kpi-value" id="loginFailedCount">0</div></div>
-        </div>
-    </div>
-
-    <div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
-        <div class="search-box" style="max-width:none; flex:1;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="text" id="loginSearchInput" placeholder="Tìm tài khoản, mã NV..." oninput="loginPage=1; renderLoginHistoryTab()">
-        </div>
-        <select id="loginTimeFilter" class="select-ctrl" onchange="loginPage=1; renderLoginHistoryTab()">
-            <option value="TODAY">Hôm nay</option>
-            <option value="7D">7 ngày qua</option>
-            <option value="ALL" selected>Tất cả thời gian</option>
-        </select>
-        <select id="loginResultFilter" class="select-ctrl" onchange="loginPage=1; renderLoginHistoryTab()">
-            <option value="ALL">Tất cả kết quả</option>
-            <option value="Thành công">Thành công</option>
-            <option value="Thất bại">Thất bại</option>
-        </select>
-    </div>
-
-    <div class="table-wrap" style="border:1px solid var(--border); border-radius:12px;">
-        <table>
-            <thead>
-                <tr>
-                    <th>Thời gian</th>
-                    <th>Tài khoản</th>
-                    <th>Hành động</th>
-                    <th>Thiết bị</th>
-                    <th>Kết quả</th>
-                    <th>Chi tiết</th>
-                </tr>
-            </thead>
-            <tbody id="loginLogsBody"></tbody>
-        </table>
-    </div>
-
-    <div class="pagination-bar" style="padding:14px 0 0;">
-        <span id="loginPaginationInfo">Hiển thị 0 / 0 bản ghi</span>
-        <div style="display:flex; align-items:center; gap:10px;">
-            <select id="loginPageSize" class="select-ctrl" style="height:32px; font-size:12.5px;" onchange="loginPage=1; renderLoginHistoryTab()">
-                <option value="5">5 / trang</option>
-                <option value="10">10 / trang</option>
-            </select>
-            <div class="page-btns" id="loginPaginationControls"></div>
-        </div>
-    </div>
-</div>
-
-            <!-- TAB 3: PHIÊN HIỆN TẠI -->
+            <!-- TAB 2: PHIÊN HIỆN TẠI -->
            <div class="tab-pane" id="pane-sessions" style="padding: 20px 22px;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
         <div style="display:flex; align-items:center; gap:12px;">
@@ -537,15 +529,15 @@
     </div>
 
     <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:18px;">
-        <div class="kpi-card">
+        <div class="kpi-card" style="flex-direction:row; align-items:center;">
+            <div class="kpi-icon ic-teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
+            <div><div class="kpi-label">Người dùng trực tuyến</div><div class="kpi-value" id="sessUniqueUsersCount">0</div></div>
+        </div>
+        <div class="kpi-card" style="flex-direction:row; align-items:center;">
             <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg></div>
-            <div><div class="kpi-label">Phiên còn hiệu lực</div><div class="kpi-value" id="sessActiveCount">0</div></div>
+            <div><div class="kpi-label">Số phiên đăng nhập hiệu lực</div><div class="kpi-value" id="sessActiveCount">0</div></div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-icon ic-green"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
-            <div><div class="kpi-label">Tài khoản có phiên</div><div class="kpi-value" id="sessUniqueUsersCount">0</div></div>
-        </div>
-        <div class="kpi-card">
+        <div class="kpi-card" style="flex-direction:row; align-items:center;">
             <div class="kpi-icon ic-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
             <div><div class="kpi-label">Phiên sắp hết hạn</div><div class="kpi-value" id="sessExpiringCount">0</div></div>
         </div>
@@ -561,7 +553,7 @@
             <option value="Quản trị viên">Quản trị viên</option>
             <option value="Quản lý kho">Quản lý kho</option>
             <option value="Nhân viên kho">Nhân viên kho</option>
-            <option value="Điều phối">Điều phối / Kế toán kho</option>
+            <option value="Điều phối">Điều phối</option>
         </select>
     </div>
 
@@ -571,8 +563,9 @@
                 <tr>
                     <th>Tài khoản</th>
                     <th>Thiết bị</th>
-                    <th>Bắt đầu</th>
-                    <th>Hoạt động cuối</th>
+                    <th>Tạo phiên</th>
+                    <th>Hoạt động gần nhất</th>
+                    <th>Thời gian hết hạn</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
                 </tr>
@@ -586,17 +579,23 @@
     </div>
 </div>
 
-            <!-- TAB 4: THAO TÁC & THAY ĐỔI -->
-            <div class="tab-pane" id="pane-changes">
-                <div class="table-wrap">
+            <!-- TAB 4: THAO TÁC & THAY ĐỔI (CHỈ LỊCH SỬ QUẢN LÝ TÀI KHOẢN, CHỈ ĐỌC) -->
+            <div class="tab-pane" id="pane-changes" style="padding: 18px 22px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+                    <div>
+                        <h2 style="font-size:16.5px; font-weight:800;">Lịch sử thay đổi tài khoản</h2>
+                        <p style="font-size:12.5px; color:#64748b;">Chỉ ghi nhận các thao tác quản lý tài khoản (tạo mới, cập nhật vai trò, khóa/mở khóa, đặt lại mật khẩu, thu hồi phiên). Không cho phép chỉnh sửa hoặc xóa.</p>
+                    </div>
+                </div>
+                <div class="table-wrap" style="border:1px solid var(--border); border-radius:12px;">
                     <table>
                         <thead>
                             <tr>
                                 <th>Thời gian</th>
+                                <th>Thao tác</th>
                                 <th>Người thực hiện</th>
-                                <th>Nhóm</th>
-                                <th>Nội dung thay đổi</th>
                                 <th>Đối tượng</th>
+                                <th style="width:110px;">Chi tiết</th>
                             </tr>
                         </thead>
                         <tbody id="changeLogsBody"></tbody>
@@ -826,6 +825,11 @@
                             <label>Phạm vi kho</label>
                             <div class="input-icon-wrap"><select id="editScope"></select></div>
                         </div>
+                        <div class="fg full">
+                            <label>Lý do thay đổi (tùy chọn)</label>
+                            <div class="input-icon-wrap"><input type="text" id="editReason" placeholder="VD: Thay đổi vị trí công tác, cập nhật thông tin liên hệ..."></div>
+                        </div>
+                        <input type="hidden" id="editExpectedVersion" value="1">
                     </div>
                 </div>
                 <div class="modal-foot">
@@ -833,6 +837,65 @@
                     <button type="submit" class="btn-primary">Lưu thay đổi</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL 5: XÁC NHẬN KHÓA TÀI KHOẢN -->
+    <div class="modal-backdrop" id="lockUserModal" style="z-index: 1070;">
+        <div class="modal-box" style="max-width: 480px;">
+            <div class="modal-head">
+                <div style="display:flex; align-items:center; gap:10px; color:#dc2626;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <h3 style="font-size:16.5px; font-weight:800; color:#0f172a;">Xác nhận khóa tài khoản</h3>
+                </div>
+                <button type="button" class="act-btn" onclick="closeModal('lockUserModal')">✕</button>
+            </div>
+            <form onsubmit="submitLockUser(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="lockTargetUsername">
+                    <p style="font-size:13.5px; color:#334155; margin-bottom:14px;">
+                        Bạn đang thực hiện khóa tài khoản <strong id="lockTargetLabel"></strong>.
+                    </p>
+                    <div class="fg" style="margin-bottom:12px;">
+                        <label>Lý do khóa tài khoản <span style="color:#dc2626;">*</span></label>
+                        <select id="lockReasonSelect" class="select-ctrl" style="width:100%;" required onchange="toggleCustomLockReason()">
+                            <option value="Vi phạm bảo mật">Vi phạm bảo mật</option>
+                            <option value="Nghỉ việc">Nghỉ việc</option>
+                            <option value="Tạm ngừng công tác">Tạm ngừng công tác</option>
+                            <option value="Khác">Khác (Nhập lý do cụ thể)</option>
+                        </select>
+                    </div>
+                    <div class="fg" id="lockCustomReasonWrap" style="margin-bottom:12px; display:none;">
+                        <label>Nhập lý do khóa <span style="color:#dc2626;">*</span></label>
+                        <div class="input-icon-wrap"><input type="text" id="lockCustomReason" placeholder="Nhập lý do khóa cụ thể..."></div>
+                    </div>
+                    <div class="fg" style="margin-bottom:12px;">
+                        <label>Ghi chú</label>
+                        <textarea id="lockNoteInput" rows="3" placeholder="Nhập lý do chi tiết..." style="width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:13px; resize:vertical; outline:none;"></textarea>
+                    </div>
+                    <p style="font-size:12px; color:#64748b; line-height:1.5; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px;">
+                        Sau khi khóa, tài khoản không thể đăng nhập và các phiên đăng nhập còn hiệu lực sẽ bị thu hồi. Lịch sử giao dịch vẫn được giữ nguyên.
+                    </p>
+                </div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-ghost" onclick="closeModal('lockUserModal')">Hủy bỏ</button>
+                    <button type="submit" class="btn-danger-solid" id="btnConfirmLock">Xác nhận khóa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 6: CHI TIẾT THAY ĐỔI TÀI KHOẢN (TRƯỚC -> SAU, CHỈ ĐỌC) -->
+    <div class="modal-backdrop" id="changeDetailModal" style="z-index: 1070;">
+        <div class="modal-box" style="max-width: 540px;">
+            <div class="modal-head">
+                <h3 style="font-size:16.5px; font-weight:800;">Chi tiết thay đổi tài khoản</h3>
+                <button type="button" class="act-btn" onclick="closeModal('changeDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="changeDetailBody"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn-ghost" onclick="closeModal('changeDetailModal')">Đóng</button>
+            </div>
         </div>
     </div>
 
@@ -874,9 +937,10 @@
     <script>
         let allUsers = [];
         let activeSessions = [];
-        let loginLogs = [];
+        let onlineUsersCount = 0;
         let changeLogs = [];
         let currentAdminUsername = "";
+        let activeKpiFilter = "ALL";
         let metaConfig = {
             next_staff_code: "NV001001",
             warehouse_scopes: ["Kho chính (KHO-01)", "Kho trả hàng (KHO-RT)", "Tất cả kho"],
@@ -888,8 +952,93 @@
         let usernameManuallyEdited = false;
         let pendingCreatePayload = null;
 
+        function escU(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        function findUserByUsername(uname) {
+            return allUsers.find(u => u.username === uname) || null;
+        }
+
+        function closeAllMoreMenus() {
+            document.querySelectorAll('.more-menu.open').forEach(m => m.classList.remove('open'));
+        }
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.more-wrap')) closeAllMoreMenus();
+        });
+
+        function toggleRowMoreMenu(e, idx) {
+            if (e) e.stopPropagation();
+            const target = document.getElementById('moreMenu_' + idx);
+            const wasOpen = target && target.classList.contains('open');
+            closeAllMoreMenus();
+            if (target && !wasOpen) target.classList.add('open');
+        }
+
+        function syncKpiHighlight() {
+            const st = document.getElementById('statusFilter').value;
+            const onl = document.getElementById('onlineFilter').value;
+            let key = 'ALL';
+            if (onl === 'ONLINE' && st === 'ALL') key = 'ONLINE';
+            else if (st === 'Hoạt động' && onl === 'ALL') key = 'ACTIVE';
+            else if (st === 'Tạm khóa' && onl === 'ALL') key = 'LOCKED';
+            else if (st === 'Chờ kích hoạt' && onl === 'ALL') key = 'PENDING';
+            activeKpiFilter = key;
+            const map = { ALL: 'kpiCardAll', ACTIVE: 'kpiCardActive', LOCKED: 'kpiCardLocked', PENDING: 'kpiCardPending', ONLINE: 'kpiCardOnline' };
+            Object.entries(map).forEach(([k, id]) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('kpi-active', k === key);
+            });
+        }
+
+        function filterByKpi(mode) {
+            switchSubTab('users');
+            const stSel = document.getElementById('statusFilter');
+            const onlSel = document.getElementById('onlineFilter');
+            stSel.value = 'ALL';
+            onlSel.value = 'ALL';
+            if (mode === 'ACTIVE') stSel.value = 'Hoạt động';
+            else if (mode === 'LOCKED') stSel.value = 'Tạm khóa';
+            else if (mode === 'PENDING') stSel.value = 'Chờ kích hoạt';
+            else if (mode === 'ONLINE') onlSel.value = 'ONLINE';
+            currentPage = 1;
+            syncKpiHighlight();
+            renderUsersTable();
+        }
+
         async function initPage() {
             await loadMeta();
+            const urlParams = new URLSearchParams(window.location.search);
+            const initStatus = urlParams.get('status');
+            if (initStatus) {
+                const sel = document.getElementById('statusFilter');
+                if (sel && Array.from(sel.options).some(o => o.value === initStatus)) {
+                    sel.value = initStatus;
+                }
+            }
+            const initOnline = urlParams.get('online');
+            if (initOnline) {
+                const oSel = document.getElementById('onlineFilter');
+                if (oSel && Array.from(oSel.options).some(o => o.value === initOnline.toUpperCase())) {
+                    oSel.value = initOnline.toUpperCase();
+                }
+            }
+            const initRole = urlParams.get('role');
+            if (initRole) {
+                const rSel = document.getElementById('roleFilter');
+                if (rSel && Array.from(rSel.options).some(o => o.value === initRole)) {
+                    rSel.value = initRole;
+                }
+            }
+            const initTab = urlParams.get('tab');
+            if (initTab === 'logins') {
+                window.location.href = '/admin/logs?category=X%C3%A1c%20th%E1%BB%B1c';
+                return;
+            }
+            if (initTab && ['users', 'sessions', 'changes'].includes(initTab)) {
+                switchSubTab(initTab);
+            }
+            syncKpiHighlight();
             await loadUsers();
         }
 
@@ -923,7 +1072,7 @@
             }
             allUsers = data.users || [];
             activeSessions = data.active_sessions || [];
-            loginLogs = data.login_logs || [];
+            onlineUsersCount = Number(data.online_users_count ?? allUsers.filter(u => u.is_online).length);
             changeLogs = data.change_logs || [];
             currentAdminUsername = data.current_admin || "";
 
@@ -933,11 +1082,12 @@
             document.getElementById('headerAdminAvatar').textContent =
                 loggedInName.trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase() || 'AD';
 
-            // Cập nhật 4 thẻ KPI
+            // Cập nhật 5 thẻ KPI (phân biệt rõ Đã kích hoạt vs Đang trực tuyến)
             document.getElementById('statTotal').textContent = allUsers.length;
             document.getElementById('statActive').textContent = allUsers.filter(u => u.status === 'Hoạt động').length;
             document.getElementById('statLocked').textContent = allUsers.filter(u => u.status === 'Tạm khóa').length;
             document.getElementById('statPending').textContent = allUsers.filter(u => u.status === 'Chờ kích hoạt').length;
+            document.getElementById('statOnline').textContent = onlineUsersCount;
 
             renderUsersTable();
             renderSecondaryTabs();
@@ -952,6 +1102,7 @@
             const q = document.getElementById('searchInput').value.toLowerCase().trim();
             const roleF = document.getElementById('roleFilter').value;
             const statusF = document.getElementById('statusFilter').value;
+            const onlineF = document.getElementById('onlineFilter')?.value || 'ALL';
 
             const filtered = allUsers.filter(u => {
                 const matchQ = !q ||
@@ -961,7 +1112,8 @@
                     (u.email || '').toLowerCase().includes(q);
                 const matchR = roleF === 'ALL' || u.role === roleF;
                 const matchS = statusF === 'ALL' || u.status === statusF;
-                return matchQ && matchR && matchS;
+                const matchO = onlineF === 'ALL' || (onlineF === 'ONLINE' ? u.is_online : !u.is_online);
+                return matchQ && matchR && matchS && matchO;
             });
 
             const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -969,177 +1121,154 @@
             const start = (currentPage - 1) * pageSize;
             const pageItems = filtered.slice(start, start + pageSize);
 
+            const activeAdminCount = allUsers.filter(x => x.status === 'Hoạt động' && (x.role || '').includes('Quản trị')).length;
             const tbody = document.getElementById('usersTableBody');
-            tbody.innerHTML = pageItems.map(u => {
+            tbody.innerHTML = pageItems.length ? pageItems.map((u, idx) => {
                 const initials = (u.name || u.username).trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase();
                 let roleCls = 'role-staff';
                 if ((u.role || '').includes('Quản trị')) roleCls = 'role-admin';
                 else if ((u.role || '').includes('Quản lý')) roleCls = 'role-manager';
                 else if ((u.role || '').includes('Điều phối')) roleCls = 'role-coord';
 
-                let stHtml = `<span class="status-pill st-active">● Hoạt động</span>`;
+                let stHtml = `<span class="status-pill st-active">● Đã kích hoạt</span>`;
                 if (u.status === 'Chờ kích hoạt') {
                     stHtml = `<span class="status-pill st-pending">● Chờ kích hoạt</span>`;
                 } else if (u.status === 'Tạm khóa') {
-                    const lockLabel = u.lock_type === 'auto_failed_login'
-                        ? `Khóa tạm (sai MK${u.locked_until ? ' đến ' + u.locked_until : ''})`
-                        : 'Khóa thủ công';
-                    stHtml = `<span class="status-pill st-locked">● Tạm khóa</span><span class="lock-sub">${lockLabel}</span>`;
+                    const reasonText = u.lock_reason
+                        ? u.lock_reason
+                        : (u.lock_type === 'auto_failed_login'
+                            ? `Khóa tạm (sai MK${u.locked_until ? ' đến ' + u.locked_until : ''})`
+                            : 'Khóa thủ công');
+                    stHtml = `<span class="status-pill st-locked">● Tạm khóa</span><span class="lock-sub" title="${escU(reasonText)}">${escU(reasonText)}</span>`;
                 }
 
                 const sessionBadge = u.is_online
-                    ? `<span class="online-tag online-yes">● Đang đăng nhập (${u.active_sessions_count})</span>`
-                    : `<span class="online-tag online-no">○ Ngoại tuyến</span>`;
+                    ? `<span class="online-tag online-yes">● Trực tuyến (${u.active_sessions_count} phiên)</span>`
+                    : `<span class="online-tag online-no">● Ngoại tuyến</span>`;
 
-                const isSelfOrAdmin = (u.username === currentAdminUsername) || (u.role || '').includes('Quản trị');
+                const isTargetAdmin = (u.role || '').includes('Quản trị');
+                const cannotLock = (u.username === currentAdminUsername) || (isTargetAdmin && activeAdminCount <= 1) || ['admin', 'duc.long'].includes(u.username);
+                const unameArg = escU(u.username);
 
                 return `
                     <tr>
-                        <td><strong>${u.staff_code || '<span style="color:#94a3b8;">(ADMIN)</span>'}</strong></td>
+                        <td><strong>${u.staff_code ? escU(u.staff_code) : '<span style="color:#94a3b8;">(ADMIN)</span>'}</strong></td>
                         <td>
                             <div class="user-cell">
-                                <div class="avatar-badge" style="background:#e0f2fe; color:#0369a1;">${initials}</div>
+                                <div class="avatar-badge" style="background:#e0f2fe; color:#0369a1;">${escU(initials)}</div>
                                 <div>
-                                    <div style="font-weight:700;">${u.name}</div>
+                                    <div style="font-weight:700;">${escU(u.name)}</div>
                                     ${sessionBadge}
                                 </div>
                             </div>
                         </td>
-                        <td style="color:#475569;">${u.username}</td>
-                        <td style="color:#475569;">${u.email || '—'}</td>
-                        <td><span class="role-pill ${roleCls}">${u.role}</span></td>
+                        <td style="color:#475569;">${escU(u.username)}</td>
+                        <td style="color:#475569;">${escU(u.email || '—')}</td>
+                        <td><span class="role-pill ${roleCls}">${escU(u.role)}</span></td>
                         <td>${stHtml}</td>
-                        <td style="color:#475569;">${u.last_login || 'Chưa có'}</td>
+                        <td style="color:#475569;">${escU(u.last_login || 'Chưa có')}</td>
                         <td>
                             <div class="action-group">
-                                <button type="button" class="act-btn" title="Xem chi tiết & thao tác quản trị" onclick='openDetailDrawer(${JSON.stringify(u)})'>
+                                <button type="button" class="act-btn" title="Xem chi tiết tài khoản" onclick="openDetailByUsername('${unameArg}')">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 </button>
-                                <button type="button" class="act-btn" title="Chỉnh sửa thông tin" onclick='openEditModal(${JSON.stringify(u)})'>
+                                <button type="button" class="act-btn" title="Chỉnh sửa thông tin" onclick="openEditByUsername('${unameArg}')">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                                 </button>
                                 <button type="button" class="act-btn danger"
-                                    title="${isSelfOrAdmin ? 'Không được phép khóa tài khoản Quản trị viên' : (u.status === 'Tạm khóa' ? 'Mở khóa tài khoản' : 'Khóa tài khoản & thu hồi phiên')}"
-                                    ${isSelfOrAdmin ? 'disabled' : ''}
-                                    onclick="toggleLockUser('${u.username}', '${u.status}')">
+                                    title="${cannotLock ? 'Không được phép khóa tài khoản này' : (u.status === 'Tạm khóa' ? 'Mở khóa tài khoản' : 'Khóa tài khoản & thu hồi phiên')}"
+                                    ${cannotLock ? 'disabled' : ''}
+                                    onclick="handleLockAction('${unameArg}')">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                                 </button>
+                                <div class="more-wrap">
+                                    <button type="button" class="act-btn" title="Thao tác mở rộng" onclick="toggleRowMoreMenu(event, ${idx})">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="1.2"></circle><circle cx="19" cy="12" r="1.2"></circle><circle cx="5" cy="12" r="1.2"></circle></svg>
+                                    </button>
+                                    <div class="more-menu" id="moreMenu_${idx}">
+                                        <button type="button" class="more-item" onclick="closeAllMoreMenus(); openDetailByUsername('${unameArg}')">👁 Xem chi tiết</button>
+                                        <button type="button" class="more-item" onclick="closeAllMoreMenus(); openEditByUsername('${unameArg}')">✏️ Chỉnh sửa thông tin</button>
+                                        <button type="button" class="more-item" onclick="closeAllMoreMenus(); openResetPwdModal('${unameArg}', '${escU(u.name)}')">🔑 Đặt lại mật khẩu</button>
+                                        <button type="button" class="more-item" onclick="closeAllMoreMenus(); revokeAllSessionsForUser('${unameArg}')" ${u.active_sessions_count > 0 ? '' : 'disabled'}>🚫 Thu hồi tất cả phiên (${u.active_sessions_count || 0})</button>
+                                        <button type="button" class="more-item danger" onclick="closeAllMoreMenus(); handleLockAction('${unameArg}')" ${cannotLock ? 'disabled' : ''}>${u.status === 'Tạm khóa' ? '🔓 Mở khóa tài khoản' : '🔒 Khóa tài khoản'}</button>
+                                    </div>
+                                </div>
                             </div>
                         </td>
                     </tr>
                 `;
-            }).join('');
+            }).join('') : `<tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:24px;">Không tìm thấy tài khoản phù hợp bộ lọc.</td></tr>`;
 
-            document.getElementById('paginationInfo').textContent = `Hiển thị ${pageItems.length} / ${filtered.length} tài khoản`;
-            let pgHtml = '';
+            const fromIdx = filtered.length ? start + 1 : 0;
+            const toIdx = start + pageItems.length;
+            document.getElementById('paginationInfo').textContent = `Hiển thị ${fromIdx}–${toIdx} / ${filtered.length} người dùng`;
+            let pgHtml = `<button type="button" class="pg-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goPage(${Math.max(1, currentPage - 1)})">&lsaquo;</button>`;
             for (let p = 1; p <= totalPages; p++) {
                 pgHtml += `<button type="button" class="pg-btn ${p === currentPage ? 'active' : ''}" onclick="goPage(${p})">${p}</button>`;
             }
+            pgHtml += `<button type="button" class="pg-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goPage(${Math.min(totalPages, currentPage + 1)})">&rsaquo;</button>`;
             document.getElementById('paginationControls').innerHTML = pgHtml;
         }
 
-        let loginPage = 1;
+        function openDetailByUsername(uname) {
+            const u = findUserByUsername(uname);
+            if (u) openDetailDrawer(u);
+        }
+        function openEditByUsername(uname) {
+            const u = findUserByUsername(uname);
+            if (u) openEditModal(u);
+        }
 
 function renderSecondaryTabs() {
-    renderLoginHistoryTab();
     renderSessionsTab();
 
     document.getElementById('changeLogsBody').innerHTML = changeLogs.length
-        ? changeLogs.map(l => `
-            <tr>
-                <td style="font-family:monospace; font-size:12.5px;">${l.timestamp || ''}</td>
-                <td><strong>${l.by || ''}</strong></td>
-                <td>${l.category || ''}</td>
-                <td>${l.action || ''}</td>
-                <td><strong>${l.target || ''}</strong></td>
+        ? changeLogs.map((l, idx) => `
+            <tr style="cursor:pointer;" onclick="openChangeDetailModal(${idx})">
+                <td style="font-size:12.5px; color:#475569; white-space:nowrap;">${escU(l.timestamp || '')}</td>
+                <td><strong style="color:#0f172a;">${escU(l.action || '')}</strong></td>
+                <td style="color:#334155;">${escU(l.actor || l.by || 'Admin')}</td>
+                <td><strong style="color:#065f46;">${escU(l.target || '')}</strong></td>
+                <td>
+                    <button type="button" class="btn-ghost" style="height:28px; padding:0 10px; font-size:12px;" onclick="event.stopPropagation(); openChangeDetailModal(${idx})">👁 Xem</button>
+                </td>
             </tr>`).join('')
-        : `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:20px;">Chưa có lịch sử thay đổi tài khoản.</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center; color:#94a3b8; padding:22px;">Chưa có lịch sử thay đổi tài khoản.</td></tr>`;
 }
 
-function renderLoginHistoryTab() {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const todayLogins = loginLogs.filter(l => l.date === todayStr && l.action_type === 'Đăng nhập');
-    document.getElementById('loginTodayCount').textContent = todayLogins.length;
-    document.getElementById('loginSuccessCount').textContent = loginLogs.filter(l => l.result === 'Thành công').length;
-    document.getElementById('loginFailedCount').textContent = loginLogs.filter(l => l.result !== 'Thành công').length;
+function openChangeDetailModal(idx) {
+    const l = changeLogs[idx];
+    if (!l) return;
+    const changes = Array.isArray(l.changes) ? l.changes : [];
+    const diffHtml = changes.length
+        ? changes.map(c => `
+            <div style="margin-top:12px;">
+                <div style="font-size:12px; font-weight:700; color:#475569; margin-bottom:4px;">Trường dữ liệu: ${escU(c.field || 'Thông tin')}</div>
+                <div class="diff-grid">
+                    <div class="diff-card diff-before">
+                        <div class="diff-lbl">Trước thay đổi</div>
+                        <div class="diff-val">${escU(c.before || '—')}</div>
+                    </div>
+                    <div class="diff-card diff-after">
+                        <div class="diff-lbl">Sau thay đổi</div>
+                        <div class="diff-val">${escU(c.after || '—')}</div>
+                    </div>
+                </div>
+            </div>
+        `).join('')
+        : `<div style="margin-top:12px; padding:12px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; font-size:13px; color:#475569;">Thao tác ghi nhận: <strong>${escU(l.action || '')}</strong> trên tài khoản <strong>${escU(l.target || '')}</strong>.</div>`;
 
-    const q = (document.getElementById('loginSearchInput')?.value || '').toLowerCase().trim();
-    const timeF = document.getElementById('loginTimeFilter')?.value || 'ALL';
-    const resF = document.getElementById('loginResultFilter')?.value || 'ALL';
-    const pSize = parseInt(document.getElementById('loginPageSize')?.value || '5', 10);
-
-    const filtered = loginLogs.filter(l => {
-        const matchQ = !q ||
-            (l.username || '').toLowerCase().includes(q) ||
-            (l.full_name || '').toLowerCase().includes(q) ||
-            (l.staff_code || '').toLowerCase().includes(q);
-        const matchR = resF === 'ALL' || l.result === resF;
-        let matchT = true;
-        if (timeF === 'TODAY') matchT = (l.date === todayStr);
-        else if (timeF === '7D' && l.date) {
-            const diffDays = (new Date(todayStr) - new Date(l.date)) / 86400000;
-            matchT = diffDays <= 7;
-        }
-        return matchQ && matchR && matchT;
-    });
-
-    const totalPages = Math.max(1, Math.ceil(filtered.length / pSize));
-    if (loginPage > totalPages) loginPage = totalPages;
-    const start = (loginPage - 1) * pSize;
-    const items = filtered.slice(start, start + pSize);
-
-    document.getElementById('loginLogsBody').innerHTML = items.length
-        ? items.map(l => {
-            const isOk = l.result === 'Thành công';
-            const isLogout = l.action_type === 'Đăng xuất';
-            const actBadge = !isOk
-                ? `<span style="color:#dc2626; font-weight:700;">⊗ Đăng nhập</span>`
-                : (isLogout
-                    ? `<span style="color:#d97706; font-weight:700;">↪ Đăng xuất</span>`
-                    : `<span style="color:#059669; font-weight:700;">→ Đăng nhập</span>`);
-            return `
-                <tr>
-                    <td style="font-size:13px; color:#334155;">${l.timestamp}</td>
-                    <td>
-                        <div style="font-weight:700; color:#0f172a;">${l.username || '—'}</div>
-                        <div style="font-size:12px; color:#64748b;">${l.full_name || ''}</div>
-                    </td>
-                    <td>${actBadge}</td>
-                    <td style="color:#334155;">🖥 ${l.device || 'Windows · Chrome'}</td>
-                    <td>
-                        <span class="status-pill ${isOk ? 'st-active' : 'st-locked'}">
-                            ${isOk ? '✓ Thành công' : '✕ Thất bại'}
-                        </span>
-                    </td>
-                    <td>
-                        <button type="button" class="btn-ghost" style="height:30px; padding:0 12px; font-size:12.5px;" onclick='viewLoginEventDetail(${JSON.stringify(l)})'>
-                            👁 Xem
-                        </button>
-                    </td>
-                </tr>`;
-        }).join('')
-        : `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:22px;">Không có bản ghi đăng nhập phù hợp.</td></tr>`;
-
-    document.getElementById('loginPaginationInfo').textContent =
-        `Hiển thị ${filtered.length ? start + 1 : 0} – ${start + items.length} / ${filtered.length} bản ghi`;
-    let pgHtml = '';
-    for (let p = 1; p <= totalPages; p++) {
-        pgHtml += `<button type="button" class="pg-btn ${p === loginPage ? 'active' : ''}" onclick="loginPage=${p}; renderLoginHistoryTab()">${p}</button>`;
-    }
-    document.getElementById('loginPaginationControls').innerHTML = pgHtml;
-}
-
-function viewLoginEventDetail(l) {
-    alert(
-        `CHI TIẾT SỰ KIỆN TRUY CẬP\n` +
-        `• Thời gian: ${l.timestamp}\n` +
-        `• Tài khoản: ${l.username} (${l.full_name})\n` +
-        `• Hành động: ${l.action_detail}\n` +
-        `• Thiết bị: ${l.device}\n` +
-        `• Nguồn / IP: ${l.ip}\n` +
-        `• Kết quả: ${l.result}` +
-        (l.reason ? `\n• Lý do: ${l.reason}` : '')
-    );
+    document.getElementById('changeDetailBody').innerHTML = `
+        <div style="font-size:13px; color:#475569; line-height:1.6;">
+            <div>Thao tác: <strong style="color:#0f172a;">${escU(l.action || '')}</strong> · Người thực hiện: <strong style="color:#0f172a;">${escU(l.by || l.actor || 'Admin')}</strong></div>
+            <div>Đối tượng: <strong style="color:#065f46;">${escU(l.target || '')}</strong> · Thời gian: <strong>${escU(l.timestamp || '')}</strong></div>
+        </div>
+        ${diffHtml}
+        <div style="margin-top:14px; font-size:13px; color:#334155; padding-top:10px; border-top:1px solid #f1f5f9;">
+            <strong>Lý do:</strong> ${escU(l.reason || 'Không ghi nhận lý do cụ thể.')}
+        </div>
+    `;
+    openModal('changeDetailModal');
 }
 
 function renderSessionsTab() {
@@ -1153,41 +1282,56 @@ function renderSessionsTab() {
 
     const filtered = activeSessions.filter(s => {
         const matchQ = !q || (s.username || '').toLowerCase().includes(q) || (s.name || '').toLowerCase().includes(q);
-        const matchR = roleF === 'ALL' || (s.role || '').includes(roleF);
+        const matchR = roleF === 'ALL' || (s.role || '') === roleF || (s.role || '').includes(roleF);
         return matchQ && matchR;
     });
+
+    const sessPerUser = {};
+    activeSessions.forEach(s => { sessPerUser[s.username] = (sessPerUser[s.username] || 0) + 1; });
 
     document.getElementById('sessionsBody').innerHTML = filtered.length
         ? filtered.map(s => {
             const initials = (s.name || s.username).trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase();
             const statusPill = s.is_expiring
-                ? `<span class="status-pill st-pending">● Sắp hết hạn</span>`
+                ? `<span class="status-pill st-pending">● Sắp hết hạn (${s.remaining_min || 1}p)</span>`
                 : `<span class="status-pill st-active">● Còn hiệu lực</span>`;
+            const sidEsc = escU(s.session_id || '');
+            const unameEsc = escU(s.username || '');
+            const multiBtn = (sessPerUser[s.username] || 0) > 1
+                ? `<button type="button" class="btn-ghost" style="height:30px; padding:0 9px; font-size:11.5px; color:#b45309; border-color:#fde68a; background:#fffbeb;" onclick="revokeAllSessionsForUser('${unameEsc}')" title="Thu hồi tất cả phiên của tài khoản này">Thu hồi tất cả</button>`
+                : '';
             const actionBtn = s.is_current
-                ? `<span class="status-pill st-active" style="padding:6px 12px;">Phiên của bạn</span>`
-                : `<button type="button" class="btn-ghost" style="height:32px; padding:0 12px; font-size:12.5px; color:#dc2626; border-color:#fecaca; background:#fef2f2;" onclick="revokeSession('${s.token_id}')">🗑 Thu hồi</button>`;
+                ? `<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><span class="status-pill st-active" style="padding:5px 10px;">Phiên của bạn</span>${multiBtn}</div>`
+                : `<div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><button type="button" class="btn-ghost" style="height:30px; padding:0 10px; font-size:12px; color:#dc2626; border-color:#fecaca; background:#fef2f2;" onclick="revokeSession('${sidEsc}')">🗑 Thu hồi</button>${multiBtn}</div>`;
 
             return `
                 <tr>
                     <td>
                         <div class="user-cell">
-                            <div class="avatar-badge" style="background:#dcfce7; color:#065f46;">${initials}</div>
+                            <div class="avatar-badge" style="background:#dcfce7; color:#065f46;">${escU(initials)}</div>
                             <div>
-                                <div style="font-weight:700; color:#0f172a;">${s.username}</div>
-                                <div style="font-size:12px; color:#64748b;">${s.name} · ${s.role}</div>
+                                <div style="font-weight:700; color:#0f172a;">${escU(s.username)}</div>
+                                <div style="font-size:12px; color:#64748b;">${escU(s.name)} · ${escU(s.role)}</div>
                             </div>
                         </div>
                     </td>
-                    <td style="color:#334155;">🖥 ${s.device || 'Windows · Chrome'}</td>
-                    <td style="color:#334155;">${s.started_at || ''}</td>
-                    <td style="color:#334155;">${s.last_active_ago || 'Vừa xong'}</td>
+                    <td style="color:#334155;">🖥 ${escU(s.device || 'Windows · Chrome')}</td>
+                    <td style="color:#334155; font-size:12.5px; white-space:nowrap;">${escU(s.started_at || '—')}</td>
+                    <td style="color:#334155; font-size:12.5px;">
+                        <div>${escU(s.last_active_ago || 'Vừa xong')}</div>
+                        <div style="font-size:11px; color:#94a3b8;">${escU(s.last_active_at || '')}</div>
+                    </td>
+                    <td style="color:#334155; font-size:12.5px; white-space:nowrap;">
+                        <div>${escU(s.expires_at || '—')}</div>
+                        <div style="font-size:11px; color:#64748b;">Còn ~${Number(s.remaining_min || 0)} phút</div>
+                    </td>
                     <td>${statusPill}</td>
                     <td>${actionBtn}</td>
                 </tr>`;
         }).join('')
-        : `<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:22px;">Không có phiên đăng nhập nào khớp bộ lọc.</td></tr>`;
+        : `<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:22px;">Không có phiên đăng nhập còn hiệu lực nào khớp bộ lọc.</td></tr>`;
 
-    document.getElementById('sessPaginationInfo').textContent = `Hiển thị ${filtered.length} / ${activeSessions.length} phiên đăng nhập`;
+    document.getElementById('sessPaginationInfo').textContent = `Hiển thị ${filtered.length} / ${activeSessions.length} phiên đăng nhập (${uniqueUsers.size} người dùng trực tuyến)`;
 }
 
         function goPage(p) { currentPage = p; renderUsersTable(); }
@@ -1372,60 +1516,77 @@ function renderSessionsTab() {
             }
         }
 
-        // MỞ DRAWER CHI TIẾT TÀI KHOẢN (KÈM ĐẦY ĐỦ NÚT QUYỀN CỦA ADMIN)
+        // MỞ DRAWER CHI TIẾT TÀI KHOẢN (KHÔNG HIỂN THỊ MẬT KHẨU / HASH / TOKEN)
         function openDetailDrawer(u) {
-            const isAdminAccount = (u.username === currentAdminUsername) || (u.role || '').includes('Quản trị') || ['admin', 'duc.long'].includes(u.username);
-            const statusColor = u.status === 'Hoạt động' ? '#15803d' : (u.status === 'Tạm khóa' ? '#b91c1c' : '#b45309');
+            const activeAdminCount = allUsers.filter(x => x.status === 'Hoạt động' && (x.role || '').includes('Quản trị')).length;
+            const isTargetAdmin = (u.role || '').includes('Quản trị');
+            const cannotLock = (u.username === currentAdminUsername) || (isTargetAdmin && activeAdminCount <= 1) || ['admin', 'duc.long'].includes(u.username);
+            const initials = (u.name || u.username).trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase();
+            const stPill = u.status === 'Hoạt động'
+                ? '<span class="status-pill st-active" style="font-size:11.5px;">Đã kích hoạt</span>'
+                : (u.status === 'Tạm khóa'
+                    ? '<span class="status-pill st-locked" style="font-size:11.5px;">Tạm khóa</span>'
+                    : '<span class="status-pill st-pending" style="font-size:11.5px;">Chờ kích hoạt</span>');
+            const onlLabel = u.is_online
+                ? '<span style="font-size:12px; font-weight:700; color:#059669;">● Trực tuyến</span>'
+                : '<span style="font-size:12px; font-weight:600; color:#64748b;">● Ngoại tuyến</span>';
+            const unameArg = escU(u.username);
 
             document.getElementById('detailDrawerBody').innerHTML = `
                 <div class="detail-hero">
-                    <div class="detail-avatar">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    </div>
+                    <div class="detail-avatar" style="font-weight:800; font-size:16px;">${escU(initials)}</div>
                     <div>
-                        <div style="font-size:17px; font-weight:800; color:#0f172a;">${u.name}</div>
-                        <div style="font-size:12.5px; color:#64748b; margin-top:2px;">${u.staff_code || 'ADMIN'} · ${u.role}</div>
-                        <div style="font-size:12px; font-weight:700; color:${statusColor}; margin-top:4px;">● ${u.status === 'Hoạt động' ? 'Đang hoạt động' : u.status}</div>
+                        <div style="font-size:17px; font-weight:800; color:#0f172a;">${escU(u.name)}</div>
+                        <div style="font-size:12.5px; color:#64748b; margin-top:2px;">${escU(u.staff_code || 'ADMIN')} · ${escU(u.role)}</div>
+                        <div style="display:flex; align-items:center; gap:8px; margin-top:6px;">${stPill} ${onlLabel}</div>
                     </div>
                 </div>
 
                 <div class="detail-sec">
-                    <div class="detail-sec-title">Thông tin nhân viên</div>
-                    <div class="detail-row"><span>Mã nhân viên</span><strong>${u.staff_code || '(ADMIN)'}</strong></div>
-                    <div class="detail-row"><span>Họ và tên</span><strong>${u.name}</strong></div>
-                    <div class="detail-row"><span>Email</span><strong>${u.email || 'Chưa cập nhật'}</strong></div>
-                    <div class="detail-row"><span>Số điện thoại</span><strong>${u.phone || 'Chưa cập nhật'}</strong></div>
+                    <div class="detail-sec-title">Thông tin tài khoản</div>
+                    <div class="detail-row"><span>Mã định danh</span><strong style="font-family:monospace;">${escU(u.user_id || '—')}</strong></div>
+                    <div class="detail-row"><span>Tên đăng nhập</span><strong>${escU(u.username)}</strong></div>
+                    <div class="detail-row"><span>Email</span><strong>${escU(u.email || 'Chưa cập nhật')}</strong></div>
+                    <div class="detail-row"><span>Số điện thoại</span><strong>${escU(u.phone || 'Chưa cập nhật')}</strong></div>
+                    <div class="detail-row"><span>Vai trò</span><strong>${escU(u.role)}</strong></div>
+                    <div class="detail-row"><span>Phạm vi kho</span><strong>${escU(u.scope || 'Kho chính (KHO-01)')}</strong></div>
+                    <div class="detail-row"><span>Ngày tạo</span><strong>${escU(u.created_at || 'Mặc định hệ thống')}</strong></div>
+                    <div class="detail-row"><span>Đăng nhập cuối</span><strong>${escU(u.last_login || 'Chưa có')}</strong></div>
+                    <div class="detail-row"><span>Phiên còn hiệu lực</span><strong>${Number(u.active_sessions_count || 0)}</strong></div>
+                    ${u.status === 'Tạm khóa' ? `<div class="detail-row"><span>Lý do khóa</span><strong style="color:#dc2626; text-align:right;">${escU(u.lock_reason || 'Khóa thủ công')}</strong></div>` : ''}
                 </div>
 
                 <div class="detail-sec">
-                    <div class="detail-sec-title">Tài khoản &amp; phân quyền</div>
-                    <div class="detail-row"><span>Tên đăng nhập</span><strong>${u.username}</strong></div>
-                    <div class="detail-row"><span>Vai trò</span><strong>${u.role}</strong></div>
-                    <div class="detail-row"><span>Phạm vi</span><strong>${u.scope || 'Kho chính (KHO-01)'}</strong></div>
-                    <div class="detail-row"><span>Trạng thái</span><strong>${u.status}</strong></div>
-                    ${u.status === 'Tạm khóa' ? `<div class="detail-row"><span>Loại khóa</span><strong style="color:#dc2626;">${u.lock_type === 'auto_failed_login' ? 'Khóa tạm do sai mật khẩu' : 'Khóa thủ công'}</strong></div>` : ''}
-                </div>
-
-                <div class="detail-sec">
-                    <div class="detail-sec-title">Thông tin hoạt động</div>
-                    <div class="detail-row"><span>Ngày tạo</span><strong>${u.created_at || 'Mặc định hệ thống'}</strong></div>
-                    <div class="detail-row"><span>Người tạo</span><strong>${u.created_by || 'Admin'}</strong></div>
-                    <div class="detail-row"><span>Đăng nhập gần nhất</span><strong>${u.last_login || 'Chưa có'}</strong></div>
-                    <div class="detail-row"><span>Phiên đang hoạt động</span><strong>${u.active_sessions_count || 0} phiên</strong></div>
+                    <div class="detail-sec-title">Thống kê hoạt động trong 30 ngày</div>
+                    <div class="stats-30d-grid">
+                        <div class="stat-30d-box">
+                            <div class="stat-30d-lbl">Đăng nhập</div>
+                            <div class="stat-30d-val">${Number(u.logins_30d || 0)}</div>
+                        </div>
+                        <div class="stat-30d-box">
+                            <div class="stat-30d-lbl">Thao tác</div>
+                            <div class="stat-30d-val">${Number(u.actions_30d || 0)}</div>
+                        </div>
+                        <div class="stat-30d-box">
+                            <div class="stat-30d-lbl">Đăng nhập lỗi</div>
+                            <div class="stat-30d-val" style="color:${Number(u.failed_logins_30d || 0) > 0 ? '#dc2626' : '#0f172a'};">${Number(u.failed_logins_30d || 0)}</div>
+                        </div>
+                    </div>
                 </div>
             `;
 
-            const lockBtnHtml = isAdminAccount
+            const lockBtnHtml = cannotLock
                 ? ''
                 : (u.status === 'Tạm khóa'
-                    ? `<button type="button" class="d-btn d-btn-unlock" onclick="closeDrawer(); toggleLockUser('${u.username}', '${u.status}')">🔓 Mở khóa tài khoản</button>`
-                    : `<button type="button" class="d-btn d-btn-lock" onclick="closeDrawer(); toggleLockUser('${u.username}', '${u.status}')">🔒 Khóa tài khoản</button>`);
+                    ? `<button type="button" class="d-btn d-btn-unlock" onclick="closeDrawer(); handleLockAction('${unameArg}')">🔓 Mở khóa tài khoản</button>`
+                    : `<button type="button" class="d-btn d-btn-lock" onclick="closeDrawer(); handleLockAction('${unameArg}')">🔒 Khóa tài khoản</button>`);
 
             document.getElementById('detailDrawerActions').innerHTML = `
                 <div class="drawer-btn-row">
-                    <button type="button" class="d-btn d-btn-edit" onclick='closeDrawer(); openEditModal(${JSON.stringify(u)})'>✏️ Chỉnh sửa</button>
-                    <button type="button" class="d-btn d-btn-pwd" onclick="closeDrawer(); openResetPwdModal('${u.username}', '${u.name}')">🔑 Đặt lại mật khẩu</button>
+                    <button type="button" class="d-btn d-btn-edit" onclick="closeDrawer(); openEditByUsername('${unameArg}')">✏️ Chỉnh sửa thông tin</button>
+                    <button type="button" class="d-btn d-btn-pwd" onclick="closeDrawer(); openResetPwdModal('${unameArg}', '${escU(u.name)}')">🔑 Đặt lại mật khẩu</button>
                 </div>
+                <button type="button" class="d-btn d-btn-pwd" style="width:100%;" onclick="closeDrawer(); revokeAllSessionsForUser('${unameArg}')" ${Number(u.active_sessions_count || 0) > 0 ? '' : 'disabled'}>🚫 Thu hồi tất cả phiên đăng nhập (${Number(u.active_sessions_count || 0)})</button>
                 ${lockBtnHtml}
             `;
 
@@ -1440,6 +1601,8 @@ function renderSessionsTab() {
             document.getElementById('editPhone').value = u.phone || '';
             document.getElementById('editRole').value = u.role;
             document.getElementById('editScope').value = u.scope || 'Kho chính (KHO-01)';
+            document.getElementById('editReason').value = '';
+            document.getElementById('editExpectedVersion').value = String(u.version || 1);
             openModal('editUserModal');
         }
 
@@ -1451,18 +1614,30 @@ function renderSessionsTab() {
                 email: document.getElementById('editEmailPrefix').value.trim(),
                 phone: document.getElementById('editPhone').value.trim(),
                 role: document.getElementById('editRole').value,
-                scope: document.getElementById('editScope').value
+                scope: document.getElementById('editScope').value,
+                reason: document.getElementById('editReason').value.trim(),
+                expected_version: Number(document.getElementById('editExpectedVersion').value || 1)
             };
-            const res = await fetch('/admin/api/users/update', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || data.message || 'Lỗi cập nhật'); return; }
-            closeModal('editUserModal');
-            await loadUsers();
+            try {
+                const res = await fetch('/admin/api/users/update', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.status === 409) {
+                    alert(data.error || 'Tài khoản vừa được quản trị viên khác chỉnh sửa. Đang tải lại dữ liệu mới nhất.');
+                    closeModal('editUserModal');
+                    await loadUsers();
+                    return;
+                }
+                if (!res.ok) { alert(data.error || data.message || 'Lỗi cập nhật tài khoản'); return; }
+                closeModal('editUserModal');
+                await loadUsers();
+            } catch (err) {
+                alert('Mất kết nối máy chủ khi lưu thay đổi. Vui lòng thử lại.');
+            }
         }
 
         function openResetPwdModal(username, name) {
@@ -1478,58 +1653,135 @@ function renderSessionsTab() {
             const username = document.getElementById('resetTargetUsername').value;
             const new_password = document.getElementById('resetNewPwd').value;
             const must_change_password = document.getElementById('resetMustChange').checked;
-            const res = await fetch('/admin/api/users/reset-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ username, new_password, must_change_password })
-            });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || data.message || 'Mật khẩu chưa đạt chính sách bảo mật'); return; }
-            alert(data.message);
-            closeModal('resetPwdModal');
-            await loadUsers();
+            try {
+                const res = await fetch('/admin/api/users/reset-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, new_password, must_change_password })
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || data.message || 'Mật khẩu chưa đạt chính sách bảo mật'); return; }
+                alert(data.message);
+                closeModal('resetPwdModal');
+                await loadUsers();
+            } catch (_) {
+                alert('Không thể kết nối máy chủ khi đặt lại mật khẩu.');
+            }
         }
 
-        async function toggleLockUser(username, currentStatus) {
+        function toggleCustomLockReason() {
+            const v = document.getElementById('lockReasonSelect').value;
+            const wrap = document.getElementById('lockCustomReasonWrap');
+            const inp = document.getElementById('lockCustomReason');
+            wrap.style.display = v === 'Khác' ? 'block' : 'none';
+            inp.required = (v === 'Khác');
+        }
+
+        async function handleLockAction(username) {
+            const u = findUserByUsername(username);
+            if (!u) return;
             if (username === currentAdminUsername) {
                 alert('Quản trị viên không được phép tự khóa tài khoản của chính mình.');
                 return;
             }
-            let reason = 'Mở khóa bởi quản trị viên';
-            if (currentStatus !== 'Tạm khóa') {
-                reason = prompt(`Xác nhận KHÓA THỦ CÔNG tài khoản "${username}" và thu hồi toàn bộ phiên đăng nhập?\nNhập lý do khóa:`, 'Vi phạm quy chế vận hành');
-                if (reason === null) return;
-            } else {
-                if (!confirm(`Xác nhận mở khóa cho tài khoản "${username}"?`)) return;
+            if (u.status === 'Tạm khóa') {
+                if (!confirm(`Xác nhận MỞ KHÓA tài khoản "${u.name} – ${u.username}"?\n(Người dùng sẽ cần đăng nhập lại; các phiên cũ đã thu hồi sẽ không được khôi phục.)`)) return;
+                try {
+                    const res = await fetch('/admin/api/users/toggle-lock', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify({ username, reason: 'Mở khóa bởi quản trị viên' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) { alert(data.error || data.message || 'Lỗi mở khóa tài khoản'); return; }
+                    await loadUsers();
+                } catch (_) {
+                    alert('Mất kết nối máy chủ khi mở khóa tài khoản.');
+                }
+                return;
             }
-            const res = await fetch('/admin/api/users/toggle-lock', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ username, reason })
-            });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || data.message || 'Lỗi thao tác'); return; }
-            await loadUsers();
+
+            // Mở modal Xác nhận khóa tài khoản
+            document.getElementById('lockTargetUsername').value = u.username;
+            document.getElementById('lockTargetLabel').textContent = `${u.name} – ${u.username}`;
+            document.getElementById('lockReasonSelect').value = 'Vi phạm bảo mật';
+            document.getElementById('lockCustomReason').value = '';
+            document.getElementById('lockNoteInput').value = '';
+            toggleCustomLockReason();
+            openModal('lockUserModal');
         }
 
-        async function revokeSession(token_id) {
-            if (!confirm('Thu hồi phiên đăng nhập này ngay lập tức?')) return;
-            const res = await fetch('/admin/api/users/revoke-session', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify({ token_id })
-            });
-            const data = await res.json();
-            if (!res.ok) { alert(data.error || 'Lỗi thu hồi phiên'); return; }
-            await loadUsers();
+        async function submitLockUser(e) {
+            e.preventDefault();
+            const username = document.getElementById('lockTargetUsername').value;
+            const selVal = document.getElementById('lockReasonSelect').value;
+            const customVal = document.getElementById('lockCustomReason').value.trim();
+            const reason = selVal === 'Khác' ? customVal : selVal;
+            const note = document.getElementById('lockNoteInput').value.trim();
+            if (!reason) { alert('Vui lòng nhập lý do khóa tài khoản.'); return; }
+
+            const btn = document.getElementById('btnConfirmLock');
+            btn.disabled = true;
+            btn.textContent = 'Đang khóa...';
+            try {
+                const res = await fetch('/admin/api/users/toggle-lock', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username, reason, note })
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || data.message || 'Không thể khóa tài khoản'); return; }
+                closeModal('lockUserModal');
+                await loadUsers();
+            } catch (_) {
+                alert('Mất kết nối cơ sở dữ liệu khi khóa tài khoản.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Xác nhận khóa';
+            }
+        }
+
+        async function revokeSession(session_id) {
+            if (!confirm('Thu hồi phiên đăng nhập này ngay lập tức trên hệ thống?')) return;
+            try {
+                const res = await fetch('/admin/api/users/revoke-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ session_id })
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || 'Lỗi thu hồi phiên'); return; }
+                await loadUsers();
+            } catch (_) {
+                alert('Mất kết nối máy chủ khi thu hồi phiên.');
+            }
+        }
+
+        async function revokeAllSessionsForUser(username) {
+            if (!confirm(`Thu hồi TOÀN BỘ phiên đăng nhập còn hiệu lực của tài khoản "${username}"?`)) return;
+            try {
+                const res = await fetch('/admin/api/users/revoke-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ username })
+                });
+                const data = await res.json();
+                if (!res.ok) { alert(data.error || 'Lỗi thu hồi tất cả phiên'); return; }
+                alert(data.message);
+                await loadUsers();
+            } catch (_) {
+                alert('Mất kết nối máy chủ khi thu hồi phiên.');
+            }
         }
 
         document.addEventListener('DOMContentLoaded', initPage);
     </script>
-    <script src="/js/admin_i18n.js?v=3"></script>
+    <script src="/js/admin_i18n.js?v=6"></script>
     <script src="/js/admin_common.js"></script>
 </body>
 </html>

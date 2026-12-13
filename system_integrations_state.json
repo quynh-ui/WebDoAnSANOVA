@@ -1,0 +1,37 @@
+{
+  "workers": {
+    "status": "Đã kết nối",
+    "level": "ok",
+    "latency_ms": 1,
+    "last_checked": "12/12/2026 19:03:28",
+    "error_detail": ""
+  },
+  "d1": {
+    "status": "Đã kết nối",
+    "level": "ok",
+    "latency_ms": 1,
+    "last_checked": "12/12/2026 19:03:28",
+    "error_detail": ""
+  },
+  "r2": {
+    "status": "Đã kết nối",
+    "level": "ok",
+    "latency_ms": 1,
+    "last_checked": "12/12/2026 19:03:28",
+    "error_detail": ""
+  },
+  "assets": {
+    "status": "Đã kết nối",
+    "level": "ok",
+    "latency_ms": 1,
+    "last_checked": "12/12/2026 19:03:28",
+    "error_detail": ""
+  },
+  "domain": {
+    "status": "Đã kết nối",
+    "level": "ok",
+    "latency_ms": 1,
+    "last_checked": "12/12/2026 19:03:28",
+    "error_detail": ""
+  }
+}

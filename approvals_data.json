@@ -193,9 +193,9 @@
       "partner": "Nhà cung cấp",
       "doc_ref": "PO-20261209-01",
       "vehicle_code": "",
-      "qty_primary": "1 Box · 50 PCS",
+      "qty_primary": "1 Box · 5 PCS",
       "total_boxes": 1,
-      "total_pcs": 50,
+      "total_pcs": 5,
       "sender": "Nguyên Văn C",
       "receiver_staff": "Nguyên Văn C",
       "putaway_staff": "Nguyên Văn C",
@@ -217,9 +217,9 @@
           "expected_boxes": 5,
           "expected_pcs": 250,
           "received_boxes": 1,
-          "received_pcs": 50,
+          "received_pcs": 5,
           "damaged_boxes": 0,
-          "shortage_pcs": 200,
+          "shortage_pcs": 245,
           "surplus_pcs": 0,
           "suggested_location": "A1-019"
         }

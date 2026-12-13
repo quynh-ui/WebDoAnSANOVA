@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Lavender",
+    "default_pack_size_pcs": 48,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Peach",
+    "default_pack_size_pcs": 48,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Melon",
+    "default_pack_size_pcs": 48,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Ocean",
+    "default_pack_size_pcs": 48,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Lemongrass",
+    "default_pack_size_pcs": 48,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Vanilla",
+    "default_pack_size_pcs": 48,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Gentlement",
+    "default_pack_size_pcs": 50,
+    "status": "Đang sử dụng",
+    "note": ""
+  },
+  {
+    "name": "Motion",
+    "default_pack_size_pcs": 50,
+    "status": "Đang sử dụng",
+    "note": ""
+  }
+]

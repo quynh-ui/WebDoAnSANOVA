@@ -1,0 +1,22 @@
+[
+  {
+    "id": "NTF-89C6EEFC",
+    "title": "Đã xác nhận phiếu nhập NK-20261209-001",
+    "message": "Phạm Đức Long đã xác nhận nhập thực tế 1 Box · 50 PCS cho phiếu NK-20261209-001. Ghi chú: Đồng ý nhập thực tế 1 Box (50 PCS), 4 Box (200 PCS) nhà cung cấp giao bổ sung đợt sau.",
+    "ticket_id": "NK-20261209-001",
+    "actor": "Phạm Đức Long",
+    "time": "02:42 13/12/2026",
+    "level": "success",
+    "read": false
+  },
+  {
+    "id": "NTF-3F883F24",
+    "title": "Yêu cầu bổ sung phiếu NK-20261209-001",
+    "message": "Phạm Đức Long trả phiếu NK-20261209-001 về nhân viên kho kiểm tra bổ sung: Vui lòng bổ sung ảnh chứng từ giao thiếu 4 Box",
+    "ticket_id": "NK-20261209-001",
+    "actor": "Phạm Đức Long",
+    "time": "02:42 13/12/2026",
+    "level": "warning",
+    "read": false
+  }
+]

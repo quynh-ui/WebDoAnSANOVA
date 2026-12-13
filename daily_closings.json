@@ -1,22 +1,22 @@
 [
   {
-    "id": "CLOSE-20261208",
-    "date_iso": "2026-12-08",
-    "date_display": "08/12/2026",
+    "id": "CLOSE-20261213",
+    "date_iso": "2026-12-13",
+    "date_display": "13/12/2026",
     "warehouse_id": "KHO-01",
     "warehouse_name": "Kho chính",
     "closed_time_display": "Chưa chốt sổ",
     "total_sku": 171,
-    "total_box": 0,
-    "opening_pcs": 182208,
-    "inbound_pcs": 180691,
-    "outbound_pcs": 180691,
+    "total_box": 3171,
+    "opening_pcs": 155026,
+    "inbound_pcs": 0,
+    "outbound_pcs": 0,
     "adj_plus_pcs": 0,
     "adj_minus_pcs": 0,
-    "closing_pcs": 182208,
-    "available_pcs": 1493,
-    "out_pcs": 180691,
-    "returned_pcs": 24,
+    "closing_pcs": 155026,
+    "available_pcs": 154958,
+    "out_pcs": 76,
+    "returned_pcs": 34,
     "capacity_pct": 34.5,
     "status": "Có vấn đề",
     "actor": null,
@@ -36,46 +36,13 @@
         "available_pcs": 0,
         "status": "Đạt"
       }
-    ]
-  },
-  {
-    "id": "CLOSE-20261207",
-    "date_iso": "2026-12-07",
-    "date_display": "07/12/2026",
-    "warehouse_id": "KHO-01",
-    "warehouse_name": "Kho chính",
-    "closed_time_display": "Chưa chốt sổ",
-    "total_sku": 171,
-    "total_box": 0,
-    "opening_pcs": 1587,
-    "inbound_pcs": 361312,
-    "outbound_pcs": 180691,
-    "adj_plus_pcs": 0,
-    "adj_minus_pcs": 0,
-    "closing_pcs": 182208,
-    "available_pcs": 1493,
-    "out_pcs": 180691,
-    "returned_pcs": 24,
-    "capacity_pct": 34.5,
-    "status": "Có vấn đề",
-    "actor": null,
-    "approved_by": null,
-    "closed_at": null,
-    "locked_snapshot": false,
-    "warehouses_detail": [
-      {
-        "warehouse_id": "KHO-01",
-        "total_pcs": 182208,
-        "available_pcs": 1493,
-        "status": "Đang đối chiếu"
-      },
-      {
-        "warehouse_id": "KHO-02",
-        "total_pcs": 0,
-        "available_pcs": 0,
-        "status": "Đạt"
-      }
-    ]
+    ],
+    "pre_consumed_pcs": 0,
+    "pre_opening_packs": 435,
+    "pre_stored_packs": 130,
+    "pre_handover_packs": 5,
+    "pre_closing_packs": 560,
+    "pre_avail_packs": 554
   },
   {
     "date_iso": "2026-11-13",
@@ -92,7 +59,15 @@
     "returned_pcs": 15,
     "status": "Chưa chốt",
     "closed_by": null,
-    "closed_at": null
+    "closed_at": null,
+    "id": "CLOSE-20261113",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "pre_consumed_pcs": 0,
+    "pre_opening_packs": 0,
+    "pre_stored_packs": 0,
+    "pre_handover_packs": 0,
+    "pre_closing_packs": 0
   },
   {
     "date_iso": "2026-11-12",
@@ -109,7 +84,15 @@
     "returned_pcs": 8,
     "status": "Đã chốt",
     "closed_by": "Nguyễn Minh Nam",
-    "closed_at": "12/11/2026 21:30"
+    "closed_at": "12/11/2026 21:30",
+    "id": "CLOSE-20261112",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "pre_consumed_pcs": 0,
+    "pre_opening_packs": 0,
+    "pre_stored_packs": 0,
+    "pre_handover_packs": 0,
+    "pre_closing_packs": 0
   },
   {
     "date_iso": "2026-11-11",
@@ -126,7 +109,15 @@
     "returned_pcs": 8,
     "status": "Đã chốt",
     "closed_by": "Nguyễn Minh Nam",
-    "closed_at": "11/11/2026 21:15"
+    "closed_at": "11/11/2026 21:15",
+    "id": "CLOSE-20261111",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "pre_consumed_pcs": 0,
+    "pre_opening_packs": 0,
+    "pre_stored_packs": 0,
+    "pre_handover_packs": 0,
+    "pre_closing_packs": 0
   },
   {
     "date_iso": "2026-11-10",
@@ -143,7 +134,15 @@
     "returned_pcs": 8,
     "status": "Đã chốt",
     "closed_by": "Nguyễn Minh Nam",
-    "closed_at": "10/11/2026 21:20"
+    "closed_at": "10/11/2026 21:20",
+    "id": "CLOSE-20261110",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "pre_consumed_pcs": 0,
+    "pre_opening_packs": 0,
+    "pre_stored_packs": 0,
+    "pre_handover_packs": 0,
+    "pre_closing_packs": 0
   },
   {
     "date_iso": "2026-11-09",
@@ -160,6 +159,14 @@
     "returned_pcs": 8,
     "status": "Đã chốt",
     "closed_by": "Nguyễn Minh Nam",
-    "closed_at": "09/11/2026 21:05"
+    "closed_at": "09/11/2026 21:05",
+    "id": "CLOSE-20261109",
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính",
+    "pre_consumed_pcs": 0,
+    "pre_opening_packs": 0,
+    "pre_stored_packs": 0,
+    "pre_handover_packs": 0,
+    "pre_closing_packs": 0
   }
 ]

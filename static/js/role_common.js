@@ -406,14 +406,258 @@
         setInterval(refreshManagerNotifications, 15000);
     }
 
+    // =========================================================================
+    // ĐỒNG BỘ BỘ CHỌN KHO & SIDEBAR CHO TOÀN BỘ 9 TRANG QUẢN LÝ KHO (/manager*)
+    // =========================================================================
+    const WH_STORAGE_KEY = "sanova_selected_warehouse";
+    const WH_LIST_CACHE_KEY = "sanova_warehouses_cache_v1";
+
+    function formatWarehouseLabel(w) {
+        const wid = String((w && (w.warehouse_id || w.id)) || "").trim().toUpperCase();
+        let wname = String((w && (w.warehouse_name || w.name)) || wid).trim();
+        if (wid) {
+            wname = wname.replace(new RegExp("\\s*\\(" + wid.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\)\\s*$", "i"), "").trim();
+            if (wname.toUpperCase().startsWith(wid + " ")) {
+                wname = wname.slice(wid.length).replace(/^[\s–\-]+/, "").trim();
+            }
+        }
+        return wid ? (wname && wname.toUpperCase() !== wid ? `${wid} – ${wname}` : wid) : wname;
+    }
+
+    function getCachedWarehouses() {
+        try {
+            const raw = sessionStorage.getItem(WH_LIST_CACHE_KEY);
+            if (raw) {
+                const arr = JSON.parse(raw);
+                if (Array.isArray(arr) && arr.length) return arr;
+            }
+        } catch (_) {}
+        return [
+            { id: "KHO-01", name: "Kho chính" },
+            { id: "KHO-RT", name: "Kho trả hàng" },
+        ];
+    }
+
+    function initUnifiedManagerSidebar() {
+        if (!global.location || !global.location.pathname.startsWith("/manager")) return;
+        const navList = document.querySelector(".sidebar .nav-list");
+        if (!navList) return;
+        const hasDataMgmt = Array.from(navList.querySelectorAll("a")).some(function (a) {
+            return (a.textContent || "").includes("Quản lý dữ liệu");
+        });
+        if (!hasDataMgmt) {
+            const li = document.createElement("li");
+            li.innerHTML =
+                '<a href="/manager/data-management" class="nav-link">' +
+                '<div class="nav-link-left">' +
+                '<svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>' +
+                '<div class="nav-text-group"><span class="nav-title">Quản lý dữ liệu</span><span class="nav-subtitle">Import Excel · Đồng bộ</span></div>' +
+                '</div></a>';
+            navList.appendChild(li);
+        }
+    }
+
+    function initUnifiedManagerWarehouseSelector() {
+        if (!global.location || !global.location.pathname.startsWith("/manager")) return;
+
+        if (!document.getElementById("sanovaMgrWhStyle")) {
+            const st = document.createElement("style");
+            st.id = "sanovaMgrWhStyle";
+            st.textContent = `
+                .top-header {
+                    display: flex !important;
+                    justify-content: space-between !important;
+                    align-items: center !important;
+                    flex-wrap: nowrap !important;
+                    gap: 14px !important;
+                }
+                .top-header > div:first-child {
+                    flex: 1 1 auto !important;
+                    min-width: 0 !important;
+                }
+                .header-controls {
+                    display: flex !important;
+                    align-items: center !important;
+                    justify-content: flex-end !important;
+                    flex-wrap: nowrap !important;
+                    flex-shrink: 0 !important;
+                    margin-left: auto !important;
+                    gap: 8px !important;
+                }
+                @media (max-width: 980px) {
+                    .top-header { flex-wrap: wrap !important; }
+                    .header-controls { flex-wrap: wrap !important; width: 100%; justify-content: flex-end !important; }
+                }
+                .sanova-wh-pill {
+                    height: 38px !important;
+                    border: 1px solid #d9e3e0 !important;
+                    background: #ffffff !important;
+                    border-radius: 999px !important;
+                    padding: 0 13px !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    gap: 6px !important;
+                    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+                    transition: border-color 0.15s ease;
+                }
+                .sanova-wh-pill:hover { border-color: #10b981 !important; }
+                .sanova-wh-pill select {
+                    border: none !important;
+                    outline: none !important;
+                    background: transparent !important;
+                    font-size: 12.8px !important;
+                    font-weight: 700 !important;
+                    color: #0f172a !important;
+                    cursor: pointer !important;
+                    padding-right: 4px !important;
+                    font-family: inherit !important;
+                }
+            `;
+            document.head.appendChild(st);
+        }
+
+        const hdrControls = document.querySelector(".header-controls");
+        if (!hdrControls) return;
+
+        // Tìm dropdown chọn kho hiện có trên thanh header của trang
+        let whSel =
+            hdrControls.querySelector("#topWhFilter") ||
+            hdrControls.querySelector("#topWhSelect") ||
+            hdrControls.querySelector("#whSelect") ||
+            hdrControls.querySelector("#whFilterTop");
+
+        let pillWrap = null;
+        if (whSel) {
+            pillWrap = whSel.closest(".ctrl-pill, .wh-select-pill");
+            if (pillWrap) {
+                pillWrap.classList.add("sanova-wh-pill");
+                const hasPin = Array.from(pillWrap.childNodes).some(function (n) {
+                    return n.nodeType === 1 && n !== whSel && ((n.textContent || "").includes("📍") || n.classList.contains("sanova-wh-pin"));
+                });
+                if (!hasPin) {
+                    const pin = document.createElement("span");
+                    pin.className = "sanova-wh-pin";
+                    pin.textContent = "📍";
+                    pillWrap.insertBefore(pin, whSel);
+                }
+            }
+        } else {
+            // Trang chưa có dropdown kho (ví dụ: Tài khoản cá nhân / hoặc thẻ tĩnh) -> chèn pill đồng bộ vào đầu .header-controls
+            const staticPill = Array.from(hdrControls.querySelectorAll(".ctrl-pill")).find(function (el) {
+                return (el.textContent || "").includes("Kho chính") || (el.textContent || "").includes("KHO-01");
+            });
+            if (staticPill) {
+                staticPill.classList.add("sanova-wh-pill");
+                staticPill.innerHTML = '<span class="sanova-wh-pin">📍</span><select id="topWhSelect" aria-label="Chọn kho"></select>';
+                whSel = staticPill.querySelector("select");
+                pillWrap = staticPill;
+            } else {
+                pillWrap = document.createElement("div");
+                pillWrap.className = "ctrl-pill sanova-wh-pill";
+                pillWrap.innerHTML = '<span class="sanova-wh-pin">📍</span><select id="topWhSelect" aria-label="Chọn kho"></select>';
+                hdrControls.insertBefore(pillWrap, hdrControls.firstChild);
+                whSel = pillWrap.querySelector("select");
+            }
+        }
+
+        if (!whSel) return;
+        whSel.setAttribute("data-sanova-wh-sync", "1");
+
+        function populateOptions(whList, triggerOnMismatch) {
+            const saved = localStorage.getItem(WH_STORAGE_KEY) || "ALL";
+            const prevVal = whSel.value;
+            const optsHtml =
+                '<option value="ALL">Tất cả kho</option>' +
+                whList.map(function (w) {
+                    const id = String(w.warehouse_id || w.id || "").trim().toUpperCase();
+                    const lbl = formatWarehouseLabel(w);
+                    return '<option value="' + id.replace(/"/g, "&quot;") + '">' + lbl.replace(/</g, "&lt;") + "</option>";
+                }).join("");
+            whSel.innerHTML = optsHtml;
+            const validVals = Array.from(whSel.options).map(function (o) { return o.value; });
+            const targetVal = validVals.includes(saved) ? saved : "ALL";
+            whSel.value = targetVal;
+            if (triggerOnMismatch && targetVal !== prevVal && targetVal !== "ALL") {
+                setTimeout(function () {
+                    whSel.dispatchEvent(new Event("change", { bubbles: true }));
+                }, 80);
+            }
+        }
+
+        // Gắn listener đồng bộ localStorage khi người dùng đổi kho trên bất kỳ trang nào
+        if (!whSel.dataset.sanovaWhBound) {
+            whSel.dataset.sanovaWhBound = "1";
+            whSel.addEventListener("change", function () {
+                const v = whSel.value || "ALL";
+                try { localStorage.setItem(WH_STORAGE_KEY, v); } catch (_) {}
+                global.dispatchEvent(new CustomEvent("sanova:warehouse-changed", { detail: { warehouseId: v } }));
+            });
+        }
+
+        // 1. Render ngay từ cache để tránh giật màn hình
+        populateOptions(getCachedWarehouses(), true);
+
+        // 2. Nạp danh sách kho thực tế mới nhất từ Cloudflare D1 (/manager/api/warehouse-config)
+        global.fetch("/manager/api/warehouse-config")
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                const whs = data && data.config && Array.isArray(data.config.warehouses) ? data.config.warehouses : [];
+                if (!whs.length) return;
+                const clean = whs.map(function (w) {
+                    return { id: w.warehouse_id, name: w.warehouse_name };
+                });
+                try { sessionStorage.setItem(WH_LIST_CACHE_KEY, JSON.stringify(clean)); } catch (_) {}
+                populateOptions(clean, false);
+            })
+            .catch(function () {});
+
+        // Expose helper để các trang khác gọi khi cập nhật lại danh sách kho
+        global.SanovaWarehouseSync = {
+            getSelected: function () { return localStorage.getItem(WH_STORAGE_KEY) || "ALL"; },
+            setSelected: function (wid) {
+                const v = wid || "ALL";
+                try { localStorage.setItem(WH_STORAGE_KEY, v); } catch (_) {}
+                if (whSel && Array.from(whSel.options).some(function (o) { return o.value === v; })) {
+                    whSel.value = v;
+                }
+            },
+            refreshList: function (whs) {
+                if (Array.isArray(whs) && whs.length) {
+                    const clean = whs.map(function (w) {
+                        return { id: w.warehouse_id || w.id, name: w.warehouse_name || w.name };
+                    });
+                    try { sessionStorage.setItem(WH_LIST_CACHE_KEY, JSON.stringify(clean)); } catch (_) {}
+                    populateOptions(clean, false);
+                }
+            },
+        };
+    }
+
     // Tự động nạp bộ đa ngôn ngữ & giao diện toàn hệ thống (/js/manager_i18n.js) cho mọi trang Manager / Staff / Dispatcher
+    let _pendingUserPrefs = null;
+    function applyPendingUserPrefs() {
+        if (!_pendingUserPrefs || !global.SanovaI18n) return;
+        const user = _pendingUserPrefs;
+        _pendingUserPrefs = null;
+        if (!localStorage.getItem("sanova_lang") && (user.lang === "en" || user.lang === "vi")) {
+            global.SanovaI18n.setLanguage(user.lang, false);
+        }
+        if (!localStorage.getItem("sanova_theme") && (user.theme === "dark" || user.theme === "light")) {
+            global.SanovaI18n.setTheme(user.theme, false);
+        }
+        global.SanovaI18n.translate();
+    }
     function ensureSystemI18nLoaded() {
         if (global.__SANOVA_SYSTEM_I18N_LOADED__ || document.querySelector('script[src*="/js/manager_i18n.js"]')) {
             return;
         }
         const sc = document.createElement("script");
-        sc.src = "/js/manager_i18n.js?v=5";
+        sc.src = "/js/manager_i18n.js?v=7";
         sc.async = false;
+        sc.onload = function () {
+            applyPendingUserPrefs();
+            if (global.SanovaI18n) global.SanovaI18n.translate();
+        };
         document.head.appendChild(sc);
     }
     ensureSystemI18nLoaded();
@@ -423,16 +667,15 @@
             a.addEventListener("click", handleLogout);
         });
         ensureRoleAuth().then(function (user) {
-            if (user && global.SanovaI18n) {
-                if (!localStorage.getItem("sanova_lang") && (user.lang === "en" || user.lang === "vi")) {
-                    global.SanovaI18n.setLanguage(user.lang, false);
-                }
-                if (!localStorage.getItem("sanova_theme") && (user.theme === "dark" || user.theme === "light")) {
-                    global.SanovaI18n.setTheme(user.theme, false);
-                }
+            if (user) {
+                _pendingUserPrefs = user;
+                applyPendingUserPrefs();
             }
         });
+        initUnifiedManagerSidebar();
+        initUnifiedManagerWarehouseSelector();
         initUnifiedManagerBell();
+        if (global.SanovaI18n) global.SanovaI18n.translate();
     });
 
     global.SanovaRoleCommon = {

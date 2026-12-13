@@ -14,6 +14,7 @@ import asyncio
 import json
 import mimetypes
 import os
+import re
 import sys
 import tempfile
 import threading
@@ -119,6 +120,13 @@ class _D1AllResult:
 
 
 class _LocalD1Statement:
+    _INCIDENT_TABLE_FILES = {
+        "INCIDENTS": "system_incidents",
+        "INCIDENT_HISTORY": "incident_history",
+        "INCIDENT_COMMENTS": "incident_comments",
+        "INCIDENT_ATTACHMENTS": "incident_attachments",
+    }
+
     def __init__(self, db, sql: str):
         self._db = db
         self._sql = " ".join(sql.strip().split())
@@ -128,20 +136,105 @@ class _LocalD1Statement:
         self._params = params
         return self
 
+    def _read_table(self, table_up: str):
+        key = self._INCIDENT_TABLE_FILES.get(table_up)
+        if not key:
+            return []
+        raw = self._db.read_payload(key)
+        if not raw:
+            return []
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, list) else []
+        except Exception:
+            return []
+
+    def _write_table(self, table_up: str, rows):
+        key = self._INCIDENT_TABLE_FILES.get(table_up)
+        if not key:
+            return
+        self._db.write_payload(key, json.dumps(rows, ensure_ascii=False))
+
     async def first(self):
         sql_up = self._sql.upper()
+        if sql_up.startswith("SELECT 1"):
+            return _D1Row({"ok": 1})
+        if "COALESCE(SUM(LENGTH(PAYLOAD))" in sql_up:
+            total_b = sum(len(v.encode("utf-8")) for v in self._db.read_all_payloads().values())
+            return _D1Row({"total_bytes": total_b})
         if "FROM JSON_STORE WHERE STORE_KEY" in sql_up and self._params:
             key = str(self._params[0])
             payload = self._db.read_payload(key)
             if payload is None:
                 return None
             return _D1Row({"payload": payload})
+        if "SELECT COUNT(*) AS C FROM INCIDENTS" in sql_up:
+            return _D1Row({"c": len(self._read_table("INCIDENTS"))})
+        if "FROM INCIDENTS WHERE ID = ?" in sql_up and self._params:
+            target_id = str(self._params[0])
+            for r in self._read_table("INCIDENTS"):
+                if isinstance(r, dict) and str(r.get("id")) == target_id:
+                    return _D1Row(r)
+            return None
+        if "FROM INCIDENTS WHERE DEDUP_KEY = ?" in sql_up and self._params:
+            dkey = str(self._params[0])
+            for r in self._read_table("INCIDENTS"):
+                if isinstance(r, dict) and str(r.get("dedup_key") or "") == dkey and r.get("status") != "Đã đóng":
+                    return _D1Row(r)
+            return None
+        if "FROM INCIDENT_ATTACHMENTS A JOIN INCIDENTS I" in sql_up and self._params:
+            att_id = str(self._params[0])
+            atts = self._read_table("INCIDENT_ATTACHMENTS")
+            incs = {str(x.get("id")): x for x in self._read_table("INCIDENTS") if isinstance(x, dict)}
+            for a in atts:
+                if isinstance(a, dict) and str(a.get("id")) == att_id:
+                    merged = dict(a)
+                    inc = incs.get(str(a.get("incident_id")), {})
+                    merged["reporter_username"] = inc.get("reporter_username", "")
+                    return _D1Row(merged)
+            return None
         return None
 
     async def all(self):
         sql_up = self._sql.upper()
         if "FROM SQLITE_MASTER" in sql_up:
-            return _D1AllResult([{"name": "json_store"}])
+            return _D1AllResult([
+                {"name": "json_store"},
+                {"name": "incidents"},
+                {"name": "incident_comments"},
+                {"name": "incident_attachments"},
+                {"name": "incident_history"},
+            ])
+        if "FROM INCIDENTS" in sql_up:
+            rows = [r for r in self._read_table("INCIDENTS") if isinstance(r, dict)]
+            if "WHERE REPORTER_USERNAME = ?" in sql_up and self._params:
+                rep = str(self._params[0])
+                rows = [r for r in rows if str(r.get("reporter_username") or "") == rep]
+            if "ORDER BY UPDATED_AT DESC" in sql_up:
+                rows.sort(key=lambda x: str(x.get("updated_at") or ""), reverse=True)
+            return _D1AllResult(rows)
+        if "FROM INCIDENT_HISTORY" in sql_up:
+            rows = [r for r in self._read_table("INCIDENT_HISTORY") if isinstance(r, dict)]
+            if "WHERE INCIDENT_ID = ?" in sql_up and self._params:
+                inc_id = str(self._params[0])
+                rows = [r for r in rows if str(r.get("incident_id") or "") == inc_id]
+            if "ORDER BY ROWID DESC" in sql_up:
+                rows = list(reversed(rows))
+            return _D1AllResult(rows)
+        if "FROM INCIDENT_COMMENTS" in sql_up:
+            rows = [r for r in self._read_table("INCIDENT_COMMENTS") if isinstance(r, dict)]
+            if "WHERE INCIDENT_ID = ?" in sql_up and self._params:
+                inc_id = str(self._params[0])
+                rows = [r for r in rows if str(r.get("incident_id") or "") == inc_id]
+            if "ORDER BY ROWID DESC" in sql_up:
+                rows = list(reversed(rows))
+            return _D1AllResult(rows)
+        if "FROM INCIDENT_ATTACHMENTS" in sql_up:
+            rows = [r for r in self._read_table("INCIDENT_ATTACHMENTS") if isinstance(r, dict)]
+            if "WHERE INCIDENT_ID = ?" in sql_up and self._params:
+                inc_id = str(self._params[0])
+                rows = [r for r in rows if str(r.get("incident_id") or "") == inc_id]
+            return _D1AllResult(rows)
         if "FROM JSON_STORE" in sql_up:
             rows = []
             for key, payload in self._db.read_all_payloads().items():
@@ -155,6 +248,56 @@ class _LocalD1Statement:
             key = str(self._params[0])
             payload = str(self._params[1])
             self._db.write_payload(key, payload)
+            return {"success": True}
+
+        # Dynamic INSERT support for the 4 incident tables
+        if sql_up.startswith("INSERT INTO "):
+            m = re.match(r"INSERT\s+(?:OR\s+REPLACE\s+)?INTO\s+([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES", self._sql, re.IGNORECASE)
+            if m:
+                tbl_up = m.group(1).upper()
+                if tbl_up in self._INCIDENT_TABLE_FILES:
+                    cols = [c.strip() for c in m.group(2).split(",")]
+                    rec = {}
+                    for idx, col in enumerate(cols):
+                        rec[col] = self._params[idx] if idx < len(self._params) else None
+                    rows = self._read_table(tbl_up)
+                    rec_id = rec.get("id")
+                    if rec_id is not None:
+                        rows = [r for r in rows if not (isinstance(r, dict) and r.get("id") == rec_id)]
+                    rows.append(rec)
+                    self._write_table(tbl_up, rows)
+                    return {"success": True}
+
+        # Dynamic UPDATE support for the 4 incident tables
+        if sql_up.startswith("UPDATE "):
+            m = re.match(r"UPDATE\s+([a-zA-Z0-9_]+)\s+SET\s+(.+?)\s+WHERE\s+id\s*=\s*\?", self._sql, re.IGNORECASE)
+            if m:
+                tbl_up = m.group(1).upper()
+                if tbl_up in self._INCIDENT_TABLE_FILES and self._params:
+                    set_parts = [p.strip() for p in m.group(2).split(",")]
+                    cols = [p.split("=")[0].strip() for p in set_parts if "=" in p]
+                    target_id = str(self._params[-1])
+                    rows = self._read_table(tbl_up)
+                    for r in rows:
+                        if isinstance(r, dict) and str(r.get("id")) == target_id:
+                            for idx, col in enumerate(cols):
+                                if idx < len(self._params) - 1:
+                                    r[col] = self._params[idx]
+                    self._write_table(tbl_up, rows)
+                    return {"success": True}
+
+        # DELETE support for test/admin cleanup if needed
+        if sql_up.startswith("DELETE FROM "):
+            m = re.match(r"DELETE\s+FROM\s+([a-zA-Z0-9_]+)\s+WHERE\s+(id|incident_id)\s*=\s*\?", self._sql, re.IGNORECASE)
+            if m and self._params:
+                tbl_up = m.group(1).upper()
+                col = m.group(2).lower()
+                if tbl_up in self._INCIDENT_TABLE_FILES:
+                    target_val = str(self._params[0])
+                    rows = [r for r in self._read_table(tbl_up) if not (isinstance(r, dict) and str(r.get(col)) == target_val)]
+                    self._write_table(tbl_up, rows)
+                    return {"success": True}
+
         return {"success": True}
 
 
@@ -227,12 +370,85 @@ class LocalAssets:
         content_type = mime or "application/octet-stream"
         if content_type.startswith("text/") or content_type in ("application/javascript", "application/json"):
             content_type = f"{content_type}; charset=utf-8"
-        return LocalWorkerResponse(target.read_bytes(), status=200, headers={"Content-Type": content_type})
+        return LocalWorkerResponse(
+            target.read_bytes(),
+            status=200,
+            headers={"Content-Type": content_type, "Cache-Control": "no-store, must-revalidate"},
+        )
+
+
+class _LocalR2Object:
+    def __init__(self, key: str, data: bytes, content_type: str = "application/octet-stream"):
+        self.key = key
+        self.size = len(data)
+        self._data = data
+        self.httpMetadata = types.SimpleNamespace(contentType=content_type)
+
+    async def arrayBuffer(self):
+        return _BytesBuffer(self._data)
+
+    async def text(self):
+        return self._data.decode("utf-8", errors="replace")
+
+
+class LocalR2Storage:
+    """Giả lập binding Cloudflare R2 (`STORAGE -> sanova-storage`) khi chạy cục bộ."""
+
+    def __init__(self, root_dir: Path):
+        self.root_dir = root_dir.resolve()
+        self.root_dir.mkdir(parents=True, exist_ok=True)
+
+    def _safe_path(self, key: str) -> Path:
+        rel = str(key or "").lstrip("/").replace("\\", "/")
+        target = (self.root_dir / rel).resolve()
+        if not str(target).startswith(str(self.root_dir)):
+            raise ValueError("Invalid R2 key path")
+        return target
+
+    async def head(self, key: str):
+        if not self.root_dir.is_dir():
+            raise OSError("Local R2 storage directory unavailable")
+        target = self._safe_path(key)
+        if not target.is_file():
+            return None
+        mime, _ = mimetypes.guess_type(str(target))
+        return _LocalR2Object(key, b"", mime or "application/octet-stream")
+
+    async def get(self, key: str):
+        target = self._safe_path(key)
+        if not target.is_file():
+            return None
+        mime, _ = mimetypes.guess_type(str(target))
+        return _LocalR2Object(key, target.read_bytes(), mime or "application/octet-stream")
+
+    async def put(self, key: str, value, httpMetadata=None):
+        target = self._safe_path(key)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        raw = value.encode("utf-8") if isinstance(value, str) else bytes(value)
+        target.write_bytes(raw)
+        ct = (httpMetadata or {}).get("contentType", "application/octet-stream") if isinstance(httpMetadata, dict) else "application/octet-stream"
+        return _LocalR2Object(key, raw, ct)
+
+    async def delete(self, key: str):
+        target = self._safe_path(key)
+        if target.is_file():
+            target.unlink()
+
+    async def list(self, prefix: str = ""):
+        objs = []
+        for p in self.root_dir.rglob("*"):
+            if p.is_file():
+                rel = p.relative_to(self.root_dir).as_posix()
+                if not prefix or rel.startswith(prefix):
+                    objs.append({"key": rel, "size": p.stat().st_size})
+        return types.SimpleNamespace(objects=objs, truncated=False)
 
 
 class LocalEnv:
     def __init__(self):
+        self._is_local_dev = True
         self.DATABASE = LocalJsonDatabase(BASE_DIR)
+        self.STORAGE = LocalR2Storage(BASE_DIR / ".wrangler" / "local_r2")
         self.ASSETS = LocalAssets(STATIC_DIR)
 
 
@@ -258,7 +474,9 @@ def _try_serve_static_asset(req_path: str):
         return None
     target = (STATIC_DIR / rel).resolve()
     if str(target).startswith(str(STATIC_DIR.resolve())) and target.is_file():
-        return send_from_directory(str(STATIC_DIR), rel)
+        resp = send_from_directory(str(STATIC_DIR), rel)
+        resp.headers["Cache-Control"] = "no-store, must-revalidate"
+        return resp
     return None
 
 

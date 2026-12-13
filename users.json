@@ -5,7 +5,7 @@
     "email": "long.pham@sanova.vn",
     "role": "Quản trị viên",
     "status": "Hoạt động",
-    "last_login": "07/12/2026 · 10:36",
+    "last_login": "13/12/2026 · 12:23",
     "scope": "Kho chính - SANOVA",
     "staff_code": "",
     "preferences": {
@@ -13,7 +13,13 @@
       "date_format": "DD/MM/YYYY",
       "time_format": "24 giờ (HH:mm)",
       "timezone": "UTC+07:00 – Việt Nam"
-    }
+    },
+    "user_id": "USR-9B9FF69D09",
+    "version": 1,
+    "known_devices": [
+      "Windows · Trình duyệt",
+      "Windows · Chrome"
+    ]
   },
   "nguyen.van.a": {
     "password": "123",
@@ -25,7 +31,9 @@
     "scope": "Kho chính - SANOVA",
     "staff_code": "NV001012",
     "lock_type": "manual",
-    "lock_reason": "Khóa thủ công bởi quản trị viên"
+    "lock_reason": "Khóa thủ công bởi quản trị viên",
+    "user_id": "USR-C6155F4361",
+    "version": 1
   },
   "nguyen.van.b": {
     "password": "123a@",
@@ -39,7 +47,9 @@
     "scope": "Kho chính - SANOVA",
     "staff_code": "NV001013",
     "lock_type": "manual",
-    "lock_reason": "Khóa thủ công bởi quản trị viên"
+    "lock_reason": "Khóa thủ công bởi quản trị viên",
+    "user_id": "USR-68D5368753",
+    "version": 1
   },
   "staffC": {
     "staff_code": "NV001001",
@@ -49,9 +59,14 @@
     "scope": "Kho chính - SANOVA",
     "password": "scrypt:32768:8:1$lBvHEZkoJbkeMuD5$50602fa445f381f3c3b439aee57d709d64907f56ab804cd4ea9c72c789cb562c87e9562096b908da004bae78133fe94122fcdf9a09c2e9e1dbe7e3766da80aae",
     "status": "Hoạt động",
-    "last_login": "10/12/2026 · 09:58",
+    "last_login": "13/12/2026 · 17:46",
     "created_at": "12/11/2026 · 23:16",
-    "created_by": "Phạm Đức Long"
+    "created_by": "Phạm Đức Long",
+    "user_id": "USR-F8710371EF",
+    "version": 1,
+    "known_devices": [
+      "Windows · Chrome"
+    ]
   },
   "staffD": {
     "staff_code": "NV001010",
@@ -63,7 +78,9 @@
     "status": "Hoạt động",
     "last_login": "10/12/2026 · 14:00",
     "created_at": "16/11/2026 · 20:14",
-    "created_by": "Phạm Đức Long"
+    "created_by": "Phạm Đức Long",
+    "user_id": "USR-B73130A872",
+    "version": 1
   },
   "E Nguyễn": {
     "staff_code": "NV001011",
@@ -74,10 +91,15 @@
     "scope": "Kho chính (KHO-01)",
     "password": "sha256i$2000$f24fcf342c36df8fa007eb6b$201e10e1155d4afa4dca8acf6d564497ab13d6293bbdc29894f72cc3ce60a133",
     "status": "Hoạt động",
-    "last_login": "10/12/2026 · 04:18",
+    "last_login": "13/12/2026 · 17:46",
     "created_at": "24/11/2026 · 14:42",
     "created_by": "Phạm Đức Long",
     "lang": "vi",
-    "theme": "light"
+    "theme": "light",
+    "user_id": "USR-66689516E6",
+    "version": 1,
+    "known_devices": [
+      "Windows · Chrome"
+    ]
   }
 }

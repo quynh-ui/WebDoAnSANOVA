@@ -1,667 +1,1002 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Báo cáo & đối soát · SANOVA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --sidebar-bg: #033928;
-      --sidebar-active: #067a6f;
-      --sidebar-hover: rgba(255, 255, 255, 0.07);
-      --primary: #065f46;
-      --bg-page: #f4f7f6;
-      --card-bg: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg-page); color: var(--text-main); display: flex; min-height: 100vh; }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Báo cáo &amp; đối soát · SANOVA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --sidebar-bg: #033928;
+            --sidebar-active: #067a6f;
+            --sidebar-hover: rgba(255, 255, 255, 0.07);
+            --primary: #065f46;
+            --primary-hover: #047857;
+            --bg-page: #f3f7f6;
+            --card-bg: #ffffff;
+            --border: #e4ece9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg-page); color: var(--text-main); display: flex; min-height: 100vh; }
 
-    /* Sidebar đồng bộ toàn hệ thống (không badge thông báo) */
-    .sidebar {
-      width: 252px; height: 100vh; background-color: var(--sidebar-bg); color: #ffffff;
-      display: flex; flex-direction: column; justify-content: space-between;
-      padding: 20px 14px 16px; flex-shrink: 0; position: sticky; top: 0; left: 0; z-index: 100;
-    }
-    .sidebar-top { display: flex; flex-direction: column; overflow-y: auto; }
-    .sidebar-top::-webkit-scrollbar { width: 0; }
-    .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 20px; }
-    .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
-    .nav-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #10b981; font-weight: 800; padding: 0 12px 9px; }
-    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
-    .nav-link { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; color: #e2e8f0; text-decoration: none; border-radius: 10px; transition: all 0.16s ease; }
-    .nav-link:hover { background-color: var(--sidebar-hover); color: #ffffff; }
-    .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
-    .nav-link-left { display: flex; align-items: center; gap: 11px; }
-    .nav-icon { flex-shrink: 0; color: #cbd5e1; }
-    .nav-link.active .nav-icon, .nav-link:hover .nav-icon { color: #ffffff; }
-    .nav-text-group { display: flex; flex-direction: column; }
-    .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
-    .nav-link.active .nav-title { font-weight: 700; }
-    .nav-subtitle { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-    .nav-link.active .nav-subtitle { color: #ccfbf1; }
-    .sidebar-bottom { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
-    .logout-link:hover { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+        /* SIDEBAR ĐỒNG BỘ MANAGER */
+        .sidebar {
+            width: 252px; height: 100vh; background-color: var(--sidebar-bg); color: #ffffff;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 20px 14px 16px; flex-shrink: 0; position: sticky; top: 0; left: 0; z-index: 100;
+        }
+        .sidebar-top { display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+        .sidebar-top::-webkit-scrollbar { width: 0; }
+        .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 20px; }
+        .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+        .nav-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #34d399; font-weight: 800; padding: 0 12px 9px; }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+        .nav-link { display: flex; align-items: center; justify-content: space-between; padding: 9.5px 12px; color: #e2e8f0; text-decoration: none; border-radius: 10px; transition: all 0.16s ease; }
+        .nav-link:hover { background-color: var(--sidebar-hover); color: #ffffff; }
+        .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+        .nav-link-left { display: flex; align-items: center; gap: 11px; }
+        .nav-icon { flex-shrink: 0; color: #cbd5e1; }
+        .nav-link.active .nav-icon, .nav-link:hover .nav-icon { color: #ffffff; }
+        .nav-text-group { display: flex; flex-direction: column; }
+        .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+        .nav-link.active .nav-title { font-weight: 700; }
+        .nav-subtitle { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+        .nav-link.active .nav-subtitle { color: #ccfbf1; }
+        .sidebar-bottom { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
 
-    /* Main Layout */
-    .main-wrap { flex: 1; padding: 20px 26px 32px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    .top-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
-    .top-header h1 { font-size: 23px; font-weight: 800; color: var(--text-main); letter-spacing: -0.35px; }
-    .top-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
-    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .ctrl-pill { height: 38px; border: 1px solid var(--border); background: #fff; border-radius: 10px; padding: 0 12px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-    .ctrl-pill select, .ctrl-pill input { border: none; outline: none; background: transparent; font-size: 12.5px; font-weight: 700; cursor: pointer; }
-    .user-pill { display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid var(--border); padding: 4px 12px 4px 5px; border-radius: 999px; text-decoration: none; color: inherit; }
-    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #065f46; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+        /* MAIN */
+        .main-wrap { flex: 1; padding: 16px 22px 30px; display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: nowrap; }
+        .top-header > div:first-child { flex: 1 1 auto; min-width: 0; }
+        .top-header h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.35px; color: #0f172a; }
+        .top-header p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+        .header-controls { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; margin-left: auto; }
+        .ctrl-pill {
+            height: 38px; border: 1px solid #d9e3e0; background: #fff; border-radius: 999px; padding: 0 12px;
+            display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #0f172a;
+        }
+        .ctrl-pill select { border: none; outline: none; background: transparent; font-size: 12.5px; font-weight: 700; color: #0f172a; cursor: pointer; }
+        .bell-btn {
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid #d9e3e0; background: #fff;
+            display: inline-flex; align-items: center; justify-content: center; position: relative; text-decoration: none; color: #334155;
+        }
+        .bell-badge {
+            position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+            background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+            border: 2px solid #f3f7f6;
+        }
+        .user-pill {
+            display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #d9e3e0;
+            padding: 4px 12px 4px 5px; border-radius: 999px; text-decoration: none; color: inherit;
+        }
+        .avatar-circle {
+            width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #065f46;
+            font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;
+        }
 
-    /* 5 KPI Cards */
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-    .kpi-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 15px; display: flex; align-items: flex-start; gap: 12px; }
-    .kpi-ic { width: 40px; height: 40px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .kpi-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-    .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.2; margin: 2px 0; font-variant-numeric: tabular-nums; }
-    .kpi-unit { font-size: 11.5px; font-weight: 700; color: #475569; }
-    .kpi-sub { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+        .btn {
+            height: 36px; border: 1px solid #d9e3e0; background: #fff; color: #1e293b; border-radius: 10px;
+            padding: 0 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.14s; white-space: nowrap;
+        }
+        .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-hover); }
 
-    /* 5 Tabs */
-    .main-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
-    .m-tab { border: 1px solid var(--border); background: #fff; color: #334155; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-    .m-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        /* 6 THẺ KPI CHUẨN MẪU */
+        .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 12px 13px;
+            display: flex; align-items: flex-start; gap: 9px; min-width: 0;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.02);
+        }
+        .kpi-ic { width: 32px; height: 32px; border-radius: 9px; background: #ecfdf5; color: #065f46; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+        .kpi-lbl { font-size: 11.4px; color: #475569; font-weight: 600; line-height: 1.25; }
+        .kpi-val-row { display: flex; align-items: baseline; gap: 4px; margin-top: 3px; flex-wrap: wrap; }
+        .kpi-val { font-size: 19px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; color: #0f172a; }
+        .kpi-unit { font-size: 11.5px; font-weight: 700; color: #64748b; }
+        .kpi-sub { font-size: 10.6px; color: #64748b; font-weight: 600; margin-top: 2px; }
 
-    /* Grid Layouts */
-    .row-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; }
-    .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .card-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 7px; }
-    .seg-group { display: inline-flex; background: #f1f5f9; padding: 3px; border-radius: 9px; gap: 2px; }
-    .seg-btn { border: none; background: transparent; padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #475569; cursor: pointer; }
-    .seg-btn.active { background: var(--primary); color: #fff; }
+        /* 4 TAB CHỨC NĂNG */
+        .tabs-bar { display: flex; gap: 7px; flex-wrap: wrap; border-bottom: 1.5px solid var(--border); padding-bottom: 10px; align-items: center; }
+        .tab-btn {
+            border: 1px solid #d9e3e0; background: #fff; color: #334155; padding: 8px 15px; border-radius: 10px;
+            font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.14s;
+        }
+        .tab-btn:hover { border-color: #94a3b8; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 10px rgba(6, 95, 70, 0.2); }
 
-    /* Recon Ring & List */
-    .recon-top { display: flex; align-items: center; gap: 18px; margin: 8px 0 12px; }
-    .ring-box { width: 104px; height: 104px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .ring-inner { width: 76px; height: 76px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .recon-item { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin-bottom: 6px; font-weight: 600; }
-    .info-banner { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 9px 12px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; color: #065f46; }
+        .custom-range-bar {
+            display: none; align-items: center; gap: 7px; margin-left: auto; background: #fff;
+            border: 1px solid var(--border); padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+        }
+        .custom-range-bar.open { display: inline-flex; }
+        .custom-range-bar input[type="date"] { border: 1px solid #d9e3e0; border-radius: 7px; padding: 3px 7px; font-size: 12px; font-weight: 600; }
 
-    /* Filter & Tables */
-    .filter-bar { display: flex; gap: 9px; flex-wrap: wrap; margin-bottom: 12px; }
-    .f-input, .f-select, .btn { height: 37px; border: 1px solid var(--border); border-radius: 9px; padding: 0 12px; font-size: 12.5px; font-weight: 700; background: #fff; color: var(--text-main); }
-    .f-input { flex: 1; min-width: 180px; }
-    .btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
-    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        /* CARDS & CHARTS */
+        .split-main { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; align-items: stretch; }
+        .card {
+            background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 16px 18px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025); min-width: 0; display: flex; flex-direction: column;
+        }
+        .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+        .card-title { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+        .card-sub { font-size: 11.8px; color: #64748b; margin-top: 2px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { text-align: left; padding: 10px 10px; background: #f8fafc; color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        /* KẾT QUẢ ĐỐI SOÁT DONUT + 4 CHỈ SỐ */
+        .recon-box { display: grid; grid-template-columns: 136px 1fr; gap: 16px; align-items: center; margin: 6px 0 12px; }
+        .donut-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .recon-rows { display: flex; flex-direction: column; gap: 7px; }
+        .recon-row {
+            display: flex; justify-content: space-between; align-items: center; padding: 6.5px 10px;
+            border-radius: 9px; background: #f8fafc; border: 1px solid #eef2f1; font-size: 12.6px; font-weight: 700;
+        }
+        .warn-callout {
+            margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            background: #fffbeb; border: 1px solid #fde68a; border-radius: 10px; padding: 9px 12px;
+            font-size: 12.4px; font-weight: 700; color: #92400e;
+        }
 
-    .badge { display: inline-flex; align-items: center; padding: 3.5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-    .st-ok { background: #dcfce7; color: #15803d; }
-    .st-warn { background: #fee2e2; color: #dc2626; }
+        /* FILTER & TABLES */
+        .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .f-input, .f-select {
+            height: 35px; border: 1px solid #d9e3e0; border-radius: 9px; padding: 0 11px;
+            font-size: 12.4px; font-weight: 600; background: #fff; color: #0f172a; outline: none;
+        }
+        .f-input { min-width: 210px; }
+        .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #eef2f1; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { text-align: left; padding: 10px 11px; background: #f8fafc; color: #475569; font-weight: 700; font-size: 11.6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 10px 11px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: #fafdfb; }
 
-    .wh-bar-row { display: grid; grid-template-columns: 140px 1fr 48px 24px; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; }
-    .bar-track { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 999px; }
+        .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3.5px 9.5px; border-radius: 999px; font-size: 11.3px; font-weight: 800; white-space: nowrap; }
+        .p-green { background: #dcfce7; color: #15803d; }
+        .p-amber { background: #fef3c7; color: #b45309; }
+        .p-red { background: #fee2e2; color: #dc2626; }
+        .p-blue { background: #dbeafe; color: #1d4ed8; }
+        .p-purple { background: #f3e8ff; color: #7e22ce; }
+        .p-slate { background: #f1f5f9; color: #475569; }
 
-    .export-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .export-card { border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+        .pg-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 11px; font-size: 12px; color: #64748b; }
+        .pg-btns { display: flex; gap: 4px; }
+        .pg-btn { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+        .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    @media (max-width: 1320px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-      .row-grid, .export-grid { grid-template-columns: 1fr; }
-    }
-    @media print {
-      .sidebar, .header-controls, .main-tabs, .filter-bar, .btn { display: none !important; }
-      body { background: #fff; }
-      .main-wrap { padding: 0; }
-    }
-  </style>
-  <script src="/js/role_common.js"></script>
+        .sub-seg { display: inline-flex; background: #e8efed; padding: 3px; border-radius: 10px; gap: 3px; flex-wrap: wrap; }
+        .sub-seg-btn { border: none; background: transparent; padding: 6px 12px; border-radius: 8px; font-size: 12.2px; font-weight: 700; color: #475569; cursor: pointer; }
+        .sub-seg-btn.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+
+        /* MODAL */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 1000;
+            display: none; align-items: center; justify-content: center; padding: 18px; backdrop-filter: blur(2px);
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: #fff; border-radius: 18px; width: 100%; max-width: 540px; max-height: 88vh;
+            display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); overflow: hidden;
+        }
+        .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-head h3 { font-size: 16px; font-weight: 800; }
+        .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px; }
+        .modal-foot { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #fafcfb; }
+        .modal-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 700; }
+
+        .exp-opt {
+            display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--border);
+            border-radius: 11px; cursor: pointer; transition: 0.14s;
+        }
+        .exp-opt:hover { border-color: #10b981; background: #f0fdf4; }
+
+        .sanova-toast-wrap {
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 2500;
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 560px; width: calc(100% - 32px);
+        }
+        .sanova-toast {
+            pointer-events: auto; background: #fff; border: 1.5px solid #10b981; border-radius: 14px;
+            padding: 13px 16px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+            display: flex; align-items: flex-start; gap: 11px; font-size: 13px; font-weight: 600; color: #0f172a;
+        }
+        .sanova-toast.err { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+        @media (max-width: 1280px) { .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 1060px) { .split-main { grid-template-columns: 1fr; } }
+        @media (max-width: 680px) { .kpi-grid-6, .recon-box { grid-template-columns: 1fr; } }
+    </style>
+    <script src="/js/role_common.js"></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="sidebar-top">
-      <div class="brand-header">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-        <span class="brand-name">SANOVA</span>
-      </div>
-      <div class="nav-category">QUẢN LÝ KHO</div>
-      <ul class="nav-list">
-        <li><a href="/manager" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><div class="nav-text-group"><span class="nav-title">Tổng quan</span></div></div></a></li>
-        <li><a href="/manager/products" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Danh mục sản phẩm</span></div></div></a></li>
-        <li><a href="/manager/warehouse-config" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="12"></rect></svg><div class="nav-text-group"><span class="nav-title">Cấu hình kho</span></div></div></a></li>
-        <li><a href="/manager/approvals" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Duyệt &amp; xác nhận</span><span class="nav-subtitle">Nhập kho · Bàn giao</span></div></div></a></li>
-        <li><a href="/manager/inventory" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><div class="nav-text-group"><span class="nav-title">Giám sát tồn kho</span><span class="nav-subtitle">Box · PCS · OUT · RETURNED</span></div></div></a></li>
-        <li><a href="/manager/stocktake" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Kiểm kê &amp; điều chỉnh</span></div></div></a></li>
-        <li><a href="/manager/daily-closing" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Chốt tồn cuối ngày</span></div></div></a></li>
-        <li><a href="/manager/reports" class="nav-link active"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><div class="nav-text-group"><span class="nav-title">Báo cáo &amp; đối soát</span></div></div></a></li>
-      </ul>
-    </div>
-    <div class="sidebar-bottom">
-      <a href="/manager/profile" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><div class="nav-text-group"><span class="nav-title">Tài khoản cá nhân</span></div></div></a>
-      <a href="/logout" class="nav-link logout-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Đăng xuất</span></div></div></a>
-    </div>
-  </aside>
-
-  <main class="main-wrap">
-    <header class="top-header">
-      <div>
-        <h1>Báo cáo &amp; đối soát</h1>
-        <p>Tổng hợp báo cáo, đối chiếu số liệu và xuất báo cáo theo nhu cầu</p>
-      </div>
-      <div class="header-controls">
-        <div class="ctrl-pill">
-          <select id="whSelect" onchange="refreshReports()">
-            <option value="ALL">Tất cả kho</option>
-            <option value="KHO-01">KHO-01 – Kho chính</option>
-          </select>
-        </div>
-        <div class="ctrl-pill">
-          <select id="periodSelect" onchange="onPeriodPresetChange()">
-            <option value="today">Hôm nay</option>
-            <option value="7d">7 ngày gần nhất</option>
-            <option value="30d" selected>30 ngày gần nhất</option>
-            <option value="month">Tháng này</option>
-            <option value="quarter">Quý này</option>
-            <option value="custom">Tùy chỉnh ngày</option>
-          </select>
-        </div>
-        <div class="ctrl-pill" id="customDateWrap" style="display:none;">
-          <input type="date" id="dateFrom" onchange="refreshReports()" />
-          <span>→</span>
-          <input type="date" id="dateTo" onchange="refreshReports()" />
-        </div>
-        <a href="/manager/profile" class="user-pill">
-          <div class="avatar-circle" id="mgrAvatar">MN</div>
-          <div>
-            <div style="font-size:12.5px;font-weight:700;" id="mgrName" data-sanova-user-name>Nguyễn Văn E</div>
-            <div style="font-size:10.5px;color:#64748b;">Manager</div>
-          </div>
-        </a>
-      </div>
-    </header>
-
-    <!-- 5 KPI Cards -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-ic" style="background:#e0f2fe;color:#0284c7;">📦</div>
-        <div>
-          <div class="kpi-lbl">Tổng nhập kho</div>
-          <div class="kpi-val"><span id="kpiInPcs">0</span> <span class="kpi-unit">PCS</span></div>
-          <div class="kpi-sub" id="kpiInSub">0 Box · Đã xác nhận</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-ic" style="background:#dcfce7;color:#16a34a;">➡</div>
-        <div>
-          <div class="kpi-lbl">Tổng xuất kho</div>
-          <div class="kpi-val"><span id="kpiOutPcs">0</span> <span class="kpi-unit">PCS</span></div>
-          <div class="kpi-sub" id="kpiOutSub">0 Box · Đã Picking</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-ic" style="background:#fef3c7;color:#d97706;">📊</div>
-        <div>
-          <div class="kpi-lbl">Tồn cuối kỳ</div>
-          <div class="kpi-val"><span id="kpiClosingPcs">0</span> <span class="kpi-unit">PCS</span></div>
-          <div class="kpi-sub" id="kpiBelowMinSub">0 SKU dưới ngưỡng</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-ic" style="background:#f3e8ff;color:#7c3aed;">⚖</div>
-        <div>
-          <div class="kpi-lbl">Đối soát chênh lệch</div>
-          <div class="kpi-val"><span id="kpiDiffPcs">0</span> <span class="kpi-unit">PCS</span></div>
-          <div class="kpi-sub">Không tự sửa tồn khi lệch</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-ic" style="background:#dcfce7;color:#059669;">✓</div>
-        <div>
-          <div class="kpi-lbl">Tỷ lệ khớp số liệu</div>
-          <div class="kpi-val" id="kpiMatchRate">100%</div>
-          <div style="height:6px;background:#e2e8f0;border-radius:999px;margin-top:6px;overflow:hidden;"><div id="kpiMatchBar" style="height:100%;width:100%;background:#10b981;"></div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5 Tabs -->
-    <div class="main-tabs">
-      <button type="button" class="m-tab active" data-tab="overview" onclick="switchReportTab('overview')">📊 Báo cáo tổng hợp</button>
-      <button type="button" class="m-tab" data-tab="reconcile" onclick="switchReportTab('reconcile')">⚖ Đối soát tồn kho</button>
-      <button type="button" class="m-tab" data-tab="detail" onclick="switchReportTab('detail')">📄 Báo cáo chi tiết</button>
-      <button type="button" class="m-tab" data-tab="export" onclick="switchReportTab('export')">⬇ Xuất báo cáo</button>
-      <button type="button" class="m-tab" data-tab="history" onclick="switchReportTab('history')">🕒 Lịch sử báo cáo</button>
-    </div>
-
-    <!-- TAB 1: BÁO CÁO TỔNG HỢP -->
-    <div id="tab-overview">
-      <div class="row-grid" style="margin-bottom:16px;">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Biến động tồn kho</div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <div class="seg-group">
-                <button type="button" class="seg-btn active" data-days="7" onclick="switchChartDays(7)">7 ngày</button>
-                <button type="button" class="seg-btn" data-days="30" onclick="switchChartDays(30)">30 ngày</button>
-                <button type="button" class="seg-btn" data-days="90" onclick="switchChartDays(90)">90 ngày</button>
-              </div>
-              <select class="f-select" id="chartUnitSelect" style="height:32px;" onchange="loadChart()">
-                <option value="PCS">Theo PCS</option>
-                <option value="BOX">Theo Box</option>
-              </select>
+    <!-- SIDEBAR QUẢN LÝ KHO ĐỒNG BỘ -->
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="brand-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <span class="brand-name">SANOVA</span>
             </div>
-          </div>
-          <div id="flowChartWrap" style="height:190px;"></div>
+            <div class="nav-category">QUẢN LÝ KHO</div>
+            <ul class="nav-list">
+                <li><a href="/manager" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><div class="nav-text-group"><span class="nav-title">Tổng quan</span></div></div></a></li>
+                <li><a href="/manager/products" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Danh mục sản phẩm</span></div></div></a></li>
+                <li><a href="/manager/warehouse-config" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="12"></rect></svg><div class="nav-text-group"><span class="nav-title">Cấu hình kho</span></div></div></a></li>
+                <li><a href="/manager/approvals" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Duyệt &amp; xác nhận</span><span class="nav-subtitle">Nhập kho · Bàn giao</span></div></div></a></li>
+                <li><a href="/manager/inventory" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><div class="nav-text-group"><span class="nav-title">Giám sát tồn kho</span><span class="nav-subtitle">Box · PCS · OUT · RETURNED</span></div></div></a></li>
+                <li><a href="/manager/stocktake" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Kiểm kê &amp; điều chỉnh</span></div></div></a></li>
+                <li><a href="/manager/daily-closing" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Chốt tồn cuối ngày</span></div></div></a></li>
+                <li><a href="/manager/reports" class="nav-link active"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><div class="nav-text-group"><span class="nav-title">Báo cáo &amp; đối soát</span></div></div></a></li>
+                <li><a href="/manager/data-management" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg><div class="nav-text-group"><span class="nav-title">Quản lý dữ liệu</span><span class="nav-subtitle">Import Excel · Đồng bộ</span></div></div></a></li>
+            </ul>
         </div>
+        <div class="sidebar-bottom">
+            <a href="/manager/profile" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><div class="nav-text-group"><span class="nav-title">Tài khoản cá nhân</span></div></div></a>
+            <a href="/logout" class="nav-link logout-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Đăng xuất</span></div></div></a>
+        </div>
+    </aside>
 
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">✓ Trạng thái đối soát</div>
-            <button type="button" class="btn" style="height:30px;font-size:11.5px;" onclick="runReconcileNow()">Chạy đối soát</button>
-          </div>
-          <div class="recon-top">
-            <div class="ring-box" id="reconRing" style="background:conic-gradient(#10b981 0% 100%, #e2e8f0 0% 100%);">
-              <div class="ring-inner">
-                <strong style="font-size:18px;font-weight:800;" id="ringRateTxt">100%</strong>
-                <span style="font-size:10px;color:#64748b;">Khớp số liệu</span>
-              </div>
+    <main class="main-wrap">
+        <!-- 1. TOP HEADER ĐỒNG BỘ (GÓC PHẢI TRÊN, GỘP 1 NÚT XUẤT BÁO CÁO DUY NHẤT) -->
+        <header class="top-header">
+            <div>
+                <h1>Báo cáo &amp; đối soát</h1>
+                <p>Tổng hợp nhập – xuất bàn giao – tồn cuối kỳ (PCS &amp; Pack PRE) và kiểm tra đối soát 6 nhóm trên Cloudflare D1</p>
             </div>
-            <div id="reconSummaryList" style="flex:1;"></div>
-          </div>
-          <div class="info-banner" id="reconBanner">
-            <span>Tất cả 5 nhóm nghiệp vụ đều khớp số liệu.</span>
-            <a href="#" style="color:#065f46;font-weight:800;text-decoration:none;" onclick="switchReportTab('reconcile');return false;">Xem chi tiết →</a>
-          </div>
-        </div>
-      </div>
-
-      <div class="row-grid">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Báo cáo theo sản phẩm</div>
-            <div class="filter-bar" style="margin-bottom:0;">
-              <input type="text" class="f-input" id="fSkuSearch" placeholder="Tìm SKU, sản phẩm..." oninput="loadSkuTable()" />
-              <select class="f-select" id="fReconStatus" onchange="loadSkuTable()">
-                <option value="ALL">Tất cả trạng thái</option>
-                <option value="Khớp">Khớp</option>
-                <option value="Cần kiểm tra">Cần kiểm tra</option>
-                <option value="BELOW_MIN">Tồn dưới ngưỡng</option>
-              </select>
-              <button type="button" class="btn" onclick="triggerExport('SUMMARY')">⬇ Xuất Excel</button>
+            <div class="header-controls">
+                <div class="ctrl-pill sanova-wh-pill">
+                    <span class="sanova-wh-pin">📍</span>
+                    <select id="topWhFilter" onchange="loadReportsAll()">
+                        <option value="ALL">Tất cả kho</option>
+                        <option value="KHO-01">KHO-01 – Kho chính</option>
+                        <option value="KHO-RT">KHO-RT – Kho trả hàng</option>
+                    </select>
+                </div>
+                <div class="ctrl-pill" title="Khoảng thời gian báo cáo">
+                    <span>📅</span>
+                    <select id="periodSelect" onchange="onPeriodChange()">
+                        <option value="7d">7 ngày gần nhất</option>
+                        <option value="today">Hôm nay</option>
+                        <option value="30d">30 ngày gần nhất</option>
+                        <option value="month">Tháng này</option>
+                        <option value="quarter">Quý này</option>
+                        <option value="custom">Tùy chọn ngày...</option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-primary" style="height:38px;" onclick="openExportModal()">↓ Xuất báo cáo</button>
+                <a href="/manager/approvals" class="bell-btn" title="Thông báo điều hành kho">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="bell-badge" id="topBellBadge">0</span>
+                </a>
+                <a href="/manager/profile" class="user-pill">
+                    <div class="avatar-circle">NV</div>
+                    <div>
+                        <div style="font-size:12.5px;font-weight:700;" data-sanova-user-name>Nguyễn Văn E</div>
+                        <div style="font-size:10.5px;color:#64748b;">Quản lý kho</div>
+                    </div>
+                </a>
             </div>
-          </div>
-          <div id="skuOverviewTable"></div>
+        </header>
+
+        <!-- 2. 6 THẺ CHỈ SỐ TỔNG QUAN CHUẨN MẪU -->
+        <section class="kpi-grid-6">
+            <div class="kpi-card">
+                <div class="kpi-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"></path><polyline points="19 12 12 19 5 12"></polyline></svg></div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">Nhập trong kỳ</div>
+                    <div class="kpi-val-row"><span class="kpi-val" id="kInPcs">—</span><span class="kpi-unit">PCS</span></div>
+                    <div class="kpi-sub" id="kInSub">Đã xác nhận</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-ic" style="background:#eff6ff;color:#1d4ed8;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"></path><polyline points="5 12 12 5 19 12"></polyline></svg></div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">Xuất bàn giao</div>
+                    <div class="kpi-val-row"><span class="kpi-val" id="kOutPcs">—</span><span class="kpi-unit">PCS</span></div>
+                    <div class="kpi-sub" id="kOutSub">Thực tế đã bàn giao</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">Tồn cuối kỳ hàng lẻ</div>
+                    <div class="kpi-val-row"><span class="kpi-val" id="kClosePcs">—</span><span class="kpi-unit">PCS</span></div>
+                    <div class="kpi-sub" id="kCloseSub">ⓘ Tồn cuối kỳ tạm tính</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-ic" style="background:#f0fdf4;color:#15803d;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 12 12 17 22 12"></polyline><polyline points="2 17 12 22 22 17"></polyline></svg></div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">Tồn thành phẩm PRE</div>
+                    <div class="kpi-val-row"><span class="kpi-val" id="kPrePacks">—</span><span class="kpi-unit">Pack</span></div>
+                    <div class="kpi-sub" id="kPreSub">Tách riêng với PCS</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-ic" style="background:#fffbeb;color:#d97706;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">SKU có chênh lệch</div>
+                    <div class="kpi-val-row"><span class="kpi-val" id="kDiffSkus" style="color:#b45309;">—</span><span class="kpi-unit">SKU</span></div>
+                    <div class="kpi-sub" id="kDiffSub">Cần rà soát</div>
+                </div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-ic" style="background:#ecfdf5;color:#059669;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">Tỷ lệ khớp đã đối soát</div>
+                    <div class="kpi-val-row"><span class="kpi-val" id="kMatchRate" style="color:#065f46;">—</span></div>
+                    <div class="kpi-sub" id="kMatchSub">Dựa trên SKU đã kiểm tra</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 4 TAB CHỨC NĂNG (RÚT GỌN TỪ 5 XUỐNG 4 TAB) -->
+        <nav class="tabs-bar">
+            <button type="button" class="tab-btn active" id="tabBtnSummary" onclick="switchTab('summary')">Báo cáo tổng hợp</button>
+            <button type="button" class="tab-btn" id="tabBtnRecon" onclick="switchTab('recon')">Đối soát tồn kho</button>
+            <button type="button" class="tab-btn" id="tabBtnDetail" onclick="switchTab('detail')">Báo cáo chi tiết</button>
+            <button type="button" class="tab-btn" id="tabBtnHistory" onclick="switchTab('history')">Lịch sử báo cáo</button>
+
+            <div class="custom-range-bar" id="customRangeBar">
+                <span>Từ</span><input type="date" id="dateFromInput" />
+                <span>đến</span><input type="date" id="dateToInput" />
+                <button type="button" class="btn btn-primary" style="height:28px;padding:0 10px;font-size:11.8px;" onclick="loadReportsAll()">Áp dụng</button>
+            </div>
+        </nav>
+
+        <!-- TAB 1: BÁO CÁO TỔNG HỢP -->
+        <div id="panelSummary" style="display:flex;flex-direction:column;gap:14px;">
+            <section class="split-main">
+                <!-- BIỂU ĐỒ CỘT ĐÔI: NHẬP – XUẤT KHO TRONG KỲ -->
+                <div class="card">
+                    <div class="card-head">
+                        <div>
+                            <div class="card-title">Nhập – xuất kho trong kỳ</div>
+                            <div class="card-sub" id="chartPeriodSub">Đơn vị PCS · So sánh nhập đã xác nhận và xuất bàn giao thực tế theo ngày</div>
+                        </div>
+                    </div>
+                    <div id="inOutChartBox" style="min-height:220px;"></div>
+                </div>
+
+                <!-- KẾT QUẢ ĐỐI SOÁT TỒN KHO (DONUT + 4 CHỈ SỐ) -->
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">Kết quả đối soát tồn kho</div>
+                        <button type="button" class="btn" style="height:31px;padding:0 11px;font-size:12px;" onclick="runReconcileNow()">↻ Chạy đối soát</button>
+                    </div>
+                    <div class="recon-box">
+                        <div class="donut-wrap">
+                            <div id="reconDonutBox"></div>
+                            <div style="font-size:11.2px;color:#64748b;font-weight:700;text-align:center;" id="reconRatioNote">—</div>
+                        </div>
+                        <div class="recon-rows">
+                            <div class="recon-row"><span>📦 Tổng SKU</span><strong id="rTotSku">0</strong></div>
+                            <div class="recon-row" style="background:#ecfdf5;border-color:#d1fae5;color:#065f46;"><span>✓ Khớp số liệu</span><strong id="rMatchSku">0</strong></div>
+                            <div class="recon-row" style="background:#fffbeb;border-color:#fde68a;color:#b45309;"><span>⚠ Có sai lệch</span><strong id="rDiffSku">0</strong></div>
+                            <div class="recon-row"><span>? Chưa đủ dữ liệu</span><strong id="rInsuffSku">0</strong></div>
+                        </div>
+                    </div>
+                    <div class="warn-callout">
+                        <span id="reconWarnTxt">Đang kiểm tra trạng thái đối soát...</span>
+                        <button type="button" class="btn" style="height:30px;padding:0 11px;font-size:11.8px;" onclick="switchTab('recon')">Xem chi tiết &gt;</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BÁO CÁO THEO SẢN PHẨM (HÀNG LẺ PCS / THÀNH PHẨM PRE PACK) -->
+            <section class="card">
+                <div class="card-head">
+                    <div class="card-title">Báo cáo theo sản phẩm</div>
+                    <div class="filter-row">
+                        <input type="text" class="f-input" id="fProdSearch" placeholder="🔍 Tìm SKU, tên sản phẩm..." oninput="state.page=1; renderProductReportTable()" />
+                        <select class="f-select" id="fProdStatus" onchange="state.page=1; renderProductReportTable()">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="Khớp">Khớp</option>
+                            <option value="Sai lệch">Sai lệch</option>
+                            <option value="Chưa đủ dữ liệu">Chưa đủ dữ liệu</option>
+                        </select>
+                        <select class="f-select" id="fProdKind" onchange="state.page=1; renderProductReportTable()">
+                            <option value="PCS">Hàng lẻ (PCS)</option>
+                            <option value="PRE">Thành phẩm PRE (Pack)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead id="prodReportHead"></thead>
+                        <tbody id="prodReportBody"></tbody>
+                    </table>
+                </div>
+                <div class="pg-bar">
+                    <div id="prodPgSummary">Hiển thị 0 / 0</div>
+                    <div class="pg-btns" id="prodPgControls"></div>
+                </div>
+            </section>
         </div>
 
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">Đối soát theo kho</div>
-          </div>
-          <div id="warehouseReconWrap"></div>
+        <!-- TAB 2: ĐỐI SOÁT TỒN KHO (6 NHÓM CHUẨN + SAI LỆCH + GIÁM SÁT ĐIỀU PHỐI) -->
+        <div id="panelRecon" style="display:none;flex-direction:column;gap:14px;">
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Bảng đối soát 6 nhóm nghiệp vụ kho</div>
+                        <div class="card-sub">Quản lý kho đối soát tồn kho thực tế, nhập – xuất – tồn và thành phẩm PRE (không tự sửa tồn khi phát hiện sai lệch)</div>
+                    </div>
+                    <button type="button" class="btn btn-primary" onclick="runReconcileNow()">↻ Chạy đối soát ngay</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Nhóm đối soát</th><th>Dữ liệu đối chiếu</th><th>Chi tiết thực tế</th><th>Trạng thái</th><th style="text-align:right;">Xử lý</th></tr></thead>
+                        <tbody id="reconGroupsBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Danh sách sai lệch &amp; mục cần kiểm tra</div>
+                        <div class="card-sub">Truy xuất nguyên nhân và chuyển về đúng phân hệ xử lý (Duyệt &amp; xác nhận / Kiểm kê &amp; điều chỉnh / Giám sát tồn kho)</div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Nhóm</th><th>Mã chứng từ</th><th>SKU</th><th>Chênh lệch</th><th>Nguyên nhân / Chi tiết</th><th>Phụ trách</th><th>Trạng thái</th><th style="text-align:right;">Điều hướng</th></tr></thead>
+                        <tbody id="discrepanciesBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Giám sát kết quả đối soát đơn hàng (từ Điều phối viên)</div>
+                        <div class="card-sub">Chỉ theo dõi kết quả đối soát đơn hàng đa kênh do Điều phối viên thực hiện — phân tách rõ trách nhiệm hai vai trò</div>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Mã đối soát</th><th>Thời gian</th><th>Kênh / Nền tảng</th><th>Tổng đơn</th><th>Tổng PCS</th><th>Đơn lệch</th><th>Điều phối viên</th><th>Trạng thái</th></tr></thead>
+                        <tbody id="coordReconBody"></tbody>
+                    </table>
+                </div>
+            </section>
         </div>
-      </div>
+
+        <!-- TAB 3: BÁO CÁO CHI TIẾT -->
+        <div id="panelDetail" style="display:none;flex-direction:column;gap:14px;">
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Báo cáo chi tiết theo đối tượng</div>
+                        <div class="card-sub">Tra cứu chi tiết theo sản phẩm (PCS), thành phẩm PRE (Pack), Box &amp; vị trí kệ và sổ giao dịch nhập – xuất</div>
+                    </div>
+                    <div class="sub-seg">
+                        <button type="button" class="sub-seg-btn active" id="detBtnPre" onclick="switchDetailSub('pre')">Thành phẩm PRE (Pack)</button>
+                        <button type="button" class="sub-seg-btn" id="detBtnBox" onclick="switchDetailSub('box')">Chi tiết Box &amp; vị trí</button>
+                        <button type="button" class="sub-seg-btn" id="detBtnTx" onclick="switchDetailSub('tx')">Giao dịch trong kỳ</button>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead id="detailHead"></thead>
+                        <tbody id="detailBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <!-- TAB 4: LỊCH SỬ BÁO CÁO -->
+        <div id="panelHistory" style="display:none;flex-direction:column;gap:14px;">
+            <section class="card">
+                <div class="card-head">
+                    <div>
+                        <div class="card-title">Lịch sử xuất báo cáo &amp; chạy đối soát</div>
+                        <div class="card-sub">Lưu trữ vĩnh viễn lịch sử đối soát trên Cloudflare D1 và bản sao tệp báo cáo trên Cloudflare R2</div>
+                    </div>
+                    <input type="text" class="f-input" id="fHistSearch" placeholder="🔍 Tìm mã, loại báo cáo, người thực hiện..." oninput="renderHistoryTab()" />
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Mã bản ghi</th><th>Phân loại</th><th>Nội dung báo cáo / đối soát</th><th>Kho</th><th>Kỳ dữ liệu</th><th>Người thực hiện</th><th>Thời gian</th><th>Kết quả / R2</th></tr></thead>
+                        <tbody id="historyBody"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- MODAL 1: XUẤT BÁO CÁO (GỘP 1 VỊ TRÍ DUY NHẤT) -->
+    <div class="modal-backdrop" id="exportModal" onclick="if(event.target.id==='exportModal') closeModal('exportModal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3>Xuất báo cáo kho &amp; lưu bản sao R2</h3>
+                <button type="button" class="modal-close" onclick="closeModal('exportModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="font-size:12.6px;color:#475569;">Chọn loại báo cáo muốn xuất sang tệp <strong>Excel/CSV (.csv)</strong> cho kỳ <strong id="expPeriodTxt">—</strong>:</div>
+                <label class="exp-opt"><input type="radio" name="expType" value="SUMMARY" checked /><div><strong>Báo cáo tổng hợp kho (Hàng lẻ – PCS)</strong><div style="font-size:11.5px;color:#64748b;">Đầy đủ Tồn đầu, Nhập, Xuất bàn giao, Điều chỉnh, Tồn cuối &amp; trạng thái đối soát</div></div></label>
+                <label class="exp-opt"><input type="radio" name="expType" value="PRE" /><div><strong>Báo cáo Thành phẩm PRE (Đơn vị Pack)</strong><div style="font-size:11.5px;color:#64748b;">Tách riêng hoàn toàn khỏi PCS: Đầu kỳ, Lưu trữ, Bàn giao, Tồn cuối &amp; Khả dụng</div></div></label>
+                <label class="exp-opt"><input type="radio" name="expType" value="RECON" /><div><strong>Báo cáo Đối soát &amp; Chênh lệch</strong><div style="font-size:11.5px;color:#64748b;">Tập trung các SKU có sai lệch hoặc chưa đủ dữ liệu cần rà soát</div></div></label>
+                <label class="exp-opt"><input type="radio" name="expType" value="MOVEMENT" /><div><strong>Báo cáo Nhập – Xuất – Tồn (PCS)</strong><div style="font-size:11.5px;color:#64748b;">Bảng cân đối chi tiết từng SKU trong khoảng thời gian đã chọn</div></div></label>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn" onclick="closeModal('exportModal')">Hủy bỏ</button>
+                <button type="button" class="btn btn-primary" onclick="executeExportReport()">↓ Xác nhận &amp; Tải tệp</button>
+            </div>
+        </div>
     </div>
 
-    <!-- TAB 2: ĐỐI SOÁT TỒN KHO -->
-    <div id="tab-reconcile" style="display:none;">
-      <div class="card" style="margin-bottom:16px;">
-        <div class="card-head">
-          <div class="card-title">Bảng đối chiếu 5 quy tắc nghiệp vụ kho</div>
-          <button type="button" class="btn btn-primary" onclick="runReconcileNow()">↻ Chạy kiểm tra đối soát</button>
+    <!-- MODAL 2: XEM CHI TIẾT SKU (CHỈ ĐỌC) -->
+    <div class="modal-backdrop" id="skuDetailModal" onclick="if(event.target.id==='skuDetailModal') closeModal('skuDetailModal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3 id="sdTitle">Chi tiết đối soát SKU</h3>
+                <button type="button" class="modal-close" onclick="closeModal('skuDetailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="sdBody"></div>
+            <div class="modal-foot">
+                <a href="/manager/stocktake" class="btn">Cần xử lý lệch? Sang Kiểm kê →</a>
+                <button type="button" class="btn btn-primary" onclick="closeModal('skuDetailModal')">Đóng</button>
+            </div>
         </div>
-        <div id="reconRulesTable"></div>
-      </div>
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">Chi tiết chênh lệch &amp; nguyên nhân cần xác minh</div>
-        </div>
-        <div id="discrepancyDetailTable"></div>
-      </div>
     </div>
 
-    <!-- TAB 3: BÁO CÁO CHI TIẾT -->
-    <div id="tab-detail" style="display:none;">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">Báo cáo chi tiết theo SKU, Box, PCS, OUT &amp; RETURNED</div>
-          <button type="button" class="btn btn-primary" onclick="triggerExport('MOVEMENT')">⬇ Xuất báo cáo chi tiết (Excel)</button>
-        </div>
-        <div id="skuFullDetailTable"></div>
-      </div>
-    </div>
+    <div class="sanova-toast-wrap" id="sanovaToastWrap"></div>
 
-    <!-- TAB 4: XUẤT BÁO CÁO -->
-    <div id="tab-export" style="display:none;">
-      <div class="export-grid">
-        <div class="export-card">
-          <div>
-            <h3 style="font-size:16px;font-weight:800;">1. Báo cáo tổng hợp Nhập – Xuất – Tồn</h3>
-            <p style="font-size:13px;color:#64748b;margin-top:4px;">Tổng hợp toàn bộ giao dịch đã hoàn tất trong kỳ lọc hiện tại, lưu bản sao trên Cloudflare R2.</p>
-          </div>
-          <div style="display:flex;gap:10px;">
-            <button type="button" class="btn btn-primary" onclick="triggerExport('SUMMARY')">⬇ Xuất Excel (.csv)</button>
-            <button type="button" class="btn" onclick="window.print()">🖨 In / Xuất PDF</button>
-          </div>
-        </div>
-        <div class="export-card">
-          <div>
-            <h3 style="font-size:16px;font-weight:800;">2. Báo cáo Đối soát &amp; Chênh lệch tồn kho</h3>
-            <p style="font-size:13px;color:#64748b;margin-top:4px;">Danh sách các SKU có chênh lệch kiểm kê, hàng RETURNED chờ kiểm tra và nguyên nhân liên quan.</p>
-          </div>
-          <div style="display:flex;gap:10px;">
-            <button type="button" class="btn btn-primary" onclick="triggerExport('RECON')">⬇ Xuất Excel (.csv)</button>
-            <button type="button" class="btn" onclick="window.print()">🖨 In / Xuất PDF</button>
-          </div>
-        </div>
-        <div class="export-card">
-          <div>
-            <h3 style="font-size:16px;font-weight:800;">3. Báo cáo Tồn dưới ngưỡng &amp; Hàng OUT / RETURNED</h3>
-            <p style="font-size:13px;color:#64748b;margin-top:4px;">Theo dõi các sản phẩm dưới ngưỡng an toàn và hàng đang nằm ngoài kệ.</p>
-          </div>
-          <div style="display:flex;gap:10px;">
-            <button type="button" class="btn btn-primary" onclick="triggerExport('LOW_STOCK')">⬇ Xuất Excel (.csv)</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <script>
+        const state = {
+            tab: 'summary',
+            detailSub: 'pre',
+            period: {},
+            kpis: {},
+            chartSeries: [],
+            hasChartData: false,
+            reconChecks: [],
+            discrepancies: [],
+            coordRecons: [],
+            skuRows: [],
+            preRows: [],
+            boxRows: [],
+            txRows: [],
+            history: [],
+            page: 1,
+            pageSize: 12,
+        };
 
-    <!-- TAB 5: LỊCH SỬ BÁO CÁO -->
-    <div id="tab-history" style="display:none;">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title">Lịch sử tạo &amp; xuất báo cáo (Lưu trên D1 &amp; R2)</div>
-        </div>
-        <div id="reportHistoryWrap"></div>
-      </div>
-    </div>
-  </main>
-
-  <script>
-    let chartDays = 7;
-    let currentTab = 'overview';
-
-    const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
-    function esc(s) {
-      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    function loadUserInfo() {
-      fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(me => {
-        if (me && me.success && me.user && me.user.name) {
-          document.getElementById('mgrName').textContent = me.user.name;
-          const words = me.user.name.trim().split(/\s+/);
-          document.getElementById('mgrAvatar').textContent = words.length >= 2
-            ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase()
-            : me.user.name.slice(0, 2).toUpperCase();
+        function escHtml(v) { return String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+        function fmtNum(n) { const x = Number(n); return Number.isFinite(x) ? x.toLocaleString('vi-VN') : '0'; }
+        function fmtOpt(n) { return (n === null || n === undefined) ? '—' : fmtNum(n); }
+        function fmtSigned(n) {
+            if (n === null || n === undefined) return '—';
+            const x = Number(n);
+            return (x > 0 ? '+' : '') + x.toLocaleString('vi-VN');
         }
-      }).catch(() => {});
-    }
 
-    function onPeriodPresetChange() {
-      const p = document.getElementById('periodSelect').value;
-      document.getElementById('customDateWrap').style.display = p === 'custom' ? 'inline-flex' : 'none';
-      if (p !== 'custom') refreshReports();
-    }
+        function showToast(msg, type = 'ok') {
+            const wrap = document.getElementById('sanovaToastWrap');
+            const el = document.createElement('div');
+            el.className = 'sanova-toast' + (type === 'err' ? ' err' : '');
+            el.innerHTML = `<span>${type === 'err' ? '⛔' : '✅'}</span><div style="flex:1;line-height:1.45;">${escHtml(msg)}</div>`;
+            wrap.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 4200);
+        }
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function buildQueryParams() {
-      return new URLSearchParams({
-        warehouseId: document.getElementById('whSelect').value,
-        preset: document.getElementById('periodSelect').value,
-        from: document.getElementById('dateFrom').value,
-        to: document.getElementById('dateTo').value
-      });
-    }
+        function switchTab(t) {
+            state.tab = t;
+            const map = {
+                summary: ['tabBtnSummary', 'panelSummary'],
+                recon: ['tabBtnRecon', 'panelRecon'],
+                detail: ['tabBtnDetail', 'panelDetail'],
+                history: ['tabBtnHistory', 'panelHistory'],
+            };
+            Object.entries(map).forEach(([k, [b, p]]) => {
+                document.getElementById(b).classList.toggle('active', k === t);
+                document.getElementById(p).style.display = k === t ? 'flex' : 'none';
+            });
+            if (t === 'history') loadReportsHistory();
+        }
 
-    async function loadSummary() {
-      const res = await fetch('/manager/api/reports/summary?' + buildQueryParams().toString());
-      const data = await res.json();
-      if (!data.success) return;
+        function switchDetailSub(sub) {
+            state.detailSub = sub;
+            ['pre', 'box', 'tx'].forEach(k => {
+                const id = k === 'pre' ? 'detBtnPre' : (k === 'box' ? 'detBtnBox' : 'detBtnTx');
+                document.getElementById(id).classList.toggle('active', k === sub);
+            });
+            renderDetailTab();
+        }
 
-      const k = data.kpis || {};
-      document.getElementById('kpiInPcs').textContent = fmtInt(k.total_inbound_pcs);
-      document.getElementById('kpiInSub').textContent = `${k.total_inbound_boxes ?? 0} Box · Chờ duyệt: ${fmtInt(k.pending_inbound_pcs)} PCS`;
-      document.getElementById('kpiOutPcs').textContent = fmtInt(k.total_outbound_pcs);
-      document.getElementById('kpiOutSub').textContent = `${k.total_outbound_boxes ?? 0} Box · Đã Picking`;
-      document.getElementById('kpiClosingPcs').textContent = fmtInt(k.closing_pcs);
-      document.getElementById('kpiBelowMinSub').textContent = `${k.below_min_skus ?? 0} SKU dưới ngưỡng`;
-      document.getElementById('kpiDiffPcs').textContent = fmtInt(k.diff_pcs);
+        function onPeriodChange() {
+            const p = document.getElementById('periodSelect').value;
+            document.getElementById('customRangeBar').classList.toggle('open', p === 'custom');
+            if (p !== 'custom') loadReportsAll();
+        }
 
-      const rate = Number(k.match_rate ?? 100);
-      document.getElementById('kpiMatchRate').textContent = `${String(rate).replace('.', ',')}%`;
-      document.getElementById('kpiMatchBar').style.width = `${Math.min(100, rate)}%`;
-      document.getElementById('ringRateTxt').textContent = `${String(rate).replace('.', ',')}%`;
-      document.getElementById('reconRing').style.background = `conic-gradient(#10b981 0% ${rate}%, #e2e8f0 ${rate}% 100%)`;
+        function buildQueryParams() {
+            const whId = (document.getElementById('topWhFilter').value || 'ALL').trim();
+            const preset = document.getElementById('periodSelect').value || '7d';
+            const qs = new URLSearchParams({ warehouseId: whId, preset });
+            if (preset === 'custom') {
+                const df = document.getElementById('dateFromInput').value;
+                const dt = document.getElementById('dateToInput').value;
+                if (df) qs.set('from', df);
+                if (dt) qs.set('to', dt);
+            }
+            return qs;
+        }
 
-      if (Array.isArray(data.warehouses) && data.warehouses.length) {
-        const sel = document.getElementById('whSelect');
-        const cur = sel.value;
-        sel.innerHTML = `<option value="ALL">Tất cả kho</option>` +
-          data.warehouses.map(w => `<option value="${esc(w.warehouse_id)}">${esc(w.warehouse_name)}</option>`).join('');
-        sel.value = cur;
-      }
+        async function loadReportsAll() {
+            try {
+                const qs = buildQueryParams();
+                const res = await fetch('/manager/api/reports/summary?' + qs.toString(), { credentials: 'include' });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Không thể tải dữ liệu báo cáo.', 'err');
+                    return;
+                }
+                state.period = data.period || {};
+                state.kpis = data.kpis || {};
+                state.chartSeries = Array.isArray(data.chart_series) ? data.chart_series : [];
+                state.hasChartData = !!data.has_chart_data;
+                state.reconChecks = Array.isArray(data.recon_checks) ? data.recon_checks : [];
+                state.discrepancies = Array.isArray(data.discrepancies) ? data.discrepancies : [];
+                state.coordRecons = Array.isArray(data.coordinator_reconciliations) ? data.coordinator_reconciliations : [];
+                state.skuRows = Array.isArray(data.sku_rows) ? data.sku_rows : [];
+                state.preRows = Array.isArray(data.pre_rows) ? data.pre_rows : [];
+                state.boxRows = Array.isArray(data.box_rows) ? data.box_rows : [];
+                state.txRows = Array.isArray(data.tx_rows) ? data.tx_rows : [];
 
-      // Render trạng thái đối soát
-      const checks = data.recon_checks || [];
-      document.getElementById('reconSummaryList').innerHTML = checks.slice(0, 4).map(c => `
-        <div class="recon-item">
-          <span style="color:${c.status === 'Khớp' ? '#16a34a' : '#d97706'};">${c.status === 'Khớp' ? '✓' : '⚠'}</span>
-          <span>${esc(c.group)}: <strong>${esc(c.status)}</strong></span>
-        </div>
-      `).join('');
+                renderKpis();
+                renderInOutChart();
+                renderReconSummaryCard();
+                renderProductReportTable();
+                renderReconTab();
+                renderDetailTab();
+                await loadReportsHistory();
+            } catch (err) {
+                showToast('Lỗi kết nối máy chủ: ' + err.message, 'err');
+            }
+        }
 
-      const issues = checks.filter(c => c.status !== 'Khớp');
-      document.getElementById('reconBanner').innerHTML = issues.length
-        ? `<span>⚠ Có ${issues.length} nhóm cần kiểm tra (${esc(issues.map(i => i.group).join(', '))}).</span><a href="#" style="color:#065f46;font-weight:800;text-decoration:none;" onclick="switchReportTab('reconcile');return false;">Xem chi tiết →</a>`
-        : `<span>✓ Tất cả nhóm dữ liệu đều khớp số liệu.</span><a href="#" style="color:#065f46;font-weight:800;text-decoration:none;" onclick="switchReportTab('reconcile');return false;">Xem chi tiết →</a>`;
+        async function loadReportsHistory() {
+            try {
+                const res = await fetch('/manager/api/reports/history', { credentials: 'include' });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    state.history = Array.isArray(data.history) ? data.history : [];
+                    renderHistoryTab();
+                }
+            } catch (_) {}
+        }
 
-      document.getElementById('reconRulesTable').innerHTML = `
-        <table>
-          <thead><tr><th>Nội dung đối soát</th><th>Quy tắc đối chiếu</th><th>Chi tiết</th><th>Trạng thái</th></tr></thead>
-          <tbody>
-            ${checks.map(c => `
-              <tr>
-                <td><strong>${esc(c.group)}</strong></td>
-                <td>${esc(c.rule)}</td>
-                <td>${esc(c.detail)}</td>
-                <td><span class="badge ${c.status === 'Khớp' ? 'st-ok' : 'st-warn'}">${esc(c.status)}</span></td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
+        function renderKpis() {
+            const k = state.kpis || {};
+            document.getElementById('kInPcs').textContent = fmtNum(k.total_inbound_pcs || 0);
+            document.getElementById('kInSub').textContent = k.pending_inbound_count > 0 ? `Tách riêng ${fmtNum(k.pending_inbound_pcs)} PCS chờ duyệt` : 'Phiếu nhập đã xác nhận';
+            document.getElementById('kOutPcs').textContent = fmtNum(k.total_outbound_pcs || 0);
+            document.getElementById('kOutSub').textContent = `Picking trong kỳ: ${fmtNum(k.picked_pcs || 0)} PCS`;
+            document.getElementById('kClosePcs').textContent = fmtNum(k.closing_pcs || 0);
+            document.getElementById('kCloseSub').textContent = (k.closing_is_locked ? '🔒 ' : 'ⓘ ') + (k.closing_label || 'Tồn cuối kỳ tạm tính');
+            document.getElementById('kPrePacks').textContent = fmtNum(k.pre_closing_packs || 0);
+            document.getElementById('kPreSub').textContent = `Khả dụng: ${fmtNum(k.pre_avail_packs || 0)} Pack`;
+            document.getElementById('kDiffSkus').textContent = fmtNum(k.discrepancy_skus || 0);
+            document.getElementById('kDiffSub').textContent = `${fmtNum(k.insufficient_skus || 0)} SKU chưa đủ dữ liệu`;
+            const mr = k.match_rate;
+            document.getElementById('kMatchRate').textContent = (mr !== null && mr !== undefined) ? `${String(Number(mr).toFixed(1)).replace('.', ',')}%` : 'Chưa đủ DL';
+            document.getElementById('kMatchSub').textContent = `${fmtNum(k.matched_skus || 0)} / ${fmtNum(k.verified_skus || 0)} SKU đã đối soát`;
+        }
 
-      // Render đối soát theo kho
-      const whRecon = data.warehouse_recon || [];
-      document.getElementById('warehouseReconWrap').innerHTML = whRecon.map(w => `
-        <div class="wh-bar-row">
-          <strong>${esc(w.warehouse_id)} – ${esc(w.warehouse_name.replace(/\s*\([^)]*\)/, ''))}</strong>
-          <div class="bar-track"><div class="bar-fill" style="width:${w.match_rate}%;background:${w.status === 'Khớp' ? '#10b981' : '#f59e0b'};"></div></div>
-          <strong>${w.match_rate}%</strong>
-          <span style="color:${w.status === 'Khớp' ? '#16a34a' : '#d97706'};">${w.status === 'Khớp' ? '✓' : '⚠'}</span>
-        </div>
-      `).join('');
-    }
+        function renderInOutChart() {
+            const box = document.getElementById('inOutChartBox');
+            document.getElementById('chartPeriodSub').textContent = `Kỳ ${state.period.display || '—'} · Đơn vị PCS (Nhập kho xác nhận vs Xuất bàn giao thực tế)`;
+            if (!state.hasChartData || !state.chartSeries.length) {
+                box.innerHTML = `
+                    <div style="padding:52px 16px;text-align:center;background:#fafcfb;border:1px dashed #cbd5e1;border-radius:12px;">
+                        <div style="font-size:13.5px;font-weight:800;color:#334155;">Chưa có dữ liệu giao dịch nhập – xuất thực tế trong kỳ ${escHtml(state.period.display || '')}</div>
+                        <div style="font-size:12px;color:#64748b;margin-top:4px;">Biểu đồ chỉ hiển thị khi có phiếu nhập đã xác nhận, phiếu xuất bàn giao hoặc bản chốt tồn đã khóa sổ trong kỳ lọc (không vẽ đường thẳng lặp số tồn hiện tại).</div>
+                    </div>
+                `;
+                return;
+            }
+            const ser = state.chartSeries;
+            const W = 540, H = 215, pL = 48, pR = 14, pT = 18, pB = 34;
+            const maxVal = Math.max(10, ...ser.flatMap(d => [Number(d.inbound || 0), Number(d.outbound || 0)]));
+            const pW = W - pL - pR, pH = H - pT - pB;
+            const bw = Math.max(8, Math.min(24, Math.floor((pW / ser.length) * 0.34)));
 
-    async function loadSkuTable() {
-      const params = buildQueryParams();
-      params.set('q', document.getElementById('fSkuSearch').value.trim());
-      params.set('status', document.getElementById('fReconStatus').value);
-      const res = await fetch('/manager/api/reports/inventory?' + params.toString());
-      const data = await res.json();
-      const items = data.items || [];
+            let grid = '';
+            for (let i = 0; i <= 4; i++) {
+                const gv = Math.round((maxVal / 4) * i);
+                const gy = pT + pH - (gv / maxVal) * pH;
+                grid += `<line x1="${pL}" y1="${gy}" x2="${W - pR}" y2="${gy}" stroke="#edf2f0" stroke-dasharray="3 3" />`;
+                grid += `<text x="${pL - 6}" y="${gy + 3.5}" text-anchor="end" font-size="10" fill="#64748b">${fmtNum(gv)}</text>`;
+            }
+            const bars = ser.map((d, idx) => {
+                const cx = pL + ((idx + 0.5) / ser.length) * pW;
+                const hIn = (Number(d.inbound || 0) / maxVal) * pH;
+                const hOut = (Number(d.outbound || 0) / maxVal) * pH;
+                return `
+                    <rect x="${cx - bw - 1.5}" y="${pT + pH - hIn}" width="${bw}" height="${Math.max(d.inbound ? 3 : 0, hIn)}" rx="4" fill="#16a34a"><title>${d.label} · Nhập kho: ${fmtNum(d.inbound)} PCS</title></rect>
+                    <rect x="${cx + 1.5}" y="${pT + pH - hOut}" width="${bw}" height="${Math.max(d.outbound ? 3 : 0, hOut)}" rx="4" fill="#3b82f6"><title>${d.label} · Xuất bàn giao: ${fmtNum(d.outbound)} PCS</title></rect>
+                    <text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b">${escHtml(d.label)}</text>
+                `;
+            }).join('');
 
-      const ovHtml = !items.length
-        ? `<div style="padding:24px;text-align:center;color:#64748b;">Không có dữ liệu sản phẩm phù hợp.</div>`
-        : `
-          <table>
-            <thead><tr><th>SKU</th><th>Sản phẩm</th><th>Tổng nhập</th><th>Tổng xuất</th><th>Tồn cuối kỳ</th><th>Chênh lệch</th><th>Trạng thái</th></tr></thead>
-            <tbody>
-              ${items.map(r => `
+            box.innerHTML = `
+                <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:215px;display:block;">${grid}${bars}</svg>
+                <div style="display:flex;justify-content:center;gap:18px;font-size:12px;font-weight:700;color:#475569;margin-top:2px;">
+                    <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#16a34a;margin-right:5px;"></span>Nhập kho</span>
+                    <span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#3b82f6;margin-right:5px;"></span>Xuất bàn giao</span>
+                </div>
+            `;
+        }
+
+        function renderReconSummaryCard() {
+            const k = state.kpis || {};
+            const mr = k.match_rate;
+            const pctNum = (mr !== null && mr !== undefined) ? Math.max(0, Math.min(100, Number(mr))) : 0;
+            const r = 46, c = 2 * Math.PI * r;
+            const dash = (pctNum / 100) * c;
+            document.getElementById('reconDonutBox').innerHTML = `
+                <svg width="116" height="116" viewBox="0 0 116 116">
+                    <circle cx="58" cy="58" r="${r}" fill="none" stroke="#e2e8f0" stroke-width="11" />
+                    <circle cx="58" cy="58" r="${r}" fill="none" stroke="${pctNum >= 95 ? '#10b981' : pctNum >= 80 ? '#f59e0b' : '#ef4444'}" stroke-width="11"
+                        stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 58 58)" />
+                    <text x="58" y="55" text-anchor="middle" font-size="20" font-weight="800" fill="#0f172a">${mr !== null && mr !== undefined ? String(pctNum.toFixed(1)).replace('.', ',') + '%' : '—'}</text>
+                    <text x="58" y="71" text-anchor="middle" font-size="10.5" font-weight="600" fill="#64748b">Tỷ lệ khớp</text>
+                </svg>
+            `;
+            document.getElementById('reconRatioNote').textContent = `${fmtNum(k.matched_skus || 0)} / ${fmtNum(k.verified_skus || 0)} SKU đã đối soát`;
+            document.getElementById('rTotSku').textContent = fmtNum(k.total_skus || 0);
+            document.getElementById('rMatchSku').textContent = fmtNum(k.matched_skus || 0);
+            document.getElementById('rDiffSku').textContent = fmtNum(k.discrepancy_skus || 0);
+            document.getElementById('rInsuffSku').textContent = fmtNum(k.insufficient_skus || 0);
+
+            const needChk = Number(k.discrepancy_skus || 0) + state.reconChecks.filter(x => x.status !== 'Khớp').length;
+            document.getElementById('reconWarnTxt').textContent = needChk > 0
+                ? `⚠ ${fmtNum(k.discrepancy_skus || 0)} SKU sai lệch · ${state.reconChecks.filter(x => x.status !== 'Khớp').length} nhóm đối soát cần kiểm tra`
+                : '✓ Tất cả nhóm đối soát và SKU đã xác minh đều khớp số liệu';
+        }
+
+        function statusPill(st) {
+            if (st === 'Khớp') return '<span class="pill p-green">✓ Khớp</span>';
+            if (st === 'Sai lệch' || st === 'Cần kiểm tra') return `<span class="pill p-amber">⚠ ${escHtml(st)}</span>`;
+            return `<span class="pill p-slate">${escHtml(st || 'Chưa đủ dữ liệu')}</span>`;
+        }
+
+        function renderProductReportTable() {
+            const q = (document.getElementById('fProdSearch').value || '').trim().toLowerCase();
+            const st = document.getElementById('fProdStatus').value;
+            const kind = document.getElementById('fProdKind').value;
+            const thead = document.getElementById('prodReportHead');
+            const tbody = document.getElementById('prodReportBody');
+
+            if (kind === 'PRE') {
+                thead.innerHTML = '<tr><th>Mã Combo / Tên</th><th>Đầu kỳ (Pack)</th><th>Lưu trữ</th><th>Xuất bàn giao</th><th>Tồn cuối kỳ (Pack)</th><th>Khả dụng</th><th>Chênh lệch</th><th>Trạng thái</th></tr>';
+                const rows = state.preRows.filter(r => {
+                    if (st !== 'ALL' && r.recon_status !== st) return false;
+                    if (q && !`${r.combo_code} ${r.combo_name}`.toLowerCase().includes(q)) return false;
+                    return true;
+                });
+                tbody.innerHTML = rows.length ? rows.map(r => `
+                    <tr>
+                        <td><strong style="color:#065f46;">${escHtml(r.combo_code)}</strong><div style="font-size:11.2px;color:#64748b;">${escHtml(r.combo_name)}</div></td>
+                        <td style="font-weight:700;">${fmtNum(r.opening_packs)}</td>
+                        <td style="color:#15803d;font-weight:700;">+${fmtNum(r.stored_packs)}</td>
+                        <td style="font-weight:700;">${fmtNum(r.handover_packs)}</td>
+                        <td style="font-weight:800;color:#065f46;">${fmtNum(r.closing_packs)} Pack</td>
+                        <td style="font-weight:700;">${fmtNum(r.available_packs)} Pack</td>
+                        <td style="font-weight:800;">${fmtSigned(r.diff_packs)}</td>
+                        <td>${statusPill(r.recon_status)}</td>
+                    </tr>
+                `).join('') : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#64748b;">Chưa có dữ liệu thành phẩm PRE phù hợp.</td></tr>';
+                document.getElementById('prodPgSummary').textContent = `Hiển thị ${rows.length} loại Combo PRE (Đơn vị: Pack)`;
+                document.getElementById('prodPgControls').innerHTML = '';
+                return;
+            }
+
+            thead.innerHTML = '<tr><th>SKU / Sản phẩm</th><th>Tồn đầu kỳ</th><th>Nhập</th><th>Xuất bàn giao</th><th>Tồn cuối kỳ</th><th>Chênh lệch</th><th>Trạng thái</th><th style="text-align:right;">Chi tiết</th></tr>';
+            const filtered = state.skuRows.filter(r => {
+                if (st !== 'ALL' && r.recon_status !== st) return false;
+                if (q && !`${r.sku} ${r.name} ${r.category}`.toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+            if (state.page > totalPages) state.page = totalPages;
+            const start = (state.page - 1) * state.pageSize;
+            const pageList = filtered.slice(start, start + state.pageSize);
+
+            tbody.innerHTML = pageList.length ? pageList.map(r => `
                 <tr>
-                  <td><strong>${esc(r.sku)}</strong></td>
-                  <td><strong>${esc(r.name)}</strong></td>
-                  <td>${fmtInt(r.inbound_pcs)}</td>
-                  <td>${fmtInt(r.outbound_pcs)}</td>
-                  <td><strong>${fmtInt(r.closing_pcs)}</strong></td>
-                  <td style="color:${r.diff_pcs < 0 ? '#dc2626' : (r.diff_pcs > 0 ? '#16a34a' : '#475569')};font-weight:700;">${r.diff_pcs > 0 ? '+' + fmtInt(r.diff_pcs) : fmtInt(r.diff_pcs)}</td>
-                  <td><span class="badge ${r.recon_status === 'Khớp' ? 'st-ok' : 'st-warn'}">${esc(r.recon_status)}</span></td>
+                    <td><strong style="color:#065f46;">${escHtml(r.sku)}</strong><div style="font-size:11.2px;color:#64748b;">${escHtml(r.name)} · ${escHtml(r.spec)}</div></td>
+                    <td style="font-weight:700;">${fmtOpt(r.opening_pcs)}</td>
+                    <td style="font-weight:700;color:${r.inbound_pcs > 0 ? '#15803d' : '#475569'};">${fmtNum(r.inbound_pcs)}</td>
+                    <td style="font-weight:700;">${fmtNum(r.outbound_pcs)}</td>
+                    <td style="font-weight:800;color:#0f172a;">${fmtOpt(r.closing_pcs)}</td>
+                    <td style="font-weight:800;color:${(r.diff_pcs || 0) < 0 ? '#dc2626' : (r.diff_pcs || 0) > 0 ? '#15803d' : '#475569'};">${fmtSigned(r.diff_pcs)}</td>
+                    <td>${statusPill(r.recon_status)}</td>
+                    <td style="text-align:right;"><button type="button" class="btn" style="height:29px;padding:0 10px;font-size:11.8px;" onclick="openSkuDetail('${escHtml(r.sku)}')">Xem</button></td>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-      document.getElementById('skuOverviewTable').innerHTML = ovHtml;
+            `).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">Không có SKU nào phù hợp bộ lọc.</td></tr>';
 
-      document.getElementById('skuFullDetailTable').innerHTML = `
-        <table>
-          <thead><tr><th>SKU</th><th>Sản phẩm</th><th>Quy cách</th><th>Box</th><th>Tồn đầu</th><th>Nhập</th><th>Xuất</th><th>Điều chỉnh</th><th>Tồn cuối</th><th>OUT</th><th>RETURNED</th><th>Trạng thái</th></tr></thead>
-          <tbody>
-            ${items.map(r => `
-              <tr>
-                <td><strong>${esc(r.sku)}</strong></td>
-                <td>${esc(r.name)}</td>
-                <td>${esc(r.spec)}</td>
-                <td>${fmtInt(r.box_count)}</td>
-                <td>${fmtInt(r.opening_pcs)}</td>
-                <td>${fmtInt(r.inbound_pcs)}</td>
-                <td>${fmtInt(r.outbound_pcs)}</td>
-                <td>${fmtInt(r.adj_pcs)}</td>
-                <td><strong>${fmtInt(r.closing_pcs)}</strong></td>
-                <td>${fmtInt(r.out_pcs)}</td>
-                <td>${fmtInt(r.returned_pcs)}</td>
-                <td><span class="badge ${r.recon_status === 'Khớp' ? 'st-ok' : 'st-warn'}">${esc(r.recon_status)}</span></td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
+            const sFrom = total ? start + 1 : 0;
+            const sTo = Math.min(start + state.pageSize, total);
+            document.getElementById('prodPgSummary').textContent = `Hiển thị ${sFrom}–${sTo} / ${fmtNum(total)} SKU`;
+            const pgEl = document.getElementById('prodPgControls');
+            let html = `<button type="button" class="pg-btn" ${state.page <= 1 ? 'disabled' : ''} onclick="state.page=${state.page - 1}; renderProductReportTable()">&lt;</button>`;
+            const pages = Array.from(new Set([1, totalPages, state.page - 1, state.page, state.page + 1].filter(p => p >= 1 && p <= totalPages))).sort((a, b) => a - b);
+            let prev = 0;
+            pages.forEach(p => {
+                if (prev && p - prev > 1) html += '<span style="padding:0 4px;color:#94a3b8;">…</span>';
+                html += `<button type="button" class="pg-btn ${p === state.page ? 'active' : ''}" onclick="state.page=${p}; renderProductReportTable()">${p}</button>`;
+                prev = p;
+            });
+            html += `<button type="button" class="pg-btn" ${state.page >= totalPages ? 'disabled' : ''} onclick="state.page=${state.page + 1}; renderProductReportTable()">&gt;</button>`;
+            pgEl.innerHTML = html;
+        }
 
-    async function loadChart() {
-      const unit = document.getElementById('chartUnitSelect').value;
-      const res = await fetch(`/manager/api/reports/movements?days=${chartDays}&unit=${unit}`);
-      const data = await res.json();
-      const series = data.series || [];
-      const wrap = document.getElementById('flowChartWrap');
-      if (!series.length) return;
+        function openSkuDetail(sku) {
+            const r = state.skuRows.find(x => x.sku === sku);
+            if (!r) return;
+            document.getElementById('sdTitle').textContent = `Chi tiết đối soát · ${r.sku} (${r.name})`;
+            document.getElementById('sdBody').innerHTML = `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12.6px;">
+                    <div style="background:#f8fafc;padding:9px 11px;border-radius:9px;">Tồn đầu kỳ: <strong>${fmtOpt(r.opening_pcs)} PCS</strong></div>
+                    <div style="background:#f8fafc;padding:9px 11px;border-radius:9px;">Tồn cuối kỳ: <strong>${fmtOpt(r.closing_pcs)} PCS</strong> (${fmtNum(r.box_count)} Box)</div>
+                    <div style="background:#f8fafc;padding:9px 11px;border-radius:9px;">Nhập xác nhận: <strong>+${fmtNum(r.inbound_pcs)} PCS</strong></div>
+                    <div style="background:#f8fafc;padding:9px 11px;border-radius:9px;">Xuất bàn giao: <strong>−${fmtNum(r.outbound_pcs)} PCS</strong></div>
+                    <div style="background:#f8fafc;padding:9px 11px;border-radius:9px;">Hàng OUT: <strong>${fmtNum(r.out_pcs)} PCS</strong> · RETURNED: <strong>${fmtNum(r.returned_pcs)} PCS</strong></div>
+                    <div style="background:#f8fafc;padding:9px 11px;border-radius:9px;">Chênh lệch: <strong>${fmtSigned(r.diff_pcs)} PCS</strong> · ${statusPill(r.recon_status)}</div>
+                </div>
+                <div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:600;">
+                    Báo cáo &amp; đối soát chỉ đọc để giám sát — không tự điều chỉnh tồn kho trực tiếp tại đây. Mọi điều chỉnh chênh lệch phải thực hiện qua <strong>Kiểm kê &amp; điều chỉnh</strong> có phê duyệt.
+                </div>
+            `;
+            openModal('skuDetailModal');
+        }
 
-      const W = 580, H = 180, padL = 44, padR = 16, padT = 14, padB = 26;
-      const maxV = Math.max(10, ...series.map(d => Math.max(d.inbound, d.outbound, d.closing)));
-      const stepX = (W - padL - padR) / Math.max(1, series.length);
-      const yPos = (v) => padT + (H - padT - padB) * (1 - v / maxV);
-
-      const bars = series.map((d, i) => {
-        const x = padL + i * stepX + stepX * 0.25;
-        const bw = Math.max(8, stepX * 0.5);
-        const y = yPos(d.inbound);
-        return `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(2, H - padB - y)}" rx="4" fill="#a7f3d0" />`;
-      }).join('');
-
-      const linePts = series.map((d, i) => `${padL + i * stepX + stepX * 0.5},${yPos(d.closing)}`).join(' ');
-      const xLabels = series.map((d, i) => `<text x="${padL + i * stepX + stepX * 0.5}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#64748b">${esc(d.label)}</text>`).join('');
-
-      wrap.innerHTML = `
-        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;">
-          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#f1f5f9" />
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#e2e8f0" />
-          <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" font-size="10.5" fill="#64748b">${fmtInt(maxV)}</text>
-          <text x="${padL - 8}" y="${H - padB}" text-anchor="end" font-size="10.5" fill="#64748b">0</text>
-          ${bars}
-          <polyline fill="none" stroke="#2563eb" stroke-width="2.4" points="${linePts}" />
-          ${xLabels}
-        </svg>
-      `;
-    }
-
-    async function runReconcileNow() {
-      const res = await fetch('/manager/api/reconciliations/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
-      const data = await res.json();
-      const diffs = data.discrepancies || [];
-      document.getElementById('discrepancyDetailTable').innerHTML = !diffs.length
-        ? `<div style="padding:20px;text-align:center;color:#059669;font-weight:700;">✓ Không phát hiện chênh lệch tồn kho nào cần xử lý.</div>`
-        : `
-          <table>
-            <thead><tr><th>Nhóm</th><th>Mã phiếu liên quan</th><th>SKU</th><th>Chênh lệch</th><th>Nguyên nhân</th><th>Người phụ trách</th><th>Xử lý</th></tr></thead>
-            <tbody>
-              ${diffs.map(d => `
+        function renderReconTab() {
+            document.getElementById('reconGroupsBody').innerHTML = state.reconChecks.map(g => `
                 <tr>
-                  <td><strong>${esc(d.group)}</strong></td>
-                  <td><strong>${esc(d.ref_code)}</strong></td>
-                  <td>${esc(d.sku)}</td>
-                  <td style="color:#dc2626;font-weight:700;">${d.diff_pcs > 0 ? '+' + d.diff_pcs : d.diff_pcs} PCS</td>
-                  <td>${esc(d.reason)}</td>
-                  <td>${esc(d.owner)}</td>
-                  <td><a href="${esc(d.action_url)}" style="color:#065f46;font-weight:700;">Kiểm tra →</a></td>
+                    <td><strong style="color:#065f46;">${escHtml(g.group)}</strong></td>
+                    <td style="color:#334155;">${escHtml(g.rule)}</td>
+                    <td style="font-weight:600;color:#0f172a;">${escHtml(g.detail)}</td>
+                    <td>${statusPill(g.status)}</td>
+                    <td style="text-align:right;">${g.action_url ? `<a href="${escHtml(g.action_url)}" class="btn" style="height:29px;padding:0 10px;font-size:11.8px;text-decoration:none;">Đi xử lý →</a>` : '<span style="color:#94a3b8;font-size:12px;">Ổn định</span>'}</td>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-      await loadSummary();
-    }
+            `).join('');
 
-    async function loadHistory() {
-      const res = await fetch('/manager/api/reports/history');
-      const data = await res.json();
-      const hist = data.history || [];
-      document.getElementById('reportHistoryWrap').innerHTML = !hist.length
-        ? `<div style="padding:24px;text-align:center;color:#64748b;">Chưa có lịch sử xuất báo cáo nào.</div>`
-        : `
-          <table>
-            <thead><tr><th>Mã báo cáo</th><th>Loại báo cáo</th><th>Kho</th><th>Kỳ dữ liệu</th><th>Số dòng</th><th>Người xuất</th><th>Thời gian</th></tr></thead>
-            <tbody>
-              ${hist.map(h => `
+            const dBody = document.getElementById('discrepanciesBody');
+            dBody.innerHTML = state.discrepancies.length ? state.discrepancies.map(d => `
                 <tr>
-                  <td><strong>${esc(h.id)}</strong></td>
-                  <td>${esc(h.report_type)}</td>
-                  <td>${esc(h.warehouse_id)}</td>
-                  <td>${esc(h.period_display)}</td>
-                  <td>${fmtInt(h.row_count)} SKU</td>
-                  <td>${esc(h.created_by)}</td>
-                  <td>${esc(h.created_at)}</td>
+                    <td><span class="pill p-blue">${escHtml(d.group)}</span></td>
+                    <td><strong>${escHtml(d.ref_code)}</strong></td>
+                    <td><strong>${escHtml(d.sku)}</strong></td>
+                    <td style="font-weight:800;color:${(d.diff_qty || 0) < 0 ? '#dc2626' : '#b45309'};">${fmtSigned(d.diff_qty)} ${escHtml(d.unit || 'PCS')}</td>
+                    <td style="color:#334155;">${escHtml(d.reason)}</td>
+                    <td>${escHtml(d.owner)}</td>
+                    <td>${statusPill(d.status)}</td>
+                    <td style="text-align:right;"><a href="${escHtml(d.action_url || '/manager/stocktake')}" class="btn" style="height:29px;padding:0 10px;font-size:11.8px;text-decoration:none;">Mở xử lý →</a></td>
                 </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-    }
+            `).join('') : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#059669;font-weight:700;">✓ Không phát hiện sai lệch tồn đọng trong kỳ báo cáo.</td></tr>';
 
-    function switchChartDays(d) {
-      chartDays = d;
-      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === d));
-      loadChart();
-    }
+            const cBody = document.getElementById('coordReconBody');
+            cBody.innerHTML = state.coordRecons.length ? state.coordRecons.map(c => `
+                <tr>
+                    <td><strong style="color:#065f46;">${escHtml(c.id)}</strong></td>
+                    <td style="color:#64748b;">${escHtml(c.date)}</td>
+                    <td><span class="pill p-slate">${escHtml(c.platform)}</span></td>
+                    <td style="font-weight:700;">${fmtNum(c.total_orders)}</td>
+                    <td style="font-weight:700;">${fmtNum(c.total_pcs)} PCS</td>
+                    <td style="font-weight:800;color:${c.diff_orders > 0 ? '#dc2626' : '#15803d'};">${fmtNum(c.diff_orders)}</td>
+                    <td>${escHtml(c.actor)}</td>
+                    <td>${statusPill(c.status)}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#64748b;">Chưa có phiên đối soát đơn hàng đa kênh nào được Điều phối viên gửi lên trong D1.</td></tr>';
+        }
 
-    function switchReportTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll('.m-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      ['overview', 'reconcile', 'detail', 'export', 'history'].forEach(t => {
-        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
-      });
-      if (tab === 'reconcile') runReconcileNow();
-      if (tab === 'history') loadHistory();
-    }
+        function renderDetailTab() {
+            const thead = document.getElementById('detailHead');
+            const tbody = document.getElementById('detailBody');
+            if (state.detailSub === 'pre') {
+                thead.innerHTML = '<tr><th>Mã Combo</th><th>Tên thành phẩm PRE</th><th>Đầu kỳ (Pack)</th><th>Lưu trữ (+Pack)</th><th>Bàn giao (−Pack)</th><th>Tồn cuối (Pack)</th><th>Khả dụng</th><th>Vị trí PRE</th></tr>';
+                tbody.innerHTML = state.preRows.length ? state.preRows.map(r => `
+                    <tr>
+                        <td><strong style="color:#065f46;">${escHtml(r.combo_code)}</strong></td>
+                        <td style="font-weight:700;">${escHtml(r.combo_name)}</td>
+                        <td>${fmtNum(r.opening_packs)}</td>
+                        <td style="color:#15803d;font-weight:700;">+${fmtNum(r.stored_packs)}</td>
+                        <td>${fmtNum(r.handover_packs)}</td>
+                        <td style="font-weight:800;color:#065f46;">${fmtNum(r.closing_packs)} Pack</td>
+                        <td style="font-weight:700;">${fmtNum(r.available_packs)} Pack</td>
+                        <td>${(r.locations || []).map(l => `<code style="font-size:11px;background:#ecfdf5;color:#065f46;padding:2px 6px;border-radius:5px;margin-right:4px;">${escHtml(l)}</code>`).join('')}</td>
+                    </tr>
+                `).join('') : '<tr><td colspan="8" style="text-align:center;padding:22px;color:#64748b;">Chưa có dữ liệu thành phẩm PRE.</td></tr>';
+            } else if (state.detailSub === 'box') {
+                thead.innerHTML = '<tr><th>Mã Box</th><th>Mã QR</th><th>SKU / Sản phẩm</th><th>Vị trí kệ</th><th>Số lượng (PCS)</th><th>Trạng thái Box</th></tr>';
+                tbody.innerHTML = state.boxRows.length ? state.boxRows.map(b => `
+                    <tr>
+                        <td><strong style="color:#065f46;">${escHtml(b.box_id)}</strong></td>
+                        <td><code style="font-size:11px;background:#f1f5f9;padding:2px 6px;border-radius:5px;">${escHtml(b.internal_qr)}</code></td>
+                        <td><strong>${escHtml(b.sku)}</strong> · ${escHtml(b.product_name)}</td>
+                        <td style="font-weight:700;">${escHtml(b.location)}</td>
+                        <td style="font-weight:800;">${fmtNum(b.quantity)} PCS</td>
+                        <td><span class="pill ${b.box_status === 'Đang lưu trữ' ? 'p-green' : 'p-amber'}">${escHtml(b.box_status)}</span></td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" style="text-align:center;padding:22px;color:#64748b;">Chưa có Box gắn QR chi tiết trong phạm vi lọc.</td></tr>';
+            } else {
+                thead.innerHTML = '<tr><th>Thời gian</th><th>Loại giao dịch</th><th>Mã chứng từ</th><th>Số lượng</th><th>Người thực hiện</th><th>Trạng thái</th></tr>';
+                tbody.innerHTML = state.txRows.length ? state.txRows.map(t => `
+                    <tr>
+                        <td style="color:#64748b;white-space:nowrap;">${escHtml(t.time)}</td>
+                        <td><span class="pill ${t.qty > 0 ? 'p-green' : 'p-blue'}">${escHtml(t.type)}</span></td>
+                        <td><strong>${escHtml(t.ref)}</strong></td>
+                        <td style="font-weight:800;color:${t.qty > 0 ? '#15803d' : '#1d4ed8'};">${fmtSigned(t.qty)} ${escHtml(t.unit)}</td>
+                        <td>${escHtml(t.actor)}</td>
+                        <td><span class="pill p-slate">${escHtml(t.status)}</span></td>
+                    </tr>
+                `).join('') : '<tr><td colspan="6" style="text-align:center;padding:22px;color:#64748b;">Chưa có giao dịch nhập – xuất bàn giao nào phát sinh trong kỳ lọc.</td></tr>';
+            }
+        }
 
-    function triggerExport(type) {
-      const params = buildQueryParams();
-      params.set('type', type);
-      window.location.href = '/manager/api/reports/export?' + params.toString();
-      setTimeout(loadHistory, 1200);
-    }
+        function renderHistoryTab() {
+            const q = (document.getElementById('fHistSearch').value || '').trim().toLowerCase();
+            const rows = state.history.filter(h => !q || `${h.id} ${h.report_type} ${h.created_by} ${h.warehouse_id} ${h.result_note || ''}`.toLowerCase().includes(q));
+            document.getElementById('historyBody').innerHTML = rows.length ? rows.map(h => `
+                <tr>
+                    <td><strong style="color:#065f46;">${escHtml(h.id || '—')}</strong></td>
+                    <td><span class="pill ${h.action_kind === 'Đối soát' ? 'p-blue' : 'p-green'}">${escHtml(h.action_kind || 'Xuất báo cáo')}</span></td>
+                    <td style="font-weight:700;">${escHtml(h.report_type || '—')}</td>
+                    <td>${escHtml(h.warehouse_id || 'ALL')}</td>
+                    <td style="color:#475569;">${escHtml(h.period_display || '—')}</td>
+                    <td>${escHtml(h.created_by || '—')}</td>
+                    <td style="white-space:nowrap;color:#64748b;">${escHtml(h.created_at || '—')}</td>
+                    <td style="font-size:11.6px;color:#475569;">${escHtml(h.result_note || (h.row_count ? h.row_count + ' dòng' : '—'))}</td>
+                </tr>
+            `).join('') : '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;">Chưa có lịch sử xuất báo cáo hoặc chạy đối soát nào.</td></tr>';
+        }
 
-    async function refreshReports() {
-      await Promise.all([loadSummary(), loadSkuTable(), loadChart()]);
-    }
+        async function runReconcileNow() {
+            try {
+                const qs = buildQueryParams();
+                const res = await fetch('/manager/api/reconciliations/run?' + qs.toString(), { method: 'POST', credentials: 'include' });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Chạy đối soát thất bại.', 'err');
+                    return;
+                }
+                showToast(data.message || 'Đã hoàn tất đối soát tồn kho 6 nhóm.');
+                await loadReportsAll();
+            } catch (err) {
+                showToast('Lỗi kết nối: ' + err.message, 'err');
+            }
+        }
 
-    loadUserInfo();
-    refreshReports();
-    setInterval(refreshReports, 10000);
-  </script>
+        function openExportModal() {
+            document.getElementById('expPeriodTxt').textContent = state.period.display || 'Kỳ đang chọn';
+            openModal('exportModal');
+        }
+
+        function executeExportReport() {
+            const sel = document.querySelector('input[name="expType"]:checked');
+            const rtype = sel ? sel.value : 'SUMMARY';
+            const qs = buildQueryParams();
+            qs.set('type', rtype);
+            closeModal('exportModal');
+            showToast('Đang tạo tệp báo cáo CSV và lưu bản sao lên Cloudflare R2...');
+            window.location.href = '/manager/api/reports/export?' + qs.toString();
+            setTimeout(loadReportsHistory, 1200);
+        }
+
+        loadReportsAll();
+    </script>
 </body>
 </html>

@@ -1,0 +1,184 @@
+[
+  {
+    "combo_code": "LPV",
+    "name": "Combo LPV (Lavender + Peach + Vanilla)",
+    "group_name": "Combo hỗn hợp",
+    "description": "1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
+    "status": "Đang sử dụng",
+    "current_version": "v1.0",
+    "components": [
+      {
+        "sku": "LA445",
+        "name": "Lavender",
+        "qty_pcs": 1
+      },
+      {
+        "sku": "PE169",
+        "name": "Peach",
+        "qty_pcs": 1
+      },
+      {
+        "sku": "VA61",
+        "name": "Vanilla",
+        "qty_pcs": 1
+      }
+    ],
+    "total_pcs_per_combo": 3,
+    "updated_at": "10/12/2026 08:04",
+    "versions": [
+      {
+        "version": "v1.0",
+        "note": "Khởi tạo công thức từ dữ liệu Pre-packing",
+        "updated_at": "10/12/2026 08:04",
+        "updated_by": "Hệ thống SANOVA",
+        "components": [
+          {
+            "sku": "LA445",
+            "name": "Lavender",
+            "qty_pcs": 1
+          },
+          {
+            "sku": "PE169",
+            "name": "Peach",
+            "qty_pcs": 1
+          },
+          {
+            "sku": "VA61",
+            "name": "Vanilla",
+            "qty_pcs": 1
+          }
+        ],
+        "total_pcs_per_combo": 3
+      }
+    ]
+  },
+  {
+    "combo_code": "LPM",
+    "name": "Combo LPM (Lavender + Peach + Melon)",
+    "group_name": "Combo hỗn hợp",
+    "description": "1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+    "status": "Đang sử dụng",
+    "current_version": "v1.0",
+    "components": [
+      {
+        "sku": "LA445",
+        "name": "Lavender",
+        "qty_pcs": 1
+      },
+      {
+        "sku": "PE169",
+        "name": "Peach",
+        "qty_pcs": 1
+      },
+      {
+        "sku": "ME205",
+        "name": "Melon",
+        "qty_pcs": 1
+      }
+    ],
+    "total_pcs_per_combo": 3,
+    "updated_at": "10/12/2026 08:39",
+    "versions": [
+      {
+        "version": "v1.0",
+        "note": "Khởi tạo công thức từ dữ liệu Pre-packing",
+        "updated_at": "10/12/2026 08:39",
+        "updated_by": "Hệ thống SANOVA",
+        "components": [
+          {
+            "sku": "LA445",
+            "name": "Lavender",
+            "qty_pcs": 1
+          },
+          {
+            "sku": "PE169",
+            "name": "Peach",
+            "qty_pcs": 1
+          },
+          {
+            "sku": "ME205",
+            "name": "Melon",
+            "qty_pcs": 1
+          }
+        ],
+        "total_pcs_per_combo": 3
+      }
+    ]
+  },
+  {
+    "combo_code": "MTMT",
+    "name": "Combo MTMT (Motion × 2)",
+    "group_name": "Motion",
+    "description": "2 Motion = 1 Pack",
+    "status": "Đang sử dụng",
+    "current_version": "v1.0",
+    "components": [
+      {
+        "sku": "MO193",
+        "name": "Motion",
+        "qty_pcs": 2
+      }
+    ],
+    "total_pcs_per_combo": 2,
+    "updated_at": "10/12/2026 08:39",
+    "versions": [
+      {
+        "version": "v1.0",
+        "note": "Khởi tạo công thức từ dữ liệu Pre-packing",
+        "updated_at": "10/12/2026 08:39",
+        "updated_by": "Hệ thống SANOVA",
+        "components": [
+          {
+            "sku": "MO193",
+            "name": "Motion",
+            "qty_pcs": 2
+          }
+        ],
+        "total_pcs_per_combo": 2
+      }
+    ]
+  },
+  {
+    "combo_code": "GEPE",
+    "name": "Combo GEPE (Gentlement + Peach)",
+    "group_name": "Combo hỗn hợp",
+    "description": "1 Gentlement + 1 Peach = 1 Pack",
+    "status": "Đang sử dụng",
+    "current_version": "v1.0",
+    "components": [
+      {
+        "sku": "GE193",
+        "name": "Gentlement",
+        "qty_pcs": 1
+      },
+      {
+        "sku": "PE169",
+        "name": "Peach",
+        "qty_pcs": 1
+      }
+    ],
+    "total_pcs_per_combo": 2,
+    "updated_at": "10/12/2026 07:04",
+    "versions": [
+      {
+        "version": "v1.0",
+        "note": "Khởi tạo công thức từ dữ liệu Pre-packing",
+        "updated_at": "10/12/2026 07:04",
+        "updated_by": "Hệ thống SANOVA",
+        "components": [
+          {
+            "sku": "GE193",
+            "name": "Gentlement",
+            "qty_pcs": 1
+          },
+          {
+            "sku": "PE169",
+            "name": "Peach",
+            "qty_pcs": 1
+          }
+        ],
+        "total_pcs_per_combo": 2
+      }
+    ]
+  }
+]

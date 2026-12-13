@@ -1,0 +1,172 @@
+﻿SKU,Tên sản phẩm,Quy cách,Box trên kệ,Tồn đầu kỳ (PCS),Nhập xác nhận (PCS),Xuất bàn giao (PCS),Điều chỉnh (PCS),Tồn cuối kỳ (PCS),Hàng OUT,Hàng RETURNED,Chênh lệch,Trạng thái đối soát
+PEACH,Peach,48 PCS/Box,812,38974,0,0,0,38974,0,0,5,Sai lệch
+LAVENDER,Lavender,48 PCS/Box,774,37189,0,0,0,37189,60,0,5,Sai lệch
+GENTLEMENT,Gentlement,50 PCS/Box,710,35455,0,0,0,35455,0,0,-8,Sai lệch
+MOTION,Motion,50 PCS/Box,704,35200,0,0,0,35200,0,0,0,Khớp
+MELON,Melon,48 PCS/Box,108,5182,0,0,0,5182,0,0,0,Khớp
+VANILLA,Vanilla,48 PCS/Box,51,2450,0,0,0,2450,0,0,0,Khớp
+LEMONGRASS,Lemongrass,48 PCS/Box,12,576,0,0,0,576,0,0,0,Khớp
+OCEAN,Ocean,48 PCS/Box,0,0,0,0,0,0,0,0,0,Khớp
+180826PE001,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE013,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE025,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE036,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE049,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE065,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE093,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+180826PE129,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE01,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE129,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE161,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE193,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE33,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE65,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+GE97,Gentlement,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 001,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 01,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 025,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 049,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 085,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 121,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 133,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 141,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 153,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 157,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 169,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 177,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 181,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 193,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 201,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 217,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 229,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 237,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 25,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 253,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 265,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 289,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 313,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 325,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 361,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 49,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 73,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA 97,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA001,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA01,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA025,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA037,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA049,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA061,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA073,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA097,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA109,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA121,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA133,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA145,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA157,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA193,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA205,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA217,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA229,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA241,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA253,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA265,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA289,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA301,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA313,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA335,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA337,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA349,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA385,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA409,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA433,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LA445,Lavender,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE001,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE01,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE025,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE049,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE061,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE097,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE121,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+LE25,Lemongrass,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME001,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME025,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME049,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME061,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME073,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME097,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME121,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME133,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME169,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+ME205,Melon,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO01,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO129,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO161,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO193,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO33,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO65,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+MO97,Motion,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC001,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC031,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC055,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC079,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC103,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC127,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC139,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC175,Ocean,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC176,Ocean,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OC206,Ocean,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+OLD GOODS,Lemongrass,50,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 1,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 121,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 145,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 169,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 193,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 217,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 229,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 25,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 253,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 265,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 289,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 313,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 325,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 349,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 373,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 385,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 421,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 445,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 469,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 481,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 49,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 517,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 541,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 565,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 577,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 73,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 85,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE 97,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE001,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE01,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE025,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE049,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE061,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE085,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE097,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE109,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE121,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE133,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE145,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE157,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE169,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE193,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE205,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE241,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+PE253,Peach,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA001,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA01,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA025,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA049,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA061,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA085,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA25,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA49,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu
+VA61,Vanilla,48,0,—,0,0,0,—,0,0,—,Chưa đủ dữ liệu

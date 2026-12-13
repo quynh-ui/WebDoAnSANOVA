@@ -1,0 +1,7 @@
+﻿Mã phiếu,Ngày chốt,Kho,Tồn đầu ngày (PCS),Nhập đã xác nhận (PCS),Xuất bàn giao (PCS),Tiêu hao PRE (PCS),Điều chỉnh tồn (PCS),Tồn cuối ngày (PCS),Hàng OUT chuyển tiếp (PCS),Hàng RETURNED (PCS),PRE đầu ngày (Pack),PRE lưu trữ (Pack),PRE bàn giao (Pack),PRE cuối ngày (Pack),Trạng thái,Người chốt,Thời gian khóa sổ
+CLOSE-20261213,13/12/2026,KHO-01,155026,0,0,0,0,155026,76,34,435,130,5,560,Cần xử lý,—,—
+CLOSE-20261113,13/11/2026,KHO-01,1600,240,253,0,0,1587,120,15,0,0,0,0,Chưa chốt,—,—
+CLOSE-20261112,12/11/2026,KHO-01,51807,6230,5982,0,0,52055,95,8,0,0,0,0,Đã chốt,—,12/11/2026 21:30
+CLOSE-20261111,11/11/2026,KHO-01,51132,7115,6440,0,0,51807,95,8,0,0,0,0,Đã chốt,—,11/11/2026 21:15
+CLOSE-20261110,10/11/2026,KHO-01,50304,5902,5074,0,0,51132,95,8,0,0,0,0,Đã chốt,—,10/11/2026 21:20
+CLOSE-20261109,09/11/2026,KHO-01,48991,6418,6105,0,0,50304,95,8,0,0,0,0,Đã chốt,—,09/11/2026 21:05

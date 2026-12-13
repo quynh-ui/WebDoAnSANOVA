@@ -48,11 +48,20 @@
         }
         .btn-logout:hover { background: rgba(239,68,68,0.16); color: #fca5a5; }
 
-        /* MAIN WRAPPER */
-        .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; padding: 24px 32px 36px; display: flex; flex-direction: column; gap: 20px; }
+        /* MAIN WRAPPER — CHO PHÉP LĂN CHUỘT MƯỢT TOÀN TRANG */
+        .main-wrapper {
+            flex: 1; height: 100vh; overflow-y: auto; overflow-x: hidden;
+            padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 16px;
+            scroll-behavior: smooth;
+        }
+        .main-wrapper > * { flex-shrink: 0; }
+        .main-wrapper::-webkit-scrollbar { width: 7px; }
+        .main-wrapper::-webkit-scrollbar-track { background: transparent; }
+        .main-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        .main-wrapper::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
         /* HEADER */
-        .top-header { display: flex; justify-content: space-between; align-items: center; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
         .page-title-wrap { display: flex; align-items: center; gap: 12px; }
         .page-badge-icon {
             width: 44px; height: 44px; border-radius: 12px; background: #ecfdf5; color: #059669;
@@ -61,12 +70,16 @@
         .page-title { font-size: 22px; font-weight: 800; color: #0f172a; }
         .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
 
-        .header-actions { display: flex; align-items: center; gap: 12px; }
+        .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .live-sync-pill {
-            display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
-            background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 99px;
+            background: #f1f5f9; border: 1px solid #cbd5e1; color: #475569; font-size: 12px; font-weight: 700;
         }
-        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; animation: pulseDot 1.8s infinite; }
+        .live-sync-pill.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        .live-sync-pill.err { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+        .live-sync-pill.ok .live-dot { background: #10b981; animation: pulseDot 1.8s infinite; }
+        .live-sync-pill.err .live-dot { background: #ef4444; }
         @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
         .icon-btn {
@@ -83,138 +96,177 @@
             display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px;
         }
 
-        /* 4 THẺ KPI THEO MẪU */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        /* 6 THẺ KPI GỌN TRÊN 1 HÀNG (CLICK ĐỂ LỌC) */
+        .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 1220px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 720px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
         .kpi-card {
-            background: #fff; border: 1px solid var(--border); border-radius: 14px;
-            padding: 16px 20px; display: flex; align-items: center; gap: 16px;
+            background: #fff; border: 1px solid var(--border); border-radius: 13px;
+            padding: 13px 14px; display: flex; align-items: center; gap: 12px;
+            cursor: pointer; transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; min-width: 0;
         }
-        .kpi-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .kpi-card:hover { transform: translateY(-2px); border-color: #086f68; box-shadow: 0 6px 16px rgba(8, 111, 104, 0.08); }
+        .kpi-card.active { border-color: #086f68; box-shadow: 0 0 0 2px rgba(8, 111, 104, 0.15); }
+        .kpi-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .ic-blue { background: #eff6ff; color: #2563eb; }
         .ic-green { background: #ecfdf5; color: #059669; }
         .ic-amber { background: #fffbeb; color: #d97706; }
+        .ic-purple { background: #f5f3ff; color: #7c3aed; }
         .ic-red { background: #fef2f2; color: #dc2626; }
-        .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-        .kpi-value { font-size: 25px; font-weight: 800; color: #0f172a; line-height: 1.2; margin-top: 2px; }
+        .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-value { font-size: 21px; font-weight: 800; color: #0f172a; line-height: 1.15; margin-top: 2px; }
 
-        /* BỘ LỌC TÌM KIẾM */
-        /* BỘ LỌC TÌM KIẾM (ĐÃ CĂN CHỈNH KHUNG NGÀY VỪA VẶN) */
+        /* BỘ LỌC TÌM KIẾM NÂNG CẤP */
         .filter-panel {
-            background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px;
-            display: flex; flex-direction: column; gap: 12px;
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 15px 18px;
+            display: flex; flex-direction: column; gap: 10px;
         }
-        .filter-grid {
-            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-        }
-        .search-wrap { position: relative; flex: 1.4; min-width: 220px; }
+        .filter-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .search-wrap { position: relative; flex: 2; min-width: 260px; }
         .search-wrap input {
-            width: 100%; height: 40px; padding: 0 12px 0 36px; border: 1px solid #cbd5e1;
+            width: 100%; height: 38px; padding: 0 12px 0 36px; border: 1px solid #cbd5e1;
             border-radius: 10px; font-size: 13px; outline: none;
         }
         .search-wrap input:focus { border-color: var(--primary); }
-        .search-wrap svg { position: absolute; left: 11px; top: 12px; color: #94a3b8; }
+        .search-wrap svg { position: absolute; left: 11px; top: 11px; color: #94a3b8; }
 
         .date-box {
-            display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px;
+            display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 10px;
             border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; flex-shrink: 0;
         }
         .date-box input[type="date"] {
             border: none; outline: none; background: transparent;
-            font-size: 12.5px; font-weight: 600; color: #334155;
-            width: 122px; cursor: pointer;
-        }
-        .filter-grid > div:not(.search-wrap):not(.date-box) {
-            flex: 1; min-width: 165px;
+            font-size: 12.5px; font-weight: 600; color: #334155; width: 122px; cursor: pointer;
         }
         .sel-ctrl {
-            height: 40px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px;
-            font-size: 13px; font-weight: 600; color: #334155; background: #fff; outline: none; width: 100%;
+            height: 38px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 10px;
+            font-size: 12.5px; font-weight: 600; color: #334155; background: #fff; outline: none; flex: 1; min-width: 150px;
         }
+        .sel-ctrl:focus { border-color: var(--primary); }
         .btn-search {
-            height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: var(--primary);
+            height: 38px; padding: 0 16px; border: none; border-radius: 10px; background: var(--primary);
             color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
         }
         .btn-search:hover { background: var(--primary-hover); }
         .btn-reset {
-            height: 40px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff;
-            color: #475569; font-size: 13px; font-weight: 700; cursor: pointer;
+            height: 38px; padding: 0 13px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff;
+            color: #475569; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
         }
         .btn-reset:hover { background: #f8fafc; }
 
-        /* BẢNG NHẬT KÝ */
-        .table-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
-        .table-wrap { overflow-x: auto; }
+        /* BẢNG NHẬT KÝ — HỖ TRỢ LĂN CHUỘT DỌC & NGANG + CỐ ĐỊNH TIÊU ĐỀ CỘT */
+        .table-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+        .table-card-head {
+            display: flex; justify-content: space-between; align-items: center; padding: 13px 18px;
+            border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap;
+        }
+        .table-card-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+        .table-wrap {
+            overflow-x: auto; overflow-y: auto; max-height: 540px;
+            overscroll-behavior: auto; scroll-behavior: smooth;
+        }
+        .table-wrap::-webkit-scrollbar { width: 7px; height: 7px; }
+        .table-wrap::-webkit-scrollbar-track { background: #f8fafc; }
+        .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        .table-wrap::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         table.logs-table { width: 100%; border-collapse: collapse; font-size: 13px; }
         .logs-table thead th {
-            text-align: left; padding: 13px 16px; background: #f8fafc; color: #475569;
-            font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap;
+            position: sticky; top: 0; z-index: 2;
+            text-align: left; padding: 11px 14px; background: #f8fafc; color: #475569;
+            font-size: 11.5px; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap;
         }
-        .logs-table tbody td { padding: 13px 16px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        .logs-table tbody td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
         .logs-table tbody tr { cursor: pointer; transition: background 0.14s; }
         .logs-table tbody tr:hover { background: #f8fafc; }
 
-        /* NHÃN NHÓM HOẠT ĐỘNG THEO MẪU */
+        /* 12 NHÃN NHÓM HOẠT ĐỘNG */
         .grp-badge {
-            display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px;
-            font-size: 12px; font-weight: 700; white-space: nowrap;
+            display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 7px;
+            font-size: 11.5px; font-weight: 700; white-space: nowrap;
         }
+        .g-auth { background: #ecfdf5; color: #047857; }
         .g-account { background: #dbeafe; color: #1d4ed8; }
         .g-role { background: #f3e8ff; color: #7e22ce; }
-        .g-security { background: #fef3c7; color: #b45309; }
-        .g-ops { background: #e2e8f0; color: #334155; }
         .g-warehouse { background: #e0f2fe; color: #0369a1; }
-        .g-incident { background: #fee2e2; color: #b91c1c; }
+        .g-packing { background: #e0e7ff; color: #4338ca; }
+        .g-stocktake { background: #fef3c7; color: #b45309; }
+        .g-recon { background: #cffafe; color: #0e7490; }
+        .g-data { background: #dcfce7; color: #166534; }
+        .g-security { background: #ffedd5; color: #c2410c; }
+        .g-ops { background: #e2e8f0; color: #334155; }
         .g-settings { background: #f1f5f9; color: #1e293b; }
+        .g-syserr { background: #fee2e2; color: #b91c1c; }
 
-        .res-pill {
-            display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 8px;
-            font-size: 12px; font-weight: 700; white-space: nowrap;
-        }
+        /* MỨC ĐỘ & KẾT QUẢ */
+        .sev-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .sev-info { background: #f1f5f9; color: #475569; }
+        .sev-warn { background: #fef3c7; color: #b45309; }
+        .sev-err { background: #fee2e2; color: #dc2626; }
+        .sev-crit { background: #dc2626; color: #ffffff; }
+
+        .res-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
         .res-ok { background: #dcfce7; color: #15803d; }
+        .res-reject { background: #ffedd5; color: #c2410c; }
         .res-fail { background: #fee2e2; color: #b91c1c; }
         .res-warn { background: #fef3c7; color: #b45309; }
 
-        /* FOOTER PHÂN TRANG & XUẤT EXCEL THEO MẪU */
+        .eye-icon-btn {
+            width: 30px; height: 30px; border-radius: 8px; border: 1px solid transparent; background: transparent;
+            color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .eye-icon-btn:hover { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+        /* FOOTER PHÂN TRANG & XUẤT EXCEL */
         .table-footer {
-            display: flex; justify-content: space-between; align-items: center; padding: 14px 20px;
+            display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;
             background: #fafcfb; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
         }
-        .footer-left { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
-        .footer-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .footer-left { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--text-muted); }
+        .footer-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .pg-btns { display: flex; gap: 5px; }
         .pg-btn {
-            min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border);
-            background: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            min-width: 30px; height: 30px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border);
+            background: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
         }
         .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
         .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         .btn-excel {
-            height: 36px; padding: 0 14px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff;
-            font-size: 13px; font-weight: 700; color: #0f172a; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+            height: 34px; padding: 0 13px; border-radius: 9px; border: 1px solid #cbd5e1; background: #fff;
+            font-size: 12.5px; font-weight: 700; color: #065f46; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
         }
-        .btn-excel:hover { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+        .btn-excel:hover { background: #ecfdf5; border-color: #6ee7b7; }
 
         /* DRAWER CHI TIẾT NHẬT KÝ BÊN PHẢI */
-        .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); display: none; z-index: 95; }
+        .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.44); display: none; z-index: 95; }
         .drawer-backdrop.open { display: block; }
         .detail-drawer {
-            position: fixed; top: 0; right: -480px; width: 100%; max-width: 460px; height: 100vh;
-            background: #fff; box-shadow: -10px 0 32px rgba(0,0,0,0.16); z-index: 100;
+            position: fixed; top: 0; right: -540px; width: 100%; max-width: 520px; height: 100vh;
+            background: #fff; box-shadow: -12px 0 36px rgba(0,0,0,0.18); z-index: 100;
             transition: right 0.24s ease; display: flex; flex-direction: column;
         }
         .detail-drawer.open { right: 0; }
-        .drawer-head { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-        .drawer-body { padding: 20px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 16px; }
-        .status-banner { padding: 11px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
-        .status-banner.ok { background: #dcfce7; color: #15803d; }
-        .status-banner.fail { background: #fee2e2; color: #b91c1c; }
-        .meta-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; background: #fafcfb; }
-        .meta-row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+        .drawer-head { padding: 16px 22px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .drawer-body { padding: 18px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 15px; }
+        .drawer-foot { padding: 14px 22px; border-top: 1px solid var(--border); background: #fafcfb; display: flex; justify-content: flex-end; gap: 10px; }
+
+        .sec-heading { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+        .meta-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: #fafcfb; }
+        .meta-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
         .meta-row span { color: var(--text-muted); }
         .meta-row strong { color: #0f172a; text-align: right; word-break: break-word; }
 
-        .diff-table { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1px solid var(--border); }
+        .tech-endpoint {
+            display: inline-block; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 7px;
+            padding: 4px 9px; font-family: monospace; font-size: 12px; font-weight: 700; color: #0f172a;
+        }
+        .delta-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 10px; }
+        .delta-tile { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; }
+        .delta-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+        .delta-val { font-size: 20px; font-weight: 800; margin-top: 2px; }
+
+        .diff-table { width: 100%; border-collapse: collapse; font-size: 12.5px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
         .diff-table th { background: #f8fafc; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); color: #475569; }
         .diff-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
     </style>
@@ -267,14 +319,14 @@
                 </div>
                 <div>
                     <h1 class="page-title">Nhật ký hệ thống</h1>
-                    <p class="page-subtitle">Ghi nhận và tra cứu toàn bộ hoạt động, thao tác của người dùng trên hệ thống</p>
+                    <p class="page-subtitle">Giám sát, phân loại 12 nhóm hoạt động và truy xuất kiểm toán toàn bộ hệ thống SANOVA</p>
                 </div>
             </div>
 
             <div class="header-actions">
-                <div class="live-sync-pill" title="Tự động đồng bộ dữ liệu từ Cloudflare D1">
+                <div class="live-sync-pill" id="d1SyncPill" title="Trạng thái xác nhận đồng bộ dữ liệu từ D1">
                     <span class="live-dot"></span>
-                    <span>Tự động đồng bộ D1</span>
+                    <span id="d1SyncText">Đang kiểm tra đồng bộ D1...</span>
                 </div>
                 <a href="/admin/notifications" class="icon-btn" title="Thông báo hệ thống">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#334155" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
@@ -290,95 +342,129 @@
             </div>
         </header>
 
-        <!-- 4 THẺ THỐNG KÊ THEO MẪU -->
+        <!-- 6 THẺ THỐNG KÊ KPI (BẤM ĐỂ LỌC · ĐỒNG BỘ PHẠM VI THỜI GIAN) -->
         <section class="kpi-grid">
-            <div class="kpi-card">
-                <div class="kpi-icon ic-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
-                <div><div class="kpi-label">Tổng số nhật ký</div><div class="kpi-value" id="kpiTotal">0</div></div>
+            <div class="kpi-card active" id="kpiCard_ALL" onclick="filterByKpi('ALL')" title="Hiển thị tất cả nhật ký trong khoảng thời gian đã chọn">
+                <div class="kpi-icon ic-blue"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+                <div style="min-width:0;"><div class="kpi-label">Tổng số nhật ký</div><div class="kpi-value" id="kpiTotal">0</div></div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon ic-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
-                <div><div class="kpi-label">Đăng nhập / Đăng xuất</div><div class="kpi-value" id="kpiAuth">0</div></div>
+            <div class="kpi-card" id="kpiCard_AUTH" onclick="filterByKpi('Xác thực')" title="Lọc sự kiện Đăng nhập / Đăng xuất / Hết hạn phiên">
+                <div class="kpi-icon ic-green"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg></div>
+                <div style="min-width:0;"><div class="kpi-label">Đăng nhập / Đăng xuất</div><div class="kpi-value" id="kpiAuth">0</div></div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon ic-amber"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
-                <div><div class="kpi-label">Thao tác nghiệp vụ</div><div class="kpi-value" id="kpiOps">0</div></div>
+            <div class="kpi-card" id="kpiCard_BIZ" onclick="filterByKpi('_BUSINESS_OPS')" title="Lọc thao tác nghiệp vụ (Kho, Đóng gói, Kiểm kê, Đối soát, Dữ liệu)">
+                <div class="kpi-icon ic-amber"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></div>
+                <div style="min-width:0;"><div class="kpi-label">Thao tác nghiệp vụ</div><div class="kpi-value" id="kpiOps">0</div></div>
             </div>
-            <div class="kpi-card">
-                <div class="kpi-icon ic-red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
-                <div><div class="kpi-label">Cảnh báo bảo mật</div><div class="kpi-value" id="kpiSecWarn">0</div></div>
+            <div class="kpi-card" id="kpiCard_ADM" onclick="filterByKpi('_ADMIN_OPS')" title="Lọc thao tác quản trị (Tài khoản, Vai trò, Vận hành, Cấu hình)">
+                <div class="kpi-icon ic-purple"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></div>
+                <div style="min-width:0;"><div class="kpi-label">Thao tác quản trị</div><div class="kpi-value" id="kpiAdminOps">0</div></div>
+            </div>
+            <div class="kpi-card" id="kpiCard_SEC" onclick="filterByKpi('_SECURITY_WARN')" title="Lọc cảnh báo bảo mật, đăng nhập thất bại, truy cập trái quyền">
+                <div class="kpi-icon ic-red"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
+                <div style="min-width:0;"><div class="kpi-label">Cảnh báo bảo mật</div><div class="kpi-value" id="kpiSecWarn">0</div></div>
+            </div>
+            <div class="kpi-card" id="kpiCard_API" onclick="filterByKpi('_API_ERRORS')" title="Lọc các lỗi API (5xx), xung đột giao dịch (409), lỗi hệ thống">
+                <div class="kpi-icon ic-red"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></div>
+                <div style="min-width:0;"><div class="kpi-label">Lỗi API</div><div class="kpi-value" id="kpiApiErrors" style="color:#dc2626;">0</div></div>
             </div>
         </section>
 
-        <!-- THANH TÌM KIẾM & LỌC 7 NHÓM CHỨC NĂNG -->
+        <!-- BỘ LỌC TÌM KIẾM ĐA ĐIỀU KIỆN (12 NHÓM · VAI TRÒ · TÀI KHOẢN · KẾT QUẢ · MỨC ĐỘ) -->
         <section class="filter-panel">
-            <div class="filter-grid">
+            <div class="filter-row">
                 <div class="search-wrap">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <input type="text" id="searchInput" placeholder="Tìm nội dung, mã NV, tài khoản, đối tượng..." onkeydown="if(event.key==='Enter') fetchLogs(1)">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="searchInput" placeholder="Tìm mã nhật ký, mã NV, nội dung, mã Box, SKU, mã phiếu, đơn hàng, Request ID..." onkeydown="if(event.key==='Enter') fetchLogs(1)">
                 </div>
 
                 <div class="date-box">
-                    <input type="date" id="dateFrom" title="Từ ngày">
+                    <input type="date" id="dateFrom" title="Từ ngày" onchange="fetchLogs(1)">
                     <span style="color:#94a3b8;">→</span>
-                    <input type="date" id="dateTo" title="Đến ngày">
+                    <input type="date" id="dateTo" title="Đến ngày" onchange="fetchLogs(1)">
                 </div>
 
-                <div>
-                    <select id="categoryFilter" class="sel-ctrl" onchange="fetchLogs(1)">
-                        <option value="ALL">Loại hoạt động: Tất cả</option>
-                        <option value="Tài khoản">Tài khoản</option>
-                        <option value="Vai trò & phân quyền">Vai trò &amp; phân quyền</option>
-                        <option value="Bảo mật & truy cập">Bảo mật &amp; truy cập</option>
-                        <option value="Vận hành hệ thống">Vận hành hệ thống</option>
-                        <option value="Nghiệp vụ kho">Nghiệp vụ kho</option>
-                        <option value="Quản lý sự cố">Quản lý sự cố</option>
-                        <option value="Cấu hình hệ thống">Cấu hình hệ thống</option>
-                    </select>
-                </div>
+                <button type="button" class="btn-search" onclick="fetchLogs(1)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    Tìm kiếm
+                </button>
+                <button type="button" class="btn-reset" onclick="resetFilters()" title="Đặt lại toàn bộ bộ lọc">↺ Đặt lại</button>
+            </div>
 
-                <div>
-                    <select id="actorFilter" class="sel-ctrl" onchange="fetchLogs(1)">
-                        <option value="ALL">Người thực hiện: Tất cả</option>
-                    </select>
-                </div>
+            <div class="filter-row">
+                <select id="categoryFilter" class="sel-ctrl" onchange="syncKpiFromCategory(); fetchLogs(1)">
+                    <option value="ALL">Loại hoạt động: Tất cả (12 nhóm)</option>
+                    <option value="Xác thực">Xác thực</option>
+                    <option value="Tài khoản">Tài khoản</option>
+                    <option value="Vai trò & phân quyền">Vai trò &amp; phân quyền</option>
+                    <option value="Nghiệp vụ kho">Nghiệp vụ kho</option>
+                    <option value="Pre-packing & đóng gói">Pre-packing &amp; đóng gói</option>
+                    <option value="Kiểm kê & phê duyệt">Kiểm kê &amp; phê duyệt</option>
+                    <option value="Đối soát đơn hàng">Đối soát đơn hàng</option>
+                    <option value="Quản lý dữ liệu">Quản lý dữ liệu (Import Excel)</option>
+                    <option value="Bảo mật & truy cập">Bảo mật &amp; truy cập</option>
+                    <option value="Vận hành hệ thống">Vận hành hệ thống</option>
+                    <option value="Cấu hình hệ thống">Cấu hình hệ thống</option>
+                    <option value="Lỗi hệ thống">Lỗi hệ thống</option>
+                </select>
 
-                <div>
-                    <select id="resultFilter" class="sel-ctrl" onchange="fetchLogs(1)">
-                        <option value="ALL">Kết quả: Tất cả</option>
-                        <option value="Thành công">Thành công</option>
-                        <option value="Thất bại">Thất bại</option>
-                        <option value="Cảnh báo">Cảnh báo</option>
-                    </select>
-                </div>
+                <select id="roleFilter" class="sel-ctrl" onchange="fetchLogs(1)">
+                    <option value="ALL">Vai trò: Tất cả</option>
+                    <option value="Quản trị viên">Quản trị viên</option>
+                    <option value="Quản lý kho">Quản lý kho</option>
+                    <option value="Nhân viên kho">Nhân viên kho</option>
+                    <option value="Điều phối">Điều phối</option>
+                    <option value="Hệ thống">Hệ thống</option>
+                </select>
 
-                <div style="display:flex; gap:6px;">
-                    <button type="button" class="btn-search" onclick="fetchLogs(1)">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        Tìm kiếm
-                    </button>
-                    <button type="button" class="btn-reset" onclick="resetFilters()" title="Đặt lại bộ lọc">↺</button>
-                </div>
+                <select id="actorFilter" class="sel-ctrl" onchange="fetchLogs(1)">
+                    <option value="ALL">Người thực hiện: Tất cả</option>
+                </select>
+
+                <select id="resultFilter" class="sel-ctrl" onchange="fetchLogs(1)">
+                    <option value="ALL">Kết quả: Tất cả</option>
+                    <option value="Thành công">Thành công</option>
+                    <option value="Bị từ chối">Bị từ chối</option>
+                    <option value="Thất bại">Thất bại</option>
+                    <option value="Cảnh báo">Cảnh báo</option>
+                </select>
+
+                <select id="severityFilter" class="sel-ctrl" onchange="fetchLogs(1)">
+                    <option value="ALL">Mức độ: Tất cả</option>
+                    <option value="Thông tin">Thông tin</option>
+                    <option value="Cảnh báo">Cảnh báo</option>
+                    <option value="Lỗi">Lỗi</option>
+                    <option value="Nghiêm trọng">Nghiêm trọng</option>
+                </select>
             </div>
         </section>
 
-        <!-- BẢNG DANH SÁCH NHẬT KÝ DUY NHẤT -->
+        <!-- BẢNG DANH SÁCH NHẬT KÝ -->
         <section class="table-card">
+            <div class="table-card-head">
+                <div class="table-card-title">Danh sách nhật ký (<span id="headFilteredCount">0</span> bản ghi)</div>
+                <button type="button" class="btn-excel" onclick="exportLogsExcel()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Xuất Excel / CSV
+                </button>
+            </div>
+
             <div class="table-wrap">
                 <table class="logs-table">
                     <thead>
                         <tr>
                             <th>Thời gian</th>
                             <th>Người thực hiện</th>
-                            <th>Loại hoạt động</th>
-                            <th>Nội dung chi tiết</th>
+                            <th>Nội dung &amp; Nhóm hoạt động</th>
                             <th>Đối tượng</th>
-                            <th>IP / Thiết bị</th>
+                            <th>IP / Môi trường</th>
+                            <th>Mức độ</th>
                             <th>Kết quả</th>
+                            <th style="text-align:center;">Chi tiết</th>
                         </tr>
                     </thead>
                     <tbody id="logsTableBody">
-                        <tr><td colspan="7" style="text-align:center; padding:26px; color:#94a3b8;">Đang tải dữ liệu nhật ký từ D1...</td></tr>
+                        <tr><td colspan="8" style="text-align:center; padding:26px; color:#94a3b8;">Đang tải dữ liệu nhật ký từ D1...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -386,135 +472,256 @@
             <div class="table-footer">
                 <div class="footer-left">
                     <span>Hiển thị</span>
-                    <select id="limitSelect" class="sel-ctrl" style="width:auto; height:32px; font-size:12.5px;" onchange="changeLimit(this.value)">
+                    <select id="limitSelect" class="sel-ctrl" style="flex:none; min-width:auto; width:auto; height:30px; font-size:12px;" onchange="changeLimit(this.value)">
                         <option value="10">10 / trang</option>
-                        <option value="20">20 / trang</option>
+                        <option value="20" selected>20 / trang</option>
                         <option value="50">50 / trang</option>
                     </select>
-                    <span>Tổng <strong id="totalFilteredLabel" style="color:#0f172a;">0</strong> nhật ký</span>
+                    <span id="rangeDisplayLabel">Hiển thị 0 / 0 bản ghi</span>
                 </div>
 
                 <div class="footer-right">
                     <div class="pg-btns" id="paginationControls"></div>
-                    <button type="button" class="btn-excel" onclick="exportLogsExcel()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Xuất Excel (.csv)
-                    </button>
                 </div>
             </div>
         </section>
     </main>
 
-    <!-- DRAWER XEM CHI TIẾT NHẬT KÝ BÊN PHẢI (BEFORE -> AFTER) -->
+    <!-- DRAWER XEM CHI TIẾT NHẬT KÝ BÊN PHẢI -->
     <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDetailDrawer()"></div>
     <aside class="detail-drawer" id="detailDrawer">
         <div class="drawer-head">
-            <h3 style="font-size:16.5px; font-weight:800;">Chi tiết nhật ký hệ thống</h3>
+            <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <h3 style="font-size:16.5px; font-weight:800;">Chi tiết nhật ký</h3>
+                    <span id="drawerResPill"></span>
+                </div>
+                <div id="drawerLogIdSub" style="font-size:12px; color:#64748b; font-family:monospace; margin-top:3px;"></div>
+            </div>
             <button type="button" class="btn-reset" style="height:30px; padding:0 10px;" onclick="closeDetailDrawer()">✕</button>
         </div>
         <div class="drawer-body" id="detailDrawerBody"></div>
+        <div class="drawer-foot">
+            <button type="button" class="btn-reset" id="btnCopyLogId" onclick="copyCurrentLogId()">Sao chép mã nhật ký</button>
+            <button type="button" class="btn-search" id="btnEscalateIncident" onclick="createIncidentFromLog()">Tạo phiếu sự cố</button>
+        </div>
     </aside>
 
     <script>
         let currentPage = 1;
-        let currentLimit = 10;
+        let currentLimit = 20;
         let currentItems = [];
+        let activeDrawerLog = null;
+        let activeQuickKpi = 'ALL';
         let lastSnapshotSignature = "";
 
+        function escL(s) {
+            return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
         function getGroupBadgeClass(grp) {
-            if (grp === 'Tài khoản') return 'g-account';
-            if (grp === 'Vai trò & phân quyền') return 'g-role';
-            if (grp === 'Bảo mật & truy cập') return 'g-security';
-            if (grp === 'Vận hành hệ thống') return 'g-ops';
-            if (grp === 'Nghiệp vụ kho') return 'g-warehouse';
-            if (grp === 'Quản lý sự cố') return 'g-incident';
-            return 'g-settings';
+            const map = {
+                'Xác thực': 'g-auth',
+                'Tài khoản': 'g-account',
+                'Vai trò & phân quyền': 'g-role',
+                'Nghiệp vụ kho': 'g-warehouse',
+                'Pre-packing & đóng gói': 'g-packing',
+                'Kiểm kê & phê duyệt': 'g-stocktake',
+                'Đối soát đơn hàng': 'g-recon',
+                'Quản lý dữ liệu': 'g-data',
+                'Bảo mật & truy cập': 'g-security',
+                'Vận hành hệ thống': 'g-ops',
+                'Cấu hình hệ thống': 'g-settings',
+                'Lỗi hệ thống': 'g-syserr'
+            };
+            return map[grp] || 'g-ops';
+        }
+
+        function getSeverityBadge(sev) {
+            if (sev === 'Nghiêm trọng') return `<span class="sev-pill sev-crit">Nghiêm trọng</span>`;
+            if (sev === 'Lỗi') return `<span class="sev-pill sev-err">Lỗi</span>`;
+            if (sev === 'Cảnh báo') return `<span class="sev-pill sev-warn">Cảnh báo</span>`;
+            return `<span class="sev-pill sev-info">Thông tin</span>`;
+        }
+
+        function getResultBadge(res) {
+            if (res === 'Thành công') return `<span class="res-pill res-ok">Thành công</span>`;
+            if (res === 'Bị từ chối') return `<span class="res-pill res-reject">Bị từ chối</span>`;
+            if (res === 'Thất bại') return `<span class="res-pill res-fail">Thất bại</span>`;
+            return `<span class="res-pill res-warn">${escL(res || 'Cảnh báo')}</span>`;
         }
 
         function formatNumber(n) {
             return Number(n || 0).toLocaleString('vi-VN');
         }
 
+        function updateKpiCardHighlight(key) {
+            activeQuickKpi = key;
+            const idMap = {
+                'ALL': 'kpiCard_ALL',
+                'Xác thực': 'kpiCard_AUTH',
+                '_BUSINESS_OPS': 'kpiCard_BIZ',
+                '_ADMIN_OPS': 'kpiCard_ADM',
+                '_SECURITY_WARN': 'kpiCard_SEC',
+                '_API_ERRORS': 'kpiCard_API'
+            };
+            Object.entries(idMap).forEach(([k, id]) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('active', k === key);
+            });
+        }
+
+        function filterByKpi(kpiKey) {
+            const catSel = document.getElementById('categoryFilter');
+            if (kpiKey === 'ALL' || kpiKey === 'Xác thực') {
+                catSel.value = kpiKey;
+                updateKpiCardHighlight(kpiKey);
+            } else {
+                catSel.value = 'ALL';
+                updateKpiCardHighlight(kpiKey);
+            }
+            fetchLogs(1);
+        }
+
+        function syncKpiFromCategory() {
+            const c = document.getElementById('categoryFilter').value;
+            if (c === 'ALL' || c === 'Xác thực') updateKpiCardHighlight(c);
+            else updateKpiCardHighlight('');
+        }
+
+        function buildFilterParams(extra = {}) {
+            const catSelectVal = document.getElementById('categoryFilter').value;
+            const effectiveCat = (activeQuickKpi && activeQuickKpi.startsWith('_')) ? activeQuickKpi : catSelectVal;
+            return new URLSearchParams({
+                q: document.getElementById('searchInput').value.trim(),
+                from: document.getElementById('dateFrom').value,
+                to: document.getElementById('dateTo').value,
+                category: effectiveCat,
+                role: document.getElementById('roleFilter').value,
+                actor: document.getElementById('actorFilter').value,
+                result: document.getElementById('resultFilter').value,
+                severity: document.getElementById('severityFilter').value,
+                ...extra
+            });
+        }
+
+        function setSyncPill(ok, text) {
+            const pill = document.getElementById('d1SyncPill');
+            const lbl = document.getElementById('d1SyncText');
+            pill.classList.remove('ok', 'err');
+            if (ok === true) pill.classList.add('ok');
+            else if (ok === false) pill.classList.add('err');
+            lbl.textContent = text;
+        }
+
         async function fetchLogs(page = currentPage, isSilentPoll = false) {
             currentPage = page;
-            const q = document.getElementById('searchInput').value.trim();
-            const dFrom = document.getElementById('dateFrom').value;
-            const dTo = document.getElementById('dateTo').value;
-            const cat = document.getElementById('categoryFilter').value;
-            const act = document.getElementById('actorFilter').value;
-            const resF = document.getElementById('resultFilter').value;
-
-            const params = new URLSearchParams({
+            const params = buildFilterParams({
                 page: String(currentPage),
-                limit: String(currentLimit),
-                q, from: dFrom, to: dTo, category: cat, actor: act, result: resF
+                limit: String(currentLimit)
             });
 
-            const res = await fetch('/admin/api/logs?' + params.toString(), { credentials: 'include' });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data.success) return;
+            try {
+                const res = await fetch('/admin/api/logs?' + params.toString(), { credentials: 'include' });
+                if (!res.ok) {
+                    setSyncPill(false, 'Mất đồng bộ D1');
+                    return;
+                }
+                const data = await res.json();
+                if (!data.success) {
+                    setSyncPill(false, 'Không xác nhận được D1');
+                    return;
+                }
 
-            // Đồng bộ tên Admin ở góc phải Header
-            const adminName = data.current_admin_name || "Admin";
-            document.getElementById('headerAdminName').textContent = adminName;
-            document.getElementById('headerAdminAvatar').textContent =
-                adminName.trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase() || 'AD';
+                // Trạng thái đồng bộ D1 thực tế + thời điểm xác nhận
+                const syncInfo = data.sync || {};
+                if (syncInfo.d1_synced) {
+                    setSyncPill(true, `Đồng bộ ${syncInfo.mode || 'D1'} · ${syncInfo.synced_at || '--:--:--'}`);
+                } else {
+                    setSyncPill(false, `Chưa xác nhận D1 · ${syncInfo.synced_at || '--:--:--'}`);
+                }
 
-            // Cập nhật 4 thẻ KPI
-            document.getElementById('kpiTotal').textContent = formatNumber(data.kpi?.total);
-            document.getElementById('kpiAuth').textContent = formatNumber(data.kpi?.auth_count);
-            document.getElementById('kpiOps').textContent = formatNumber(data.kpi?.warehouse_ops);
-            document.getElementById('kpiSecWarn').textContent = formatNumber(data.kpi?.security_alerts);
+                const adminName = data.current_admin_name || "Admin";
+                document.getElementById('headerAdminName').textContent = adminName;
+                document.getElementById('headerAdminAvatar').textContent =
+                    adminName.trim().split(/\s+/).map(w => w[0]).slice(-2).join('').toUpperCase() || 'AD';
 
-            // Cập nhật dropdown Người thực hiện nếu có nhân sự mới
-            const actorSel = document.getElementById('actorFilter');
-            const prevActor = actorSel.value;
-            const actors = data.actors || [];
-            actorSel.innerHTML = `<option value="ALL">Người thực hiện: Tất cả</option>` +
-                actors.map(a => `<option value="${a}">${a}</option>`).join('');
-            if ([...actorSel.options].some(o => o.value === prevActor)) {
-                actorSel.value = prevActor;
+                // Cập nhật 6 thẻ KPI (đồng bộ khoảng ngày lọc)
+                const kpi = data.kpi || {};
+                document.getElementById('kpiTotal').textContent = formatNumber(kpi.total);
+                document.getElementById('kpiAuth').textContent = formatNumber(kpi.auth_count);
+                document.getElementById('kpiOps').textContent = formatNumber(kpi.warehouse_ops);
+                document.getElementById('kpiAdminOps').textContent = formatNumber(kpi.admin_ops);
+                document.getElementById('kpiSecWarn').textContent = formatNumber(kpi.security_alerts);
+                document.getElementById('kpiApiErrors').textContent = formatNumber(kpi.api_errors);
+
+                // Cập nhật dropdown Người thực hiện
+                const actorSel = document.getElementById('actorFilter');
+                const prevActor = actorSel.value;
+                const actors = data.actors || [];
+                actorSel.innerHTML = `<option value="ALL">Người thực hiện: Tất cả</option>` +
+                    actors.map(a => `<option value="${escL(a)}">${escL(a)}</option>`).join('');
+                if ([...actorSel.options].some(o => o.value === prevActor)) {
+                    actorSel.value = prevActor;
+                }
+
+                const sig = JSON.stringify((data.items || []).map(x => x.id)) + '|' + data.total_filtered + '|' + activeQuickKpi;
+                if (isSilentPoll && sig === lastSnapshotSignature) return;
+                lastSnapshotSignature = sig;
+
+                currentItems = data.items || [];
+                const totalF = Number(data.total_filtered || 0);
+                document.getElementById('headFilteredCount').textContent = formatNumber(totalF);
+                const startIdx = totalF ? ((data.page - 1) * currentLimit + 1) : 0;
+                const endIdx = totalF ? Math.min(totalF, (data.page - 1) * currentLimit + currentItems.length) : 0;
+                document.getElementById('rangeDisplayLabel').textContent = `Hiển thị ${startIdx}–${endIdx} / ${formatNumber(totalF)} bản ghi`;
+
+                renderLogsTable(currentItems);
+                renderPagination(data.page || 1, data.total_pages || 1);
+            } catch (_) {
+                setSyncPill(false, 'Mất kết nối máy chủ');
             }
-
-            const sig = JSON.stringify((data.items || []).map(x => x.id)) + '|' + data.total_filtered;
-            if (isSilentPoll && sig === lastSnapshotSignature) return;
-            lastSnapshotSignature = sig;
-
-            currentItems = data.items || [];
-            document.getElementById('totalFilteredLabel').textContent = formatNumber(data.total_filtered);
-
-            renderLogsTable(currentItems);
-            renderPagination(data.page || 1, data.total_pages || 1);
         }
 
         function renderLogsTable(items) {
             const tbody = document.getElementById('logsTableBody');
             if (!items.length) {
-                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:28px; color:#94a3b8;">Không tìm thấy bản ghi nhật ký nào khớp điều kiện lọc.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:#94a3b8;">Không tìm thấy bản ghi nhật ký nào khớp điều kiện lọc.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = items.map((item, idx) => {
-                const grp = item.group_label || item.category || 'Hệ thống';
+                const grp = item.group_label || item.category || 'Vận hành hệ thống';
                 const badgeCls = getGroupBadgeClass(grp);
-                const isOk = item.result === 'Thành công';
-                const isFail = item.result === 'Thất bại' || item.result === 'Bị từ chối';
-                const resCls = isOk ? 'res-ok' : (isFail ? 'res-fail' : 'res-warn');
-
-                const actorDisplay = item.username
-                    ? `<strong>${item.actor}</strong> <span style="color:#64748b;">(${item.username}${item.staff_code ? ' · ' + item.staff_code : ''})</span>`
-                    : `<strong>${item.actor || 'Hệ thống'}</strong>`;
+                const actorRoleTag = item.actor_role ? `<div style="font-size:11px; color:#64748b; margin-top:2px;">${escL(item.actor_role)}${item.staff_code ? ' · ' + escL(item.staff_code) : ''}</div>` : '';
+                const envSmall = item.environment ? ` · ${escL(item.environment)}` : '';
 
                 return `
-                    <tr onclick="openDetailDrawer(${idx})" title="Nhấn để xem chi tiết đối tượng & dữ liệu trước/sau">
-                        <td style="font-family:monospace; font-size:12.5px; color:#334155; white-space:nowrap;">${item.timestamp || ''}</td>
-                        <td>${actorDisplay}</td>
-                        <td><span class="grp-badge ${badgeCls}">${grp}</span></td>
-                        <td style="font-weight:600; color:#0f172a;">${item.action || ''}</td>
-                        <td><code style="background:#f1f5f9; padding:2px 7px; border-radius:6px; font-size:12px;">${item.target || '—'}</code></td>
-                        <td style="color:#475569; font-size:12.5px;">${item.ip || 'worker-edge'} · ${item.device || 'Web'}</td>
-                        <td><span class="res-pill ${resCls}">${item.result}</span></td>
+                    <tr onclick="openDetailDrawer(${idx})" title="Bấm để xem chi tiết kiểm toán">
+                        <td style="white-space:nowrap;">
+                            <div style="font-weight:700; color:#0f172a; font-family:monospace; font-size:12.5px;">${escL(item.time_vn || '')}</div>
+                            <div style="font-size:11px; color:#64748b;">${escL(item.date_vn || '')}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight:700; color:#0f172a;">${escL(item.actor || 'Hệ thống')}</div>
+                            ${actorRoleTag}
+                        </td>
+                        <td>
+                            <div style="font-weight:600; color:#0f172a; margin-bottom:4px;">${escL(item.action || '')}</div>
+                            <span class="grp-badge ${badgeCls}">${escL(grp)}</span>
+                        </td>
+                        <td><code style="background:#f1f5f9; padding:2px 7px; border-radius:6px; font-size:11.5px; color:#334155;">${escL(item.target || '—')}</code></td>
+                        <td style="color:#475569; font-size:12px;">
+                            <div style="font-family:monospace; font-weight:600;">${escL(item.ip || '127.0.0.1')}</div>
+                            <div style="font-size:11px; color:#64748b;">${escL(item.device || 'Web')}${envSmall}</div>
+                        </td>
+                        <td>${getSeverityBadge(item.severity)}</td>
+                        <td>${getResultBadge(item.result)}</td>
+                        <td style="text-align:center;">
+                            <button type="button" class="eye-icon-btn" title="Xem chi tiết bản ghi" onclick="event.stopPropagation(); openDetailDrawer(${idx})">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                            </button>
+                        </td>
                     </tr>
                 `;
             }).join('');
@@ -533,7 +740,7 @@
         }
 
         function changeLimit(val) {
-            currentLimit = parseInt(val, 10) || 10;
+            currentLimit = parseInt(val, 10) || 20;
             fetchLogs(1);
         }
 
@@ -542,60 +749,142 @@
             document.getElementById('dateFrom').value = '';
             document.getElementById('dateTo').value = '';
             document.getElementById('categoryFilter').value = 'ALL';
+            document.getElementById('roleFilter').value = 'ALL';
             document.getElementById('actorFilter').value = 'ALL';
             document.getElementById('resultFilter').value = 'ALL';
+            document.getElementById('severityFilter').value = 'ALL';
+            updateKpiCardHighlight('ALL');
             fetchLogs(1);
+        }
+
+        function formatHttpStatusLabel(code) {
+            const c = Number(code || 0);
+            if (!c) return '—';
+            const names = { 200: '200 OK', 201: '201 Created', 400: '400 Bad Request', 401: '401 Unauthorized', 403: '403 Forbidden', 404: '404 Not Found', 409: '409 Conflict', 500: '500 Internal Error', 503: '503 Service Unavailable' };
+            return names[c] || String(c);
         }
 
         function openDetailDrawer(idx) {
             const item = currentItems[idx];
             if (!item) return;
+            activeDrawerLog = item;
 
-            const isOk = item.result === 'Thành công';
+            document.getElementById('drawerResPill').innerHTML = getResultBadge(item.result);
+            document.getElementById('drawerLogIdSub').textContent = item.id || '—';
+
+            // 1. Khối biến động tồn kho (TC07, TC08, TC11, TC25)
+            let invDeltaHtml = '';
+            if (item.inventory_delta && typeof item.inventory_delta === 'object') {
+                const d = item.inventory_delta;
+                const deltaNum = Number(d.delta_pcs || 0);
+                const deltaStr = deltaNum > 0 ? `+${deltaNum}` : String(deltaNum);
+                const deltaColor = deltaNum < 0 ? '#dc2626' : '#059669';
+                invDeltaHtml = `
+                    <div>
+                        <div class="sec-heading"><span>Chi tiết biến động tồn kho</span></div>
+                        <div style="font-size:12px; color:#64748b; margin-bottom:6px;">
+                            Box: <strong>${escL(d.box || '—')}</strong> · SKU: <strong>${escL(d.sku || '—')}</strong> · Phiếu: <strong>${escL(d.ticket_id || '—')}</strong>
+                        </div>
+                        <div class="delta-grid-3">
+                            <div class="delta-tile"><div class="delta-lbl">Tồn trước</div><div class="delta-val">${Number(d.before_pcs ?? 0).toLocaleString('vi-VN')}</div><div class="delta-lbl">PCS</div></div>
+                            <div class="delta-tile"><div class="delta-lbl">Biến động</div><div class="delta-val" style="color:${deltaColor};">${escL(deltaStr)}</div><div class="delta-lbl">PCS</div></div>
+                            <div class="delta-tile"><div class="delta-lbl">Tồn sau</div><div class="delta-val" style="color:#059669;">${Number(d.after_pcs ?? 0).toLocaleString('vi-VN')}</div><div class="delta-lbl">PCS</div></div>
+                        </div>
+                        <div class="meta-box">
+                            <div class="meta-row"><span>Loại giao dịch</span><strong>${escL(d.tx_type || '—')}</strong></div>
+                            <div class="meta-row"><span>Vị trí</span><strong>${escL(d.location || '—')}</strong></div>
+                            <div class="meta-row"><span>Người thực hiện</span><strong>${escL(d.actor_code || item.actor || '—')}</strong></div>
+                            ${d.creator ? `<div class="meta-row"><span>Người lập phiếu</span><strong>${escL(d.creator)}</strong></div>` : ''}
+                            ${d.approver ? `<div class="meta-row"><span>Người phê duyệt</span><strong>${escL(d.approver)}</strong></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 2. Khối giám sát lần nhập Excel (Quản lý dữ liệu)
+            let importHtml = '';
+            if (item.import_summary && typeof item.import_summary === 'object') {
+                const im = item.import_summary;
+                importHtml = `
+                    <div>
+                        <div class="sec-heading"><span>Chi tiết lần nhập dữ liệu Excel</span></div>
+                        <div class="meta-box">
+                            <div class="meta-row"><span>Mã lần nhập</span><strong>${escL(im.import_code || '—')}</strong></div>
+                            <div class="meta-row"><span>Người thực hiện</span><strong>${escL(im.actor_label || item.actor || 'Quản lý kho')}</strong></div>
+                            <div class="meta-row"><span>Loại dữ liệu</span><strong>${escL(im.data_type || 'Danh mục sản phẩm')}</strong></div>
+                            <div class="meta-row"><span>Tên tệp</span><strong>${escL(im.file_name || '—')}</strong></div>
+                            <div class="meta-row"><span>Chế độ nhập</span><strong>${escL(im.import_mode || '—')}</strong></div>
+                            <div class="meta-row"><span>Tổng số dòng</span><strong>${Number(im.total_rows ?? 0)}</strong></div>
+                            <div class="meta-row"><span>Thành công</span><strong style="color:#059669;">${Number(im.success_rows ?? 0)}</strong></div>
+                            <div class="meta-row"><span>Không hợp lệ</span><strong style="color:${Number(im.invalid_rows || 0) > 0 ? '#dc2626' : '#0f172a'};">${Number(im.invalid_rows ?? 0)}</strong></div>
+                            <div class="meta-row"><span>Trạng thái</span><strong>${escL(im.status || '—')}</strong></div>
+                            <div class="meta-row"><span>Thời gian</span><strong>${escL(im.imported_at || item.timestamp_vn || '—')}</strong></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 3. Dữ liệu Trước -> Sau
             const changes = Array.isArray(item.changes) ? item.changes : [];
-
             const diffHtml = changes.length
-                ? `<table class="diff-table">
-                    <thead><tr><th>Trường dữ liệu</th><th>Trước thay đổi</th><th>Sau thay đổi</th></tr></thead>
-                    <tbody>
-                        ${changes.map(c => `
-                            <tr>
-                                <td><strong>${c.field || ''}</strong></td>
-                                <td style="color:#dc2626;">${c.before || '—'}</td>
-                                <td style="color:#059669; font-weight:700;">${c.after || '—'}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                   </table>`
-                : `<div style="padding:12px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0; font-size:12.5px; color:#64748b;">
-                    Sự kiện ghi nhận hành động trực tiếp, không có trường dữ liệu chỉnh sửa Before → After.
-                   </div>`;
+                ? `<div>
+                    <div class="sec-heading"><span>Dữ liệu trước và sau thay đổi</span></div>
+                    <table class="diff-table">
+                        <thead><tr><th>Trường dữ liệu</th><th>Trước thay đổi</th><th>Sau thay đổi</th></tr></thead>
+                        <tbody>
+                            ${changes.map(c => `
+                                <tr>
+                                    <td><strong>${escL(c.field || '')}</strong></td>
+                                    <td style="color:#dc2626;">${escL(c.before || '—')}</td>
+                                    <td style="color:#059669; font-weight:700;">${escL(c.after || '—')}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                   </div>`
+                : '';
+
+            const httpSt = Number(item.http_status || 0);
+            const httpColor = httpSt >= 400 ? '#dc2626' : (httpSt >= 200 ? '#059669' : '#0f172a');
 
             document.getElementById('detailDrawerBody').innerHTML = `
-                <div class="status-banner ${isOk ? 'ok' : 'fail'}">
-                    <span>${isOk ? '✓' : '✕'}</span>
-                    <span>Kết quả: ${item.result}</span>
-                </div>
-
-                <div class="meta-box">
-                    <div class="meta-row"><span>Mã sự kiện:</span><strong>${item.id || '—'}</strong></div>
-                    <div class="meta-row"><span>Thời gian ghi nhận:</span><strong>${item.timestamp || '—'}</strong></div>
-                    <div class="meta-row"><span>Người thực hiện:</span><strong>${item.by || item.actor || 'Hệ thống'}</strong></div>
-                    <div class="meta-row"><span>Nhóm chức năng:</span><strong>${item.group_label || item.category || '—'}</strong></div>
-                    <div class="meta-row"><span>Hành động:</span><strong>${item.action || '—'}</strong></div>
-                    <div class="meta-row"><span>Đối tượng tác động:</span><strong>${item.target || '—'}</strong></div>
-                    <div class="meta-row"><span>IP / Thiết bị:</span><strong>${item.ip || 'worker-edge'} · ${item.device || 'Web'}</strong></div>
+                <div>
+                    <div class="sec-heading"><span>Thông tin hoạt động</span></div>
+                    <div class="meta-box">
+                        <div class="meta-row"><span>Thời gian (UTC+7)</span><strong>${escL(item.timestamp_vn || item.timestamp || '—')}</strong></div>
+                        <div class="meta-row"><span>Người thực hiện</span><strong>${escL(item.actor || 'Hệ thống')}${item.username ? ' (' + escL(item.username) + ')' : ''}</strong></div>
+                        <div class="meta-row"><span>Vai trò</span><strong>${escL(item.actor_role || '—')}</strong></div>
+                        <div class="meta-row"><span>Nhóm hoạt động</span><strong>${escL(item.group_label || item.category || '—')}</strong></div>
+                        <div class="meta-row"><span>Hành động</span><strong>${escL(item.action || '—')}</strong></div>
+                        <div class="meta-row"><span>Đối tượng</span><strong>${escL(item.target || '—')}</strong></div>
+                        <div class="meta-row"><span>Mức độ</span><strong>${getSeverityBadge(item.severity)}</strong></div>
+                        <div class="meta-row"><span>Môi trường</span><strong>${escL(item.environment || 'Local')}</strong></div>
+                    </div>
                 </div>
 
                 <div>
-                    <div style="font-size:13.5px; font-weight:800; margin-bottom:8px;">Dữ liệu trước và sau khi thay đổi</div>
-                    ${diffHtml}
+                    <div class="sec-heading"><span>Thông tin kỹ thuật</span></div>
+                    <div class="meta-box">
+                        <div style="margin-bottom:4px;">
+                            <div style="font-size:11.5px; color:#64748b; margin-bottom:4px;">API Endpoint</div>
+                            <span class="tech-endpoint">${escL(item.api_endpoint || '—')}</span>
+                        </div>
+                        <div class="meta-row"><span>HTTP Status</span><strong style="color:${httpColor};">${escL(formatHttpStatusLabel(item.http_status))}</strong></div>
+                        <div class="meta-row"><span>Mã lỗi</span><strong style="font-family:monospace;">${escL(item.error_code || '—')}</strong></div>
+                        <div class="meta-row"><span>Request ID</span><strong style="font-family:monospace;">${escL(item.request_id || '—')}</strong></div>
+                        <div class="meta-row"><span>IP</span><strong style="font-family:monospace;">${escL(item.ip || '127.0.0.1')}</strong></div>
+                        <div class="meta-row"><span>Thiết bị</span><strong>${escL(item.device || 'Web')}</strong></div>
+                    </div>
                 </div>
 
+                ${invDeltaHtml}
+                ${importHtml}
+                ${diffHtml}
+
                 <div>
-                    <div style="font-size:13.5px; font-weight:800; margin-bottom:6px;">Lý do / Ghi chú kiểm toán</div>
-                    <div style="font-size:13px; color:#475569; background:#f8fafc; padding:10px 12px; border-radius:9px; border:1px solid #e2e8f0;">
-                        ${item.reason || 'Ghi nhận tự động từ hệ thống SANOVA (bản ghi chỉ đọc, không thể chỉnh sửa hoặc xóa).'}
+                    <div class="sec-heading"><span>Nguyên nhân / Ghi chú kiểm toán</span></div>
+                    <div style="font-size:12.5px; color:#334155; line-height:1.55; background:#f8fafc; padding:11px 13px; border-radius:10px; border:1px solid #e2e8f0;">
+                        ${escL(item.reason || 'Ghi nhận tự động từ hệ thống SANOVA (bản ghi chỉ đọc, không thể chỉnh sửa hoặc xóa).')}
                     </div>
                 </div>
             `;
@@ -609,43 +898,94 @@
             document.getElementById('detailDrawer').classList.remove('open');
         }
 
-        async function exportLogsExcel() {
-            const q = document.getElementById('searchInput').value.trim();
-            const dFrom = document.getElementById('dateFrom').value;
-            const dTo = document.getElementById('dateTo').value;
-            const cat = document.getElementById('categoryFilter').value;
-            const act = document.getElementById('actorFilter').value;
-            const resF = document.getElementById('resultFilter').value;
-
-            const params = new URLSearchParams({
-                page: '1', limit: '100', include_export: '1',
-                q, from: dFrom, to: dTo, category: cat, actor: act, result: resF
-            });
-
-            const res = await fetch('/admin/api/logs?' + params.toString(), { credentials: 'include' });
-            const data = await res.json();
-            const rows = data.export_items || currentItems;
-
-            let csv = '\uFEFFMã sự kiện,Thời gian,Người thực hiện,Mã NV,Nhóm chức năng,Nội dung chi tiết,Đối tượng,IP / Thiết bị,Kết quả\n';
-            rows.forEach(r => {
-                csv += `"${r.id || ''}","${r.timestamp || ''}","${r.by || r.actor || ''}","${r.staff_code || ''}","${r.group_label || r.category || ''}","${(r.action || '').replace(/"/g, '""')}","${r.target || ''}","${r.ip || ''} - ${r.device || ''}","${r.result || ''}"\n`;
-            });
-
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `SANOVA_NhatKyHeThong_${new Date().toISOString().slice(0,10)}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
+        async function copyCurrentLogId() {
+            if (!activeDrawerLog) return;
+            const text = activeDrawerLog.id || '';
+            try {
+                await navigator.clipboard.writeText(text);
+                const btn = document.getElementById('btnCopyLogId');
+                const oldTxt = btn.textContent;
+                btn.textContent = '✓ Đã sao chép';
+                setTimeout(() => { btn.textContent = oldTxt; }, 1600);
+            } catch (_) {
+                prompt('Mã nhật ký:', text);
+            }
         }
+
+        async function createIncidentFromLog() {
+            if (!activeDrawerLog || !activeDrawerLog.id) return;
+            const btn = document.getElementById('btnEscalateIncident');
+            btn.disabled = true;
+            btn.textContent = 'Đang tạo sự cố...';
+            try {
+                const res = await fetch('/admin/api/logs/create-incident', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ log_id: activeDrawerLog.id })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    alert(data.error || 'Không thể tạo phiếu sự cố từ bản ghi này.');
+                    return;
+                }
+                if (confirm(`${data.message}\nBạn có muốn chuyển sang trang Quản lý sự cố để xem chi tiết không?`)) {
+                    window.location.href = `/admin/incidents?id=${encodeURIComponent(data.incident_id)}`;
+                }
+            } catch (_) {
+                alert('Mất kết nối máy chủ khi tạo phiếu sự cố.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Tạo phiếu sự cố';
+            }
+        }
+
+        async function exportLogsExcel() {
+            const params = buildFilterParams();
+            try {
+                const res = await fetch('/admin/api/logs/export?' + params.toString(), { credentials: 'include' });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    alert(errData.message || errData.error || 'Bạn không có quyền xuất báo cáo nhật ký.');
+                    return;
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `SANOVA_NhatKyHeThong_${new Date().toISOString().slice(0,10)}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (_) {
+                alert('Không thể tải tệp xuất báo cáo nhật ký.');
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            const p = new URLSearchParams(window.location.search);
+            const setSel = (id, val) => {
+                if (!val) return;
+                const el = document.getElementById(id);
+                if (el && Array.from(el.options).some(o => o.value === val)) el.value = val;
+            };
+            if (p.get('q')) document.getElementById('searchInput').value = p.get('q');
+            if (p.get('from')) document.getElementById('dateFrom').value = p.get('from');
+            if (p.get('to')) document.getElementById('dateTo').value = p.get('to');
+            const rawCat = p.get('category');
+            if (rawCat) {
+                const normMap = { 'Bảo mật': 'Bảo mật & truy cập', 'Hệ thống': 'Vận hành hệ thống', 'API / Hệ thống': 'Lỗi hệ thống' };
+                setSel('categoryFilter', normMap[rawCat] || rawCat);
+                syncKpiFromCategory();
+            }
+            setSel('roleFilter', p.get('role'));
+            setSel('resultFilter', p.get('result'));
+            setSel('severityFilter', p.get('severity'));
+
             fetchLogs(1);
-            // Tự động làm mới dữ liệu định kỳ 6 giây/lần mà không cần F5
-            setInterval(() => fetchLogs(currentPage, true), 6000);
+            setInterval(() => fetchLogs(currentPage, true), 8000);
         });
     </script>
-    <script src="/js/admin_i18n.js?v=3"></script>
+    <script src="/js/admin_i18n.js?v=6"></script>
     <script src="/js/admin_common.js"></script>
 </body>
 </html>

@@ -27,11 +27,15 @@
                       "current_boxes": 11,
                       "max_boxes": 15,
                       "current_weight": 165.0,
-                      "max_weight": 200.0,
+                      "max_weight": 400.0,
                       "length_cm": 50.0,
                       "width_cm": 40.0,
                       "height_cm": 40.0,
-                      "status": "Đang sử dụng"
+                      "status": "Đang sử dụng",
+                      "dimension_scope": "box",
+                      "warn_threshold_pct": 90,
+                      "version": 2,
+                      "lock_reason": ""
                     },
                     {
                       "slot_code": "A1-009",
@@ -174,13 +178,17 @@
                     {
                       "slot_code": "A1-019",
                       "current_boxes": 10,
-                      "max_boxes": 10,
+                      "max_boxes": 24,
                       "current_weight": 195.0,
-                      "max_weight": 200,
-                      "length_cm": 50,
-                      "width_cm": 40,
-                      "height_cm": 40,
-                      "status": "Đang sử dụng"
+                      "max_weight": 500.0,
+                      "length_cm": 50.0,
+                      "width_cm": 40.0,
+                      "height_cm": 40.0,
+                      "status": "Đang sử dụng",
+                      "dimension_scope": "box",
+                      "warn_threshold_pct": 90,
+                      "version": 2,
+                      "lock_reason": ""
                     },
                     {
                       "slot_code": "A1-018",
@@ -427,13 +435,17 @@
                     {
                       "slot_code": "A1-038",
                       "current_boxes": 9,
-                      "max_boxes": 10,
+                      "max_boxes": 24,
                       "current_weight": 185,
-                      "max_weight": 200,
-                      "length_cm": 50,
-                      "width_cm": 40,
-                      "height_cm": 40,
-                      "status": "Đang sử dụng"
+                      "max_weight": 500.0,
+                      "length_cm": 50.0,
+                      "width_cm": 40.0,
+                      "height_cm": 40.0,
+                      "status": "Đang sử dụng",
+                      "dimension_scope": "box",
+                      "warn_threshold_pct": 90,
+                      "version": 3,
+                      "lock_reason": ""
                     },
                     {
                       "slot_code": "A1-037",
@@ -1464,5 +1476,48 @@
         }
       ]
     }
-  ]
+  ],
+  "zone_rules": {
+    "NORMAL": {
+      "label": "Khu hàng thường",
+      "storage_unit": "Box và PCS",
+      "rule_summary": "Quản lý từng Box và vị trí",
+      "max_boxes": 10,
+      "max_weight_kg": 200.0,
+      "warn_threshold_pct": 90,
+      "length_cm": 50,
+      "width_cm": 40,
+      "height_cm": 40,
+      "dimension_scope": "box",
+      "enforce_hard_limit": true
+    },
+    "PRE": {
+      "label": "Khu PRE",
+      "storage_unit": "Combo/Pack",
+      "rule_summary": "Chỉ lưu trữ thành phẩm PRE",
+      "max_boxes": 250,
+      "max_weight_kg": 200.0,
+      "warn_threshold_pct": 90,
+      "length_cm": 60,
+      "width_cm": 50,
+      "height_cm": 45,
+      "dimension_scope": "slot",
+      "combo_only": true,
+      "enforce_hard_limit": true
+    },
+    "RETURN": {
+      "label": "Khu hàng hoàn",
+      "storage_unit": "Box và PCS",
+      "rule_summary": "Theo dõi hàng hoàn chờ kiểm định",
+      "max_boxes": 10,
+      "max_weight_kg": 200.0,
+      "warn_threshold_pct": 90,
+      "length_cm": 50,
+      "width_cm": 40,
+      "height_cm": 40,
+      "dimension_scope": "box",
+      "inspection_required": true,
+      "enforce_hard_limit": true
+    }
+  }
 }

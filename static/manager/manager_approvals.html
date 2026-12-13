@@ -1,872 +1,926 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Duyệt & xác nhận · SANOVA</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --sidebar-bg: #033928;
-      --sidebar-active: #067a6f;
-      --sidebar-hover: rgba(255, 255, 255, 0.08);
-      --primary: #065f46;
-      --primary-hover: #044e3a;
-      --bg-page: #f5f7f6;
-      --card-bg: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: var(--bg-page); color: var(--text-main); display: flex; min-height: 100vh; }
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duyệt &amp; xác nhận · SANOVA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --sidebar-bg: #033928;
+            --sidebar-active: #067a6f;
+            --sidebar-hover: rgba(255, 255, 255, 0.07);
+            --primary: #065f46;
+            --primary-hover: #047857;
+            --bg-page: #f3f7f6;
+            --card-bg: #ffffff;
+            --border: #e5ecea;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+        body { background: var(--bg-page); color: var(--text-main); display: flex; min-height: 100vh; }
 
-    /* ================= SIDEBAR CỐ ĐỊNH (ĐỒNG BỘ CẤU HÌNH KHO) ================= */
-    .sidebar {
-      width: 252px;
-      height: 100vh;
-      background-color: var(--sidebar-bg);
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px 14px 16px;
-      flex-shrink: 0;
-      position: sticky;
-      top: 0;
-      left: 0;
-      z-index: 100;
-    }
-    .sidebar-top { display: flex; flex-direction: column; overflow-y: auto; }
-    .sidebar-top::-webkit-scrollbar { width: 0; }
-    .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 20px; }
-    .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
-    .nav-category {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #10b981;
-      font-weight: 800;
-      padding: 0 12px 9px;
-    }
-    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
-    .nav-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      color: #e2e8f0;
-      text-decoration: none;
-      border-radius: 10px;
-      transition: all 0.16s ease;
-    }
-    .nav-link:hover { background-color: var(--sidebar-hover); color: #ffffff; }
-    .nav-link.active {
-      background-color: var(--sidebar-active);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
-    }
-    .nav-link-left { display: flex; align-items: center; gap: 11px; }
-    .nav-icon { flex-shrink: 0; color: #cbd5e1; }
-    .nav-link.active .nav-icon, .nav-link:hover .nav-icon { color: #ffffff; }
-    .nav-text-group { display: flex; flex-direction: column; }
-    .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
-    .nav-link.active .nav-title { font-weight: 700; }
-    .nav-subtitle { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-    .nav-link.active .nav-subtitle { color: #ccfbf1; }
-    .badge-count {
-      background-color: #ef4444;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-    .sidebar-bottom {
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-    .logout-link:hover { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+        /* SIDEBAR ĐỒNG BỘ MANAGER */
+        .sidebar {
+            width: 252px; height: 100vh; background-color: var(--sidebar-bg); color: #ffffff;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 20px 14px 16px; flex-shrink: 0; position: sticky; top: 0; left: 0; z-index: 100;
+        }
+        .sidebar-top { display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none; }
+        .sidebar-top::-webkit-scrollbar { width: 0; }
+        .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 20px; }
+        .brand-name { font-size: 20px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+        .nav-category { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: #34d399; font-weight: 800; padding: 0 12px 9px; }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+        .nav-link { display: flex; align-items: center; justify-content: space-between; padding: 9.5px 12px; color: #e2e8f0; text-decoration: none; border-radius: 10px; transition: all 0.16s ease; }
+        .nav-link:hover { background-color: var(--sidebar-hover); color: #ffffff; }
+        .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
+        .nav-link-left { display: flex; align-items: center; gap: 11px; }
+        .nav-icon { flex-shrink: 0; color: #cbd5e1; }
+        .nav-link.active .nav-icon, .nav-link:hover .nav-icon { color: #ffffff; }
+        .nav-text-group { display: flex; flex-direction: column; }
+        .nav-title { font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+        .nav-link.active .nav-title { font-weight: 700; }
+        .nav-subtitle { font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
+        .nav-link.active .nav-subtitle { color: #ccfbf1; }
+        .sidebar-bottom { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+        .logout-link:hover { background-color: rgba(239, 68, 68, 0.15); color: #fca5a5; }
 
-    /* Main Layout */
-    .main-wrap { flex: 1; padding: 22px 26px 32px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-    .top-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-    .page-title h1 { font-size: 24px; font-weight: 800; color: var(--text-main); letter-spacing: -0.35px; }
-    .page-title p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
-    .header-actions { display: flex; align-items: center; gap: 12px; }
-    .bell-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: #fff;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; color: #334155;
-    }
-    .bell-badge {
-      position: absolute; top: -4px; right: -4px; background: #ef4444; color: #ffffff;
-      font-size: 10.5px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 999px;
-      display: none; align-items: center; justify-content: center; border: 2px solid #ffffff; padding: 0 4px;
-    }
-    .user-pill {
-      display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--border);
-      padding: 5px 14px 5px 6px; border-radius: 999px;
-    }
-    .avatar-circle { width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #065f46; font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+        /* MAIN */
+        .main-wrap { flex: 1; padding: 16px 22px 32px; display: flex; flex-direction: column; gap: 13px; min-width: 0; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .top-header h1 { font-size: 23px; font-weight: 800; letter-spacing: -0.35px; color: #0f172a; }
+        .top-header p { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+        .header-controls { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+        .ctrl-pill {
+            height: 38px; border: 1px solid #d9e3e0; background: #fff; border-radius: 999px; padding: 0 13px;
+            display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: #0f172a;
+        }
+        .ctrl-pill select { border: none; outline: none; background: transparent; font-size: 12.5px; font-weight: 700; color: #0f172a; cursor: pointer; }
+        .bell-btn {
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid #d9e3e0; background: #fff;
+            display: inline-flex; align-items: center; justify-content: center; position: relative; text-decoration: none; color: #334155;
+        }
+        .bell-badge {
+            position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+            background: #ef4444; color: #fff; font-size: 10px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+            border: 2px solid #f3f7f6;
+        }
+        .user-pill {
+            display: flex; align-items: center; gap: 9px; background: #fff; border: 1px solid #d9e3e0;
+            padding: 4px 12px 4px 5px; border-radius: 999px; text-decoration: none; color: inherit;
+        }
+        .avatar-circle {
+            width: 32px; height: 32px; border-radius: 50%; background: #dcfce7; color: #065f46;
+            font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center;
+        }
 
-    /* 5 KPI Cards */
-    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
-    .kpi-card {
-      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
-      display: flex; align-items: center; gap: 14px;
-    }
-    .kpi-icon { width: 42px; height: 42px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
-    .kpi-val { font-size: 24px; font-weight: 800; line-height: 1.15; margin: 2px 0; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+        /* 6 THẺ KPI 1 HÀNG CHUẨN MẪU */
+        .kpi-grid-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px;
+            display: flex; align-items: flex-start; gap: 10px; cursor: pointer; text-align: left;
+            transition: all 0.14s ease; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.02); min-width: 0;
+        }
+        .kpi-card:hover { border-color: #10b981; transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05); }
+        .kpi-ic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .kpi-lbl { font-size: 11.4px; color: #475569; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.15; margin: 2px 0; color: #0f172a; font-variant-numeric: tabular-nums; }
+        .kpi-sub { font-size: 10.8px; color: #64748b; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Workspace Split */
-    .workspace { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+        /* 3 TAB + SYNC STATUS */
+        .tabs-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .tabs-pill-bar { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+        .tab-btn {
+            border: 1px solid #d9e3e0; background: #fff; color: #334155; padding: 8px 15px; border-radius: 11px;
+            font-size: 12.8px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.14s;
+        }
+        .tab-btn:hover { border-color: #94a3b8; }
+        .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 3px 10px rgba(6, 95, 70, 0.2); }
+        .sync-pill { font-size: 11.8px; color: #475569; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; }
 
-    /* Tabs & Filters */
-    .tabs-bar { display: flex; gap: 22px; padding: 14px 20px 0; border-bottom: 1px solid var(--border); }
-    .tab-btn {
-      background: none; border: none; padding: 0 2px 12px; font-size: 13.5px; font-weight: 700;
-      color: var(--text-muted); cursor: pointer; border-bottom: 2px solid transparent;
-    }
-    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-    .filter-bar { padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #f1f5f9; }
-    .filter-input, .filter-select {
-      height: 36px; border: 1px solid var(--border); border-radius: 9px; padding: 0 11px; font-size: 12.5px; font-weight: 600; background: #fff; color: var(--text-main);
-    }
-    .filter-input { flex: 1; min-width: 190px; }
+        /* BỐ CỤC 2 CỘT: DANH SÁCH PHIẾU | CHI TIẾT PHIẾU */
+        .split-2col { display: grid; grid-template-columns: 1.14fr 1fr; gap: 14px; align-items: start; }
+        .card {
+            background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 15px 17px;
+            display: flex; flex-direction: column; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025); min-width: 0;
+        }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; padding: 11px 14px; color: var(--text-muted); font-weight: 700; background: #f8fafc; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    td { padding: 13px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-    tbody tr { cursor: pointer; transition: 0.12s; }
-    tbody tr:hover { background: #f8fafc; }
-    tbody tr.selected { background: #ecfdf5; }
-    .code-link { font-weight: 800; color: var(--primary); }
-    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-    .badge-pending { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-    .badge-needinfo { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
-    .badge-overdue { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
-    .badge-confirmed { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge-rejected { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
-    .prio-urgent { font-size: 11px; font-weight: 700; color: #dc2626; background: #fef2f2; padding: 2px 7px; border-radius: 6px; margin-left: 4px; }
-    .demo-tag { display: inline-flex; align-items: center; padding: 1.5px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; background: #eff6ff; color: #1d4ed8; margin-left: 5px; }
-    .demo-banner {
-      display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-      background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-      border-radius: 12px; padding: 10px 14px; font-size: 12.5px; font-weight: 600;
-    }
-    .table-footer { padding: 11px 20px; font-size: 12.5px; color: var(--text-muted); display: flex; justify-content: space-between; }
+        .filter-bar { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 11px; align-items: center; }
+        .f-input, .f-select {
+            height: 35px; border: 1px solid #d9e3e0; border-radius: 9px; padding: 0 10px;
+            font-size: 12.3px; font-weight: 600; background: #fff; color: #0f172a; outline: none;
+        }
+        .f-input { flex: 1; min-width: 170px; }
+        .f-input:focus, .f-select:focus { border-color: var(--primary); }
 
-    /* Empty / Loading / Error States */
-    .state-box { padding: 48px 24px; text-align: center; color: var(--text-muted); }
-    .state-box h4 { font-size: 15px; font-weight: 800; color: var(--text-main); margin-bottom: 6px; }
-    .state-box p { font-size: 13px; margin-bottom: 14px; }
+        .btn {
+            height: 36px; border: 1px solid #d9e3e0; background: #fff; color: #1e293b; border-radius: 10px;
+            padding: 0 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.14s; white-space: nowrap;
+        }
+        .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-danger-outline { background: #fff; color: #dc2626; border-color: #fca5a5; }
+        .btn-danger-outline:hover { background: #fef2f2; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* Right Detail Panel */
-    .detail-panel { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .detail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .detail-title-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .detail-title-group h2 { font-size: 20px; font-weight: 800; color: var(--primary); }
-    .link-btn { background: none; border: none; color: var(--primary); font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
-    .section-box { border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; background: #fff; }
-    .section-title { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; color: var(--text-main); display: flex; align-items: center; gap: 7px; }
-    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px; font-size: 12.5px; }
-    .info-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-    .info-item span { display: block; color: var(--text-muted); font-size: 11.5px; margin-bottom: 2px; }
-    .info-item strong { font-weight: 700; color: var(--text-main); }
+        .table-wrap { width: 100%; overflow-x: auto; border: 1px solid #eef2f1; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.3px; }
+        th { text-align: left; padding: 9.5px 9px; background: #f8fafc; color: #475569; font-weight: 700; font-size: 11.4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 10px 9px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr { cursor: pointer; transition: 0.12s; }
+        tbody tr:hover { background: #fafdfb; }
+        tbody tr.row-selected { background: #ecfdf5 !important; }
 
-    .mini-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .mini-table th { background: #f8fafc; padding: 8px 10px; font-size: 11.5px; }
-    .mini-table td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+            font-size: 11px; font-weight: 800; white-space: nowrap;
+        }
+        .p-red { background: #fee2e2; color: #dc2626; }
+        .p-amber { background: #fef3c7; color: #b45309; }
+        .p-green { background: #dcfce7; color: #15803d; }
+        .p-blue { background: #dbeafe; color: #1d4ed8; }
+        .p-slate { background: #f1f5f9; color: #475569; }
+        .p-purple { background: #f3e8ff; color: #7e22ce; }
 
-    .box-chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .box-chip { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-weight: 600; font-size: 12px; padding: 5px 10px; border-radius: 8px; }
+        .pg-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 11px; font-size: 12px; color: #64748b; }
+        .pg-btns { display: flex; gap: 4px; }
+        .pg-btn { min-width: 28px; height: 28px; padding: 0 7px; border-radius: 7px; border: 1px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; }
+        .pg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .att-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .att-card { border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; text-decoration: none; color: var(--text-main); }
-    .att-card:hover { background: #f8fafc; }
+        /* CHI TIẾT PHIẾU BÊN PHẢI */
+        .detail-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 11px; border-bottom: 1px solid #eef2f1; flex-wrap: wrap; }
+        .detail-code { font-size: 17px; font-weight: 800; color: #065f46; }
+        .sub-box { border: 1px solid #edf2f0; border-radius: 12px; padding: 12px 13px; background: #fafcfb; margin-top: 11px; }
+        .sub-title { font-size: 12.6px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .meta-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 14px; font-size: 12.2px; }
+        .m-row { display: flex; justify-content: space-between; gap: 8px; }
+        .m-k { color: #64748b; font-weight: 600; }
+        .m-v { color: #0f172a; font-weight: 700; text-align: right; }
 
-    .action-bar { display: grid; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 10px; padding-top: 4px; }
-    .btn { height: 42px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline { background: #fff; border-color: #cbd5e1; color: var(--text-main); }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-danger-outline { background: #fff; border-color: #fca5a5; color: #dc2626; }
-    .btn-danger-outline:hover { background: #fef2f2; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        /* 3 THẺ ĐỐI CHIẾU SỐ LƯỢNG CHUẨN MẪU */
+        .compare-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-bottom: 10px; }
+        .cmp-tile { background: #fff; border: 1px solid #e5ecea; border-radius: 10px; padding: 9px 10px; }
+        .cmp-tile.actual { background: #f0fdf4; border-color: #bbf7d0; }
+        .cmp-tile.diff { background: #fef2f2; border-color: #fecaca; }
+        .cmp-lbl { font-size: 11px; color: #64748b; font-weight: 700; }
+        .cmp-big { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+        .cmp-sub { font-size: 11.2px; font-weight: 700; color: #475569; }
+        .rate-track { height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 5px; }
+        .rate-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
 
-    /* Modal */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 480px; padding: 22px; box-shadow: 0 20px 40px rgba(0,0,0,0.18); }
-    .modal-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
-    .modal-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
-    .modal-textarea { width: 100%; min-height: 96px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 14px; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+        .alert-bar { margin-top: 9px; padding: 8.5px 11px; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 1.45; }
+        .alert-bar.warn { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        .alert-bar.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
 
-    @media (max-width: 1200px) {
-      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
-      .workspace { grid-template-columns: 1fr; }
-    }
-  </style>
-  <script src="/js/role_common.js"></script>
+        .box-qr-list { display: flex; flex-direction: column; gap: 6px; }
+        .box-qr-item {
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+            padding: 7px 10px; background: #fff; border: 1px solid #e2e8f0; border-radius: 9px; font-size: 12px;
+        }
+        .box-code-tag { background: #ecfdf5; color: #065f46; padding: 2.5px 8px; border-radius: 6px; font-weight: 800; font-family: monospace; font-size: 11.8px; }
+
+        .note-area {
+            width: 100%; min-height: 66px; border: 1px solid #d9e3e0; border-radius: 10px; padding: 9px 11px;
+            font-size: 12.6px; font-weight: 500; outline: none; resize: vertical; background: #fff;
+        }
+        .note-area:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(6, 95, 70, 0.08); }
+        .action-bar { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+        /* MODALS */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 1000;
+            display: none; align-items: center; justify-content: center; padding: 18px; backdrop-filter: blur(2px);
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            background: #fff; border-radius: 18px; width: 100%; max-width: 560px; max-height: 85vh;
+            display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); overflow: hidden;
+        }
+        .modal-head { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-head h3 { font-size: 16px; font-weight: 800; }
+        .modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .modal-foot { padding: 13px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; background: #fafcfb; }
+        .modal-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; font-weight: 700; }
+
+        .hist-row { border-left: 3px solid #10b981; padding: 7px 11px; background: #fafcfb; border-radius: 0 9px 9px 0; font-size: 12.2px; }
+
+        /* TOAST SANOVA */
+        .sanova-toast-wrap {
+            position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 2500;
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 560px; width: calc(100% - 32px);
+        }
+        .sanova-toast {
+            pointer-events: auto; background: #fff; border: 1.5px solid #10b981; border-radius: 14px;
+            padding: 13px 16px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+            display: flex; align-items: flex-start; gap: 11px; font-size: 13px; font-weight: 600; color: #0f172a;
+        }
+        .sanova-toast.err { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+        @media (max-width: 1360px) { .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .split-2col { grid-template-columns: 1fr; } }
+        @media (max-width: 760px) { .kpi-grid-6, .compare-3, .meta-2col { grid-template-columns: 1fr; } }
+    </style>
+    <script src="/js/role_common.js"></script>
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="sidebar-top">
-      <div class="brand-header">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-        <span class="brand-name">SANOVA</span>
-      </div>
-      <div class="nav-category">QUẢN LÝ KHO</div>
-      <ul class="nav-list">
-        <li><a href="/manager" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><div class="nav-text-group"><span class="nav-title">Tổng quan</span></div></div></a></li>
-        <li><a href="/manager/products" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Danh mục sản phẩm</span></div></div></a></li>
-        <li><a href="/manager/warehouse-config" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="12"></rect></svg><div class="nav-text-group"><span class="nav-title">Cấu hình kho</span></div></div></a></li>
-        <li><a href="/manager/approvals" class="nav-link active"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Duyệt &amp; xác nhận</span><span class="nav-subtitle">Nhập kho · Bàn giao</span></div></div></a></li>
-        <li><a href="/manager/inventory" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><div class="nav-text-group"><span class="nav-title">Giám sát tồn kho</span><span class="nav-subtitle">Box · PCS · OUT · RETURNED</span></div></div></a></li>
-        <li><a href="/manager/stocktake" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Kiểm kê &amp; điều chỉnh</span></div></div></a></li>
-        <li><a href="/manager/daily-closing" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Chốt tồn cuối ngày</span></div></div></a></li>
-        <li><a href="/manager/reports" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><div class="nav-text-group"><span class="nav-title">Báo cáo &amp; đối soát</span></div></div></a></li>
-      </ul>
+    <!-- SIDEBAR QUẢN LÝ KHO ĐỒNG BỘ -->
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="brand-header">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                <span class="brand-name">SANOVA</span>
+            </div>
+            <div class="nav-category">QUẢN LÝ KHO</div>
+            <ul class="nav-list">
+                <li><a href="/manager" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><div class="nav-text-group"><span class="nav-title">Tổng quan</span></div></div></a></li>
+                <li><a href="/manager/products" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Danh mục sản phẩm</span></div></div></a></li>
+                <li><a href="/manager/warehouse-config" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35Z"></path><path d="M6 18h12"></path><path d="M6 14h12"></path><rect x="6" y="10" width="12" height="12"></rect></svg><div class="nav-text-group"><span class="nav-title">Cấu hình kho</span></div></div></a></li>
+                <li><a href="/manager/approvals" class="nav-link active"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Duyệt &amp; xác nhận</span><span class="nav-subtitle">Nhập kho · Bàn giao</span></div></div></a></li>
+                <li><a href="/manager/inventory" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg><div class="nav-text-group"><span class="nav-title">Giám sát tồn kho</span><span class="nav-subtitle">Box · PCS · OUT · RETURNED</span></div></div></a></li>
+                <li><a href="/manager/stocktake" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Kiểm kê &amp; điều chỉnh</span></div></div></a></li>
+                <li><a href="/manager/daily-closing" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="m9 16 2 2 4-4"></path></svg><div class="nav-text-group"><span class="nav-title">Chốt tồn cuối ngày</span></div></div></a></li>
+                <li><a href="/manager/reports" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg><div class="nav-text-group"><span class="nav-title">Báo cáo &amp; đối soát</span></div></div></a></li>
+                <li><a href="/manager/data-management" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg><div class="nav-text-group"><span class="nav-title">Quản lý dữ liệu</span><span class="nav-subtitle">Import Excel · Đồng bộ</span></div></div></a></li>
+            </ul>
+        </div>
+        <div class="sidebar-bottom">
+            <a href="/manager/profile" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><div class="nav-text-group"><span class="nav-title">Tài khoản cá nhân</span></div></div></a>
+            <a href="/logout" class="nav-link logout-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Đăng xuất</span></div></div></a>
+        </div>
+    </aside>
+
+    <main class="main-wrap">
+        <!-- 1. TOP HEADER -->
+        <header class="top-header">
+            <div>
+                <h1>Duyệt &amp; xác nhận</h1>
+                <p>Kiểm tra, đối chiếu số lượng dự kiến / thực tế và xác nhận phiếu Nhập kho · Bàn giao do Nhân viên kho gửi lên</p>
+            </div>
+            <div class="header-controls">
+                <div class="ctrl-pill sanova-wh-pill">
+                    <span class="sanova-wh-pin">📍</span>
+                    <select id="topWhFilter" onchange="state.page=1; loadApprovals(false)">
+                        <option value="ALL">Tất cả kho</option>
+                        <option value="KHO-01">KHO-01 – Kho chính</option>
+                        <option value="KHO-RT">KHO-RT – Kho trả hàng</option>
+                    </select>
+                </div>
+                <a href="/manager/approvals" class="bell-btn" title="Thông báo chờ duyệt">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                    <span class="bell-badge" id="topBellBadge">0</span>
+                </a>
+                <a href="/manager/profile" class="user-pill">
+                    <div class="avatar-circle" id="mgrAvatar">NV</div>
+                    <div>
+                        <div style="font-size:12.5px;font-weight:700;" id="mgrName" data-sanova-user-name>Nguyễn Văn E</div>
+                        <div style="font-size:10.5px;color:#64748b;">Quản lý kho</div>
+                    </div>
+                </a>
+            </div>
+        </header>
+
+        <!-- 2. 6 THẺ KPI THỐNG KÊ (BẤM LỌC TRỰC TIẾP) -->
+        <section class="kpi-grid-6">
+            <button type="button" class="kpi-card" onclick="quickFilter('pending', 'ALL', 'ALL', 'ALL')">
+                <div class="kpi-ic" style="background:#dbeafe;color:#1d4ed8;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></div>
+                <div style="min-width:0;"><div class="kpi-lbl">Tổng chờ xác nhận</div><div class="kpi-val" id="kpiTotalPending" style="color:#1d4ed8;">0</div><div class="kpi-sub">Tất cả phiếu đang chờ</div></div>
+            </button>
+            <button type="button" class="kpi-card" onclick="quickFilter('pending', 'INBOUND', 'ALL', 'ALL')">
+                <div class="kpi-ic" style="background:#fef3c7;color:#d97706;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
+                <div style="min-width:0;"><div class="kpi-lbl">Nhập kho chờ duyệt</div><div class="kpi-val" id="kpiInboundPending" style="color:#d97706;">0</div><div class="kpi-sub">Phiếu nhập kho</div></div>
+            </button>
+            <button type="button" class="kpi-card" onclick="quickFilter('pending', 'HANDOVER', 'ALL', 'ALL')">
+                <div class="kpi-ic" style="background:#e0f2fe;color:#0284c7;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></div>
+                <div style="min-width:0;"><div class="kpi-lbl">Bàn giao chờ duyệt</div><div class="kpi-val" id="kpiHandoverPending" style="color:#0284c7;">0</div><div class="kpi-sub">Phiếu bàn giao hàng</div></div>
+            </button>
+            <button type="button" class="kpi-card" onclick="quickFilter('pending', 'ALL', 'DISCREPANCY', 'ALL')">
+                <div class="kpi-ic" style="background:#ffedd5;color:#ea580c;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path></svg></div>
+                <div style="min-width:0;"><div class="kpi-lbl">Phiếu có sai lệch</div><div class="kpi-val" id="kpiDiscrepancy" style="color:#ea580c;">0</div><div class="kpi-sub">Cần kiểm tra số lượng</div></div>
+            </button>
+            <button type="button" class="kpi-card" onclick="quickFilter('pending', 'ALL', 'ALL', 'OVERDUE')">
+                <div class="kpi-ic" style="background:#fee2e2;color:#dc2626;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                <div style="min-width:0;"><div class="kpi-lbl">Phiếu quá hạn</div><div class="kpi-val" id="kpiOverdue" style="color:#dc2626;">0</div><div class="kpi-sub">Cần ưu tiên xử lý</div></div>
+            </button>
+            <button type="button" class="kpi-card" onclick="quickFilter('processed', 'ALL', 'ALL', 'ALL')">
+                <div class="kpi-ic" style="background:#dcfce7;color:#15803d;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+                <div style="min-width:0;"><div class="kpi-lbl">Đã xử lý hôm nay</div><div class="kpi-val" id="kpiProcessedToday" style="color:#15803d;">0</div><div class="kpi-sub" id="kpiProcessedSub">0 xác nhận · 0 từ chối</div></div>
+            </button>
+        </section>
+
+        <!-- 3. 3 TAB CHỨC NĂNG CHUẨN (CHỜ XÁC NHẬN | YÊU CẦU BỔ SUNG | ĐÃ XỬ LÝ) -->
+        <section class="tabs-row">
+            <div class="tabs-pill-bar">
+                <button type="button" class="tab-btn active" id="tabBtnPending" onclick="switchTab('pending')">🕒 Chờ xác nhận (<span id="cntPending">0</span>)</button>
+                <button type="button" class="tab-btn" id="tabBtnNeedInfo" onclick="switchTab('need_info')">💬 Yêu cầu bổ sung (<span id="cntNeedInfo">0</span>)</button>
+                <button type="button" class="tab-btn" id="tabBtnProcessed" onclick="switchTab('processed')">✅ Đã xử lý (<span id="cntProcessed">0</span>)</button>
+            </div>
+            <div class="sync-pill">
+                <span class="sync-dot"></span>
+                <span id="syncStatusTxt">Tự động đồng bộ 10 giây</span>
+            </div>
+        </section>
+
+        <!-- 4. BỐ CỤC 2 CỘT: DANH SÁCH PHIẾU BÊN TRÁI | CHI TIẾT PHIẾU BÊN PHẢI -->
+        <section class="split-2col">
+            <!-- CỘT TRÁI: DANH SÁCH PHIẾU -->
+            <div class="card">
+                <div class="filter-bar">
+                    <input type="text" class="f-input" id="fSearch" placeholder="🔍 Tìm mã phiếu, mã đơn, sản phẩm..." oninput="debounceLoad()" />
+                    <select class="f-select" id="fCategory" onchange="state.page=1; loadApprovals(false)">
+                        <option value="ALL">Nghiệp vụ: Tất cả</option>
+                        <option value="INBOUND">Nhập kho</option>
+                        <option value="HANDOVER">Bàn giao</option>
+                        <option value="HANDOVER_PRE">Bàn giao PRE</option>
+                    </select>
+                    <select class="f-select" id="fDiscrepancy" onchange="state.page=1; loadApprovals(false)">
+                        <option value="ALL">Sai lệch: Tất cả</option>
+                        <option value="DISCREPANCY">Có sai lệch</option>
+                        <option value="MATCH">Khớp số lượng</option>
+                    </select>
+                    <select class="f-select" id="fStatus" onchange="state.page=1; loadApprovals(false)">
+                        <option value="ALL">Trạng thái: Tất cả</option>
+                        <option value="OVERDUE">Quá hạn</option>
+                        <option value="Chờ xác nhận">Chờ duyệt</option>
+                    </select>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã phiếu</th>
+                                <th>Nghiệp vụ</th>
+                                <th>Số lượng (Thực tế)</th>
+                                <th>Đối chiếu</th>
+                                <th>Thời gian gửi</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketsTableBody">
+                            <tr><td colspan="6" style="text-align:center;padding:28px;color:#64748b;">Đang tải danh sách phiếu từ Cloudflare D1...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pg-bar">
+                    <div id="pgSummary">Hiển thị 0 / 0 phiếu</div>
+                    <div class="pg-btns" id="pgControls"></div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: CHI TIẾT PHIẾU & XỬ LÝ -->
+            <div class="card" id="detailPanel">
+                <div style="text-align:center;padding:44px 14px;color:#64748b;font-size:13px;">
+                    Chọn một phiếu bên danh sách trái để kiểm tra chi tiết số lượng dự kiến / thực tế, mã Box QR và chứng từ R2.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL LỊCH SỬ XỬ LÝ CỦA TỪNG PHIẾU -->
+    <div class="modal-backdrop" id="historyModal" onclick="if(event.target.id==='historyModal') closeModal('historyModal')">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3 id="hmTitle">Lịch sử xử lý phiếu</h3>
+                <button type="button" class="modal-close" onclick="closeModal('historyModal')">✕</button>
+            </div>
+            <div class="modal-body" id="hmBody"></div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-primary" onclick="closeModal('historyModal')">Đóng</button>
+            </div>
+        </div>
     </div>
-    <div class="sidebar-bottom">
-      <a href="/manager/profile" class="nav-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><div class="nav-text-group"><span class="nav-title">Tài khoản cá nhân</span></div></div></a>
-      <a href="/logout" class="nav-link logout-link"><div class="nav-link-left"><svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><div class="nav-text-group"><span class="nav-title">Đăng xuất</span></div></div></a>
-    </div>
-  </aside>
 
-  <main class="main-wrap">
-    <header class="top-header">
-      <div class="page-title">
-        <h1>Duyệt & xác nhận</h1>
-        <p>Kiểm tra và xác nhận các yêu cầu nhập kho, bàn giao hàng do nhân viên kho gửi.</p>
-      </div>
-      <div class="header-actions">
-        <button type="button" class="bell-btn" id="managerBellBtn" title="Thông báo điều hành kho">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-          <span class="bell-badge" id="bellBadge">0</span>
-        </button>
-        <a href="/manager/profile" class="user-pill" style="text-decoration:none;color:inherit;">
-          <div class="avatar-circle" id="mgrAvatar">MN</div>
-          <div>
-            <div style="font-size:13px;font-weight:700;" id="mgrName" data-sanova-user-name>Manager</div>
-            <div style="font-size:11px;color:#64748b;">Manager</div>
-          </div>
-        </a>
-      </div>
-    </header>
-
-    <div class="demo-banner" id="demoSeedBanner">
-      <span>ℹ Đang hiển thị <strong>dữ liệu mẫu minh họa</strong> cho quy trình Duyệt &amp; xác nhận (Nhập kho · Bàn giao). Khi nhân viên kho gửi phiếu thực tế, hệ thống sẽ tự động thay thế hoàn toàn bằng dữ liệu thật.</span>
+    <!-- MODAL XÁC NHẬN HỆ THỐNG SANOVA (KHÔNG DÙNG CONFIRM TRÌNH DUYỆT) -->
+    <div class="modal-backdrop" id="confirmModal" onclick="if(event.target.id==='confirmModal') resolveConfirm(false)">
+        <div class="modal-card" style="max-width:480px;" onclick="event.stopPropagation()">
+            <div class="modal-head">
+                <h3 id="cmTitle">Xác nhận thao tác</h3>
+                <button type="button" class="modal-close" onclick="resolveConfirm(false)">✕</button>
+            </div>
+            <div class="modal-body"><p id="cmMsg" style="font-size:13.2px;line-height:1.55;color:#334155;"></p></div>
+            <div class="modal-foot">
+                <button type="button" class="btn" onclick="resolveConfirm(false)">Hủy bỏ</button>
+                <button type="button" class="btn btn-primary" id="cmOkBtn" onclick="resolveConfirm(true)">Xác nhận</button>
+            </div>
+        </div>
     </div>
 
-    <!-- 5 Thẻ KPI -->
-    <section class="kpi-grid">
-      <div class="kpi-card">
-        <div class="kpi-icon" style="background:#e0f2fe;color:#0284c7;">☰</div>
-        <div>
-          <div class="kpi-label">Tổng chờ xác nhận</div>
-          <div class="kpi-val" id="kpiTotalPending">0</div>
-          <div class="kpi-sub">Tất cả yêu cầu đang duyệt</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">📦</div>
-        <div>
-          <div class="kpi-label">Nhập kho chờ xác nhận</div>
-          <div class="kpi-val" id="kpiInboundPending">0</div>
-          <div class="kpi-sub">Phiếu nhập kho cần xác nhận</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">🚚</div>
-        <div>
-          <div class="kpi-label">Bàn giao chờ xác nhận</div>
-          <div class="kpi-val" id="kpiHandoverPending">0</div>
-          <div class="kpi-sub">Phiếu bàn giao cần xác nhận</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon" style="background:#ffe4e6;color:#e11d48;">⏰</div>
-        <div>
-          <div class="kpi-label">Quá hạn</div>
-          <div class="kpi-val" id="kpiOverdue">0</div>
-          <div class="kpi-sub">Phiếu đã quá thời hạn xử lý</div>
-        </div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-icon" style="background:#dcfce7;color:#16a34a;">✓</div>
-        <div>
-          <div class="kpi-label">Đã xử lý hôm nay</div>
-          <div class="kpi-val" id="kpiProcessedToday">0</div>
-          <div class="kpi-sub">Phiếu đã duyệt/từ chối trong hôm nay</div>
-        </div>
-      </div>
-    </section>
+    <div class="sanova-toast-wrap" id="sanovaToastWrap"></div>
 
-    <!-- Khu vực làm việc 2 cột -->
-    <section class="workspace">
-      <!-- Cột trái: Danh sách phiếu -->
-      <div class="card">
-        <div class="tabs-bar">
-          <button type="button" class="tab-btn active" data-tab="pending">Chờ xác nhận (<span id="tabCntPending">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="processed">Đã xử lý (<span id="tabCntProcessed">0</span>)</button>
-          <button type="button" class="tab-btn" data-tab="history">Lịch sử xác nhận</button>
-        </div>
+    <script>
+        const state = {
+            tab: 'pending',
+            tickets: [],
+            summary: {},
+            counts: { pending: 0, need_info: 0, processed: 0 },
+            selectedId: null,
+            page: 1,
+            pageSize: 10,
+            draftNotes: {},
+        };
+        let confirmResolver = null;
+        let searchTimer = null;
 
-        <div class="filter-bar" id="filterBar">
-          <input type="text" class="filter-input" id="fSearch" placeholder="Tìm theo mã phiếu, mã đơn, nhà cung cấp..." />
-          <select class="filter-select" id="fCategory">
-            <option value="ALL">Nghiệp vụ: Tất cả</option>
-            <option value="INBOUND">Nhập kho</option>
-            <option value="HANDOVER">Bàn giao</option>
-          </select>
-          <select class="filter-select" id="fPlatform">
-            <option value="ALL">Nền tảng: Tất cả</option>
-            <option value="Shopee">Shopee</option>
-            <option value="TikTok Shop">TikTok Shop</option>
-            <option value="Lazada">Lazada</option>
-            <option value="Đơn nội bộ">Đơn nội bộ</option>
-          </select>
-          <select class="filter-select" id="fStatus">
-            <option value="ALL">Trạng thái: Tất cả</option>
-            <option value="Chờ xác nhận">Chờ xác nhận</option>
-            <option value="Cần bổ sung">Cần bổ sung</option>
-            <option value="OVERDUE">Quá hạn</option>
-            <option value="Đã xác nhận">Đã xác nhận</option>
-            <option value="Từ chối">Từ chối</option>
-          </select>
-          <input type="date" class="filter-select" id="fFrom" title="Từ ngày" />
-          <input type="date" class="filter-select" id="fTo" title="Đến ngày" />
-        </div>
+        function escHtml(v) { return String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+        function fmtNum(n) { const x = Number(n); return Number.isFinite(x) ? x.toLocaleString('vi-VN') : '0'; }
 
-        <div id="listContainer"></div>
-        <div class="table-footer" id="tableFooter">
-          <span id="footerCountText">Đang tải danh sách phiếu...</span>
-          <span>Tự động đồng bộ mỗi 10 giây</span>
-        </div>
-      </div>
-
-      <!-- Cột phải: Chi tiết phiếu -->
-      <div class="card">
-        <div class="detail-panel" id="detailPanel">
-          <div class="state-box">
-            <h4>Chưa chọn phiếu</h4>
-            <p>Nhấn trực tiếp vào một dòng phiếu ở bảng bên trái để xem chi tiết và thực hiện xác nhận.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Modal Thao tác Xác nhận / Yêu cầu bổ sung / Từ chối -->
-  <div class="modal-backdrop" id="actionModal">
-    <div class="modal-card">
-      <h3 id="modalTitle">Xác nhận phiếu</h3>
-      <p id="modalDesc"></p>
-      <textarea class="modal-textarea" id="modalNoteInput" placeholder="Nhập nội dung ghi chú / lý do..."></textarea>
-      <div id="modalErr" style="color:#dc2626;font-size:12.5px;margin-bottom:10px;display:none;white-space:pre-line;"></div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-outline" style="padding:0 16px;" onclick="closeModal()">Hủy</button>
-        <button type="button" class="btn btn-primary" style="padding:0 18px;" id="modalSubmitBtn">Xác nhận</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let currentTab = 'pending';
-    let ticketsCache = [];
-    let historyCache = [];
-    let selectedTicket = null;
-    let pendingModalAction = null;
-
-    function esc(str) {
-      return String(str ?? '').replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
-    }
-
-    function renderStatusBadge(t) {
-      if (t.is_overdue && (t.status === 'Chờ xác nhận' || t.status === 'Cần bổ sung')) {
-        return `<span class="badge badge-overdue">⏰ Quá hạn</span>`;
-      }
-      if (t.status === 'Chờ xác nhận') return `<span class="badge badge-pending">⏳ Chờ xác nhận</span>`;
-      if (t.status === 'Cần bổ sung') return `<span class="badge badge-needinfo">💬 Cần bổ sung</span>`;
-      if (t.status === 'Đã xác nhận') return `<span class="badge badge-confirmed">✓ Đã xác nhận</span>`;
-      return `<span class="badge badge-rejected">✕ ${esc(t.status)}</span>`;
-    }
-
-    function loadCurrentUserInfo() {
-      fetch('/api/auth/me')
-        .then(r => r.ok ? r.json() : null)
-        .then(me => {
-          if (me && me.success && me.user && me.user.name) {
-            document.getElementById('mgrName').textContent = me.user.name;
-            const words = me.user.name.trim().split(/\s+/);
-            const initials = words.length >= 2
-              ? (words[words.length - 2][0] + words[words.length - 1][0]).toUpperCase()
-              : me.user.name.slice(0, 2).toUpperCase();
-            document.getElementById('mgrAvatar').textContent = initials;
-          }
-        })
-        .catch(() => {});
-    }
-
-    async function loadSummary() {
-      try {
-        const res = await fetch('/manager/api/approvals/summary');
-        const data = await res.json();
-        if (data.success && data.summary) {
-          const totalP = Number(data.summary.total_pending || 0);
-          document.getElementById('kpiTotalPending').textContent = totalP;
-          document.getElementById('kpiInboundPending').textContent = data.summary.inbound_pending;
-          document.getElementById('kpiHandoverPending').textContent = data.summary.handover_pending;
-          document.getElementById('kpiOverdue').textContent = data.summary.overdue_count;
-          document.getElementById('kpiProcessedToday').textContent = data.summary.processed_today;
-        }
-      } catch (e) { /* Giữ số hiện tại nếu mất kết nối tạm thời */ }
-    }
-
-    async function loadApprovals(showLoading = true) {
-      const container = document.getElementById('listContainer');
-      const footerText = document.getElementById('footerCountText');
-      if (showLoading) {
-        container.innerHTML = `<div class="state-box"><h4>Đang tải danh sách phiếu...</h4><p>Vui lòng chờ hệ thống đồng bộ dữ liệu kho.</p></div>`;
-        footerText.textContent = 'Đang tải danh sách phiếu...';
-      }
-
-      const params = new URLSearchParams({
-        tab: currentTab,
-        q: document.getElementById('fSearch').value.trim(),
-        category: document.getElementById('fCategory').value,
-        platform: document.getElementById('fPlatform').value,
-        status: document.getElementById('fStatus').value,
-        from: document.getElementById('fFrom').value,
-        to: document.getElementById('fTo').value
-      });
-
-      try {
-        const res = await fetch('/manager/api/approvals?' + params.toString());
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!data.success) throw new Error(data.error || 'Lỗi tải dữ liệu');
-
-        ticketsCache = data.tickets || [];
-        historyCache = data.history || [];
-        const demoBanner = document.getElementById('demoSeedBanner');
-        if (demoBanner) {
-          demoBanner.style.display = data.is_demo_seed ? 'flex' : 'none';
-        }
-        document.getElementById('tabCntPending').textContent = data.counts?.pending ?? 0;
-        document.getElementById('tabCntProcessed').textContent = data.counts?.processed ?? 0;
-
-        if (currentTab === 'history') {
-          renderHistoryTable();
-          return;
+        function showToast(msg, type = 'ok') {
+            const wrap = document.getElementById('sanovaToastWrap');
+            const el = document.createElement('div');
+            el.className = 'sanova-toast' + (type === 'err' ? ' err' : '');
+            el.innerHTML = `<span>${type === 'err' ? '⛔' : '✅'}</span><div style="flex:1;line-height:1.45;">${escHtml(msg)}</div>`;
+            wrap.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 4400);
         }
 
-        if (ticketsCache.length === 0) {
-          const emptyTitle = currentTab === 'pending'
-            ? 'Không có yêu cầu đang chờ xác nhận'
-            : 'Chưa có phiếu nào đã xử lý';
-          container.innerHTML = `<div class="state-box"><h4>${emptyTitle}</h4><p>Hệ thống đã tải xong. Khi nhân viên kho gửi phiếu mới, danh sách sẽ tự động cập nhật tại đây.</p></div>`;
-          footerText.textContent = 'Hiển thị 0 phiếu';
-          return;
+        function askConfirm(title, htmlMsg, okLabel = 'Xác nhận', isDanger = false) {
+            return new Promise(res => {
+                confirmResolver = res;
+                document.getElementById('cmTitle').textContent = title;
+                document.getElementById('cmMsg').innerHTML = htmlMsg;
+                const b = document.getElementById('cmOkBtn');
+                b.textContent = okLabel;
+                b.className = isDanger ? 'btn btn-danger-outline' : 'btn btn-primary';
+                openModal('confirmModal');
+            });
+        }
+        function resolveConfirm(ans) {
+            closeModal('confirmModal');
+            if (confirmResolver) { const fn = confirmResolver; confirmResolver = null; fn(ans); }
+        }
+        function openModal(id) { document.getElementById(id).classList.add('open'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+        function debounceLoad() {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { state.page = 1; loadApprovals(false); }, 220);
         }
 
-        const rowsHtml = ticketsCache.map(t => {
-          const isSelected = selectedTicket && selectedTicket.id === t.id;
-          const prioBadge = t.priority === 'Khẩn' ? `<span class="prio-urgent">Khẩn</span>` : '';
-          const demoBadge = t.is_demo_seed ? `<span class="demo-tag">Mẫu</span>` : '';
-          const deadlineSub = t.deadline ? `<div style="font-size:11px;color:#64748b;">Hạn: ${esc(t.deadline)}</div>` : '';
-          return `
-            <tr class="${isSelected ? 'selected' : ''}" onclick="selectTicket('${esc(t.id)}')">
-              <td><span class="code-link">${esc(t.id)}</span>${demoBadge}${prioBadge}</td>
-              <td>${esc(t.category_label)}</td>
-              <td>${esc(t.partner)}</td>
-              <td><strong>${esc(t.qty_primary)}</strong></td>
-              <td>${esc(t.sender)}</td>
-              <td>${esc(t.sent_at)}${deadlineSub}</td>
-              <td>${renderStatusBadge(t)}</td>
-            </tr>
-          `;
-        }).join('');
-
-        container.innerHTML = `
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Mã phiếu</th>
-                  <th>Nghiệp vụ</th>
-                  <th>Đối tác / Nền tảng</th>
-                  <th>Số lượng</th>
-                  <th>Người gửi</th>
-                  <th>Thời gian gửi</th>
-                  <th>Trạng thái</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-        `;
-        footerText.textContent = `Hiển thị ${ticketsCache.length} phiếu`;
-
-        const urlId = new URLSearchParams(window.location.search).get('id');
-        if (!selectedTicket && ticketsCache.length > 0) {
-          const targetId = (urlId && ticketsCache.some(x => x.id === urlId)) ? urlId : ticketsCache[0].id;
-          selectTicket(targetId);
-        } else if (selectedTicket) {
-          const refreshed = ticketsCache.find(x => x.id === selectedTicket.id);
-          if (refreshed) {
-            selectedTicket = refreshed;
-            renderDetailPanel(selectedTicket);
-          }
+        function switchTab(tab) {
+            state.tab = tab;
+            state.page = 1;
+            document.getElementById('tabBtnPending').classList.toggle('active', tab === 'pending');
+            document.getElementById('tabBtnNeedInfo').classList.toggle('active', tab === 'need_info');
+            document.getElementById('tabBtnProcessed').classList.toggle('active', tab === 'processed');
+            loadApprovals(false);
         }
-      } catch (err) {
-        container.innerHTML = `
-          <div class="state-box">
-            <h4>Lỗi kết nối máy chủ</h4>
-            <p>${esc(err.message)}. Không thể đồng bộ danh sách phiếu lúc này.</p>
-            <button type="button" class="btn btn-outline" style="padding:0 16px;" onclick="refreshAll()">Thử tải lại</button>
-          </div>
-        `;
-        footerText.textContent = 'Lỗi kết nối';
-      }
-    }
 
-    function renderHistoryTable() {
-      const container = document.getElementById('listContainer');
-      const footerText = document.getElementById('footerCountText');
-      if (!historyCache.length) {
-        container.innerHTML = `<div class="state-box"><h4>Chưa có lịch sử xử lý</h4><p>Mọi thao tác xác nhận, yêu cầu bổ sung và từ chối sẽ được ghi nhận đầy đủ tại đây.</p></div>`;
-        footerText.textContent = 'Hiển thị 0 bản ghi lịch sử';
-        return;
-      }
-      const rows = historyCache.map(h => `
-        <tr onclick="selectTicket('${esc(h.ticket_id)}')">
-          <td><span class="code-link">${esc(h.ticket_id)}</span></td>
-          <td>${esc(h.category_label || '')}</td>
-          <td><strong>${esc(h.actor)}</strong></td>
-          <td>${esc(h.action)} (${esc(h.from_status)} → ${esc(h.to_status)})</td>
-          <td>${esc(h.reason || '—')}</td>
-          <td>${esc(h.time)}</td>
-        </tr>
-      `).join('');
-      container.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Mã phiếu</th>
-                <th>Nghiệp vụ</th>
-                <th>Người xử lý</th>
-                <th>Kết quả</th>
-                <th>Lý do / Ghi chú</th>
-                <th>Thời gian</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      `;
-      footerText.textContent = `Hiển thị ${historyCache.length} bản ghi lịch sử`;
-    }
-
-    async function selectTicket(ticketId) {
-      try {
-        const res = await fetch(`/manager/api/approvals/${encodeURIComponent(ticketId)}`);
-        const data = await res.json();
-        if (data.success && data.ticket) {
-          selectedTicket = data.ticket;
-          renderDetailPanel(selectedTicket);
-          document.querySelectorAll('#listContainer tbody tr').forEach(tr => {
-            tr.classList.toggle('selected', tr.innerHTML.includes(ticketId));
-          });
+        function quickFilter(tab, cat, disc, st) {
+            state.tab = tab;
+            state.page = 1;
+            document.getElementById('tabBtnPending').classList.toggle('active', tab === 'pending');
+            document.getElementById('tabBtnNeedInfo').classList.toggle('active', tab === 'need_info');
+            document.getElementById('tabBtnProcessed').classList.toggle('active', tab === 'processed');
+            document.getElementById('fCategory').value = cat;
+            document.getElementById('fDiscrepancy').value = disc;
+            document.getElementById('fStatus').value = st;
+            loadApprovals(false);
         }
-      } catch (e) { /* ignore */ }
-    }
 
-    function renderDetailPanel(t) {
-      const panel = document.getElementById('detailPanel');
-      const isInbound = t.category === 'INBOUND';
-      const canAct = t.status === 'Chờ xác nhận' || t.status === 'Cần bổ sung';
+        async function loadApprovals(isSilent = false) {
+            // Lưu nháp ghi chú người dùng đang gõ trước khi đồng bộ
+            const curNoteEl = document.getElementById('mgrActionNote');
+            if (curNoteEl && state.selectedId) {
+                state.draftNotes[state.selectedId] = curNoteEl.value;
+            }
+            if (isSilent && document.activeElement === curNoteEl) return;
 
-      if (isInbound) {
-        const productRows = (t.items || []).map(it => `
-          <tr>
-            <td><strong>${esc(it.sku)}</strong></td>
-            <td>${esc(it.product_name)}</td>
-            <td>${esc(it.pack_spec)}</td>
-            <td>${it.received_boxes} / ${it.expected_boxes}</td>
-            <td>${it.received_pcs} / ${it.expected_pcs}</td>
-            <td><strong>${esc(it.suggested_location)}</strong></td>
-          </tr>
-        `).join('');
+            const params = new URLSearchParams({
+                tab: state.tab,
+                q: (document.getElementById('fSearch').value || '').trim(),
+                category: document.getElementById('fCategory').value,
+                warehouse: document.getElementById('topWhFilter').value,
+                discrepancy: document.getElementById('fDiscrepancy').value,
+                status: document.getElementById('fStatus').value,
+            });
 
-        const boxChips = (t.boxes || []).map(b =>
-          `<span class="box-chip" title="Vị trí: ${esc(b.location)}">${esc(b.box_id)} · ${esc(b.location)}</span>`
-        ).join('') || '<span style="color:#64748b;font-size:12.5px;">Chưa có mã Box</span>';
+            try {
+                const res = await fetch('/manager/api/approvals?' + params.toString(), { credentials: 'include' });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    if (!isSilent) showToast(data.error || 'Không thể tải danh sách phiếu.', 'err');
+                    return;
+                }
+                state.tickets = Array.isArray(data.tickets) ? data.tickets : [];
+                state.summary = data.summary || {};
+                state.counts = data.counts || { pending: 0, need_info: 0, processed: 0 };
 
-        const atts = (t.attachments || []).map(a => `
-          <a class="att-card" href="${esc(a.url || '#')}" target="_blank" rel="noopener">
-            <span>📎 ${esc(a.name || 'Chứng từ đính kèm')}</span>
-            <span>⬇</span>
-          </a>
-        `).join('') || '<div style="color:#64748b;font-size:12.5px;">Chưa có tệp đính kèm trên R2</div>';
+                // Đồng bộ dropdown kho chuẩn toàn trang Quản lý kho
+                if (Array.isArray(data.warehouses) && data.warehouses.length) {
+                    if (window.SanovaWarehouseSync && typeof window.SanovaWarehouseSync.refreshList === 'function') {
+                        window.SanovaWarehouseSync.refreshList(data.warehouses);
+                    } else {
+                        const whSel = document.getElementById('topWhFilter');
+                        if (whSel) {
+                            const curWh = whSel.value || 'ALL';
+                            whSel.innerHTML = '<option value="ALL">Tất cả kho</option>' +
+                                data.warehouses.map(w => `<option value="${escHtml(w.id)}">${escHtml(w.id)} – ${escHtml((w.name || '').replace(` (${w.id})`, ''))}</option>`).join('');
+                            whSel.value = curWh;
+                        }
+                    }
+                }
 
-        panel.innerHTML = `
-          <div class="detail-head">
-            <div class="detail-title-group">
-              <span style="font-size:14px;font-weight:700;color:#475569;">Chi tiết phiếu</span>
-              <h2>${esc(t.id)}</h2>
-              ${renderStatusBadge(t)}
-            </div>
-            <button type="button" class="link-btn" onclick="openHistoryModal()">🕒 Xem lịch sử xử lý</button>
-          </div>
+                // Đồng bộ chuông an toàn null
+                const bellEl = document.getElementById('topBellBadge');
+                if (bellEl) bellEl.textContent = (data.sidebar_badges && data.sidebar_badges.approvals) || state.counts.pending || 0;
 
-          <div class="section-box">
-            <div class="section-title">📋 Thông tin phiếu & Người thực hiện</div>
-            <div class="info-grid cols-3">
-              <div class="info-item"><span>Mã phiếu</span><strong>${esc(t.id)}</strong></div>
-              <div class="info-item"><span>Nghiệp vụ</span><strong>Nhập kho (${esc(t.inbound_stage || 'Đã lên kệ')})</strong></div>
-              <div class="info-item"><span>Kho lưu trữ</span><strong>${esc(t.warehouse_label || t.warehouse_id)}</strong></div>
-              <div class="info-item"><span>NV nhận hàng</span><strong>${esc(t.receiver_staff || t.sender)}</strong></div>
-              <div class="info-item"><span>NV lên kệ</span><strong>${esc(t.putaway_staff || t.sender)}</strong></div>
-              <div class="info-item"><span>Thời gian gửi</span><strong>${esc(t.sent_at)}</strong></div>
-            </div>
-          </div>
+                if (!state.selectedId || !state.tickets.some(t => t.id === state.selectedId)) {
+                    state.selectedId = state.tickets.length ? state.tickets[0].id : null;
+                }
 
-          <div class="section-box">
-            <div class="section-title">🏭 Nguồn hàng & Đối chiếu</div>
-            <div class="info-grid cols-3">
-              <div class="info-item"><span>Nhà cung cấp</span><strong>${esc(t.partner)}</strong></div>
-              <div class="info-item"><span>Chứng từ nhập</span><strong>${esc(t.doc_ref || 'Không có')}</strong></div>
-              <div class="info-item"><span>Sai lệch</span><strong style="color:${t.discrepancy_status === 'Không' ? '#16a34a' : '#dc2626'}">${esc(t.discrepancy_status)}</strong></div>
-            </div>
-          </div>
+                renderKpisAndTabs();
+                renderTicketsTable();
+                renderDetailPanel();
 
-          <div class="section-box">
-            <div class="section-title">📦 Danh sách sản phẩm (${(t.items || []).length})</div>
-            <table class="mini-table">
-              <thead>
-                <tr><th>SKU</th><th>Sản phẩm</th><th>Quy cách</th><th>Box (Thực/DK)</th><th>PCS (Thực/DK)</th><th>Vị trí</th></tr>
-              </thead>
-              <tbody>${productRows}</tbody>
-            </table>
-          </div>
-
-          <div class="section-box">
-            <div class="section-title">🏷️ Mã Box QR/Barcode (${(t.boxes || []).length})</div>
-            <div class="box-chips">${boxChips}</div>
-          </div>
-
-          <div class="section-box">
-            <div class="section-title">📎 Chứng từ & Ảnh hàng hóa (${(t.attachments || []).length})</div>
-            <div class="att-grid">${atts}</div>
-          </div>
-
-          ${canAct ? `
-            <div class="action-bar">
-              <button type="button" class="btn btn-primary" onclick="openActionModal('confirm')">✓ Xác nhận nhập kho</button>
-              <button type="button" class="btn btn-outline" onclick="openActionModal('request-info')">💬 Yêu cầu bổ sung</button>
-              <button type="button" class="btn btn-danger-outline" onclick="openActionModal('reject')">✕ Từ chối</button>
-            </div>
-          ` : `<div style="font-size:13px;color:#475569;background:#f8fafc;padding:12px;border-radius:10px;">Phiếu đã kết thúc xử lý ở trạng thái <strong>${esc(t.status)}</strong> bởi <strong>${esc(t.processed_by || 'Manager')}</strong> lúc ${esc(t.processed_at || '')}.</div>`}
-        `;
-      } else {
-        const itemRows = (t.items || []).map(it => `
-          <tr>
-            <td><strong>${esc(it.sku)}</strong></td>
-            <td>${esc(it.product_name)}</td>
-            <td>${it.pcs} PCS</td>
-            <td>${it.combo_qty || 0} Combo</td>
-          </tr>
-        `).join('');
-
-        const platformHtml = t.platform
-          ? `<strong>${esc(t.platform)}</strong> <span style="font-size:11px;color:#64748b;">(${t.platform_synced ? 'Đã đồng bộ' : 'Chưa tích hợp API'})</span>`
-          : `<strong>Đơn nội bộ</strong>`;
-
-        panel.innerHTML = `
-          <div class="detail-head">
-            <div class="detail-title-group">
-              <span style="font-size:14px;font-weight:700;color:#475569;">Chi tiết phiếu</span>
-              <h2>${esc(t.id)}</h2>
-              ${renderStatusBadge(t)}
-            </div>
-            <button type="button" class="link-btn" onclick="openHistoryModal()">🕒 Xem lịch sử xử lý</button>
-          </div>
-
-          <div class="section-box">
-            <div class="section-title">🚚 Thông tin bàn giao & Đơn hàng</div>
-            <div class="info-grid cols-3">
-              <div class="info-item"><span>Mã bàn giao</span><strong>${esc(t.id)}</strong></div>
-              <div class="info-item"><span>Nền tảng / Nguồn</span>${platformHtml}</div>
-              <div class="info-item"><span>Người gửi</span><strong>${esc(t.sender)}</strong></div>
-              <div class="info-item"><span>Đơn vị / Người nhận</span><strong>${esc(t.recipient_name || t.recipient_unit || 'Chưa cập nhật')}</strong></div>
-              <div class="info-item"><span>Trạng thái đóng gói</span><strong>${esc(t.packing_status)} (${t.package_count || 1} kiện)</strong></div>
-              <div class="info-item"><span>Kết quả đối chiếu</span><strong>${esc(t.handover_result || 'Khớp')} (${t.actual_handover_pcs}/${t.expected_handover_pcs} PCS)</strong></div>
-            </div>
-            <div style="margin-top:10px;font-size:12.5px;">
-              <span style="color:#64748b;">Danh sách mã đơn:</span> <strong>${esc((t.order_codes || []).join(', ') || '—')}</strong>
-            </div>
-          </div>
-
-          <div class="section-box">
-            <div class="section-title">📦 Sản phẩm bàn giao (${(t.items || []).length})</div>
-            <table class="mini-table">
-              <thead><tr><th>SKU</th><th>Sản phẩm</th><th>Số PCS</th><th>Số Combo</th></tr></thead>
-              <tbody>${itemRows}</tbody>
-            </table>
-          </div>
-
-          ${canAct ? `
-            <div class="action-bar">
-              <button type="button" class="btn btn-primary" onclick="openActionModal('confirm')">✓ Xác nhận bàn giao</button>
-              <button type="button" class="btn btn-outline" onclick="openActionModal('request-info')">💬 Yêu cầu bổ sung</button>
-              <button type="button" class="btn btn-danger-outline" onclick="openActionModal('reject')">✕ Từ chối</button>
-            </div>
-          ` : `<div style="font-size:13px;color:#475569;background:#f8fafc;padding:12px;border-radius:10px;">Phiếu đã kết thúc xử lý ở trạng thái <strong>${esc(t.status)}</strong>.</div>`}
-        `;
-      }
-    }
-
-    function openActionModal(actionType) {
-      if (!selectedTicket) return;
-      pendingModalAction = actionType;
-      const modal = document.getElementById('actionModal');
-      const titleEl = document.getElementById('modalTitle');
-      const descEl = document.getElementById('modalDesc');
-      const inputEl = document.getElementById('modalNoteInput');
-      const submitBtn = document.getElementById('modalSubmitBtn');
-      const errEl = document.getElementById('modalErr');
-
-      errEl.style.display = 'none';
-      inputEl.value = '';
-
-      if (actionType === 'confirm') {
-        const isInb = selectedTicket.category === 'INBOUND';
-        titleEl.textContent = isInb ? `Xác nhận nhập kho · ${selectedTicket.id}` : `Xác nhận bàn giao · ${selectedTicket.id}`;
-        descEl.textContent = isInb
-          ? 'Hệ thống sẽ kiểm tra điều kiện vị trí, mã Box và cộng tồn kho khả dụng đúng 1 lần duy nhất.'
-          : 'Hệ thống xác nhận hoàn tất bàn giao cho đơn vị tiếp nhận (không trừ trùng tồn kho đã giảm tại Picking).';
-        inputEl.placeholder = 'Ghi chú xác nhận (không bắt buộc)...';
-        submitBtn.className = 'btn btn-primary';
-        submitBtn.textContent = isInb ? 'Xác nhận nhập kho' : 'Xác nhận bàn giao';
-      } else if (actionType === 'request-info') {
-        titleEl.textContent = `Yêu cầu bổ sung · ${selectedTicket.id}`;
-        descEl.textContent = 'Phiếu sẽ được trả về trạng thái Cần bổ sung để nhân viên kho cập nhật chứng từ hoặc xử lý sai lệch.';
-        inputEl.placeholder = 'Nhập nội dung bắt buộc nhân viên cần bổ sung...';
-        submitBtn.className = 'btn btn-primary';
-        submitBtn.textContent = 'Gửi yêu cầu bổ sung';
-      } else if (actionType === 'reject') {
-        titleEl.textContent = `Từ chối phiếu · ${selectedTicket.id}`;
-        descEl.textContent = 'Bắt buộc nhập lý do từ chối. Hệ thống sẽ giữ nguyên số liệu tồn kho và lưu vết lịch sử.';
-        inputEl.placeholder = 'Nhập lý do từ chối bắt buộc...';
-        submitBtn.className = 'btn btn-danger-outline';
-        submitBtn.textContent = 'Xác nhận từ chối';
-      }
-      modal.classList.add('open');
-    }
-
-    function openHistoryModal() {
-      if (!selectedTicket) return;
-      const list = (selectedTicket.history || []).map(h =>
-        `• [${esc(h.time)}] ${esc(h.actor)} — ${esc(h.action)} (${esc(h.from_status)} → ${esc(h.to_status)}): ${esc(h.reason || '')}`
-      ).join('\n') || 'Chưa có lịch sử.';
-      alert(`Lịch sử xử lý phiếu ${selectedTicket.id}:\n\n${list}`);
-    }
-
-    function closeModal() {
-      document.getElementById('actionModal').classList.remove('open');
-      pendingModalAction = null;
-    }
-
-    document.getElementById('modalSubmitBtn').addEventListener('click', async () => {
-      if (!selectedTicket || !pendingModalAction) return;
-      const note = document.getElementById('modalNoteInput').value.trim();
-      const errEl = document.getElementById('modalErr');
-
-      if ((pendingModalAction === 'request-info' || pendingModalAction === 'reject') && !note) {
-        errEl.textContent = 'Vui lòng nhập đầy đủ nội dung / lý do trước khi gửi.';
-        errEl.style.display = 'block';
-        return;
-      }
-
-      const btn = document.getElementById('modalSubmitBtn');
-      btn.disabled = true;
-      try {
-        const res = await fetch(`/manager/api/approvals/${encodeURIComponent(selectedTicket.id)}/${pendingModalAction}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            reason: note,
-            note: note,
-            version: selectedTicket.version || 1
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          const detailMsg = Array.isArray(data.details) ? ('\n- ' + data.details.join('\n- ')) : '';
-          errEl.textContent = (data.error || 'Thao tác thất bại') + detailMsg;
-          errEl.style.display = 'block';
-          if (data.conflict && data.ticket) {
-            selectedTicket = data.ticket;
-            renderDetailPanel(selectedTicket);
-          }
-          return;
+                const now = new Date();
+                document.getElementById('syncStatusTxt').textContent = `Đồng bộ D1 lúc ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')} · 10s`;
+            } catch (err) {
+                if (!isSilent) showToast('Lỗi kết nối máy chủ: ' + err.message, 'err');
+            }
         }
-        closeModal();
-        selectedTicket = data.ticket;
-        await refreshAll();
-      } catch (e) {
-        errEl.textContent = 'Lỗi kết nối máy chủ: ' + e.message;
-        errEl.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-      }
-    });
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentTab = btn.dataset.tab;
-        selectedTicket = null;
-        loadApprovals(true);
-      });
-    });
+        function renderKpisAndTabs() {
+            const s = state.summary || {};
+            document.getElementById('kpiTotalPending').textContent = fmtNum(s.total_pending || 0);
+            document.getElementById('kpiInboundPending').textContent = fmtNum(s.inbound_pending || 0);
+            document.getElementById('kpiHandoverPending').textContent = fmtNum(s.handover_pending || 0);
+            document.getElementById('kpiDiscrepancy').textContent = fmtNum(s.discrepancy_count || 0);
+            document.getElementById('kpiOverdue').textContent = fmtNum(s.overdue_count || 0);
+            document.getElementById('kpiProcessedToday').textContent = fmtNum(s.processed_today || 0);
+            document.getElementById('kpiProcessedSub').textContent = `${fmtNum(s.confirmed_today || 0)} xác nhận · ${fmtNum(s.rejected_today || 0)} từ chối`;
 
-    ['fSearch', 'fCategory', 'fPlatform', 'fStatus', 'fFrom', 'fTo'].forEach(id => {
-      document.getElementById(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => {
+            document.getElementById('cntPending').textContent = fmtNum(state.counts.pending || 0);
+            document.getElementById('cntNeedInfo').textContent = fmtNum(state.counts.need_info || 0);
+            document.getElementById('cntProcessed').textContent = fmtNum(state.counts.processed || 0);
+        }
+
+        function getTicketStatusPill(t) {
+            if (t.status === 'Đã xác nhận') return '<span class="pill p-green">✓ Đã xác nhận</span>';
+            if (t.status === 'Đã từ chối') return '<span class="pill p-slate">✕ Đã từ chối</span>';
+            if (t.status === 'Yêu cầu bổ sung') return '<span class="pill p-blue">💬 Yêu cầu bổ sung</span>';
+            if (t.is_overdue) return '<span class="pill p-red">⏰ Quá hạn</span>';
+            return '<span class="pill p-amber">Chờ duyệt</span>';
+        }
+
+        function renderTicketsTable() {
+            const tbody = document.getElementById('ticketsTableBody');
+            const total = state.tickets.length;
+            const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+            if (state.page > totalPages) state.page = totalPages;
+            const start = (state.page - 1) * state.pageSize;
+            const pageItems = state.tickets.slice(start, start + state.pageSize);
+
+            if (!pageItems.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#64748b;">Không có phiếu nào trong danh sách hiện tại.</td></tr>';
+            } else {
+                tbody.innerHTML = pageItems.map(t => {
+                    const isSel = t.id === state.selectedId;
+                    const typeIcon = t.business_type === 'HANDOVER_PRE' ? '🟣' : (t.category === 'HANDOVER' ? '🚚' : '📦');
+                    const discHtml = t.has_discrepancy
+                        ? `<span style="color:#dc2626;font-weight:800;">⚠ ${escHtml(t.discrepancy_label)}</span>`
+                        : `<span style="color:#15803d;font-weight:700;">✓ Khớp</span>`;
+                    return `
+                        <tr class="${isSel ? 'row-selected' : ''}" onclick="selectTicket('${escHtml(t.id)}')">
+                            <td><strong style="color:#065f46;">${typeIcon} ${escHtml(t.id)}</strong></td>
+                            <td style="font-weight:700;">${escHtml(t.business_type_label || t.category_label)}</td>
+                            <td>
+                                <div style="font-weight:800;color:#0f172a;">${escHtml(t.qty_actual_label || t.qty_primary || '—')}</div>
+                                <div style="font-size:10.8px;color:#64748b;">Dự kiến: ${escHtml(t.qty_expected_label || '—')}</div>
+                            </td>
+                            <td>${discHtml}</td>
+                            <td style="font-size:11.4px;color:#475569;white-space:nowrap;">${escHtml(t.sent_at || '—')}</td>
+                            <td>${getTicketStatusPill(t)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const sFrom = total ? start + 1 : 0;
+            const sTo = Math.min(start + state.pageSize, total);
+            document.getElementById('pgSummary').textContent = `Hiển thị ${sFrom}–${sTo} / ${fmtNum(total)} phiếu`;
+            const pgEl = document.getElementById('pgControls');
+            let html = `<button type="button" class="pg-btn" ${state.page <= 1 ? 'disabled' : ''} onclick="state.page=${state.page - 1}; renderTicketsTable()">&lt;</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+                html += `<button type="button" class="pg-btn ${p === state.page ? 'active' : ''}" onclick="state.page=${p}; renderTicketsTable()">${p}</button>`;
+            }
+            html += `<button type="button" class="pg-btn" ${state.page >= totalPages ? 'disabled' : ''} onclick="state.page=${state.page + 1}; renderTicketsTable()">&gt;</button>`;
+            pgEl.innerHTML = html;
+        }
+
+        function selectTicket(id) {
+            const curNoteEl = document.getElementById('mgrActionNote');
+            if (curNoteEl && state.selectedId) state.draftNotes[state.selectedId] = curNoteEl.value;
+            state.selectedId = id;
+            renderTicketsTable();
+            renderDetailPanel();
+        }
+
+        function renderDetailPanel() {
+            const panel = document.getElementById('detailPanel');
+            const t = state.tickets.find(x => x.id === state.selectedId);
+            if (!t) {
+                panel.innerHTML = '<div style="text-align:center;padding:44px 14px;color:#64748b;font-size:13px;">Chọn một phiếu bên trái để xem chi tiết đối chiếu và xác nhận.</div>';
+                return;
+            }
+
+            const isInbound = t.category === 'INBOUND';
+            const canAct = t.status === 'Chờ xác nhận' || t.status === 'Yêu cầu bổ sung';
+            const draftNote = state.draftNotes[t.id] || '';
+            const items = Array.isArray(t.items) ? t.items : [];
+            const boxes = Array.isArray(t.boxes) ? t.boxes : [];
+            const atts = Array.isArray(t.attachments) ? t.attachments : [];
+
+            let bodyHtml = '';
+            if (isInbound) {
+                const rate = Number(t.receive_rate_pct || 0);
+                const diffBoxAbs = Math.abs(Number(t.diff_boxes || 0));
+                const diffPcsAbs = Math.abs(Number(t.diff_pcs || 0));
+                const diffTitle = t.diff_pcs < 0 ? 'Chênh lệch thiếu' : t.diff_pcs > 0 ? 'Chênh lệch thừa' : 'Sai lệch';
+                const rateColor = t.has_discrepancy ? '#d97706' : '#10b981';
+
+                bodyHtml = `
+                    <div class="sub-box">
+                        <div class="sub-title"><span>📋 Thông tin phiếu nhập kho</span></div>
+                        <div class="meta-2col">
+                            <div class="m-row"><span class="m-k">Người nhận hàng</span><span class="m-v">${escHtml(t.receiver_staff || t.sender || '—')}</span></div>
+                            <div class="m-row"><span class="m-k">Người lên kệ</span><span class="m-v">${escHtml(t.putaway_staff || t.sender || '—')}</span></div>
+                            <div class="m-row"><span class="m-k">Kho lưu trữ</span><span class="m-v">${escHtml(t.warehouse_label || t.warehouse_id || 'KHO-01')}</span></div>
+                            <div class="m-row"><span class="m-k">Chứng từ nhập</span><span class="m-v">${escHtml(t.doc_ref || '—')}</span></div>
+                            <div class="m-row"><span class="m-k">Nhà cung cấp</span><span class="m-v">${escHtml(t.partner || '—')}</span></div>
+                            <div class="m-row"><span class="m-k">Thời gian gửi</span><span class="m-v">${escHtml(t.sent_at || '—')}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="sub-box">
+                        <div class="sub-title"><span>⚖️ Đối chiếu số lượng nhập kho</span><span style="font-size:11.2px;color:#64748b;">Chỉ xem &amp; đối chiếu</span></div>
+                        <div class="compare-3">
+                            <div class="cmp-tile">
+                                <div class="cmp-lbl">Dự kiến</div>
+                                <div class="cmp-big">${fmtNum(t.expected_boxes)} Box</div>
+                                <div class="cmp-sub">${fmtNum(t.expected_pcs)} PCS</div>
+                            </div>
+                            <div class="cmp-tile actual">
+                                <div class="cmp-lbl" style="color:#065f46;">Thực tế đã nhận</div>
+                                <div class="cmp-big" style="color:#065f46;">${fmtNum(t.actual_boxes)} Box</div>
+                                <div class="cmp-sub" style="color:#15803d;">${fmtNum(t.actual_pcs)} PCS</div>
+                            </div>
+                            <div class="cmp-tile ${t.has_discrepancy ? 'diff' : ''}">
+                                <div class="cmp-lbl" style="color:${t.has_discrepancy ? '#dc2626' : '#64748b'};">${diffTitle}</div>
+                                <div class="cmp-big" style="color:${t.has_discrepancy ? '#dc2626' : '#15803d'};">${t.has_discrepancy ? fmtNum(diffBoxAbs) + ' Box' : '0 Box'}</div>
+                                <div class="cmp-sub" style="color:${t.has_discrepancy ? '#dc2626' : '#15803d'};">${t.has_discrepancy ? fmtNum(diffPcsAbs) + ' PCS' : 'Khớp chứng từ'}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:11.8px;font-weight:700;">
+                            <span>Tỷ lệ tiếp nhận thực tế</span><span>${rate}%</span>
+                        </div>
+                        <div class="rate-track"><div class="rate-fill" style="width:${Math.min(100, rate)}%;background:${rateColor};"></div></div>
+                        ${t.has_discrepancy
+                            ? `<div class="alert-bar warn">⚠️ Phiếu nhập ${escHtml(t.discrepancy_label)} so với chứng từ dự kiến. Hệ thống chỉ cho phép <strong>Xác nhận nhập thực tế (${fmtNum(t.actual_pcs)} PCS)</strong> kèm ghi chú xử lý sai lệch bắt buộc (tuyệt đối không cộng ${fmtNum(t.expected_pcs)} PCS dự kiến).</div>`
+                            : `<div class="alert-bar ok">✓ Khớp số lượng thực tế (${fmtNum(t.actual_boxes)} Box · ${fmtNum(t.actual_pcs)} PCS). Box đang ở trạng thái “Đã lên kệ – Chờ xác nhận”.</div>`
+                        }
+                    </div>
+
+                    <div class="sub-box">
+                        <div class="sub-title"><span>📦 Danh sách sản phẩm thực tế (${items.length})</span></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>SKU / Sản phẩm</th><th>Quy cách</th><th>Dự kiến</th><th>Thực tế</th><th>Vị trí</th></tr></thead>
+                                <tbody>
+                                    ${items.map(it => `
+                                        <tr>
+                                            <td><strong>${escHtml(it.sku)}</strong><div style="font-size:11px;color:#64748b;">${escHtml(it.product_name || '')}</div></td>
+                                            <td>${escHtml(it.pack_spec || ((it.pcs_per_box || 48) + ' PCS/Box'))}</td>
+                                            <td>${fmtNum(it.expected_boxes || 0)} Box<div style="font-size:10.8px;color:#64748b;">${fmtNum(it.expected_pcs || 0)} PCS</div></td>
+                                            <td style="font-weight:800;color:#065f46;">${fmtNum(it.received_boxes || 0)} Box<div style="font-size:10.8px;">${fmtNum(it.received_pcs || 0)} PCS</div></td>
+                                            <td style="font-weight:700;">${escHtml(it.suggested_location || '—')}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sub-box">
+                        <div class="sub-title"><span>🔎 Mã Box QR đã được cấp (${boxes.length})</span><span style="font-size:11px;color:#64748b;">Chỉ kiểm tra · Không tạo QR</span></div>
+                        <div class="box-qr-list">
+                            ${boxes.length ? boxes.map(b => `
+                                <div class="box-qr-item">
+                                    <span class="box-code-tag">${escHtml(b.box_id)}</span>
+                                    <span style="font-weight:700;">${escHtml(b.sku || '')}</span>
+                                    <span style="color:#475569;">Vị trí: <strong>${escHtml(b.location || b.shelf_position_id || 'Chưa xếp kệ')}</strong></span>
+                                    <span class="pill p-slate">${escHtml(b.box_status || 'Đã lên kệ – Chờ xác nhận')}</span>
+                                </div>
+                            `).join('') : '<div style="font-size:12px;color:#dc2626;">Chưa có Box QR nào được gắn vào phiếu.</div>'}
+                        </div>
+                    </div>
+                `;
+            } else {
+                const unitTxt = t.is_pre_handover ? 'Combo' : 'PCS';
+                bodyHtml = `
+                    <div class="sub-box">
+                        <div class="sub-title"><span>🚚 Thông tin phiếu bàn giao ${t.is_pre_handover ? '(Thành phẩm PRE)' : ''}</span></div>
+                        <div class="meta-2col">
+                            <div class="m-row"><span class="m-k">Mã đơn hàng</span><span class="m-v">${escHtml((t.order_codes || [t.doc_ref || t.id]).join(', '))}</span></div>
+                            <div class="m-row"><span class="m-k">Kênh bán / Đối tác</span><span class="m-v">${escHtml(t.platform || t.partner || '—')}</span></div>
+                            <div class="m-row"><span class="m-k">Điều phối</span><span class="m-v">${escHtml(t.coordinator || 'Điều phối viên')}</span></div>
+                            <div class="m-row"><span class="m-k">Nhân viên đóng gói</span><span class="m-v">${escHtml(t.sender || 'Nhân viên kho')}</span></div>
+                            <div class="m-row"><span class="m-k">Đơn vị vận chuyển</span><span class="m-v">${escHtml(t.recipient_unit || t.recipient_name || t.partner || '—')}</span></div>
+                            <div class="m-row"><span class="m-k">Số kiện bàn giao</span><span class="m-v">${fmtNum(t.package_count || 1)} kiện</span></div>
+                        </div>
+                    </div>
+
+                    <div class="sub-box">
+                        <div class="sub-title"><span>⚖️ Đối chiếu hàng bàn giao (${unitTxt})</span></div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead><tr><th>Sản phẩm / Combo</th><th>Yêu cầu</th><th>Đóng gói</th><th>Bàn giao</th></tr></thead>
+                                <tbody>
+                                    ${items.map(it => {
+                                        const u = it.is_combo || t.is_pre_handover ? 'Combo' : 'PCS';
+                                        return `<tr>
+                                            <td style="font-weight:700;">${escHtml(it.product_name || it.sku)}</td>
+                                            <td>${fmtNum(it.required_qty || it.expected_pcs || 0)} ${u}</td>
+                                            <td>${fmtNum(it.packed_qty || it.received_pcs || 0)} ${u}</td>
+                                            <td style="font-weight:800;color:#065f46;">${fmtNum(it.handover_qty || it.received_pcs || 0)} ${u}</td>
+                                        </tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                        ${t.has_discrepancy
+                            ? `<div class="alert-bar warn">⚠️ Chênh lệch bàn giao (${escHtml(t.discrepancy_label)}). Bắt buộc nhập ghi chú xử lý trước khi xác nhận hoặc yêu cầu bổ sung.</div>`
+                            : `<div class="alert-bar ok">✓ Khớp số lượng: ${fmtNum(t.actual_pcs)}/${fmtNum(t.expected_pcs)} ${unitTxt}. Xác nhận sẽ chuyển trạng thái từ OUT sang Đã xuất (không trừ tồn trên kệ lần hai).</div>`
+                        }
+                    </div>
+                `;
+            }
+
+            const attHtml = `
+                <div class="sub-box">
+                    <div class="sub-title"><span>📎 Chứng từ &amp; ảnh hàng hóa (R2) (${atts.length})</span></div>
+                    ${atts.length ? atts.map(a => {
+                        const nm = typeof a === 'string' ? a : (a.name || a.filename || a.url || 'Tệp đính kèm');
+                        const url = typeof a === 'object' && a.url ? a.url : '';
+                        return `<div style="display:flex;justify-content:space-between;font-size:12px;padding:4px 0;">
+                            <span>📄 ${escHtml(nm)}</span>
+                            ${url ? `<a href="${escHtml(url)}" target="_blank" style="color:#065f46;font-weight:700;">Mở tệp →</a>` : '<span style="color:#64748b;">Lưu trữ R2</span>'}
+                        </div>`;
+                    }).join('') : '<div style="font-size:12px;color:#94a3b8;">Chưa có tệp đính kèm.</div>'}
+                </div>
+            `;
+
+            const confirmBtnLabel = isInbound
+                ? (t.has_discrepancy ? '✓ Xác nhận nhập thực tế' : '✓ Xác nhận nhập kho')
+                : '✓ Xác nhận bàn giao';
+
+            const footerHtml = canAct ? `
+                <div class="sub-box" style="background:#fff;">
+                    <div class="sub-title">
+                        <span>${t.has_discrepancy ? 'Ghi chú xử lý sai lệch * (bắt buộc)' : 'Ghi chú xử lý / lý do (bắt buộc khi Yêu cầu bổ sung hoặc Từ chối)'}</span>
+                    </div>
+                    <textarea id="mgrActionNote" class="note-area" placeholder="${t.has_discrepancy ? 'Nhập nguyên nhân thiếu/thừa hàng và phương án xử lý...' : 'Nhập ghi chú xác nhận, nội dung yêu cầu nhân viên bổ sung hoặc lý do từ chối...'}" oninput="state.draftNotes['${escHtml(t.id)}']=this.value">${escHtml(draftNote)}</textarea>
+                    <div class="action-bar">
+                        <button type="button" class="btn btn-danger-outline" onclick="handleTicketAction('${escHtml(t.id)}', 'reject')">✕ Từ chối</button>
+                        <button type="button" class="btn" onclick="handleTicketAction('${escHtml(t.id)}', 'request-info')">💬 Yêu cầu bổ sung</button>
+                        <button type="button" class="btn btn-primary" onclick="handleTicketAction('${escHtml(t.id)}', 'confirm')">${confirmBtnLabel}</button>
+                    </div>
+                </div>
+            ` : `
+                <div class="alert-bar ok" style="margin-top:12px;">
+                    Phiếu đã kết thúc ở trạng thái <strong>${escHtml(t.status)}</strong> bởi <strong>${escHtml(t.processed_by || 'Quản lý kho')}</strong> lúc ${escHtml(t.processed_at || '—')}. Không thể xác nhận lại.
+                </div>
+            `;
+
+            panel.innerHTML = `
+                <div class="detail-head">
+                    <div>
+                        <div style="font-size:11.5px;color:#64748b;font-weight:700;">${isInbound ? 'Chi tiết phiếu nhập kho' : 'Chi tiết phiếu bàn giao'}</div>
+                        <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                            <span class="detail-code">${escHtml(t.id)}</span>
+                            ${getTicketStatusPill(t)}
+                        </div>
+                    </div>
+                    <button type="button" class="btn" style="height:33px;font-size:12px;" onclick="openTicketHistory('${escHtml(t.id)}')">🕒 Lịch sử xử lý (${(t.history || []).length})</button>
+                </div>
+                ${bodyHtml}
+                ${attHtml}
+                ${footerHtml}
+            `;
+        }
+
+        function openTicketHistory(ticketId) {
+            const t = state.tickets.find(x => x.id === ticketId);
+            if (!t) return;
+            document.getElementById('hmTitle').textContent = `Lịch sử xử lý phiếu ${t.id}`;
+            const hist = Array.isArray(t.history) ? t.history : [];
+            document.getElementById('hmBody').innerHTML = hist.length ? hist.map(h => `
+                <div class="hist-row">
+                    <div style="display:flex;justify-content:space-between;gap:8px;">
+                        <strong>${escHtml(h.action || 'Cập nhật')}</strong>
+                        <span style="font-size:11.2px;color:#64748b;">${escHtml(h.time || '')}</span>
+                    </div>
+                    <div style="font-size:11.8px;color:#334155;margin-top:3px;">Người thực hiện: <strong>${escHtml(h.actor || 'Hệ thống')}</strong> · ${escHtml(h.from_status || '—')} → <strong>${escHtml(h.to_status || '—')}</strong></div>
+                    ${h.reason ? `<div style="font-size:11.8px;color:#475569;margin-top:3px;">Nội dung: ${escHtml(h.reason)}</div>` : ''}
+                </div>
+            `).join('') : '<div style="color:#64748b;">Chưa có lịch sử xử lý.</div>';
+            openModal('historyModal');
+        }
+
+        async function handleTicketAction(ticketId, action) {
+            const t = state.tickets.find(x => x.id === ticketId);
+            if (!t) return;
+            const noteEl = document.getElementById('mgrActionNote');
+            const note = (noteEl ? noteEl.value : '').trim();
+
+            if (action === 'request-info' && !note) {
+                showToast('Bắt buộc nhập nội dung yêu cầu bổ sung gửi về Nhân viên kho.', 'err');
+                if (noteEl) noteEl.focus();
+                return;
+            }
+            if (action === 'reject' && !note) {
+                showToast('Bắt buộc nhập lý do trước khi từ chối phiếu.', 'err');
+                if (noteEl) noteEl.focus();
+                return;
+            }
+            if (action === 'confirm' && t.has_discrepancy && !note) {
+                showToast('Phiếu có sai lệch số lượng: bắt buộc nhập Ghi chú xử lý sai lệch trước khi xác nhận thực tế.', 'err');
+                if (noteEl) noteEl.focus();
+                return;
+            }
+
+            let title = 'Xác nhận phiếu';
+            let msg = '';
+            let okLbl = 'Xác nhận';
+            let isDanger = false;
+            if (action === 'confirm') {
+                if (t.category === 'INBOUND' && t.has_discrepancy) {
+                    title = `Xác nhận nhập thực tế phiếu ${t.id}`;
+                    msg = `Phiếu đang <strong>${escHtml(t.discrepancy_label)}</strong>.<br><br>Hệ thống sẽ <strong>chỉ tăng tồn kho khả dụng đúng theo thực tế (${escHtml(t.qty_actual_label)})</strong> và ghi nhận phần thiếu để theo dõi, tuyệt đối không xác nhận theo số dự kiến (${escHtml(t.qty_expected_label)}).`;
+                    okLbl = 'Xác nhận nhập thực tế';
+                } else if (t.category === 'INBOUND') {
+                    title = `Xác nhận nhập kho ${t.id}`;
+                    msg = `Xác nhận chuyển <strong>${escHtml(t.qty_actual_label)}</strong> từ trạng thái <em>Đã lên kệ – Chờ xác nhận</em> sang <strong>tồn kho khả dụng</strong> và gửi thông báo về Nhân viên kho?`;
+                } else {
+                    title = `Xác nhận bàn giao ${t.id}`;
+                    msg = `Xác nhận bàn giao <strong>${escHtml(t.qty_actual_label)}</strong>? Hệ thống sẽ chuyển trạng thái đơn từ OUT sang <strong>Đã xuất</strong> (không trừ tồn trên kệ lần hai) và đồng bộ cho Điều phối viên.`;
+                }
+            } else if (action === 'request-info') {
+                title = `Trả phiếu ${t.id} yêu cầu bổ sung`;
+                msg = `Phiếu sẽ được chuyển sang tab <strong>Yêu cầu bổ sung</strong> và gửi thông báo tới Nhân viên kho kèm nội dung:<br><br><em>"${escHtml(note)}"</em>`;
+                okLbl = 'Gửi yêu cầu bổ sung';
+            } else {
+                title = `Từ chối phiếu ${t.id}`;
+                msg = `Bạn có chắc muốn <strong>từ chối</strong> phiếu <strong>${escHtml(t.id)}</strong> với lý do:<br><br><em>"${escHtml(note)}"</em><br><br>Tồn kho khả dụng sẽ không thay đổi và sức chứa kệ tạm giữ (nếu có) sẽ được hoàn trả.`;
+                okLbl = 'Xác nhận từ chối';
+                isDanger = true;
+            }
+
+            const ok = await askConfirm(title, msg, okLbl, isDanger);
+            if (!ok) return;
+
+            try {
+                const payload = {
+                    version: t.version || 1,
+                    note,
+                    reason: note,
+                    accept_actual_discrepancy: action === 'confirm' && !!t.has_discrepancy,
+                    confirm_mode: t.has_discrepancy ? 'ACTUAL_ONLY' : 'STANDARD',
+                };
+                const res = await fetch(`/manager/api/approvals/${encodeURIComponent(ticketId)}/${action}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    showToast(data.error || 'Không thể xử lý phiếu.', 'err');
+                    if (res.status === 409) await loadApprovals(false);
+                    return;
+                }
+                delete state.draftNotes[ticketId];
+                showToast(data.message || 'Đã cập nhật phiếu thành công.');
+                await loadApprovals(false);
+            } catch (err) {
+                showToast('Lỗi kết nối: ' + err.message, 'err');
+            }
+        }
+
         loadApprovals(false);
-      });
-    });
-
-    async function refreshAll() {
-      await Promise.all([loadSummary(), loadApprovals(false)]);
-    }
-
-    loadCurrentUserInfo();
-    loadSummary();
-    loadApprovals(true);
-    setInterval(refreshAll, 10000);
-  </script>
+        setInterval(() => {
+            if (!document.hidden && !document.querySelector('.modal-backdrop.open')) {
+                loadApprovals(true);
+            }
+        }, 10000);
+    </script>
 </body>
 </html>

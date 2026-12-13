@@ -5157,7 +5157,11 @@ def api_staff_submit_stocktake_result():
     sess['status'] = 'Chờ phê duyệt'
     adj_id = f"DC-{len(data['adjustments']) + 19:04d}"
     now_str = datetime.now().strftime('%d/%m/%Y %H:%M')
-    sender_name = session.get('user', {}).get('name', sess['assignee'])
+    sender_user = session.get('user', {}) or {}
+    sender_name = sender_user.get('name', sess['assignee'])
+    sender_username = sender_user.get('username', '')
+    sender_user_id = sender_user.get('user_id', '')
+    sender_staff_code = sender_user.get('staff_code', '')
 
     data['adjustments'].insert(0, {
         'id': adj_id,
@@ -5166,6 +5170,10 @@ def api_staff_submit_stocktake_result():
         'scope': sess['scope'].split('·')[0].strip(),
         'full_scope_path': f"Kho chính > {sess['scope']}",
         'sender': sender_name,
+        'created_by': sender_name,
+        'created_by_id': sender_user_id,
+        'created_by_username': sender_username,
+        'created_by_staff_code': sender_staff_code,
         'snapshot_at': sess['snapshot_time'],
         'sent_at': now_str,
         'total_shortage': shortage,
@@ -5198,9 +5206,20 @@ def api_decide_stocktake_adjustment(adj_id):
     if adj.get('status') != 'Chờ phê duyệt':
         return jsonify({'error': f'Phiếu {adj_id} đang ở trạng thái "{adj.get("status")}", không thể duyệt lại (chống cập nhật trùng).'}), 400
 
-    reviewer = session.get('user', {}).get('name', 'Nguyễn Minh Nam')
-    if adj.get('sender') == reviewer:
-        return jsonify({'error': 'Quy tắc SoD: Người gửi yêu cầu không thể tự phê duyệt điều chỉnh của chính mình.'}), 403
+    reviewer_user = session.get('user', {}) or {}
+    reviewer = reviewer_user.get('name', 'Nguyễn Minh Nam')
+    reviewer_uname = str(reviewer_user.get('username') or '').strip().lower()
+    reviewer_uid = str(reviewer_user.get('user_id') or '').strip().lower()
+    reviewer_code = str(reviewer_user.get('staff_code') or '').strip().lower()
+
+    is_self_approve = (
+        (reviewer_uid and reviewer_uid == str(adj.get('created_by_id') or '').strip().lower())
+        or (reviewer_uname and reviewer_uname == str(adj.get('created_by_username') or '').strip().lower())
+        or (reviewer_code and reviewer_code == str(adj.get('created_by_staff_code') or '').strip().lower())
+        or (str(reviewer).strip().lower() and str(reviewer).strip().lower() == str(adj.get('sender') or '').strip().lower())
+    )
+    if action == 'APPROVE' and is_self_approve:
+        return jsonify({'error': 'Quy tắc tách biệt nhiệm vụ (TC23): Người lập/gửi yêu cầu không được tự phê duyệt phiếu điều chỉnh của chính mình.'}), 403
 
     now_str = datetime.now().strftime('%d/%m/%Y %H:%M')
 

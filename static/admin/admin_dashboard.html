@@ -13,7 +13,10 @@
             --brand-teal: #086f68;
             --sidebar-bg: #04382a;
             --sidebar-active: #086f68;
-            --bg-page: #f5f7f8;
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --sidebar-cat: #6ee7b7;
+            --sidebar-text: #d1fae5;
+            --bg-page: #f4f7f6;
             --card-bg: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
@@ -23,51 +26,43 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
         body { background-color: var(--bg-page); color: var(--text-main); display: flex; height: 100vh; overflow: hidden; }
 
-        /* SIDEBAR GIỮ NGUYÊN MÀU CŨ #04382A */
+        /* SIDEBAR ADMIN DÙNG CHUNG 3 PHÂN NHÓM (ĐỒNG BỘ 100% VỚI TẤT CẢ TRANG ADMIN) */
         .sidebar {
-            width: 250px; height: 100vh; background-color: var(--sidebar-bg); color: #ecfdf5;
-            display: flex; flex-direction: column; justify-content: space-between; padding: 22px 16px;
-            flex-shrink: 0; z-index: 100;
+            width: 255px; height: 100vh; background: var(--sidebar-bg); color: #fff;
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 22px 14px 18px; flex-shrink: 0; user-select: none; z-index: 100;
         }
-        .sidebar-scroll { overflow-y: auto; padding-right: 4px; }
-        .sidebar-scroll::-webkit-scrollbar { width: 4px; }
-        .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
-
-        .brand-header { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; }
-        .brand-logo-icon { display: flex; align-items: center; color: #ffffff; }
-        .brand-name { font-size: 22px; font-weight: 800; letter-spacing: 1.5px; color: #ffffff; }
-
-        .nav-category {
-            font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
-            color: #6ee7b7; font-weight: 700; margin: 14px 0 8px; padding-left: 10px;
-        }
-        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+        .sidebar-scroll { overflow-y: auto; scrollbar-width: none; }
+        .sidebar-scroll::-webkit-scrollbar { display: none; }
+        .brand-header { display: flex; align-items: center; gap: 12px; padding: 0 10px 22px; }
+        .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 1px; color: #ffffff; }
+        .nav-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--sidebar-cat); padding: 12px 12px 8px; }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
         .nav-link {
-            display: flex; align-items: center; gap: 12px; padding: 9px 14px;
-            color: #a7f3d0; text-decoration: none; border-radius: 8px;
-            font-size: 13.5px; font-weight: 600; transition: all 0.2s;
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            color: var(--sidebar-text); text-decoration: none; border-radius: 10px;
+            font-size: 13.5px; font-weight: 600; transition: 0.18s;
         }
-        .nav-link:hover { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
-        .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-
+        .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-link.active { background: var(--sidebar-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.14); padding-top: 12px; }
         .btn-logout {
-            display: flex; align-items: center; gap: 10px; color: #cbd5e1; text-decoration: none;
-            padding: 11px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
-            border-top: 1px solid rgba(255,255,255,0.08); margin-top: 8px; transition: 0.2s;
+            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+            color: #cbd5e1; text-decoration: none; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+            transition: 0.18s;
         }
-        .btn-logout:hover { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+        .btn-logout:hover { background: rgba(239,68,68,0.16); color: #fca5a5; }
 
         /* MAIN WRAPPER */
-        .main-wrapper { flex-grow: 1; height: 100vh; padding: 24px 32px 36px; overflow-y: auto; }
+        .main-wrapper { flex-grow: 1; height: 100vh; padding: 16px 26px 28px; overflow-y: auto; }
         .main-wrapper::-webkit-scrollbar { width: 6px; }
         .main-wrapper::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
         /* TOP HEADER */
-        .top-navbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
-        .page-title { font-size: 24px; font-weight: 800; color: #0f172a; line-height: 1.2; }
-        .page-subtitle { font-size: 13.5px; color: var(--text-muted); margin-top: 4px; }
-
-        .header-controls { display: flex; align-items: center; gap: 12px; }
+        .top-navbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 16px; }
+        .page-title { font-size: 22px; font-weight: 800; color: #0f172a; line-height: 1.2; }
+        .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .header-controls { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 
         /* CHUÔNG THÔNG BÁO REAL-TIME */
         .noti-bell-wrapper { position: relative; display: inline-flex; align-items: center; }
@@ -123,200 +118,277 @@
             display: flex; align-items: center; justify-content: center; color: #334155;
         }
 
-        /* 6 THẺ KPI HÀNG TRÊN */
+        /* HÀNG 1: 6 THẺ THỐNG KÊ KPI GỌN TRÊN 1 HÀNG (CÓ THỂ BẤM ĐIỀU HƯỚNG) */
         .kpi-grid-6 {
-            display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px;
         }
-        @media (max-width: 1380px) { .kpi-grid-6 { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 1180px) { .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        @media (max-width: 720px) { .kpi-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
         .kpi-card {
-            background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
-            padding: 16px; display: flex; align-items: flex-start; gap: 12px;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            background: #ffffff; border: 1px solid var(--border); border-radius: 12px;
+            padding: 12px 13px; display: flex; flex-direction: column; justify-content: space-between;
+            gap: 6px; text-decoration: none; color: inherit; min-width: 0;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+            transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+            position: relative;
         }
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: #086f68;
+            box-shadow: 0 8px 18px rgba(8, 111, 104, 0.09);
+        }
+        .kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
         .kpi-icon-box {
-            width: 40px; height: 40px; border-radius: 10px; display: flex;
+            width: 32px; height: 32px; border-radius: 9px; display: flex;
             align-items: center; justify-content: center; flex-shrink: 0;
         }
+        .kpi-icon-box svg { width: 17px; height: 17px; }
         .bg-mint { background: #dcfce7; color: #15803d; }
         .bg-amber { background: #fef3c7; color: #d97706; }
-        .kpi-title { font-size: 12px; font-weight: 600; color: var(--text-muted); }
-        .kpi-value { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 2px; line-height: 1.2; }
-        .kpi-sub-tag {
-            display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px;
-            background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 600;
-        }
+        .bg-blue { background: #dbeafe; color: #2563eb; }
+        .bg-red { background: #fee2e2; color: #dc2626; }
 
-        /* HÀNG GIỮA: BIỂU ĐỒ 24H & TRẠNG THÁI HỆ THỐNG */
-        .mid-grid {
-            display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; margin-bottom: 20px;
+        .kpi-title { font-size: 12px; font-weight: 600; color: var(--text-muted); line-height: 1.25; }
+        .kpi-value { font-size: 23px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+        .val-green { color: #059669; }
+        .val-amber { color: #d97706; }
+        .val-blue { color: #2563eb; }
+        .val-red { color: #dc2626; }
+
+        .kpi-bottom {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            font-size: 11px; color: #64748b; font-weight: 500;
+            padding-top: 6px; border-top: 1px solid #f1f5f9;
         }
+        .kpi-bottom > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-arrow { color: #94a3b8; font-weight: 700; flex-shrink: 0; transition: transform 0.15s, color 0.15s; }
+        .kpi-card:hover .kpi-arrow { color: #086f68; transform: translateX(2px); }
+
+        /* HÀNG 2: BIỂU ĐỒ HOẠT ĐỘNG & TRẠNG THÁI HỆ THỐNG (GỌN ĐỂ HIỂN THỊ CÁC THẺ DƯỚI) */
+        .mid-grid {
+            display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-bottom: 14px; align-items: stretch;
+        }
+        @media (max-width: 1240px) { .mid-grid { grid-template-columns: 1fr; } }
+
         .card-panel {
-            background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
-            padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            background: #ffffff; border: 1px solid var(--border); border-radius: 13px;
+            padding: 14px 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
             display: flex; flex-direction: column; justify-content: space-between;
         }
         .panel-header {
-            display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
         }
-        .panel-title { font-size: 16px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
-        .panel-sub { font-size: 13px; font-weight: 500; color: var(--text-muted); }
+        .panel-title { font-size: 15px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 7px; }
+        .panel-sub { font-size: 12px; font-weight: 500; color: var(--text-muted); }
 
-        .badge-ok {
-            background: #dcfce7; color: #15803d; padding: 4px 12px; border-radius: 999px;
-            font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+        /* BỘ LỌC BIỂU ĐỒ */
+        .chart-controls {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            flex-wrap: wrap; margin-bottom: 8px;
         }
-        .badge-dot-green { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+        .range-pills { display: inline-flex; gap: 3px; background: #f1f5f9; padding: 2px; border-radius: 999px; }
+        .range-pill {
+            border: none; background: transparent; padding: 4px 10px; border-radius: 999px;
+            font-size: 11.5px; font-weight: 700; color: #475569; cursor: pointer; transition: 0.15s;
+        }
+        .range-pill:hover { color: #0f172a; }
+        .range-pill.active { background: #ffffff; color: #086f68; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
 
+        .chart-selects { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .mini-select {
+            height: 27px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--border);
+            background: #ffffff; color: #334155; font-size: 11.5px; font-weight: 600; cursor: pointer; outline: none;
+        }
+        .mini-select:focus { border-color: #086f68; }
+
+        .chart-stage { position: relative; width: 100%; min-height: 175px; }
+        .chart-tooltip {
+            position: absolute; pointer-events: none; z-index: 20;
+            background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 8px 11px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+            font-size: 11.5px; min-width: 140px; display: none;
+        }
+        .chart-tooltip-title { font-weight: 800; color: #0f172a; margin-bottom: 5px; font-size: 11.5px; }
+        .chart-tooltip-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 2px; font-weight: 600; color: #334155; }
+
+        .chart-footer-bar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 8px; margin-top: 6px; padding-top: 8px; border-top: 1px solid #f1f5f9;
+        }
+        .chart-legend { display: flex; align-items: center; gap: 14px; font-size: 12px; font-weight: 700; color: #334155; }
+        .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+        /* STATUS BADGES & HEALTH CHECK */
+        .status-pill {
+            padding: 2.5px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+        }
+        .pill-ok { background: #dcfce7; color: #15803d; }
+        .pill-warn { background: #fef3c7; color: #b45309; }
+        .pill-error { background: #fee2e2; color: #dc2626; }
+        .pill-off { background: #ffedd5; color: #c2410c; }
+        .pill-unknown { background: #f1f5f9; color: #475569; }
+        .pill-blue { background: #e0f2fe; color: #0369a1; }
+
+        .btn-icon-mini {
+            width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+            background: #ffffff; color: #475569; display: inline-flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: 0.15s;
+        }
+        .btn-icon-mini:hover { background: #f8fafc; color: #086f68; border-color: #cbd5e1; }
+        .btn-icon-mini.spinning svg { animation: spin 0.8s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .health-list { display: flex; flex-direction: column; }
         .service-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 0; border-bottom: 1px solid #f1f5f9; font-size: 13.5px;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+            padding: 5px 0; border-bottom: 1px solid #f1f5f9;
         }
         .service-row:last-child { border-bottom: none; }
-        .service-left { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #1e293b; }
-
-        /* HÀNG DƯỚI: 3 CỘT (SAO LƯU · SỰ CỐ · CẢNH BÁO) */
-        .bottom-grid-3 {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+        .service-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+        .service-icon {
+            width: 24px; height: 24px; border-radius: 6px; background: #f8fafc;
+            display: flex; align-items: center; justify-content: center; color: #475569; flex-shrink: 0;
         }
-        .mini-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
-        .mini-box { padding: 12px; border-radius: 10px; }
-        .mini-box.neutral { background: #f8fafc; }
+        .service-icon svg { width: 13px; height: 13px; }
+        .service-inline {
+            display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow: hidden;
+        }
+        .service-name { font-size: 12.5px; font-weight: 700; color: #0f172a; white-space: nowrap; flex-shrink: 0; }
+        .service-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .health-footer {
+            margin-top: 6px; padding-top: 8px; border-top: 1px solid #f1f5f9;
+            font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center;
+        }
+
+        /* HÀNG 3: 3 CỘT (SAO LƯU · SỰ CỐ · CẢNH BÁO) */
+        .bottom-grid-3 {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch;
+        }
+        @media (max-width: 1240px) { .bottom-grid-3 { grid-template-columns: 1fr; } }
+
+        .mini-stat-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+        .mini-stat-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+        .mini-box { padding: 10px 11px; border-radius: 10px; }
+        .mini-box.neutral { background: #f8fafc; color: #0f172a; }
         .mini-box.green { background: #f0fdf4; color: #15803d; }
         .mini-box.red { background: #fef2f2; color: #dc2626; }
-        .mini-box.amber { background: #fffbeb; color: #d97706; }
+        .mini-box.amber { background: #fffbeb; color: #b45309; }
         .mini-box.blue { background: #eff6ff; color: #2563eb; }
-        .mini-label { font-size: 11.5px; font-weight: 600; color: #475569; }
-        .mini-num { font-size: 20px; font-weight: 800; margin-top: 2px; }
+        .mini-label { font-size: 11px; font-weight: 600; color: #475569; white-space: nowrap; }
+        .mini-num { font-size: 20px; font-weight: 800; margin-top: 2px; line-height: 1.1; }
 
-        .meta-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #475569; margin-bottom: 8px; }
+        /* BACKUP META ROWS */
+        .kv-list { border-top: 1px solid #f1f5f9; padding-top: 6px; }
+        .kv-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 7px 0; font-size: 12.5px; border-bottom: 1px dashed #f1f5f9;
+        }
+        .kv-row:last-child { border-bottom: none; }
+        .kv-key { color: var(--text-muted); font-weight: 500; }
+        .kv-val { color: #0f172a; font-weight: 700; text-align: right; }
+
+        /* INCIDENTS LIST */
         .inc-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 9px 6px; border-bottom: 1px solid #f1f5f9; text-decoration: none; color: inherit;
+            border-radius: 8px; transition: background 0.15s;
         }
         .inc-row:last-child { border-bottom: none; }
-        .pill-wait { background: #fef3c7; color: #b45309; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
-        .pill-proc { background: #e0f2fe; color: #0369a1; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .inc-row:hover { background: #f8fafc; }
+        .inc-title { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+        .inc-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
 
+        /* ALERTS LIST */
         .alert-row {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 0; border-bottom: 1px solid #f1f5f9; text-decoration: none; color: #0f172a;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            padding: 9px 6px; border-bottom: 1px solid #f1f5f9; text-decoration: none; color: #0f172a;
+            border-radius: 8px; transition: background 0.15s; cursor: pointer;
         }
         .alert-row:last-child { border-bottom: none; }
-        .alert-row:hover .alert-txt { color: #086f68; }
-        .badge-new-red { background: #ef4444; color: #fff; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+        .alert-row:hover { background: #f8fafc; }
+        .alert-row.unread { background: #f8fafc; }
+        .alert-left { display: flex; align-items: flex-start; gap: 10px; min-width: 0; flex: 1; }
+        .alert-icon {
+            width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; margin-top: 1px;
+        }
+        .alert-txt { font-size: 13px; font-weight: 700; color: #0f172a; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .alert-time { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        .badge-new-soft { background: #fee2e2; color: #dc2626; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
 
+        .card-footer-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+            margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+        }
+        .card-footer-center {
+            display: flex; justify-content: center; align-items: center;
+            margin-top: 14px; padding-top: 12px; border-top: 1px solid #f1f5f9;
+        }
         .card-footer-link {
-            display: flex; justify-content: flex-end; align-items: center; gap: 4px;
-            margin-top: 14px; font-size: 13px; font-weight: 700; color: #086f68; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 12.5px; font-weight: 700; color: #086f68; text-decoration: none;
         }
         .card-footer-link:hover { text-decoration: underline; }
+        .btn-text-muted {
+            background: none; border: none; font-size: 12.5px; font-weight: 600;
+            color: #475569; cursor: pointer; padding: 0;
+        }
+        .btn-text-muted:hover { color: #086f68; text-decoration: underline; }
     </style>
 </head>
 <body>
 
-    <!-- SIDEBAR GIỮ NGUYÊN MÀU CŨ #04382A -->
+    <!-- SIDEBAR ADMIN DÙNG CHUNG 3 PHÂN NHÓM -->
     <aside class="sidebar">
-    <div class="sidebar-scroll">
-        <div class="brand-header">
-            <div class="brand-logo-icon">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <div class="sidebar-scroll">
+            <div class="brand-header">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
                     <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
                     <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
                     <line x1="12" y1="22.08" x2="12" y2="12"></line>
                 </svg>
+                <span class="brand-name">SANOVA</span>
             </div>
-            <span class="brand-name">SANOVA</span>
+
+            <div class="nav-category" data-i18n="nav.cat_system">QUẢN TRỊ HỆ THỐNG</div>
+            <ul class="nav-list">
+                <li><a href="/admin" class="nav-link active" data-nav="/admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span data-i18n="nav.dashboard">Tổng quan</span></a></li>
+                <li><a href="/admin/users" class="nav-link" data-nav="/admin/users"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span data-i18n="nav.users">Quản lý người dùng</span></a></li>
+                <li><a href="/admin/roles" class="nav-link" data-nav="/admin/roles"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg><span data-i18n="nav.roles">Vai trò &amp; phân quyền</span></a></li>
+                <li><a href="/admin/logs" class="nav-link" data-nav="/admin/logs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg><span data-i18n="nav.logs">Nhật ký hệ thống</span></a></li>
+            </ul>
+
+            <div class="nav-category" data-i18n="nav.cat_ops">VẬN HÀNH &amp; BẢO MẬT</div>
+            <ul class="nav-list">
+                <li><a href="/admin/monitoring" class="nav-link" data-nav="/admin/monitoring"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 12 10 9 13 15 17 11"></polyline></svg><span data-i18n="nav.monitoring">Vận hành hệ thống</span></a></li>
+                <li><a href="/admin/security" class="nav-link" data-nav="/admin/security"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg><span data-i18n="nav.security">Bảo mật &amp; truy cập</span></a></li>
+                <li><a href="/admin/incidents" class="nav-link" data-nav="/admin/incidents"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg><span data-i18n="nav.incidents">Quản lý sự cố</span></a></li>
+                <li><a href="/admin/settings" class="nav-link" data-nav="/admin/settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span data-i18n="nav.settings">Cấu hình hệ thống</span></a></li>
+            </ul>
+
+            <div class="nav-category" data-i18n="nav.cat_personal">CÁ NHÂN</div>
+            <ul class="nav-list">
+                <li><a href="/admin/profile" class="nav-link" data-nav="/admin/profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span data-i18n="nav.profile">Tài khoản cá nhân</span></a></li>
+            </ul>
         </div>
-
-        <!-- NHÓM 1: QUẢN TRỊ HỆ THỐNG -->
-        <div class="nav-category" data-i18n="nav.cat_system">QUẢN TRỊ HỆ THỐNG</div>
-        <ul class="nav-list">
-            <li>
-                <a href="/admin" class="nav-link" data-nav="/admin">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                    <span data-i18n="nav.dashboard">Tổng quan</span>
-                </a>
-            </li>
-            <li>
-                <a href="/admin/users" class="nav-link" data-nav="/admin/users">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    <span data-i18n="nav.users">Quản lý người dùng</span>
-                </a>
-            </li>
-            <li>
-                <a href="/admin/roles" class="nav-link" data-nav="/admin/roles">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                    <span data-i18n="nav.roles">Vai trò &amp; phân quyền</span>
-                </a>
-            </li>
-            <li>
-                <a href="/admin/logs" class="nav-link" data-nav="/admin/logs">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    <span data-i18n="nav.logs">Nhật ký hệ thống</span>
-                </a>
-            </li>
-        </ul>
-
-        <!-- NHÓM 2: VẬN HÀNH & BẢO MẬT -->
-        <div class="nav-category" data-i18n="nav.cat_ops">VẬN HÀNH &amp; BẢO MẬT</div>
-        <ul class="nav-list">
-            <li>
-                <a href="/admin/monitoring" class="nav-link" data-nav="/admin/monitoring">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 12 10 9 13 15 17 11"></polyline></svg>
-                    <span data-i18n="nav.monitoring">Vận hành hệ thống</span>
-                </a>
-            </li>
-            <li>
-                <a href="/admin/security" class="nav-link" data-nav="/admin/security">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
-                    <span data-i18n="nav.security">Bảo mật &amp; truy cập</span>
-                </a>
-            </li>
-            <li>
-                <a href="/admin/incidents" class="nav-link" data-nav="/admin/incidents">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.5 9.5 22 12 14.5 14.5 12 22 9.5 14.5 2 12 9.5 9.5 12 2"></polygon></svg>
-                    <span data-i18n="nav.incidents">Quản lý sự cố</span>
-                </a>
-            </li>
-            <li>
-                <a href="/admin/settings" class="nav-link" data-nav="/admin/settings">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    <span data-i18n="nav.settings">Cấu hình hệ thống</span>
-                </a>
-            </li>
-        </ul>
-
-        <!-- NHÓM 3: CÁ NHÂN -->
-        <div class="nav-category" data-i18n="nav.cat_personal">CÁ NHÂN</div>
-        <ul class="nav-list">
-            <li>
-                <a href="/admin/profile" class="nav-link" data-nav="/admin/profile">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    <span data-i18n="nav.profile">Tài khoản cá nhân</span>
-                </a>
-            </li>
-        </ul>
-    </div>
-
-    <div class="sidebar-footer">
-        <a href="/logout" class="btn-logout">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-            <span data-i18n="nav.logout">Đăng xuất</span>
-        </a>
-    </div>
-</aside>
+        <div class="sidebar-footer">
+            <a href="/logout" class="btn-logout"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span data-i18n="nav.logout">Đăng xuất</span></a>
+        </div>
+    </aside>
 
     <!-- NỘI DUNG CHÍNH -->
     <main class="main-wrapper">
-        <!-- HEADER CHỈ GỒM CHUÔNG THÔNG BÁO REAL-TIME & TÀI KHOẢN CÁ NHÂN -->
         <header class="top-navbar">
             <div>
                 <h1 class="page-title" data-i18n="dash.title">Tổng quan hệ thống</h1>
-                <p class="page-subtitle" data-i18n="dash.subtitle">Tình hình hoạt động và các chỉ số quan trọng của SANOVA</p>
+                <p class="page-subtitle" data-i18n="dash.subtitle">Giám sát vận hành và bảo mật SANOVA</p>
             </div>
 
             <div class="header-controls">
-                <!-- 1. NÚT CHUÔNG THÔNG BÁO TỰ ĐỘNG REAL-TIME -->
+                <!-- CHUÔNG THÔNG BÁO REAL-TIME -->
                 <div class="noti-bell-wrapper" id="adminNotiBellWrap">
                     <button type="button" class="bell-btn" id="adminNotiBellBtn" onclick="toggleNotiDropdown(event)" title="Thông báo hệ thống">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -348,7 +420,7 @@
                     </div>
                 </div>
 
-                <!-- 2. TÀI KHOẢN CÁ NHÂN -->
+                <!-- TÀI KHOẢN CÁ NHÂN -->
                 <a href="/admin/profile" class="user-profile-pill" title="Cài đặt tài khoản cá nhân & ngôn ngữ">
                     <div class="user-avatar-circle">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -361,185 +433,385 @@
             </div>
         </header>
 
-        <!-- HÀNG 1: 6 THẺ CHỈ SỐ KPI (TỰ ĐỘNG CẬP NHẬT TỪ D1) -->
+        <!-- HÀNG 1: 6 THẺ CHỈ SỐ QUẢN TRỊ & GIÁM SÁT GỌN TRÊN 1 HÀNG (CLICK CHUYỂN TỚI CHI TIẾT) -->
         <section class="kpi-grid-6">
-            <div class="kpi-card">
-                <div class="kpi-icon-box bg-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
-                <div>
-                    <div class="kpi-title" data-i18n="kpi.total_users">Tổng tài khoản</div>
-                    <div class="kpi-value" id="kpiTotalUsers">0</div>
-                    <span class="kpi-sub-tag">D1 Users</span>
+            <a href="/admin/users" class="kpi-card" title="Xem danh sách toàn bộ tài khoản">
+                <div class="kpi-top">
+                    <div style="min-width:0;">
+                        <div class="kpi-title">Tổng tài khoản</div>
+                        <div class="kpi-value val-green" id="kpiTotalUsers">0</div>
+                    </div>
+                    <div class="kpi-icon-box bg-mint">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </div>
                 </div>
-            </div>
+                <div class="kpi-bottom">
+                    <span id="kpiRolesSub">0 nhóm vai trò</span>
+                    <span class="kpi-arrow">&rarr;</span>
+                </div>
+            </a>
 
-            <div class="kpi-card">
-                <div class="kpi-icon-box bg-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
-                <div>
-                    <div class="kpi-title" data-i18n="kpi.active_users">Đang hoạt động</div>
-                    <div class="kpi-value" id="kpiActiveUsers">0</div>
-                    <span class="kpi-sub-tag">Hoạt động</span>
+            <a href="/admin/users?status=Ho%E1%BA%A1t%20%C4%91%E1%BB%99ng" class="kpi-card" title="Xem các tài khoản đang được kích hoạt">
+                <div class="kpi-top">
+                    <div style="min-width:0;">
+                        <div class="kpi-title">Được kích hoạt</div>
+                        <div class="kpi-value val-green" id="kpiActiveUsers">0</div>
+                    </div>
+                    <div class="kpi-icon-box bg-mint">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
+                    </div>
                 </div>
-            </div>
+                <div class="kpi-bottom">
+                    <span>Có quyền đăng nhập</span>
+                    <span class="kpi-arrow">&rarr;</span>
+                </div>
+            </a>
 
-            <div class="kpi-card">
-                <div class="kpi-icon-box bg-amber"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
-                <div>
-                    <div class="kpi-title" data-i18n="kpi.locked_users">Tạm khóa</div>
-                    <div class="kpi-value" id="kpiLockedUsers">0</div>
-                    <span class="kpi-sub-tag">Bị khóa</span>
+            <a href="/admin/users?status=T%E1%BA%A1m%20kh%C3%B3a" class="kpi-card" title="Xem các tài khoản đang bị khóa">
+                <div class="kpi-top">
+                    <div style="min-width:0;">
+                        <div class="kpi-title">Tài khoản bị khóa</div>
+                        <div class="kpi-value val-amber" id="kpiLockedUsers">0</div>
+                    </div>
+                    <div class="kpi-icon-box bg-amber">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
                 </div>
-            </div>
+                <div class="kpi-bottom">
+                    <span>Không thể đăng nhập</span>
+                    <span class="kpi-arrow">&rarr;</span>
+                </div>
+            </a>
 
-            <div class="kpi-card">
-                <div class="kpi-icon-box bg-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></div>
-                <div>
-                    <div class="kpi-title" data-i18n="kpi.total_products">Tổng sản phẩm</div>
-                    <div class="kpi-value" id="kpiTotalProducts">0</div>
-                    <span class="kpi-sub-tag">Danh mục SKU</span>
+            <a href="/admin/logs?category=B%E1%BA%A3o%20m%E1%BA%ADt%20%26%20truy%20c%E1%BA%ADp&result=Th%C3%A0nh%20c%C3%B4ng" class="kpi-card" title="Xem nhật ký lượt đăng nhập thành công hôm nay">
+                <div class="kpi-top">
+                    <div style="min-width:0;">
+                        <div class="kpi-title">Truy cập hôm nay</div>
+                        <div class="kpi-value val-blue" id="kpiTodayLogins">0</div>
+                    </div>
+                    <div class="kpi-icon-box bg-blue">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 14 10 10 13 13 17 8"></polyline></svg>
+                    </div>
                 </div>
-            </div>
+                <div class="kpi-bottom">
+                    <span id="kpiLoginsSub">Đăng nhập thành công</span>
+                    <span class="kpi-arrow">&rarr;</span>
+                </div>
+            </a>
 
-            <div class="kpi-card">
-                <div class="kpi-icon-box bg-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></div>
-                <div>
-                    <div class="kpi-title" data-i18n="kpi.total_boxes">Tổng Box</div>
-                    <div class="kpi-value" id="kpiTotalBoxes">0</div>
-                    <span class="kpi-sub-tag">Đang lưu trữ</span>
+            <a href="/admin/logs?result=Th%E1%BA%A5t%20b%E1%BA%A1i" class="kpi-card" title="Xem chi tiết các lỗi API / thao tác thất bại hôm nay">
+                <div class="kpi-top">
+                    <div style="min-width:0;">
+                        <div class="kpi-title">Lỗi API hôm nay</div>
+                        <div class="kpi-value val-red" id="kpiTodayErrors">0</div>
+                    </div>
+                    <div class="kpi-icon-box bg-red">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    </div>
                 </div>
-            </div>
+                <div class="kpi-bottom">
+                    <span id="kpiErrorsSub">Cần kiểm tra</span>
+                    <span class="kpi-arrow">&rarr;</span>
+                </div>
+            </a>
 
-            <div class="kpi-card">
-                <div class="kpi-icon-box bg-mint"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
-                <div>
-                    <div class="kpi-title" data-i18n="kpi.total_slots">Vị trí lưu trữ</div>
-                    <div class="kpi-value" id="kpiTotalSlots">0</div>
-                    <span class="kpi-sub-tag">Sơ đồ kệ</span>
+            <a href="/admin/incidents?status=Ch%E1%BB%9D%20ti%E1%BA%BFp%20nh%E1%BA%ADn" class="kpi-card" title="Xem danh sách sự cố chưa xử lý">
+                <div class="kpi-top">
+                    <div style="min-width:0;">
+                        <div class="kpi-title">Sự cố chưa xử lý</div>
+                        <div class="kpi-value val-amber" id="kpiUnresolvedInc">0</div>
+                    </div>
+                    <div class="kpi-icon-box bg-amber">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                    </div>
                 </div>
-            </div>
+                <div class="kpi-bottom">
+                    <span id="kpiHighIncSub">0 sự cố mức cao</span>
+                    <span class="kpi-arrow">&rarr;</span>
+                </div>
+            </a>
         </section>
 
-        <!-- HÀNG 2: HOẠT ĐỘNG HỆ THỐNG (24H) & TRẠNG THÁI HỆ THỐNG -->
+        <!-- HÀNG 2: BIỂU ĐỒ HOẠT ĐỘNG HỆ THỐNG (THÀNH CÔNG / THẤT BẠI) & TRẠNG THÁI HỆ THỐNG (HEALTH CHECK THỰC TẾ) -->
         <section class="mid-grid">
             <div class="card-panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <span data-i18n="chart.activity_title">Hoạt động hệ thống</span>
-                        <span class="panel-sub" data-i18n="chart.last_24h">(24 giờ gần nhất)</span>
+                <div>
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span>Hoạt động hệ thống</span>
+                            <span class="panel-sub" id="chartRangeCaption">24 giờ gần nhất</span>
+                        </div>
+                        <a href="/admin/logs" id="chartDetailLogLink" class="card-footer-link">Xem nhật ký chi tiết &rarr;</a>
                     </div>
-                    <span style="font-size:11.5px; color:#64748b;" id="lastSyncClock">Tự động cập nhật</span>
+
+                    <div class="chart-controls">
+                        <div class="range-pills" role="group" aria-label="Khoảng thời gian">
+                            <button type="button" class="range-pill active" data-range="24h" onclick="setChartRange('24h')">24 giờ</button>
+                            <button type="button" class="range-pill" data-range="7d" onclick="setChartRange('7d')">7 ngày</button>
+                            <button type="button" class="range-pill" data-range="30d" onclick="setChartRange('30d')">30 ngày</button>
+                        </div>
+
+                        <div class="chart-selects">
+                            <select id="chartTypeFilter" class="mini-select" onchange="loadOverviewDashboard()" title="Lọc theo loại hoạt động">
+                                <option value="ALL">Tất cả hoạt động</option>
+                                <option value="Xác thực">Xác thực</option>
+                                <option value="Tài khoản">Tài khoản</option>
+                                <option value="Vai trò & phân quyền">Vai trò &amp; phân quyền</option>
+                                <option value="Nghiệp vụ kho">Nghiệp vụ kho</option>
+                                <option value="Pre-packing & đóng gói">Pre-packing &amp; đóng gói</option>
+                                <option value="Kiểm kê & phê duyệt">Kiểm kê &amp; phê duyệt</option>
+                                <option value="Đối soát đơn hàng">Đối soát đơn hàng</option>
+                                <option value="Quản lý dữ liệu">Quản lý dữ liệu</option>
+                                <option value="Bảo mật & truy cập">Bảo mật &amp; truy cập</option>
+                                <option value="Vận hành hệ thống">Vận hành hệ thống</option>
+                                <option value="Cấu hình hệ thống">Cấu hình hệ thống</option>
+                                <option value="Lỗi hệ thống">Lỗi hệ thống</option>
+                            </select>
+
+                            <select id="chartStatusFilter" class="mini-select" onchange="loadOverviewDashboard()" title="Lọc theo trạng thái">
+                                <option value="all">Tất cả trạng thái</option>
+                                <option value="success">Chỉ Thành công</option>
+                                <option value="failed">Chỉ Thất bại</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="chart-stage" id="activityChartStage">
+                        <svg id="trafficAreaSvg" viewBox="0 0 680 185" style="width: 100%; height: auto; display: block;"></svg>
+                        <div class="chart-tooltip" id="activityChartTooltip"></div>
+                    </div>
                 </div>
-                <div style="width: 100%; overflow: hidden;">
-                    <svg id="trafficAreaSvg" viewBox="0 0 640 215" style="width: 100%; height: auto; display: block;"></svg>
-                </div>
-                <div style="text-align: center; font-size: 12.5px; font-weight: 700; color: #334155; margin-top: 6px;">
-                    <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#10b981; margin-right:6px;"></span>
-                    <span data-i18n="chart.legend">Số lượt thao tác / yêu cầu ghi nhận</span>
+
+                <div class="chart-footer-bar">
+                    <div class="chart-legend">
+                        <span class="legend-item">
+                            <span class="legend-dot" style="background:#10b981;"></span>
+                            <span>Thành công (<strong id="chartSuccessTotal">0</strong>)</span>
+                        </span>
+                        <span class="legend-item">
+                            <span class="legend-dot" style="background:#ef4444;"></span>
+                            <span>Thất bại (<strong id="chartFailedTotal">0</strong>)</span>
+                        </span>
+                    </div>
+                    <span style="font-size:11.5px; color:#64748b;" id="lastSyncClock">Đang đồng bộ dữ liệu thực tế...</span>
                 </div>
             </div>
 
+            <!-- TRẠNG THÁI HỆ THỐNG (HEALTH CHECK CLOUDFLARE THỰC TẾ) -->
             <div class="card-panel">
-                <div class="panel-header">
-                    <div class="panel-title" data-i18n="sys.status_title">Trạng thái hệ thống</div>
-                    <span class="badge-ok"><span class="badge-dot-green"></span> <span data-i18n="sys.normal">Hoạt động bình thường</span></span>
+                <div>
+                    <div class="panel-header">
+                        <div class="panel-title">Trạng thái hệ thống</div>
+                        <div style="display:flex; align-items:center; gap:6px;">
+                            <span class="status-pill pill-unknown" id="overallHealthPill">Đang kiểm tra...</span>
+                            <button type="button" class="btn-icon-mini" id="btnRefreshHealth" onclick="refreshHealthCheckOnly()" title="Kiểm tra kết nối thực tế ngay">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="health-list" id="healthServicesList">
+                        <div style="font-size:12.5px; color:#64748b; padding:18px 0; text-align:center;">Đang thực thi Health Check kết nối thực tế...</div>
+                    </div>
                 </div>
 
-                <div>
-                    <div class="service-row">
-                        <div class="service-left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg> Cloudflare Workers</div>
-                        <span class="badge-ok"><span class="badge-dot-green"></span> <span id="stWorkers">Đang hoạt động</span></span>
-                    </div>
-                    <div class="service-row">
-                        <div class="service-left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg> Cơ sở dữ liệu D1</div>
-                        <span class="badge-ok"><span class="badge-dot-green"></span> <span id="stD1">Bình thường</span></span>
-                    </div>
-                    <div class="service-row">
-                        <div class="service-left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg> Lưu trữ R2</div>
-                        <span class="badge-ok"><span class="badge-dot-green"></span> <span id="stR2">Đã kết nối</span></span>
-                    </div>
-                    <div class="service-row">
-                        <div class="service-left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Thời gian phản hồi API</div>
-                        <span class="badge-ok" id="stLatency">120 ms</span>
-                    </div>
-                    <div class="service-row">
-                        <div class="service-left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 1 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Lỗi hệ thống hôm nay</div>
-                        <span class="badge-ok" id="stErrors">0 lỗi</span>
-                    </div>
+                <div class="health-footer">
+                    <span>Kiểm tra kết nối gần nhất: <strong id="healthCheckedAt" style="color:#0f172a;">--:--:--</strong></span>
+                    <a href="/admin/monitoring" class="card-footer-link" style="font-size:12px;">Chi tiết &rarr;</a>
                 </div>
             </div>
         </section>
 
         <!-- HÀNG 3: SAO LƯU & PHỤC HỒI · SỰ CỐ HỆ THỐNG · CẢNH BÁO & THÔNG BÁO -->
         <section class="bottom-grid-3">
+            <!-- 5. SAO LƯU & PHỤC HỒI (CHỈ GIÁM SÁT SAO LƯU / PHỤC HỒI, DỰA TRÊN LỊCH THỰC TẾ) -->
             <div class="card-panel">
                 <div>
                     <div class="panel-header">
                         <div class="panel-title">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#086f68" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
-                            <span data-i18n="card.backup">Sao lưu &amp; phục hồi</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#086f68" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                            <span>Sao lưu &amp; phục hồi</span>
                         </div>
-                        <span class="badge-ok" id="bkAutoPill">Tự động: Đã bật</span>
+                        <span class="status-pill pill-unknown" id="bkAutoPill">Đang kiểm tra...</span>
                     </div>
 
-                    <div class="mini-stat-row">
+                    <div class="mini-stat-row-3">
                         <div class="mini-box neutral"><div class="mini-label">Tổng bản sao lưu</div><div class="mini-num" id="bkTotal">0</div></div>
                         <div class="mini-box green"><div class="mini-label">Thành công</div><div class="mini-num" id="bkSuccess">0</div></div>
                         <div class="mini-box red"><div class="mini-label">Thất bại</div><div class="mini-num" id="bkFailed">0</div></div>
                     </div>
 
-                    <div class="meta-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg> Bản sao lưu gần nhất: <strong id="bkLastTime">Chưa có</strong></div>
-                    <div class="meta-line"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> Lịch sao lưu: <strong>00:00 hằng ngày</strong></div>
+                    <div class="kv-list">
+                        <div class="kv-row">
+                            <span class="kv-key">Sao lưu gần nhất</span>
+                            <span class="kv-val" id="bkLastTime">Chưa có</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Sao lưu tiếp theo</span>
+                            <span class="kv-val" id="bkNextTime">Chưa thiết lập</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Lịch sao lưu</span>
+                            <span class="kv-val" id="bkScheduleLabel">Chưa thiết lập</span>
+                        </div>
+                        <div class="kv-row">
+                            <span class="kv-key">Kiểm tra bản sao lưu</span>
+                            <span class="kv-val" id="bkIntegrityStatus">Chưa có</span>
+                        </div>
+                    </div>
                 </div>
-                <a href="/admin/backups" class="card-footer-link"><span data-i18n="link.detail">Xem chi tiết</span> &rarr;</a>
+                <div class="card-footer-center">
+                    <a href="/admin/monitoring?tab=backup" class="card-footer-link">Xem lịch sử sao lưu &amp; phục hồi &rarr;</a>
+                </div>
             </div>
 
+            <!-- 6. SỰ CỐ HỆ THỐNG -->
             <div class="card-panel">
                 <div>
                     <div class="panel-header">
                         <div class="panel-title">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#086f68" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle></svg>
-                            <span data-i18n="card.incidents">Sự cố hệ thống</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#086f68" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                            <span>Sự cố hệ thống</span>
                         </div>
                     </div>
 
-                    <div class="mini-stat-row">
+                    <div class="mini-stat-row-4">
                         <div class="mini-box amber"><div class="mini-label">Chờ xử lý</div><div class="mini-num" id="incPending">0</div></div>
                         <div class="mini-box blue"><div class="mini-label">Đang xử lý</div><div class="mini-num" id="incProgress">0</div></div>
                         <div class="mini-box green"><div class="mini-label">Đã xử lý</div><div class="mini-num" id="incResolved">0</div></div>
+                        <div class="mini-box red"><div class="mini-label">Nghiêm trọng</div><div class="mini-num" id="incCritical">0</div></div>
                     </div>
 
-                    <div id="dashIncidentsList"></div>
+                    <div id="dashIncidentsList">
+                        <div style="font-size:12.5px; color:#64748b; padding:12px 0; text-align:center;">Đang tải danh sách sự cố...</div>
+                    </div>
                 </div>
-                <a href="/admin/incidents" class="card-footer-link"><span data-i18n="link.detail">Xem chi tiết</span> &rarr;</a>
+                <div class="card-footer-center">
+                    <a href="/admin/incidents" class="card-footer-link">Xem tất cả sự cố &rarr;</a>
+                </div>
             </div>
 
+            <!-- 7. CẢNH BÁO & THÔNG BÁO -->
             <div class="card-panel">
                 <div>
                     <div class="panel-header">
                         <div class="panel-title">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                            <span data-i18n="card.alerts">Cảnh báo &amp; thông báo</span>
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            <span>Cảnh báo &amp; thông báo</span>
                         </div>
-                        <span class="badge-new-red" id="alertNewBadge">0 mới</span>
+                        <span class="badge-new-soft" id="alertNewBadge">0 mới</span>
                     </div>
 
-                    <div id="dashAlertsList"></div>
+                    <div id="dashAlertsList">
+                        <div style="font-size:12.5px; color:#64748b; padding:12px 0; text-align:center;">Đang tải cảnh báo...</div>
+                    </div>
                 </div>
-                <a href="/admin/notifications" class="card-footer-link"><span data-i18n="noti.view_all">Xem tất cả thông báo</span> &rarr;</a>
+                <div class="card-footer-row">
+                    <button type="button" class="btn-text-muted" onclick="markAllNotisRead()">Đánh dấu tất cả đã đọc</button>
+                    <a href="/admin/notifications" class="card-footer-link">Xem tất cả &rarr;</a>
+                </div>
             </div>
         </section>
     </main>
 
     <script src="/js/admin_common.js"></script>
-    <script src="/js/i18n.js"></script>
     <script>
+        let currentChartRange = '24h';
+        let cachedNotis = [];
+        let currentNotiTab = 'all';
+
         function escHtml(s) {
             return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
         }
 
-        // ================= 1. CHUÔNG THÔNG BÁO TỰ ĐỘNG REAL-TIME =================
-        let cachedNotis = [];
-        let currentNotiTab = 'all';
+        function levelToPillClass(level) {
+            if (level === 'ok') return 'pill-ok';
+            if (level === 'warn') return 'pill-warn';
+            if (level === 'error') return 'pill-error';
+            if (level === 'off') return 'pill-off';
+            return 'pill-unknown';
+        }
 
+        function getServiceIconSvg(id) {
+            switch (id) {
+                case 'workers':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>';
+                case 'd1':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>';
+                case 'r2':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>';
+                case 'assets':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>';
+                case 'latency':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+                case 'api_errors':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+                case 'workers_logs':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><polyline points="7 13 10 10 13 14 17 9"></polyline></svg>';
+                case 'workers_traces':
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="2.5"></circle><circle cx="6" cy="19" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M12 7.5V12m0 0-6 4.5m6-4.5 6 4.5"></path></svg>';
+                default:
+                    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle></svg>';
+            }
+        }
+
+        function getAlertVisual(alertItem) {
+            const grp = String(alertItem.group || '').toLowerCase();
+            const titleLow = String(alertItem.title || '').toLowerCase();
+            if (grp === 'unauthorized' || titleLow.includes('trái quyền') || titleLow.includes('không hợp lệ')) {
+                return {
+                    bg: '#fee2e2', color: '#dc2626',
+                    svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+                };
+            }
+            if (grp === 'api_error' || grp === 'db_error' || titleLow.includes('lỗi api') || titleLow.includes('mất kết nối')) {
+                return {
+                    bg: '#fee2e2', color: '#dc2626',
+                    svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+                };
+            }
+            if (grp === 'backup_failed' || (titleLow.includes('sao lưu') && titleLow.includes('thất bại'))) {
+                return {
+                    bg: '#fef3c7', color: '#d97706',
+                    svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>'
+                };
+            }
+            if (grp === 'backup_success' || (titleLow.includes('sao lưu') && titleLow.includes('thành công'))) {
+                return {
+                    bg: '#dcfce7', color: '#16a34a',
+                    svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>'
+                };
+            }
+            if (grp === 'tx_conflict' || titleLow.includes('xung đột')) {
+                return {
+                    bg: '#ffedd5', color: '#ea580c',
+                    svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line></svg>'
+                };
+            }
+            if (alertItem.severity === 'critical' || alertItem.severity === 'important' || titleLow.includes('thất bại')) {
+                return {
+                    bg: '#fef3c7', color: '#d97706',
+                    svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+                };
+            }
+            return {
+                bg: '#e0f2fe', color: '#0284c7',
+                svg: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
+            };
+        }
+
+        function getPriorityPill(prio) {
+            const p = String(prio || 'Trung bình').trim();
+            if (p === 'Khẩn cấp' || p === 'Nghiêm trọng' || p === 'Cao') {
+                return `<span class="status-pill pill-error">${escHtml(p)}</span>`;
+            }
+            if (p === 'Trung bình') {
+                return `<span class="status-pill pill-off">${escHtml(p)}</span>`;
+            }
+            return `<span class="status-pill pill-unknown">${escHtml(p)}</span>`;
+        }
+
+        // ================= 1. CHUÔNG THÔNG BÁO REAL-TIME =================
         function toggleNotiDropdown(e) {
             if (e) e.stopPropagation();
             const dd = document.getElementById('adminNotiDropdown');
@@ -581,7 +853,7 @@
 
         async function syncRealtimeNotifications() {
             try {
-                const res = await fetch('/admin/api/notifications');
+                const res = await fetch('/admin/api/notifications', { credentials: 'include' });
                 if (!res.ok) return;
                 const d = await res.json();
                 if (!d.success) return;
@@ -608,67 +880,221 @@
 
         async function openNotificationItem(id, url) {
             try {
-                await fetch(`/admin/api/notifications/read/${encodeURIComponent(id)}`, { method: 'POST' });
+                await fetch(`/admin/api/notifications/read/${encodeURIComponent(id)}`, { method: 'POST', credentials: 'include' });
             } catch (_) {}
-            window.location.href = url;
+            window.location.href = url || '/admin/notifications';
         }
 
         async function markAllNotisRead() {
             try {
-                await fetch('/admin/api/notifications/read-all', { method: 'POST' });
-                await syncRealtimeNotifications();
+                await fetch('/admin/api/notifications/read-all', { method: 'POST', credentials: 'include' });
+                await Promise.all([syncRealtimeNotifications(), loadOverviewDashboard()]);
             } catch (_) {}
         }
 
-        // ================= 2. BIỂU ĐỒ ĐƯỜNG 24 GIỜ TỰ ĐỘNG =================
-        function renderTrafficAreaChart(series) {
+        // ================= 2. BIỂU ĐỒ HOẠT ĐỘNG HỆ THỐNG (THÀNH CÔNG / THẤT BẠI) =================
+        function setChartRange(range) {
+            currentChartRange = range;
+            document.querySelectorAll('.range-pill').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.range === range);
+            });
+            const captionMap = { '24h': '24 giờ gần nhất', '7d': '7 ngày gần nhất', '30d': '30 ngày gần nhất' };
+            document.getElementById('chartRangeCaption').textContent = captionMap[range] || '24 giờ gần nhất';
+            loadOverviewDashboard();
+        }
+
+        function updateChartDetailLink() {
+            const cat = document.getElementById('chartTypeFilter').value;
+            const st = document.getElementById('chartStatusFilter').value;
+            const params = new URLSearchParams();
+            if (cat && cat !== 'ALL') params.set('category', cat);
+            if (st === 'success') params.set('result', 'Thành công');
+            if (st === 'failed') params.set('result', 'Thất bại');
+            const qs = params.toString();
+            document.getElementById('chartDetailLogLink').href = qs ? `/admin/logs?${qs}` : '/admin/logs';
+        }
+
+        function renderActivityDualChart(series, statusMode) {
             const svg = document.getElementById('trafficAreaSvg');
-            if (!svg || !series.length) return;
-            const W = 640, H = 215, padL = 42, padR = 16, padT = 16, padB = 30;
+            const tooltip = document.getElementById('activityChartTooltip');
+            const stage = document.getElementById('activityChartStage');
+            if (!svg) return;
+
+            if (!Array.isArray(series) || !series.length) {
+                svg.innerHTML = `<text x="340" y="95" text-anchor="middle" font-size="13" fill="#64748b">Không có dữ liệu hoạt động trong khoảng thời gian đã chọn.</text>`;
+                return;
+            }
+
+            const W = 680, H = 185, padL = 38, padR = 16, padT = 12, padB = 28;
             const plotW = W - padL - padR, plotH = H - padT - padB;
-            const rawMax = Math.max(...series.map(x => Number(x.req || 0)), 4);
+            const showSuccess = statusMode !== 'failed';
+            const showFailed = statusMode !== 'success';
+
+            const allVals = [];
+            series.forEach(pt => {
+                if (showSuccess) allVals.push(Number(pt.success || 0));
+                if (showFailed) allVals.push(Number(pt.failed || 0));
+            });
+            const rawMax = Math.max(...allVals, 4);
             const maxY = Math.ceil(rawMax / 4) * 4;
 
             let gridHtml = '';
             [0, 0.25, 0.5, 0.75, 1].forEach(ratio => {
                 const val = Math.round(maxY * ratio);
                 const y = padT + plotH - ratio * plotH;
-                gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#f1f5f9" stroke-width="1"/>`;
-                gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${val}</text>`;
+                gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#eef2f7" stroke-dasharray="${ratio === 0 ? '' : '3 3'}" stroke-width="1"/>`;
+                gridHtml += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#64748b">${val}</text>`;
             });
 
+            const n = series.length;
             const pts = series.map((pt, idx) => {
-                const x = padL + (idx / Math.max(1, series.length - 1)) * plotW;
-                const y = padT + plotH - (Number(pt.req || 0) / maxY) * plotH;
-                return { x, y, label: pt.time };
+                const x = padL + (idx / Math.max(1, n - 1)) * plotW;
+                const ySuc = padT + plotH - (Number(pt.success || 0) / maxY) * plotH;
+                const yFail = padT + plotH - (Number(pt.failed || 0) / maxY) * plotH;
+                return { x, ySuc, yFail, raw: pt };
             });
 
-            const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-            const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${padT + plotH} L ${pts[0].x.toFixed(1)} ${padT + plotH} Z`;
+            const sucLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.ySuc.toFixed(1)}`).join(' ');
+            const sucArea = `${sucLine} L ${pts[n - 1].x.toFixed(1)} ${padT + plotH} L ${pts[0].x.toFixed(1)} ${padT + plotH} Z`;
+            const failLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.yFail.toFixed(1)}`).join(' ');
+            const failArea = `${failLine} L ${pts[n - 1].x.toFixed(1)} ${padT + plotH} L ${pts[0].x.toFixed(1)} ${padT + plotH} Z`;
 
-            const dotsHtml = pts.map(p => `
-                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
-                <text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#475569">${escHtml(p.label)}</text>
+            // Giãn nhãn trục X khi hiển thị 30 ngày để không chồng chữ
+            const labelStep = n > 14 ? Math.ceil(n / 10) : 1;
+            const xLabelsHtml = pts.map((p, idx) => {
+                if (idx % labelStep !== 0 && idx !== n - 1) return '';
+                return `<text x="${p.x.toFixed(1)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#64748b">${escHtml(p.raw.label || p.raw.time)}</text>`;
+            }).join('');
+
+            const dotR = n > 14 ? 2.8 : 3.8;
+            const sucDots = showSuccess ? pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.ySuc.toFixed(1)}" r="${dotR}" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>`).join('') : '';
+            const failDots = showFailed ? pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.yFail.toFixed(1)}" r="${dotR}" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/>`).join('') : '';
+
+            // Vùng hover tương tác cho từng mốc thời gian
+            const hitW = Math.max(14, plotW / Math.max(1, n));
+            const hitRects = pts.map((p, idx) => `
+                <rect class="chart-hit" data-idx="${idx}" x="${Math.max(padL, p.x - hitW / 2).toFixed(1)}" y="${padT}" width="${hitW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer;"/>
             `).join('');
 
             svg.innerHTML = `
                 <defs>
-                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.25"/>
-                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/>
+                    <linearGradient id="sucGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
+                        <stop offset="100%" stop-color="#10b981" stop-opacity="0.01"/>
+                    </linearGradient>
+                    <linearGradient id="failGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#ef4444" stop-opacity="0.16"/>
+                        <stop offset="100%" stop-color="#ef4444" stop-opacity="0.01"/>
                     </linearGradient>
                 </defs>
                 ${gridHtml}
-                <path d="${areaPath}" fill="url(#areaGrad)"/>
-                <path d="${linePath}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
-                ${dotsHtml}
+                <line id="chartHoverGuide" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" style="display:none;"/>
+                ${showSuccess ? `<path d="${sucArea}" fill="url(#sucGrad)"/><path d="${sucLine}" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+                ${showFailed ? `<path d="${failArea}" fill="url(#failGrad)"/><path d="${failLine}" fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+                ${sucDots}
+                ${failDots}
+                ${xLabelsHtml}
+                ${hitRects}
             `;
+
+            const guide = svg.querySelector('#chartHoverGuide');
+            svg.querySelectorAll('.chart-hit').forEach(rect => {
+                rect.addEventListener('mouseenter', (ev) => {
+                    const idx = Number(rect.dataset.idx);
+                    const p = pts[idx];
+                    if (!p) return;
+                    if (guide) {
+                        guide.setAttribute('x1', p.x.toFixed(1));
+                        guide.setAttribute('x2', p.x.toFixed(1));
+                        guide.style.display = 'block';
+                    }
+                    tooltip.innerHTML = `
+                        <div class="chart-tooltip-title">${escHtml(p.raw.full_label || p.raw.label)}</div>
+                        ${showSuccess ? `<div class="chart-tooltip-row"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:#10b981;"></span>Thành công</span><strong>${p.raw.success}</strong></div>` : ''}
+                        ${showFailed ? `<div class="chart-tooltip-row"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="legend-dot" style="background:#ef4444;"></span>Thất bại</span><strong>${p.raw.failed}</strong></div>` : ''}
+                    `;
+                    tooltip.style.display = 'block';
+                    const stageRect = stage.getBoundingClientRect();
+                    const leftPct = p.x / W;
+                    let leftPx = leftPct * stageRect.width + 12;
+                    if (leftPx + 165 > stageRect.width) leftPx = leftPct * stageRect.width - 168;
+                    tooltip.style.left = Math.max(6, leftPx) + 'px';
+                    tooltip.style.top = '18px';
+                });
+                rect.addEventListener('click', () => {
+                    const idx = Number(rect.dataset.idx);
+                    const p = pts[idx];
+                    if (!p || !p.raw.date) return;
+                    const params = new URLSearchParams({ from: p.raw.date, to: p.raw.date });
+                    const cat = document.getElementById('chartTypeFilter').value;
+                    const st = document.getElementById('chartStatusFilter').value;
+                    if (cat && cat !== 'ALL') params.set('category', cat);
+                    if (st === 'success') params.set('result', 'Thành công');
+                    if (st === 'failed') params.set('result', 'Thất bại');
+                    window.location.href = '/admin/logs?' + params.toString();
+                });
+            });
+
+            svg.addEventListener('mouseleave', () => {
+                if (guide) guide.style.display = 'none';
+                tooltip.style.display = 'none';
+            });
         }
 
-        // ================= 3. NẠP DỮ LIỆU TỔNG QUAN TỰ ĐỘNG =================
+        // ================= 3. RENDER TRẠNG THÁI HỆ THỐNG (HEALTH CHECK) =================
+        function renderSystemHealth(health) {
+            const overallPill = document.getElementById('overallHealthPill');
+            const listEl = document.getElementById('healthServicesList');
+            const checkedEl = document.getElementById('healthCheckedAt');
+
+            if (!health || !Array.isArray(health.items)) {
+                overallPill.className = 'status-pill pill-unknown';
+                overallPill.textContent = 'Chưa xác định';
+                listEl.innerHTML = '<div style="font-size:12.5px; color:#64748b; padding:16px 0; text-align:center;">Không lấy được trạng thái hệ thống từ Health Check.</div>';
+                checkedEl.textContent = '--:--:--';
+                return;
+            }
+
+            overallPill.className = `status-pill ${levelToPillClass(health.overall_level)}`;
+            overallPill.textContent = health.overall_status || 'Chưa xác định';
+            checkedEl.textContent = health.checked_at || '--:--:--';
+
+            listEl.innerHTML = health.items.map(item => `
+                <div class="service-row" title="${escHtml(item.error || item.subtitle || '')}">
+                    <div class="service-left">
+                        <div class="service-icon">${getServiceIconSvg(item.id)}</div>
+                        <div class="service-inline">
+                            <span class="service-name">${escHtml(item.name)}</span>
+                            <span class="service-sub">· ${escHtml(item.subtitle || '')}</span>
+                        </div>
+                    </div>
+                    <span class="status-pill ${levelToPillClass(item.level)}">${escHtml(item.status || 'Chưa xác định')}</span>
+                </div>
+            `).join('');
+        }
+
+        async function refreshHealthCheckOnly() {
+            const btn = document.getElementById('btnRefreshHealth');
+            if (btn) btn.classList.add('spinning');
+            try {
+                const res = await fetch('/admin/api/health', { credentials: 'include' });
+                if (!res.ok) {
+                    renderSystemHealth(null);
+                    return;
+                }
+                const d = await res.json();
+                renderSystemHealth(d.success ? d.health : null);
+            } catch (_) {
+                renderSystemHealth(null);
+            } finally {
+                if (btn) setTimeout(() => btn.classList.remove('spinning'), 350);
+            }
+        }
+
+        // ================= 4. NẠP DỮ LIỆU TỔNG QUAN THỰC TẾ =================
         async function loadCurrentAdminHeader() {
             try {
-                const res = await fetch('/api/auth/me');
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
                 if (!res.ok) return;
                 const d = await res.json();
                 if (d.success && d.user) {
@@ -681,89 +1107,141 @@
         }
 
         async function loadOverviewDashboard() {
+            updateChartDetailLink();
+            const actType = document.getElementById('chartTypeFilter').value;
+            const stMode = document.getElementById('chartStatusFilter').value;
+            const params = new URLSearchParams({
+                range: currentChartRange,
+                activity_type: actType,
+                status: stMode,
+            });
+
             try {
-                const res = await fetch('/admin/api/dashboard');
-                if (!res.ok) return;
+                const res = await fetch('/admin/api/dashboard?' + params.toString(), { credentials: 'include' });
+                if (!res.ok) {
+                    renderSystemHealth(null);
+                    return;
+                }
                 const d = await res.json();
-                if (!d.success) return;
+                if (!d.success) {
+                    renderSystemHealth(null);
+                    return;
+                }
 
+                // 1. 6 Thẻ KPI
                 const k = d.kpis || {};
-                document.getElementById('kpiTotalUsers').textContent = k.total_users ?? 0;
-                document.getElementById('kpiActiveUsers').textContent = k.active_users ?? 0;
-                document.getElementById('kpiLockedUsers').textContent = k.locked_count ?? 0;
-                document.getElementById('kpiTotalProducts').textContent = Number(k.total_products ?? 0).toLocaleString('vi-VN');
-                document.getElementById('kpiTotalBoxes').textContent = Number(k.total_boxes ?? 0).toLocaleString('vi-VN');
-                document.getElementById('kpiTotalSlots').textContent = Number(k.total_slots ?? 0).toLocaleString('vi-VN');
+                document.getElementById('kpiTotalUsers').textContent = Number(k.total_users ?? 0).toLocaleString('vi-VN');
+                document.getElementById('kpiRolesSub').textContent = `${Number(k.role_groups_count ?? 0)} nhóm vai trò`;
+                document.getElementById('kpiActiveUsers').textContent = Number(k.active_users ?? 0).toLocaleString('vi-VN');
+                document.getElementById('kpiLockedUsers').textContent = Number(k.locked_count ?? 0).toLocaleString('vi-VN');
+                document.getElementById('kpiTodayLogins').textContent = Number(k.today_logins ?? 0).toLocaleString('vi-VN');
+                const errCount = Number(k.today_api_errors ?? 0);
+                document.getElementById('kpiTodayErrors').textContent = errCount.toLocaleString('vi-VN');
+                document.getElementById('kpiErrorsSub').textContent = errCount > 0 ? 'Cần kiểm tra' : 'Không phát sinh lỗi';
+                const unresInc = Number(k.unresolved_incidents ?? 0);
+                const highInc = Number(k.high_priority_incidents ?? 0);
+                document.getElementById('kpiUnresolvedInc').textContent = unresInc.toLocaleString('vi-VN');
+                document.getElementById('kpiHighIncSub').textContent = highInc > 0 ? `${highInc} sự cố mức cao` : 'Không có sự cố mức cao';
 
-                renderTrafficAreaChart(d.traffic_24h || []);
+                // 2. Biểu đồ hoạt động hệ thống
+                const ch = d.activity_chart || {};
+                const series = ch.series || d.traffic_24h || [];
+                document.getElementById('chartSuccessTotal').textContent = Number(ch.total_success ?? 0).toLocaleString('vi-VN');
+                document.getElementById('chartFailedTotal').textContent = Number(ch.total_failed ?? 0).toLocaleString('vi-VN');
+                renderActivityDualChart(series, ch.status || stMode);
 
-                if (d.services) {
-                    document.getElementById('stWorkers').textContent = d.services.workers || 'Đang hoạt động';
-                    document.getElementById('stD1').textContent = d.services.d1 || 'Bình thường';
-                    document.getElementById('stR2').textContent = d.services.r2 || 'Đã kết nối';
-                    document.getElementById('stLatency').textContent = (d.services.api_latency_ms ?? 120) + ' ms';
-                    document.getElementById('stErrors').textContent = (d.services.today_errors ?? 0) + ' lỗi';
-                }
+                // 3. Trạng thái hệ thống (Health Check thực tế)
+                renderSystemHealth(d.services || null);
 
+                // 4. Sao lưu & phục hồi
                 if (d.backup) {
-                    document.getElementById('bkTotal').textContent = d.backup.total ?? 0;
-                    document.getElementById('bkSuccess').textContent = d.backup.success ?? 0;
-                    document.getElementById('bkFailed').textContent = d.backup.failed ?? 0;
-                    document.getElementById('bkLastTime').textContent = d.backup.last_time || 'Chưa có';
+                    const bk = d.backup;
+                    const autoPill = document.getElementById('bkAutoPill');
+                    if (bk.auto_enabled) {
+                        autoPill.className = 'status-pill pill-ok';
+                        autoPill.textContent = 'Tự động: Đã bật';
+                    } else {
+                        autoPill.className = 'status-pill pill-off';
+                        autoPill.textContent = 'Tự động: Đang tắt';
+                    }
+                    document.getElementById('bkTotal').textContent = bk.total ?? 0;
+                    document.getElementById('bkSuccess').textContent = bk.success ?? 0;
+                    document.getElementById('bkFailed').textContent = bk.failed ?? 0;
+                    document.getElementById('bkLastTime').textContent = bk.last_time || 'Chưa có';
+                    document.getElementById('bkNextTime').textContent = bk.next_time || 'Chưa thiết lập';
+                    document.getElementById('bkScheduleLabel').textContent = bk.schedule_label || 'Thủ công';
+                    const intEl = document.getElementById('bkIntegrityStatus');
+                    intEl.textContent = bk.integrity_status || 'Chưa có';
+                    intEl.style.color = bk.integrity_level === 'ok' ? '#15803d'
+                        : (bk.integrity_level === 'error' ? '#dc2626'
+                        : (bk.integrity_level === 'warn' ? '#d97706' : '#475569'));
                 }
 
+                // 5. Sự cố hệ thống
                 if (d.incidents) {
-                    document.getElementById('incPending').textContent = d.incidents.pending ?? 0;
-                    document.getElementById('incProgress').textContent = d.incidents.in_progress ?? 0;
-                    document.getElementById('incResolved').textContent = d.incidents.resolved ?? 0;
-                    const incList = d.incidents.list || [];
+                    const inc = d.incidents;
+                    document.getElementById('incPending').textContent = inc.pending ?? 0;
+                    document.getElementById('incProgress').textContent = inc.in_progress ?? 0;
+                    document.getElementById('incResolved').textContent = inc.resolved ?? 0;
+                    document.getElementById('incCritical').textContent = inc.critical ?? 0;
+
+                    const incList = inc.list || [];
                     document.getElementById('dashIncidentsList').innerHTML = incList.length
                         ? incList.map(i => `
-                            <div class="inc-row">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    <span style="width:8px; height:8px; border-radius:50%; background:#f59e0b;"></span>
-                                    <span>${escHtml(i.title)}</span>
+                            <a href="${escHtml(i.detail_url || '/admin/incidents')}" class="inc-row">
+                                <div style="min-width:0; flex:1;">
+                                    <div class="inc-title">${escHtml(i.title)}</div>
+                                    <div class="inc-meta">${escHtml(i.id || 'INC')} · ${escHtml(i.category || 'Hệ thống')} · Phụ trách: ${escHtml(i.assignee_name || 'Chưa phân công')}</div>
                                 </div>
-                                <span class="${i.status === 'Đang xử lý' ? 'pill-proc' : 'pill-wait'}">${escHtml(i.status)}</span>
-                            </div>
-                        `).join('')
-                        : '<div style="font-size:12.5px; color:#64748b; padding:8px 0;">Không có sự cố tồn đọng.</div>';
-                }
-
-                if (d.alerts) {
-                    document.getElementById('alertNewBadge').textContent = `${d.alerts.new_count ?? 0} mới`;
-                    const aItems = d.alerts.items || [];
-                    document.getElementById('dashAlertsList').innerHTML = aItems.length
-                        ? aItems.map(a => `
-                            <a href="${escHtml(a.target_url || '/admin/notifications')}" class="alert-row">
-                                <div style="display:flex; align-items:center; gap:8px;">
-                                    ${a.severity === 'critical' || a.severity === 'important'
-                                        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 1 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
-                                        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>'
-                                    }
-                                    <span class="alert-txt" style="font-size:13px; font-weight:600;">${escHtml(a.title)}</span>
-                                </div>
-                                <span style="font-size:11.5px; color:#64748b; white-space:nowrap;">${escHtml(a.time_ago)}</span>
+                                ${getPriorityPill(i.priority)}
                             </a>
                         `).join('')
-                        : '<div style="font-size:12.5px; color:#64748b; padding:8px 0;">Chưa có cảnh báo mới.</div>';
+                        : '<div style="font-size:12.5px; color:#64748b; padding:16px 0; text-align:center;">Không có sự cố tồn đọng.</div>';
+                }
+
+                // 6. Cảnh báo & thông báo
+                if (d.alerts) {
+                    const newCnt = Number(d.alerts.new_count ?? 0);
+                    const badgeEl = document.getElementById('alertNewBadge');
+                    badgeEl.textContent = `${newCnt} mới`;
+                    badgeEl.style.background = newCnt > 0 ? '#fee2e2' : '#f1f5f9';
+                    badgeEl.style.color = newCnt > 0 ? '#dc2626' : '#64748b';
+
+                    const aItems = d.alerts.items || [];
+                    document.getElementById('dashAlertsList').innerHTML = aItems.length
+                        ? aItems.map(a => {
+                            const vis = getAlertVisual(a);
+                            return `
+                                <div class="alert-row ${a.is_read ? '' : 'unread'}" onclick="openNotificationItem('${escHtml(a.id)}', '${escHtml(a.target_url || '/admin/notifications')}')">
+                                    <div class="alert-left">
+                                        <div class="alert-icon" style="background:${vis.bg}; color:${vis.color};">${vis.svg}</div>
+                                        <div style="min-width:0; flex:1;">
+                                            <div class="alert-txt">${escHtml(a.title)}</div>
+                                            <div class="alert-time">${escHtml(a.time_ago || '')}</div>
+                                        </div>
+                                    </div>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                                </div>
+                            `;
+                        }).join('')
+                        : '<div style="font-size:12.5px; color:#64748b; padding:16px 0; text-align:center;">Chưa có cảnh báo mới.</div>';
                 }
 
                 const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
                 document.getElementById('lastSyncClock').textContent = `Cập nhật lúc ${nowStr}`;
-            } catch (_) {}
+            } catch (_) {
+                renderSystemHealth(null);
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             loadCurrentAdminHeader();
             loadOverviewDashboard();
             syncRealtimeNotifications();
-
-            // Tự động cập nhật số liệu tổng quan mỗi 15 giây & chuông thông báo mỗi 10 giây
-            setInterval(loadOverviewDashboard, 15000);
-            setInterval(syncRealtimeNotifications, 10000);
+            setInterval(loadOverviewDashboard, 20000);
+            setInterval(syncRealtimeNotifications, 12000);
         });
     </script>
-    <script src="/js/admin_i18n.js?v=3"></script>
+    <script src="/js/admin_i18n.js?v=6"></script>
 </body>
 </html>
