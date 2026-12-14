@@ -1,0 +1,45 @@
+[
+  {
+    "id": "IMP-20261214-01",
+    "is_demo_seed": false,
+    "filename": "Shopee_14122026.xlsx",
+    "platform": "Shopee",
+    "data_type": "ORDERS",
+    "data_type_label": "Đơn hàng",
+    "uploaded_by": "Nguyễn Văn D",
+    "uploaded_at": "14/12/2026 08:20",
+    "status": "Chờ xác nhận",
+    "total_rows": 5,
+    "valid_rows": 2,
+    "duplicate_rows": 1,
+    "error_rows": 2,
+    "committed_rows": 0,
+    "preview_rows": [
+      {"row_no": 2, "order_code": "SO-20261214-008", "line_code": "L01", "platform": "Shopee", "sku": "VANILLA", "product_name": "Vanilla", "item_type": "Hàng lẻ", "qty": 40, "unit": "PCS", "status": "VALID", "result_label": "Hợp lệ", "order_complete": true, "tracking_code": "SPX-008", "source_status": "Chờ xử lý"},
+      {"row_no": 3, "order_code": "SO-20261214-009", "line_code": "L01", "platform": "Shopee", "sku": "LPV", "product_name": "Combo LPV", "item_type": "Thành phẩm Combo", "qty": 15, "unit": "Pack", "status": "VALID", "result_label": "Hợp lệ", "order_complete": true, "tracking_code": "SPX-009", "source_status": "Chờ xử lý"},
+      {"row_no": 4, "order_code": "SO-20261214-001", "line_code": "L01", "platform": "Shopee", "sku": "LAVENDER", "product_name": "Lavender", "item_type": "Hàng lẻ", "qty": 100, "unit": "PCS", "status": "DUPLICATE", "error_code": "DUPLICATE", "result_label": "Trùng dữ liệu", "order_complete": false, "tracking_code": "", "source_status": "Chờ xử lý"},
+      {"row_no": 5, "order_code": "SO-20261214-010", "line_code": "L01", "platform": "Shopee", "sku": "MELON", "product_name": "Melon", "item_type": "Hàng lẻ", "qty": -10, "unit": "PCS", "status": "INVALID", "error_code": "INVALID_QTY", "result_label": "Sai số lượng", "order_complete": false, "tracking_code": "", "source_status": "Chờ xử lý"},
+      {"row_no": 6, "order_code": "SO-20261214-011", "line_code": "L01", "platform": "Shopee", "sku": "LPX", "product_name": "LPX", "item_type": "Hàng lẻ", "qty": 15, "unit": "Pack", "status": "INVALID", "error_code": "UNKNOWN_SKU", "result_label": "SKU không tồn tại", "order_complete": false, "tracking_code": "", "source_status": "Chờ xử lý"}
+    ]
+  },
+  {
+    "id": "IMP-20261213-02",
+    "is_demo_seed": false,
+    "filename": "TikTok_13122026.xlsx",
+    "platform": "TikTok Shop",
+    "data_type": "ORDERS",
+    "data_type_label": "Đơn hàng",
+    "uploaded_by": "Nguyễn Văn D",
+    "uploaded_at": "13/12/2026 16:00",
+    "status": "Đã nhập",
+    "total_rows": 2,
+    "valid_rows": 2,
+    "duplicate_rows": 0,
+    "error_rows": 0,
+    "committed_rows": 2,
+    "preview_rows": [
+      {"row_no": 2, "order_code": "SO-20261214-002", "line_code": "L01", "platform": "TikTok Shop", "sku": "LPV", "product_name": "Combo LPV", "item_type": "Thành phẩm Combo", "qty": 20, "unit": "Pack", "status": "VALID", "result_label": "Hợp lệ", "order_complete": true, "tracking_code": "JNT-002", "source_status": "Đã xác nhận"},
+      {"row_no": 3, "order_code": "SO-20261214-005", "line_code": "L01", "platform": "TikTok Shop", "sku": "GEPE", "product_name": "Combo GEPE", "item_type": "Thành phẩm Combo", "qty": 10, "unit": "Pack", "status": "VALID", "result_label": "Hợp lệ", "order_complete": true, "tracking_code": "JNT-005", "source_status": "Đã xác nhận"}
+    ]
+  }
+]

@@ -652,11 +652,11 @@
             </div>
         </header>
 
-        <!-- 4 THẺ KPI 2x2 GIỐNG ẢNH MẪU -->
+        <!-- 4 THẺ TỔNG QUAN GIAO DỊCH -->
         <section class="kpi-grid-2x2">
-            <div class="kpi-box" onclick="quickFilterTx('TODAY', 'ALL')">
+            <div class="kpi-box" onclick="quickFilterTx('ALL', 'ALL')">
                 <div class="kpi-box-top">
-                    <span class="kpi-box-label">Giao dịch hôm nay</span>
+                    <span class="kpi-box-label">Tổng giao dịch</span>
                     <span class="kpi-box-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l4 2"></path></svg>
                     </span>
@@ -684,9 +684,9 @@
                 <div class="kpi-box-num" id="kpiTxWaiting">00</div>
             </div>
 
-            <div class="kpi-box" onclick="quickFilterTx(null, 'Có vấn đề')">
+            <div class="kpi-box" onclick="quickFilterTx(null, 'Có sai lệch')">
                 <div class="kpi-box-top">
-                    <span class="kpi-box-label">Có vấn đề</span>
+                    <span class="kpi-box-label">Có sai lệch</span>
                     <span class="kpi-box-icon" style="color:#dc2626;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     </span>
@@ -710,14 +710,15 @@
                 <input type="text" class="search-input" id="searchTxInput" placeholder="Tìm mã giao dịch, mã phiếu, đơn hàng, Box, SKU..." oninput="loadTransactions()">
             </div>
 
-            <div class="filter-grid-2">
+            <div class="filter-grid-2" style="grid-template-columns:1fr 1fr 1fr;">
                 <div>
-                    <label class="filter-label" for="filterTxType">Loại giao dịch</label>
+                    <label class="filter-label" for="filterTxType">Loại nghiệp vụ</label>
                     <select class="filter-select" id="filterTxType" onchange="loadTransactions()">
                         <option value="ALL">Tất cả nghiệp vụ</option>
-                        <option value="INBOUND">Nhập kho</option>
-                        <option value="OUT">OUT – Lấy hàng</option>
-                        <option value="RETURNED">RETURNED – Trả hàng</option>
+                        <option value="INBOUND">Nhập kho &amp; lưu trữ</option>
+                        <option value="SCAN">Quét QR / Barcode (Tra cứu)</option>
+                        <option value="OUT">Lấy hàng (OUT)</option>
+                        <option value="RETURNED">Trả hàng (RETURNED)</option>
                         <option value="PREPACKING">Pre-packing &amp; Combo</option>
                         <option value="PACKING">Đóng gói</option>
                         <option value="HANDOVER">Bàn giao</option>
@@ -730,16 +731,20 @@
                         <option value="ALL">Tất cả trạng thái</option>
                         <option value="Hoàn thành">Hoàn thành</option>
                         <option value="Chờ xác nhận">Chờ xác nhận</option>
-                        <option value="Có vấn đề">Có vấn đề</option>
+                        <option value="Có sai lệch">Có sai lệch</option>
                     </select>
+                </div>
+                <div>
+                    <label class="filter-label" for="filterTxLocation">Vị trí kho</label>
+                    <input type="text" class="filter-select" id="filterTxLocation" placeholder="VD: A1-008, PRE-01..." oninput="loadTransactions()">
                 </div>
             </div>
 
             <div class="date-chips-row">
-                <button type="button" class="chip-btn active" data-range="TODAY" onclick="selectDateRange('TODAY')">Hôm nay</button>
+                <button type="button" class="chip-btn" data-range="TODAY" onclick="selectDateRange('TODAY')">Hôm nay</button>
                 <button type="button" class="chip-btn" data-range="7D" onclick="selectDateRange('7D')">7 ngày</button>
                 <button type="button" class="chip-btn" data-range="30D" onclick="selectDateRange('30D')">30 ngày</button>
-                <button type="button" class="chip-btn" data-range="ALL" onclick="selectDateRange('ALL')">Tất cả thời gian</button>
+                <button type="button" class="chip-btn active" data-range="ALL" onclick="selectDateRange('ALL')">Tất cả thời gian</button>
                 <button type="button" class="chip-btn" data-range="CUSTOM" onclick="selectDateRange('CUSTOM')">Khoảng ngày</button>
 
                 <div class="custom-date-box" id="customDateInputs">
@@ -783,7 +788,17 @@
                     </div>
                     <p class="section-sub" id="detTxSubtitle" style="margin-top:6px;">--</p>
                 </div>
-                <a href="#" class="btn-primary" id="btnOpenSourceDoc">Mở phiếu nguồn →</a>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <a href="#" class="btn-primary" id="btnOpenSourceDoc">Xem phiếu gốc →</a>
+                    <button type="button" class="btn-outline" style="color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="openTxReportModal()">⚠ Báo sai lệch</button>
+                </div>
+            </div>
+
+            <!-- 3 THẺ TRƯỚC / THỰC HIỆN / SAU GIAO DỊCH -->
+            <div class="detail-grid-3" style="margin-bottom:12px;">
+                <div class="detail-cell"><span>Trước giao dịch</span><strong id="detQtyBefore">--</strong></div>
+                <div class="detail-cell" style="background:#ecfdf5;border-color:#a7f3d0;"><span>SL thực hiện</span><strong id="detQtyOp" style="color:#065f46;">--</strong></div>
+                <div class="detail-cell"><span>Sau giao dịch / Còn lại</span><strong id="detQtyAfter">--</strong></div>
             </div>
 
             <!-- Thông tin tổng quan sự kiện -->
@@ -826,11 +841,42 @@
 
     </main>
 
+    <!-- MODAL BÁO SAI LỆCH GIAO DỊCH (KHÔNG CHO SỬA/XÓA LỊCH SỬ GỐC) -->
+    <div id="txReportModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.5);z-index:200;align-items:center;justify-content:center;">
+        <div style="background:#fff;border-radius:16px;width:440px;max-width:94vw;padding:20px;">
+            <h3 style="font-size:16px;font-weight:800;color:#991b1b;margin-bottom:6px;">⚠ Báo sai lệch giao dịch tới Quản lý kho</h3>
+            <p style="font-size:12.5px;color:#475569;margin-bottom:12px;">Nhân viên không được sửa trực tiếp lịch sử đã ghi nhận. Báo cáo sẽ được chuyển tới Quản lý kho để đối chiếu xử lý.</p>
+            <input type="text" id="txReportReasonInput" style="width:100%;height:40px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;font-size:13px;margin-bottom:12px;" placeholder="Nhập nội dung sai lệch phát hiện..." />
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn-outline" onclick="document.getElementById('txReportModal').style.display='none'">Hủy</button>
+                <button type="button" class="btn-primary" style="background:#dc2626;" onclick="submitTxReportIssue()">Gửi Quản lý kho</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let txState = {
-            dateRange: 'TODAY',
-            items: []
+            dateRange: 'ALL',
+            items: [],
+            activeTxId: ''
         };
+
+        function showTxToast(msg, isErr = false) {
+            let bar = document.getElementById('txToastBar');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'txToastBar';
+                bar.style.cssText = 'position:fixed;top:18px;right:24px;z-index:999;max-width:460px;padding:11px 16px;border-radius:11px;font-size:13px;font-weight:700;box-shadow:0 10px 25px rgba(15,23,42,0.16);display:none;';
+                document.body.appendChild(bar);
+            }
+            bar.style.background = isErr ? '#fef2f2' : '#ecfdf5';
+            bar.style.color = isErr ? '#b91c1c' : '#065f46';
+            bar.style.border = isErr ? '1px solid #fecaca' : '1px solid #a7f3d0';
+            bar.textContent = msg;
+            bar.style.display = 'block';
+            clearTimeout(bar._t);
+            bar._t = setTimeout(() => { bar.style.display = 'none'; }, 4500);
+        }
 
         function switchHistoryScreen(screenId) {
             document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
@@ -863,7 +909,7 @@
         function getTxStatusClass(st) {
             if (st === 'Hoàn thành') return 'st-done';
             if (st === 'Chờ xác nhận') return 'st-waiting';
-            if (st === 'Có vấn đề') return 'st-issue';
+            if (st === 'Có vấn đề' || st === 'Có sai lệch') return 'st-issue';
             return '';
         }
 
@@ -871,6 +917,7 @@
             const q = document.getElementById('searchTxInput').value.trim();
             const txType = document.getElementById('filterTxType').value;
             const status = document.getElementById('filterTxStatus').value;
+            const loc = (document.getElementById('filterTxLocation')?.value || '').trim();
             const fromD = document.getElementById('txFromDate').value;
             const toD = document.getElementById('txToDate').value;
 
@@ -878,6 +925,7 @@
                 q: q,
                 type: txType,
                 status: status,
+                location: loc,
                 range: txState.dateRange,
                 from: fromD,
                 to: toD
@@ -891,7 +939,7 @@
 
                 if (resSum.ok) {
                     const sumData = await resSum.json();
-                    document.getElementById('kpiTxToday').textContent = String(sumData.today ?? 0).padStart(2, '0');
+                    document.getElementById('kpiTxToday').textContent = String(sumData.total ?? sumData.today ?? 0).padStart(2, '0');
                     document.getElementById('kpiTxDone').textContent = String(sumData.completed ?? 0).padStart(2, '0');
                     document.getElementById('kpiTxWaiting').textContent = String(sumData.waiting ?? 0).padStart(2, '0');
                     document.getElementById('kpiTxIssue').textContent = String(sumData.issues ?? 0).padStart(2, '0');
@@ -962,9 +1010,14 @@
 
             const detData = await resDet.json();
             const tx = detData.transaction;
+            txState.activeTxId = tx.transaction_id;
             const traceData = resTrace.ok ? await resTrace.json() : { chain: [] };
 
             switchHistoryScreen('screenHistoryDetail');
+            const u = tx.quantity_unit || 'PCS';
+            document.getElementById('detQtyBefore').textContent = `${tx.qty_before ?? 0} ${u}`;
+            document.getElementById('detQtyOp').textContent = `${tx.operation_qty ?? 0} ${u}`;
+            document.getElementById('detQtyAfter').textContent = `${tx.qty_after ?? 0} ${u}`;
 
             document.getElementById('detTxId').textContent = tx.transaction_id;
             const badge = document.getElementById('detTxStatusBadge');
@@ -1033,7 +1086,28 @@
                 `).join('');
         }
 
-        // Nạp mặc định Hôm nay + Tất cả nghiệp vụ
+        function openTxReportModal() {
+            document.getElementById('txReportReasonInput').value = '';
+            document.getElementById('txReportModal').style.display = 'flex';
+        }
+        async function submitTxReportIssue() {
+            const reason = document.getElementById('txReportReasonInput').value.trim();
+            if (!reason || !txState.activeTxId) {
+                return showTxToast('Vui lòng nhập nội dung sai lệch cần báo Quản lý kho.', true);
+            }
+            const res = await fetch(`/api/staff/transactions/${encodeURIComponent(txState.activeTxId)}/report-issue`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ reason })
+            });
+            const d = await res.json().catch(() => ({}));
+            if (!res.ok) return showTxToast(d.error || 'Không gửi được báo cáo sai lệch.', true);
+            document.getElementById('txReportModal').style.display = 'none';
+            showTxToast(d.message || 'Đã gửi báo cáo sai lệch tới Quản lý kho.');
+        }
+
+        // Nạp mặc định Toàn bộ lịch sử + Tất cả nghiệp vụ
         loadTransactions();
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('q')) {

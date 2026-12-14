@@ -528,10 +528,35 @@ async def handle_dispatcher_outbound_reconciliation_api(
                 "discrepancy_processing": sum(1 for x in evaluated if x["status"] == "Đang xử lý"),
                 "need_action": sum(1 for x in evaluated if x["status"] in ("Chênh lệch", "Đang xử lý")),
             }
+            raw_users = await db_get_json(env, "users", {})
+            staff_users = []
+            manager_users = []
+            if isinstance(raw_users, dict):
+                for u_k, u_v in raw_users.items():
+                    if not isinstance(u_v, dict) or u_v.get("status", "Đang hoạt động") == "Đã khóa":
+                        continue
+                    rc_u = str(u_v.get("role_code") or "").upper()
+                    u_name = str(u_v.get("name") or u_k).strip()
+                    if rc_u == "WAREHOUSE_STAFF" or "nhân viên kho" in str(u_v.get("role") or "").lower():
+                        staff_users.append({"username": u_k, "name": u_name, "role_label": "Nhân viên kho"})
+                    elif rc_u == "WAREHOUSE_MANAGER" or "quản lý kho" in str(u_v.get("role") or "").lower():
+                        manager_users.append({"username": u_k, "name": u_name, "role_label": "Quản lý kho"})
+            if not staff_users:
+                staff_users = [
+                    {"username": "staff", "name": "Nguyễn Văn C", "role_label": "Nhân viên kho"},
+                    {"username": "staff2", "name": "Trần Thị D", "role_label": "Nhân viên kho"},
+                ]
+            if not manager_users:
+                manager_users = [{"username": "manager", "name": "Quản lý kho", "role_label": "Quản lý kho"}]
+
+            default_dl = (now_dt + timedelta(hours=2)).strftime("%d/%m/%Y · %H:%M")
             return json_response({
                 "success": True,
                 "is_demo_mode": is_demo_mode,
                 "user": {"username": uname, "name": actor_name, "role": uobj.get("role") or "Nhân viên điều phối"},
+                "default_deadline": default_dl,
+                "staff_users": staff_users,
+                "manager_users": manager_users,
                 "kpi": kpi,
                 "records": evaluated,
                 "cause_options": CAUSE_OPTIONS,
@@ -581,10 +606,32 @@ async def handle_dispatcher_outbound_reconciliation_api(
             # 2B. GỬI YÊU CẦU XỬ LÝ CHÊNH LỆCH (Liên kết phiếu xử lý với phiếu gốc — KHÔNG sửa tay số thực xuất!)
             if act == "resolve":
                 cause_code = str(body.get("cause_code") or "PACK_SHORT").strip().upper()
+                cause_status = str(body.get("cause_status") or "SUSPECTED").strip().upper()
+                if cause_status not in ("SUSPECTED", "VERIFIED"):
+                    cause_status = "SUSPECTED"
                 action_code = str(body.get("action_code") or "STAFF_RECHECK").strip().upper()
+                assignee_val = str(body.get("assignee") or ("Quản lý kho" if action_code == "ESCALATE_MANAGER" else "Nguyễn Văn C – Nhân viên kho")).strip()
+                prio_val = str(body.get("priority") or "HIGH").strip().upper()
+                prio_lbl = "Khẩn cấp" if prio_val == "URGENT" else ("Cao" if prio_val == "HIGH" else "Bình thường")
+                deadline_val = str(body.get("deadline") or (now_dt + timedelta(hours=2)).strftime("%d/%m/%Y · %H:%M")).strip()
+                idem_key = str(body.get("idempotency_key") or "").strip()
                 note_txt = str(body.get("note") or "").strip()
                 if not note_txt:
                     return json_response({"success": False, "error": "Vui lòng nhập ghi chú xử lý chênh lệch để lưu lịch sử kiểm chứng."}, 400)
+
+                if idem_key and str(rec.get("last_resolve_idem_key") or "") == idem_key:
+                    return json_response({"success": True, "linked_id": rec.get("linked_resolution_id") or "", "message": f"Yêu cầu xử lý cho {rid} đã được ghi nhận trước đó.", "record": _evaluate_reconciliation_ticket(rec)})
+
+                if (
+                    str(rec.get("resolution_status") or "") == "IN_PROGRESS"
+                    and str(rec.get("resolution_action") or "").upper() == action_code
+                    and str(rec.get("resolution_cause") or "").upper() == cause_code
+                ):
+                    return json_response({
+                        "success": False,
+                        "duplicate_blocked": True,
+                        "error": f"Phiếu {rid} đang xử lý theo phương án này ({rec.get('linked_resolution_id') or 'đã gửi'}) — hệ thống chặn gửi trùng yêu cầu.",
+                    }, 409)
 
                 cause_lbl = next((c["label"] for c in CAUSE_OPTIONS if c["code"] == cause_code), cause_code)
                 action_lbl = (ACTION_META.get(action_code) or {}).get("label") or action_code
@@ -691,14 +738,22 @@ async def handle_dispatcher_outbound_reconciliation_api(
 
                 rec["resolution_status"] = "IN_PROGRESS"
                 rec["resolution_cause"] = cause_code
+                rec["cause_status"] = cause_status
                 rec["resolution_action"] = action_code
+                rec["resolution_assignee"] = assignee_val
+                rec["resolution_priority"] = prio_val
+                rec["resolution_priority_label"] = prio_lbl
+                rec["resolution_deadline"] = deadline_val
+                if idem_key:
+                    rec["last_resolve_idem_key"] = idem_key
                 rec["linked_resolution_id"] = linked_id
                 rec["resolution_label"] = f"{action_lbl} ({linked_id})"
+                cause_status_lbl = "Đã xác minh" if cause_status == "VERIFIED" else "Nghi ngờ · Chưa xác minh"
                 rec.setdefault("history", []).insert(0, {
                     "time": now_str,
                     "actor": actor_name,
                     "action": f"{action_lbl} ({linked_id})",
-                    "detail": f"Nguyên nhân: {cause_lbl} · Ghi chú: {note_txt}",
+                    "detail": f"Nguyên nhân ({cause_status_lbl}): {cause_lbl} · Phụ trách: {assignee_val} · Ưu tiên: {prio_lbl} · Hạn: {deadline_val} · Ghi chú: {note_txt}",
                     "level": "WARN",
                 })
                 active_recs[idx_r] = rec
@@ -731,13 +786,27 @@ async def handle_dispatcher_outbound_reconciliation_api(
                     "record": _evaluate_reconciliation_ticket(rec),
                 })
 
-            # 2C. GHI NHẬN PHẢN HỒI KẾT QUẢ XỬ LÝ TỪ NHÂN VIÊN / QUẢN LÝ -> TỰ ĐỘNG TÍNH LẠI CHÊNH LỆCH
+            # 2C. GHI NHẬN PHẢN HỒI KẾT QUẢ XỬ LÝ TỪ NHÂN VIÊN / QUẢN LÝ -> CẬP NHẬT TRẠNG THÁI XÁC MINH (KHÔNG TỰ ĐỘNG ĐỔI SANG ĐÃ KHỚP!)
             if act == "record-feedback":
                 fb_mode = str(body.get("feedback_mode") or "SUPPLEMENT_HANDED").strip().upper()
                 fb_note = str(body.get("note") or "").strip()
-                if fb_mode == "MANAGER_APPROVE_EXCEPTION":
+                if fb_mode == "VERIFIED_RECHECK":
+                    rec["cause_status"] = "VERIFIED"
+                    rec["reconcile_confirmed"] = False
+                    rec["resolution_label"] = "Đã phản hồi xác minh — Chờ điều phối đối soát lại"
+                    rec.setdefault("history", []).insert(0, {
+                        "time": now_str,
+                        "actor": rec.get("resolution_assignee") or "Nhân viên kho",
+                        "action": "Phản hồi kết quả kiểm tra thực tế",
+                        "detail": fb_note or "Đã xác minh vị trí & tình trạng hàng thực tế. Chờ Điều phối chọn phương án tiếp theo hoặc đối soát lại.",
+                        "level": "INFO",
+                    })
+                    msg_fb = f"✓ Đã ghi nhận kết quả xác minh cho {rid} (nguyên nhân đã xác minh). Phiếu giữ trạng thái chờ Điều phối đối soát lại."
+                elif fb_mode == "MANAGER_APPROVE_EXCEPTION":
                     rec["manager_approved_exception"] = True
-                    rec["resolution_label"] = "Quản lý kho đã duyệt ngoại lệ — chờ xác nhận đối soát"
+                    rec["cause_status"] = "VERIFIED"
+                    rec["reconcile_confirmed"] = False
+                    rec["resolution_label"] = "Quản lý kho đã duyệt ngoại lệ — chờ điều phối đối soát lại"
                     rec.setdefault("history", []).insert(0, {
                         "time": now_str,
                         "actor": "Quản lý kho",
@@ -770,8 +839,10 @@ async def handle_dispatcher_outbound_reconciliation_api(
                             "note": fb_note or f"Nhân viên phản hồi đã đóng gói & bàn giao bổ sung đợt {next_b}",
                         })
                     rec["handover_completed"] = True
+                    rec["reconcile_confirmed"] = False
+                    rec["cause_status"] = "VERIFIED"
                     rec["resolution_status"] = "RESOLVED"
-                    rec["resolution_label"] = f"Nhân viên đã bàn giao bổ sung (+{added_total} {rec.get('unit') or 'PCS'}) — Khớp"
+                    rec["resolution_label"] = f"Nhân viên đã bàn giao bù (+{added_total} {rec.get('unit') or 'PCS'}) — Chờ điều phối đối soát lại"
                     rec.setdefault("history", []).insert(0, {
                         "time": now_str,
                         "actor": "Nhân viên kho (Phản hồi)",

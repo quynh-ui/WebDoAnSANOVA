@@ -59,14 +59,19 @@
     "scope": "Kho chính - SANOVA",
     "password": "scrypt:32768:8:1$lBvHEZkoJbkeMuD5$50602fa445f381f3c3b439aee57d709d64907f56ab804cd4ea9c72c789cb562c87e9562096b908da004bae78133fe94122fcdf9a09c2e9e1dbe7e3766da80aae",
     "status": "Hoạt động",
-    "last_login": "13/12/2026 · 17:46",
+    "last_login": "14/12/2026 · 11:36",
     "created_at": "12/11/2026 · 23:16",
     "created_by": "Phạm Đức Long",
     "user_id": "USR-F8710371EF",
     "version": 1,
     "known_devices": [
       "Windows · Chrome"
-    ]
+    ],
+    "phone": "",
+    "lang": "vi",
+    "preferences": {
+      "lang": "vi"
+    }
   },
   "staffD": {
     "staff_code": "NV001010",
@@ -76,11 +81,19 @@
     "scope": "Kho chính - SANOVA",
     "password": "scrypt:32768:8:1$Gy7Ps8BnRjybk14x$f84f1422a319a4caf6b52df6f304748e849095607532f7b893e2c26c882bd355ef08fe080db3a65928a6462eaedb792d9804e93e0520144771c4155d4e0351b0",
     "status": "Hoạt động",
-    "last_login": "10/12/2026 · 14:00",
+    "last_login": "14/12/2026 · 11:59",
     "created_at": "16/11/2026 · 20:14",
     "created_by": "Phạm Đức Long",
     "user_id": "USR-B73130A872",
-    "version": 1
+    "version": 1,
+    "known_devices": [
+      "Windows · Chrome"
+    ],
+    "phone": "",
+    "lang": "vi",
+    "preferences": {
+      "lang": "vi"
+    }
   },
   "E Nguyễn": {
     "staff_code": "NV001011",

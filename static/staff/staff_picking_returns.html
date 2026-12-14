@@ -444,7 +444,7 @@
                             <option value="ALL">Tất cả trạng thái</option>
                             <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
                             <option value="Đang thực hiện">Đã tiếp nhận / Đang lấy</option>
-                            <option value="Thiếu / Sai lệch">Thiếu hàng / Có sai lệch</option>
+                            <option value="Thiếu / Sai lệch">Thiếu hàng / Cần xử lý lại / Chờ xác nhận</option>
                             <option value="Hoàn thành">Hoàn thành</option>
                         </select>
                     </div>
@@ -596,19 +596,25 @@
 
         function normStatusBucket(st) {
             if (st === 'Chờ tiếp nhận' || st === 'Chờ xử lý') return 'Chờ tiếp nhận';
-            if (st === 'Thiếu hàng' || st === 'Có sai lệch' || st === 'Chờ xác nhận' || st === 'Chờ quản lý duyệt') return 'Thiếu / Sai lệch';
+            if (st === 'Thiếu hàng' || st === 'Cần xử lý lại' || st === 'Có sai lệch' || st === 'Chờ xác nhận' || st === 'Chờ quản lý duyệt') return 'Thiếu / Sai lệch';
             if (st === 'Hoàn thành' || st === 'Hoàn tất') return 'Hoàn thành';
             return 'Đang thực hiện';
         }
         function renderStatusPill(st) {
-            if (st === 'Thiếu hàng') return `<span class="st-pill" style="background:#fee2e2;color:#b91c1c;">⚠ Thiếu hàng</span>`;
+            if (st === 'Thiếu hàng' || st === 'Cần xử lý lại') return `<span class="st-pill" style="background:#fee2e2;color:#b91c1c;">⚠ ${esc(st)}</span>`;
             if (st === 'Có sai lệch') return `<span class="st-pill" style="background:#ffedd5;color:#c2410c;">⚠ Có sai lệch</span>`;
+            if (st === 'Chờ xác nhận') return `<span class="st-pill" style="background:#ede9fe;color:#6d28d9;">⏳ Chờ xác nhận</span>`;
             if (st === 'Đã tiếp nhận') return `<span class="st-pill" style="background:#e0f2fe;color:#0369a1;">✓ Đã tiếp nhận</span>`;
             const b = normStatusBucket(st);
             if (b === 'Chờ tiếp nhận') return `<span class="st-pill st-wait">${esc(st)}</span>`;
             if (b === 'Thiếu / Sai lệch') return `<span class="st-pill st-review">${esc(st)}</span>`;
             if (b === 'Hoàn thành') return `<span class="st-pill st-done">✓ ${esc(st)}</span>`;
             return `<span class="st-pill st-proc">${esc(st)}</span>`;
+        }
+        function renderFlowPill(flowType) {
+            if (flowType === 'PRE_FINISHED') return `<span style="font-size:10.5px;background:#e0e7ff;color:#4338ca;padding:1px 7px;border-radius:99px;font-weight:700;">Thành phẩm PRE (Pack)</span>`;
+            if (flowType === 'PRE_COMPONENT') return `<span style="font-size:10.5px;background:#fef3c7;color:#b45309;padding:1px 7px;border-radius:99px;font-weight:700;">Thành phần đóng PRE</span>`;
+            return `<span style="font-size:10.5px;background:#e6f5ef;color:#066e56;padding:1px 7px;border-radius:99px;font-weight:700;">Hàng lẻ</span>`;
         }
         function renderPriorityPill(prio, lbl) {
             const p = String(prio || 'NORMAL').toUpperCase();
@@ -784,8 +790,7 @@
                         <td style="text-align:right;white-space:nowrap;">
                             ${prState.canCreatePicking
                                 ? `<button type="button" class="btn-act-sm" ${isOut ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''} onclick="quickCreateFromStock('OUT','${esc(r.group_key)}')">+ Giao lấy hàng</button>`
-                                : `<span style="font-size:11px;color:#64748b;margin-right:6px;">Chỉ Điều phối giao phiếu</span>`}
-                            <button type="button" class="btn-act-sm" style="margin-left:4px;border-color:#cbd5e1;color:#334155;" onclick="quickCreateFromStock('RETURN','${esc(r.group_key)}')">+ Trả hàng</button>
+                                : `<span style="font-size:11px;color:#64748b;">Theo phiếu gốc / Điều phối giao</span>`}
                         </td>
                     </tr>
                 `;
@@ -821,24 +826,30 @@
             }
             tbody.innerHTML = rows.map(x => {
                 const isSel = x.id === prState.activeId;
+                const unitLbl = x.unit || (x.flow_type === 'PRE_FINISHED' ? 'Pack' : 'PCS');
+                const ppbVal = Number(x.pcs_per_box || 0);
+                const ppbText = x.flow_type === 'PRE_FINISHED'
+                    ? 'Khu PRE'
+                    : (ppbVal > 0 ? `${fmtInt(ppbVal)} PCS/Box` : 'Theo từng PCS');
+
                 const col1Sub = prState.tab === 'OUT'
                     ? `<div style="font-size:11px;color:#475569;margin-top:2px;">Đơn: <strong>${esc(x.order_code || '—')}</strong></div>`
-                    : `<div style="font-size:11px;color:#475569;margin-top:2px;">Gốc: <strong>${esc(x.source_ref || '—')}</strong></div>`;
+                    : `<div style="font-size:11px;color:#475569;margin-top:2px;">Gốc: <strong>${esc(x.source_ref || 'Chưa liên kết')}</strong></div>`;
                 const col2Sub = prState.tab === 'OUT'
-                    ? `<div style="font-size:11px;color:#64748b;">🔒 ${fmtInt(x.required_boxes)} Box (${fmtInt(x.required_pcs)} PCS) · ${fmtInt(x.pcs_per_box)}/Box</div>`
-                    : `<div style="font-size:11px;color:#64748b;">Trả: ${fmtInt(x.expected_pcs)} PCS · ${fmtInt(x.pcs_per_box)}/Box</div>`;
+                    ? `<div style="font-size:11px;color:#64748b;">Lấy: ${fmtInt(x.required_pcs)} ${unitLbl} · ${ppbText}</div>`
+                    : `<div style="font-size:11px;color:#64748b;">Trả: ${fmtInt(x.expected_pcs)} PCS${ppbVal > 0 ? ` · ${fmtInt(ppbVal)} PCS/Box` : ''}</div>`;
                 const col3 = prState.tab === 'OUT'
-                    ? `${renderPriorityPill(x.priority, x.priority_label)}<div style="font-size:10.5px;color:#64748b;margin-top:3px;">Hạn: ${esc(x.deadline || '—')}</div>`
+                    ? `${renderPriorityPill(x.priority, x.priority_label)}${x.is_overdue ? ' <span style="font-size:10px;background:#fee2e2;color:#b91c1c;padding:1px 6px;border-radius:99px;font-weight:800;">Quá hạn</span>' : ''}<div style="font-size:10.5px;color:#64748b;margin-top:3px;">Hạn: ${esc(x.deadline || '—')}</div>`
                     : `<span style="font-size:11.5px;color:#334155;">${esc(x.return_reason_label || 'Trả hàng về kho')}</span>`;
                 const col4 = prState.tab === 'OUT'
-                    ? `<strong>${esc(x.target_slot || '—')}</strong>`
+                    ? `<strong>${esc(x.target_slot || (x.flow_type === 'PRE_FINISHED' ? 'Khu PRE' : '—'))}</strong>`
                     : `<span style="font-size:11.5px;font-weight:700;color:${x.return_type === 'CUSTOMER' ? '#b45309' : '#066e56'};">${esc(x.return_type_label || 'Nội bộ')}</span>`;
                 const col5Sub = prState.tab === 'OUT' && x.coordinator_status
                     ? `<div style="font-size:10.5px;color:#475569;margin-top:3px;">Điều phối: <strong>${esc(x.coordinator_status)}</strong></div>`
                     : '';
                 return `
                     <tr class="pick-row ${isSel ? 'selected' : ''}" onclick="selectOrder('${esc(x.id)}')">
-                        <td><strong style="color:#066e56;">${esc(x.id)}</strong>${x.is_demo_seed ? ' <span style="font-size:10px;background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:99px;font-weight:700;">Mẫu</span>' : ''}${col1Sub}</td>
+                        <td><strong style="color:#066e56;">${esc(x.id)}</strong>${col1Sub}</td>
                         <td><strong>${esc((x.product_name || x.sku || '').toUpperCase())}</strong>${col2Sub}</td>
                         <td>${col3}</td>
                         <td>${col4}</td>
@@ -1050,27 +1061,53 @@
                 return;
             }
 
-            // BƯỚC 2: XÁC ĐỊNH VỊ TRÍ LẤY HÀNG
+            // BƯỚC 2: XÁC ĐỊNH VỊ TRÍ LẤY HÀNG (KÈM KẾ HOẠCH DỰ KIẾN TỪNG BOX / THÀNH PHẨM PRE)
             if (prState.activeStep === 2) {
                 const cands = ord.candidate_boxes || [];
+                const plan = ord.pick_plan || [];
                 const routes = ord.route_slots || [];
+                const unitLbl = ord.unit || 'PCS';
+                const totalPlanAvail = plan.reduce((s, x) => s + Number(x.box_qty || 0), 0);
+                const totalPlanTake = plan.reduce((s, x) => s + Number(x.planned_pick || 0), 0);
+                const partialLast = plan.find(x => Number(x.remaining_after || 0) > 0);
+
                 body.innerHTML = `
                     ${coordHeaderHtml}
-                    <div class="fb-banner ok"><span>✓</span><span>Đề xuất theo tồn kho thực tế (FIFO / FEFO &amp; lấy từ ngoài vào trong, bỏ qua Box khóa/lỗi/chưa duyệt).</span></div>
-                    <div class="meta-kv"><span>Lộ trình đề xuất</span><strong style="color:var(--brand);">${routes.length ? routes.join(' → ') : 'Chưa có vị trí'}</strong></div>
-                    <div class="meta-kv"><span>Tồn khả dụng kiểm tra lại</span><strong>${fmtInt(ord.available_pcs)} PCS (${cands.length} Box hợp lệ)</strong></div>
+                    <div class="fb-banner ok"><span>✓</span><span>${ord.flow_type === 'PRE_FINISHED'
+                        ? 'Luồng Thành phẩm PRE: lấy Combo đã đóng sẵn từ khu PRE (đơn vị Pack), chuyển thẳng Đóng gói / Bàn giao.'
+                        : 'Đề xuất theo FIFO / FEFO &amp; Box dễ tiếp cận từ ngoài vào trong (bỏ qua Box khóa/lỗi/chưa duyệt).'}</span></div>
 
-                    <div style="max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:10px 0 12px;">
-                        ${cands.slice(0, 6).map((b, i) => `
-                            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:#fbfdfc;font-size:12px;">
-                                <div>
-                                    <strong>#${i + 1} · ${esc(b.box_id)}</strong>
-                                    <div style="font-size:11px;color:#64748b;">Vị trí: <strong>${esc(b.shelf_position_id)}</strong> (Kệ ${esc(b.rack_id)} / Tầng ${pad2(b.floor_no)}) · HSD: ${b.expiry_date === '9999-12-31' ? 'FIFO' : esc(b.expiry_date)}</div>
-                                </div>
-                                <strong style="color:var(--brand);">${fmtInt(b.quantity)} PCS</strong>
-                            </div>
-                        `).join('') || '<div style="color:#dc2626;font-size:12px;">Không còn Box khả dụng trên kệ.</div>'}
+                    <div class="info-cards-3" style="margin-bottom:10px;">
+                        <div class="info-mini"><span>Yêu cầu</span><strong>${fmtInt(ord.required_pcs)} ${unitLbl}</strong></div>
+                        <div class="info-mini"><span>${ord.flow_type === 'PRE_FINISHED' ? 'Lô PRE cần lấy' : 'Box cần tiếp cận'}</span><strong>${fmtInt(plan.length || cands.length)} ${ord.flow_type === 'PRE_FINISHED' ? 'Lô' : 'Box'}</strong></div>
+                        <div class="info-mini mint"><span>Đã lấy</span><strong>${fmtInt(ord.picked_pcs)} ${unitLbl}</strong></div>
                     </div>
+
+                    <div class="meta-kv"><span>Lộ trình đề xuất</span><strong style="color:var(--brand);">${routes.length ? routes.join(' → ') : 'Chưa có vị trí'}</strong></div>
+                    ${Number(ord.pcs_per_box || 0) > 0 && ord.flow_type !== 'PRE_FINISHED' ? `<div class="meta-kv"><span>Quy cách tham chiếu</span><strong>${fmtInt(ord.pcs_per_box)} PCS/Box</strong></div>` : ''}
+
+                    <div class="table-box" style="margin:10px 0 8px;">
+                        <table>
+                            <thead><tr><th>${ord.flow_type === 'PRE_FINISHED' ? 'Mã PRE / Combo' : 'Mã Box'}</th><th>Vị trí</th><th style="text-align:right;">Tồn</th><th style="text-align:right;">Cần lấy</th></tr></thead>
+                            <tbody>
+                                ${plan.length ? plan.map(p => `
+                                    <tr>
+                                        <td><strong style="color:var(--brand);">${esc(p.box_id)}</strong></td>
+                                        <td><strong>${esc(p.slot_code || '—')}</strong></td>
+                                        <td style="text-align:right;">${fmtInt(p.box_qty)} ${unitLbl}</td>
+                                        <td style="text-align:right;font-weight:800;color:#066e56;">${fmtInt(p.planned_pick)} ${unitLbl}</td>
+                                    </tr>
+                                `).concat([`
+                                    <tr style="background:#f8faf9;font-weight:800;">
+                                        <td colspan="2">Tổng dự kiến</td>
+                                        <td style="text-align:right;">${fmtInt(totalPlanAvail)} ${unitLbl}</td>
+                                        <td style="text-align:right;color:#066e56;">${fmtInt(totalPlanTake)} ${unitLbl}</td>
+                                    </tr>
+                                `]).join('') : '<tr><td colspan="4" style="text-align:center;color:#dc2626;padding:12px;">Không còn hàng khả dụng để phân bổ lấy hàng.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                    ${partialLast ? `<div style="font-size:11.5px;color:#475569;margin-bottom:10px;">ⓘ Box <strong>${esc(partialLast.box_id)}</strong> còn lại <strong>${fmtInt(partialLast.remaining_after)} ${unitLbl}</strong> và tiếp tục giữ vị trí <strong>${esc(partialLast.slot_code)}</strong> trên kệ.</div>` : ''}
 
                     <div style="display:flex;gap:8px;">
                         <button type="button" class="btn-soft" onclick="setStep(1)">‹ Quay lại</button>
@@ -1169,14 +1206,16 @@
                 <div class="fb-banner ${diff === 0 ? 'ok' : 'warn'}">
                     <span>${diff === 0 ? '✓' : '⚠'}</span>
                     <span>${diff === 0
-                        ? `Khớp 100% số lượng — Hoàn thành trực tiếp (không cần Quản lý duyệt lại), phản hồi Điều phối <strong>'Sẵn sàng chuyển nghiệp vụ'</strong> &amp; chuyển sang <strong>${esc(ord.purpose_label || 'Đóng gói & Bàn giao')}</strong> (không trừ tồn lần 2).`
-                        : `Có chênh lệch số lượng — hệ thống sẽ gửi phản hồi <strong>'Yêu cầu xử lý phát sinh'</strong> tới Điều phối và Quản lý kho xử lý ngoại lệ.`}</span>
+                        ? `Khớp 100% số lượng — Hoàn thành trực tiếp, phản hồi Điều phối <strong>'Sẵn sàng chuyển nghiệp vụ'</strong> &amp; chuyển sang <strong>${esc(ord.purpose_label || 'Đóng gói & Bàn giao')}</strong> (không trừ tồn lần 2).`
+                        : (diff < 0
+                            ? `Chưa lấy đủ hàng (thiếu ${fmtInt(Math.abs(diff))} ${esc(ord.unit || 'PCS')}) — hệ thống chuyển trạng thái <strong>Thiếu hàng / Cần xử lý lại</strong> và gửi Điều phối điều chỉnh, KHÔNG tự động xác nhận hoàn thành.`
+                            : `Có chênh lệch dư — hệ thống gửi phản hồi <strong>'Yêu cầu xử lý phát sinh'</strong> tới Điều phối và Quản lý kho xử lý.`)}</span>
                 </div>
 
                 <div style="display:flex;gap:8px;">
                     <button type="button" class="btn-soft" onclick="setStep(3)">‹ Quét thêm</button>
                     <button type="button" class="btn-primary-full" style="flex:1;" onclick="completePickOrder()" ${(isLocked || !pickedList.length) ? 'disabled' : ''}>
-                        ${isLocked ? '✓ Đã hoàn thành & phản hồi Điều phối' : (diff === 0 ? '✓ Xác nhận hoàn thành & phản hồi Điều phối' : '⚠ Gửi sai lệch cho Điều phối & Quản lý')}
+                        ${isLocked ? '✓ Đã hoàn thành & phản hồi Điều phối' : (diff === 0 ? '✓ Xác nhận hoàn thành & phản hồi Điều phối' : (diff < 0 ? '⚠ Báo thiếu hàng / Chuyển xử lý lại' : '⚠ Gửi sai lệch cho Điều phối & Quản lý'))}
                     </button>
                 </div>
                 ${feedbackLogHtml}
@@ -1185,21 +1224,23 @@
 
         function renderReturnSteps(ord, body) {
             const isLocked = normStatusBucket(ord.status) === 'Hoàn thành';
+            const isInvalidReturn = !ord.source_ref || Number(ord.expected_pcs || 0) <= 0;
             const d = prState.retDraft;
 
             if (prState.activeStep === 1) {
                 body.innerHTML = `
+                    ${isInvalidReturn ? `<div class="fb-banner err"><span>⚠</span><span>Phiếu trả hàng chưa đủ điều kiện hợp lệ (thiếu mã phiếu gốc hoặc số lượng trả = 0 PCS). Hệ thống khóa xử lý để tránh sai lệch tồn kho.</span></div>` : ''}
                     <div style="background:#f8faf9;border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:12px;">
                         <div class="meta-kv"><span>Mã phiếu trả</span><strong>${esc(ord.id)}</strong></div>
                         <div class="meta-kv"><span>Loại nghiệp vụ</span><strong style="color:var(--brand);">${esc(ord.return_type_label)}</strong></div>
-                        <div class="meta-kv"><span>Phiếu lấy hàng / Đơn gốc</span><strong>${esc(ord.source_ref || '—')} ${ord.source_order_code && ord.source_order_code !== ord.source_ref ? `(${esc(ord.source_order_code)})` : ''}</strong></div>
+                        <div class="meta-kv"><span>Phiếu lấy hàng / Đơn gốc</span><strong>${esc(ord.source_ref || 'Chưa có phiếu gốc')} ${ord.source_order_code && ord.source_order_code !== ord.source_ref ? `(${esc(ord.source_order_code)})` : ''}</strong></div>
                         <div class="meta-kv"><span>Điều phối liên kết</span><strong>${esc(ord.coordinator_by || 'Điều phối đơn hàng')}</strong></div>
                         <div class="meta-kv"><span>Nhóm lý do trả hàng</span><strong style="color:#b45309;">${esc(ord.return_reason_label || 'Trả hàng về kho')}</strong></div>
-                        <div class="meta-kv"><span>Sản phẩm</span><strong>${esc(ord.product_name)} (${fmtInt(ord.pcs_per_box)} PCS/Box)</strong></div>
+                        <div class="meta-kv"><span>Sản phẩm</span><strong>${esc(ord.product_name)}${Number(ord.pcs_per_box || 0) > 0 ? ` (${fmtInt(ord.pcs_per_box)} PCS/Box)` : ''}</strong></div>
                         <div class="meta-kv"><span>Số lượng dự kiến trả</span><strong>${fmtInt(ord.expected_pcs)} PCS</strong></div>
                         <div class="meta-kv"><span>Chi tiết lý do</span><strong>${esc(ord.reason || '—')}</strong></div>
                     </div>
-                    <button type="button" class="btn-primary-full" onclick="acceptReturnOrder()" ${isLocked ? 'disabled' : ''}>✓ Tiếp nhận phiếu trả hàng →</button>
+                    <button type="button" class="btn-primary-full" onclick="acceptReturnOrder()" ${(isLocked || isInvalidReturn) ? 'disabled' : ''}>✓ Tiếp nhận phiếu trả hàng →</button>
                 `;
                 return;
             }
@@ -1503,13 +1544,13 @@
             ` : `
                 <div class="f-grid-2">
                     <div class="f-field" style="grid-column:1/-1;">
-                        <label>Phiếu lấy hàng / Đơn gốc tham chiếu * (tránh phát sinh độc lập &amp; cộng tồn trùng)</label>
-                        <input type="text" id="crSourceRef" list="pickRefList" placeholder="Chọn hoặc nhập mã phiếu lấy hàng gốc (VD: PK-M001, SO-...)" value="${esc((prState.pickingOrders[0] || {}).id || '')}" />
+                        <label>Phiếu lấy hàng / Đơn gốc tham chiếu * (tự động đồng bộ sản phẩm &amp; số lượng)</label>
+                        <input type="text" id="crSourceRef" list="pickRefList" placeholder="Chọn hoặc nhập mã phiếu lấy hàng gốc (VD: PK-..., SO-...)" value="${esc((prState.pickingOrders[0] || {}).id || '')}" oninput="syncReturnModalFromSource(this.value)" onchange="syncReturnModalFromSource(this.value)" />
                         <datalist id="pickRefList">${pickRefs}</datalist>
                     </div>
-                    <div class="f-field" style="grid-column:1/-1;"><label>Sản phẩm &amp; Quy cách</label><select id="crProd">${prodOpts}</select></div>
+                    <div class="f-field" style="grid-column:1/-1;"><label>Sản phẩm &amp; Quy cách (đồng bộ danh mục SANOVA)</label><select id="crProd">${prodOpts}</select></div>
                     <div class="f-field"><label>Loại trả hàng</label><select id="crRetType"><option value="INTERNAL">Trả hàng nội bộ (về KHO-01)</option><option value="CUSTOMER">Hàng hoàn từ khách hàng (KHO-RT)</option></select></div>
-                    <div class="f-field"><label>Số PCS dự kiến trả *</label><input type="number" id="crQty" min="1" value="12" /></div>
+                    <div class="f-field"><label>Số PCS dự kiến trả *</label><input type="number" id="crQty" min="1" value="${Math.max(1, Number((prState.pickingOrders[0] || {}).picked_pcs || (prState.pickingOrders[0] || {}).required_pcs || 12))}" /></div>
                     <div class="f-field" style="grid-column:1/-1;">
                         <label>Lý do trả hàng liên kết Điều phối *</label>
                         <select id="crReasonCode">
@@ -1525,6 +1566,28 @@
                 </div>
             `;
             document.getElementById('createModal').classList.add('open');
+            if (prState.tab === 'RETURN' && !preselectGroupKey && prState.pickingOrders[0]) {
+                syncReturnModalFromSource(prState.pickingOrders[0].id);
+            }
+        }
+        function syncReturnModalFromSource(refVal) {
+            const refU = String(refVal || '').trim().toUpperCase();
+            if (!refU) return;
+            const src = (prState.pickingOrders || []).find(p => String(p.id || '').toUpperCase() === refU || String(p.order_code || '').toUpperCase() === refU);
+            if (!src) return;
+            const prodSel = document.getElementById('crProd');
+            if (prodSel) {
+                const matchGrp = (prState.productGroups || []).find(g =>
+                    String(g.sku || '').toUpperCase() === String(src.sku || '').toUpperCase()
+                    || String(g.name || '').trim().toLowerCase() === String(src.product_name || '').trim().toLowerCase()
+                );
+                if (matchGrp) prodSel.value = matchGrp.group_key;
+            }
+            const qtyInp = document.getElementById('crQty');
+            if (qtyInp) {
+                const maxQ = Number(src.picked_pcs || src.required_pcs || 1);
+                if (maxQ > 0) qtyInp.value = Math.min(maxQ, Number(qtyInp.value || maxQ) || maxQ);
+            }
         }
         function closeCreateModal() { document.getElementById('createModal').classList.remove('open'); }
         async function submitCreateOrder() {

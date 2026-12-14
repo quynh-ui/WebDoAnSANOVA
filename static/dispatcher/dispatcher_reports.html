@@ -793,7 +793,7 @@
             document.getElementById('outKpiGrid').innerHTML = `
                 <div class="kpi-card">
                     <div class="kpi-icon" style="background:#ecfdf5;color:#059669;">📄</div>
-                    <div><div class="kpi-lbl">Tổng phiếu</div><div class="kpi-val">${fmtN(k.total_tickets)}</div></div>
+                    <div><div class="kpi-lbl">Tổng đơn hàng</div><div class="kpi-val">${fmtN(k.total_tickets)}</div></div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-icon" style="background:#d1fae5;color:#047857;">✓</div>
@@ -819,17 +819,21 @@
 
             // Trend bars
             const trend = out.trend || [];
-            document.getElementById('trendSub').textContent = `${st.data.window.label} · Đơn vị: phiếu`;
+            document.getElementById('trendSub').textContent = `${st.data.window.label} · Tính đến ${out.as_of || 'hiện tại'} · Đơn vị: đơn hàng`;
             const maxV = Math.max(4, ...trend.map(t => Math.max(t.received, t.handed)));
             document.getElementById('trendBars').innerHTML = trend.length ? trend.map(t => {
                 const hRec = Math.round((t.received / maxV) * 155);
                 const hHand = Math.round((t.handed / maxV) * 155);
+                const ovCnt = Number(t.overdue || 0);
+                const caCnt = Number(t.cancelled || 0);
                 return `
                     <div class="bar-day">
                         <div class="bar-tip">
                             <div style="font-weight:800;margin-bottom:3px;">${esc(t.label)}</div>
                             <div>🔵 Tiếp nhận: <strong>${t.received}</strong></div>
                             <div>🟢 Đã bàn giao: <strong>${t.handed}</strong></div>
+                            ${ovCnt > 0 ? `<div>🟠 Quá hạn chưa bàn giao: <strong>${ovCnt}</strong></div>` : ''}
+                            ${caCnt > 0 ? `<div>⚫ Đơn bị hủy: <strong>${caCnt}</strong></div>` : ''}
                         </div>
                         <div class="bar-pair">
                             <div class="bar-col blue" style="height:${hRec}px;"><span class="bar-num">${t.received || ''}</span></div>
@@ -922,35 +926,35 @@
             const varColor = pre.component_variance_pcs > 0 ? '#dc2626' : '#059669';
             document.getElementById('preDetailedStats').innerHTML = `
                 <div class="kpi-card">
-                    <div class="kpi-icon" style="background:#d1fae5;color:#059669;">✓</div>
-                    <div><div class="kpi-lbl">Combo đóng đạt yêu cầu</div><div class="kpi-val" style="color:#059669;">${fmtN(pre.passed_combos)} <span style="font-size:12px;">Pack</span></div></div>
+                    <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">📋</div>
+                    <div><div class="kpi-lbl">Yêu cầu đóng</div><div class="kpi-val">${fmtN(pre.planned_packs ?? pre.passed_combos)} <span style="font-size:12px;">Pack</span></div></div>
                 </div>
                 <div class="kpi-card">
-                    <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;">✕</div>
-                    <div><div class="kpi-lbl">Combo không đạt</div><div class="kpi-val" style="color:#dc2626;">${fmtN(pre.failed_combos)} <span style="font-size:12px;">Pack</span></div></div>
+                    <div class="kpi-icon" style="background:#d1fae5;color:#059669;">✓</div>
+                    <div><div class="kpi-lbl">Đã đóng</div><div class="kpi-val" style="color:#059669;">${fmtN(pre.passed_combos)} <span style="font-size:12px;">Pack</span></div><div class="kpi-sub">Không đạt: ${fmtN(pre.failed_combos)} Pack</div></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">⏳</div>
+                    <div><div class="kpi-lbl">Chưa đóng</div><div class="kpi-val" style="color:#d97706;">${fmtN(pre.not_packed_packs || 0)} <span style="font-size:12px;">Pack</span></div></div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-icon" style="background:#ecfdf5;color:#066e56;">🏬</div>
-                    <div><div class="kpi-lbl">Thành phẩm đã lưu trữ</div><div class="kpi-val">${fmtN(pre.stored_in_pre_packs)} <span style="font-size:12px;">Pack</span></div><div class="kpi-sub">Tại KHO-01 / Khu PRE</div></div>
+                    <div><div class="kpi-lbl">Đã lưu trữ PRE</div><div class="kpi-val">${fmtN(pre.stored_in_pre_packs)} <span style="font-size:12px;">Pack</span></div><div class="kpi-sub">Chờ lưu trữ: ${fmtN(pre.wait_storage_packs || 0)} Pack</div></div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-icon" style="background:#fff7ed;color:#ea580c;">🚚</div>
-                    <div><div class="kpi-lbl">Thành phẩm đã xuất</div><div class="kpi-val">${fmtN(pre.exported_pre_packs)} <span style="font-size:12px;">Pack</span></div></div>
+                    <div><div class="kpi-lbl">Đã bàn giao</div><div class="kpi-val">${fmtN(pre.exported_pre_packs)} <span style="font-size:12px;">Pack</span></div></div>
                 </div>
                 <div class="kpi-card">
                     <div class="kpi-icon" style="background:#eff6ff;color:#2563eb;">⚙</div>
-                    <div><div class="kpi-lbl">PCS thành phần đã sử dụng</div><div class="kpi-val" style="color:#2563eb;">${fmtN(pre.component_pcs_used)} <span style="font-size:12px;">PCS</span></div><div class="kpi-sub">Định mức: ${fmtN(pre.component_pcs_expected)} PCS</div></div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-icon" style="background:#f0fdf4;color:#15803d;">↩</div>
-                    <div><div class="kpi-lbl">PCS còn thừa đã trả về kho</div><div class="kpi-val" style="color:#15803d;">${fmtN(pre.component_pcs_leftover_returned)} <span style="font-size:12px;">PCS</span></div></div>
+                    <div><div class="kpi-lbl">Thành phần đã sử dụng</div><div class="kpi-val" style="color:#2563eb;">${fmtN(pre.component_pcs_used)} <span style="font-size:12px;">PCS</span></div><div class="kpi-sub">Định mức: ${fmtN(pre.component_pcs_expected)} · Dư trả: ${fmtN(pre.component_pcs_leftover_returned)} PCS</div></div>
                 </div>
                 <div class="kpi-card" style="grid-column: span 2;">
                     <div class="kpi-icon" style="background:#fef3c7;color:#d97706;">Δ</div>
                     <div>
-                        <div class="kpi-lbl">Chênh lệch định mức dự kiến vs tiêu hao thực tế</div>
+                        <div class="kpi-lbl">Chênh lệch định mức vs thực tế · Quy tắc lưu trữ</div>
                         <div class="kpi-val" style="color:${varColor};">${varSign}${fmtN(pre.component_variance_pcs)} <span style="font-size:13px;">PCS (${varSign}${fmtPct(pre.component_variance_pct)})</span></div>
-                        <div class="kpi-sub">Phát sinh chủ yếu từ Combo không đạt / hao hụt bao bì cần đối soát</div>
+                        <div class="kpi-sub">Không tính số Pack đã đóng là tồn PRE khả dụng nếu chưa hoàn tất lưu trữ.</div>
                     </div>
                 </div>
             `;
@@ -1192,63 +1196,100 @@
             if (!st.data) return;
             const wb = XLSX.utils.book_new();
             const d = st.data;
+            const tabNames = {
+                outbound: 'Báo cáo xuất hàng',
+                prepacking: 'Báo cáo Pre-packing',
+                reconciliation: 'Báo cáo đối soát',
+                history: 'Lịch sử điều phối'
+            };
+            const nowStr = new Date().toLocaleString('vi-VN');
+            const metaRows = [
+                { Muc: 'Tên báo cáo', GiaTri: tabNames[st.tab] || 'Báo cáo Điều phối' },
+                { Muc: 'Kỳ báo cáo', GiaTri: `${d.window.label} (${d.window.from} → ${d.window.to})` },
+                { Muc: 'Bộ lọc Nền tảng', GiaTri: document.getElementById('fPlatform')?.value || 'ALL' },
+                { Muc: 'Bộ lọc Loại hàng', GiaTri: document.getElementById('fItemType')?.value || 'ALL' },
+                { Muc: 'Bộ lọc Kho', GiaTri: document.getElementById('fWarehouse')?.value || 'ALL' },
+                { Muc: 'Bộ lọc Nhân viên', GiaTri: document.getElementById('fStaff')?.value || 'ALL' },
+                { Muc: 'Bộ lọc Trạng thái', GiaTri: document.getElementById('fStatus')?.value || 'ALL' },
+                { Muc: 'Thời gian tạo báo cáo', GiaTri: nowStr },
+                { Muc: 'Người xuất báo cáo', GiaTri: d.user?.name || 'Điều phối viên' },
+                { Muc: 'Quy ước đơn vị', GiaTri: 'Hàng lẻ: PCS / Box | Combo PRE: Pack | Xuất hàng: Kiện' },
+            ];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(metaRows), 'ThongTinBaoCao');
 
-            // Sheet 1: Xuất hàng theo nền tảng
-            const sh1 = (d.outbound.platforms || []).map(p => ({
-                NenTang: p.platform,
-                TongPhieu: p.total,
-                DaBanGiao: p.handed,
-                ChuaBanGiao: p.pending,
-                HangLeDaXuat_PCS: p.retail_pcs,
-                ComboDaXuat_Pack: p.combo_packs,
-                TyLeBanGiao_Pct: p.rate,
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh1), 'BaoCaoXuatHang');
+            if (st.tab === 'outbound') {
+                const sh1 = (d.outbound.platforms || []).map(p => ({
+                    NenTang: p.platform,
+                    TongDonHang: p.total,
+                    DaBanGiao: p.handed,
+                    ChuaBanGiao: p.pending,
+                    HangLeDaXuat_PCS: p.retail_pcs,
+                    ComboDaXuat_Pack: p.combo_packs,
+                    TyLeBanGiao_Pct: p.rate,
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh1), 'TongHopTheoNenTang');
+                const shDet = (d.outbound.tickets || []).map(t => ({
+                    MaDonHang: t.order_code,
+                    MaPhieu: t.id,
+                    Ngay: t.date,
+                    NenTang: t.platform,
+                    Kho: t.warehouse,
+                    NhanVien: t.staff,
+                    SanPham: t.product,
+                    LoaiHang: t.item_type,
+                    DonVi: t.unit,
+                    SoLuongYeuCau: t.required_qty,
+                    SoLuongBanGiao: t.handed_qty,
+                    TrangThai: t.status_label,
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(shDet.length ? shDet : [{ ThongBao: 'Khong co don hang phu hop' }]), 'ChiTietDonHang');
+            } else if (st.tab === 'prepacking') {
+                const sh2 = (d.prepacking.combos || []).map(c => ({
+                    MaCombo: c.code,
+                    TenCombo: c.name,
+                    YeuCauDong_Pack: c.planned_packs,
+                    DaDongDat_Pack: c.passed_packs,
+                    KhongDat_Pack: c.failed_packs,
+                    DaLuuKhuPRE_Pack: c.stored_packs,
+                    DaXuat_Pack: c.exported_packs,
+                    ConThieu_Pack: c.shortage_packs,
+                    ThanhPhanDinhMuc_PCS: c.expected_component_pcs,
+                    ThanhPhanThucDung_PCS: c.used_component_pcs,
+                    ThanhPhanDuTraKho_PCS: c.leftover_returned_pcs,
+                    ChenhLech_PCS: c.variance_pcs,
+                    TyLeHoanThanh_Pct: c.progress_pct,
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh2), 'BaoCaoPrePacking');
+            } else if (st.tab === 'reconciliation') {
+                const sh3 = (d.reconciliation.discrepancy_tickets || []).map(t => ({
+                    MaDonHang: t.order_code,
+                    MaPhieuDoiSoat: t.id,
+                    NenTang: t.platform,
+                    SanPham: t.product,
+                    DonVi: t.unit,
+                    CongDoanLech: t.discrepancy_stage,
+                    NguyenNhan: t.discrepancy_reason,
+                    ThoiGianXuLy_Phut: t.resolve_minutes,
+                    KetQuaXuLy: t.resolve_result,
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh3.length ? sh3 : [{ ThongBao: 'Khong co phieu chenh lech trong ky loc' }]), 'BaoCaoDoiSoat');
+            } else {
+                const sh4 = (d.history || []).map(h => ({
+                    Ngay: h.date_display,
+                    Gio: h.time,
+                    NguoiThucHien: h.actor,
+                    VaiTro: h.role,
+                    MaPhieu: h.ticket_code,
+                    PhanHe: h.module,
+                    HoatDong: h.activity,
+                    ChiTiet: h.detail,
+                    TrangThai: h.status,
+                }));
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh4), 'LichSuDieuPhoi');
+            }
 
-            // Sheet 2: Báo cáo Pre-packing
-            const sh2 = (d.prepacking.combos || []).map(c => ({
-                MaCombo: c.code,
-                TenCombo: c.name,
-                KeHoach_Pack: c.planned_packs,
-                DongDat_Pack: c.passed_packs,
-                KhongDat_Pack: c.failed_packs,
-                DaLuuKhuPRE_Pack: c.stored_packs,
-                DaXuat_Pack: c.exported_packs,
-                ConThieu_Pack: c.shortage_packs,
-                PCS_DinhMuc: c.expected_component_pcs,
-                PCS_ThucDung: c.used_component_pcs,
-                PCS_ThuaTraKho: c.leftover_returned_pcs,
-                ChenhLech_PCS: c.variance_pcs,
-                TienDo_Pct: c.progress_pct,
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh2), 'BaoCaoPrePacking');
-
-            // Sheet 3: Báo cáo đối soát
-            const sh3 = (d.reconciliation.discrepancy_tickets || []).map(t => ({
-                MaPhieu: t.id,
-                NenTang: t.platform,
-                SanPham: t.product,
-                CongDoanLech: t.discrepancy_stage,
-                NguyenNhan: t.discrepancy_reason,
-                ThoiGianXuLy_Phut: t.resolve_minutes,
-                KetQuaXuLy: t.resolve_result,
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh3.length ? sh3 : [{ ThongBao: 'Khong co phieu chenh lech trong ky loc' }]), 'BaoCaoDoiSoat');
-
-            // Sheet 4: Lịch sử điều phối
-            const sh4 = (d.history || []).map(h => ({
-                Ngay: h.date_display,
-                Gio: h.time,
-                NguoiThucHien: h.actor,
-                VaiTro: h.role,
-                MaPhieu: h.ticket_code,
-                HoatDong: h.activity,
-                TrangThai: h.status,
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sh4), 'LichSuDieuPhoi');
-
-            XLSX.writeFile(wb, `SANOVA_BaoCao_DieuPhoi_${d.window.from}_${d.window.to}.xlsx`);
-            showToast('✓ Đã xuất tệp Excel đầy đủ 4 sheet báo cáo theo bộ lọc hiện tại.', 'ok');
+            XLSX.writeFile(wb, `SANOVA_${st.tab}_${d.window.from}_${d.window.to}.xlsx`);
+            showToast(`✓ Đã xuất Excel (${tabNames[st.tab] || st.tab}) đúng theo bộ lọc hiện tại.`, 'ok');
         }
 
         loadReports();

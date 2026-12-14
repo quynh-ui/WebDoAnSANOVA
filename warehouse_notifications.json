@@ -1,5 +1,13 @@
 [
   {
+    "id": "WN-REM-1797246799",
+    "time": "14/12/2026 11:13",
+    "title": "Điều phối nhắc tiếp nhận đơn SO-20261214-002",
+    "detail": "Nguyên Văn D nhắc nhân viên kho kiểm tra và tiếp nhận xử lý đơn SO-20261214-002 đúng hạn.",
+    "actor": "Nguyên Văn D",
+    "read": false
+  },
+  {
     "id": "NTF-89C6EEFC",
     "title": "Đã xác nhận phiếu nhập NK-20261209-001",
     "message": "Phạm Đức Long đã xác nhận nhập thực tế 1 Box · 50 PCS cho phiếu NK-20261209-001. Ghi chú: Đồng ý nhập thực tế 1 Box (50 PCS), 4 Box (200 PCS) nhà cung cấp giao bổ sung đợt sau.",

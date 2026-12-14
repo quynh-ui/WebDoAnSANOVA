@@ -92,8 +92,10 @@
         .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
         .toast-bar.warn { display: flex; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
 
-        /* 4 KPI CARDS */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        /* 6 KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; margin-bottom: 16px; }
+        @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
         .kpi-card {
             background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px;
             display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; transition: all 0.15s;
@@ -335,7 +337,7 @@
             <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
         </div>
 
-        <!-- 4 KPI CARDS (THEO MẪU IMAGE 1) -->
+        <!-- 6 KPI CARDS -->
         <section class="kpi-grid">
             <button type="button" class="kpi-card" id="kpiWait" onclick="toggleKpi('WAIT')">
                 <div class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
@@ -351,6 +353,13 @@
                     <div class="kpi-val" id="kpiPackVal">—</div>
                 </div>
             </button>
+            <button type="button" class="kpi-card" id="kpiIssue" onclick="toggleKpi('ISSUE')">
+                <div class="kpi-ic" style="background:#fef2f2;color:#dc2626;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div>
+                <div>
+                    <div class="kpi-lbl">Thiếu hàng / Sai lệch</div>
+                    <div class="kpi-val" id="kpiIssueVal">—</div>
+                </div>
+            </button>
             <button type="button" class="kpi-card" id="kpiReady" onclick="toggleKpi('READY')">
                 <div class="kpi-ic" style="background:#dbeafe;color:#1d4ed8;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg></div>
                 <div>
@@ -358,10 +367,17 @@
                     <div class="kpi-val" id="kpiReadyVal">—</div>
                 </div>
             </button>
+            <button type="button" class="kpi-card" id="kpiWaitMgr" onclick="toggleKpi('WAIT_MGR')">
+                <div class="kpi-ic" style="background:#ede9fe;color:#6d28d9;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                <div>
+                    <div class="kpi-lbl">Chờ quản lý xác nhận</div>
+                    <div class="kpi-val" id="kpiWaitMgrVal">—</div>
+                </div>
+            </button>
             <button type="button" class="kpi-card" id="kpiDone" onclick="toggleKpi('DONE')">
                 <div class="kpi-ic" style="background:#d1fae5;color:#065f46;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></div>
                 <div>
-                    <div class="kpi-lbl">Đã bàn giao</div>
+                    <div class="kpi-lbl">Đã bàn giao &amp; xác nhận</div>
                     <div class="kpi-val" id="kpiDoneVal">—</div>
                 </div>
             </button>
@@ -378,9 +394,10 @@
                     <option value="ALL">Tất cả trạng thái</option>
                     <option value="WAIT">Chờ đóng gói / Tiếp nhận</option>
                     <option value="PACK">Đang đóng gói</option>
+                    <option value="ISSUE">Thiếu hàng / Sai lệch</option>
                     <option value="READY">Chờ bàn giao</option>
-                    <option value="DONE">Đã bàn giao</option>
-                    <option value="ISSUE">Có sai lệch</option>
+                    <option value="WAIT_MGR">Chờ quản lý xác nhận</option>
+                    <option value="DONE">Đã bàn giao &amp; xác nhận</option>
                 </select>
             </div>
             <div class="table-box">
@@ -494,19 +511,22 @@
         }
         function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
 
-        function bucketStatus(st) {
+        function bucketStatus(st, ord = null) {
             if (st === 'Chờ tiếp nhận' || st === 'Chờ đóng gói' || st === 'Chờ xử lý') return 'WAIT';
             if (st === 'Chờ bàn giao') return 'READY';
-            if (st === 'Đã bàn giao' || st === 'Hoàn thành') return 'DONE';
+            if (st === 'Đã bàn giao' || st === 'Hoàn thành') {
+                return (ord && !ord.manager_confirmed) ? 'WAIT_MGR' : 'DONE';
+            }
             if (st === 'Có sai lệch') return 'ISSUE';
             return 'PACK';
         }
-        function renderStatusBadge(st) {
-            const b = bucketStatus(st);
+        function renderStatusBadge(st, ord = null) {
+            const b = bucketStatus(st, ord);
             if (b === 'WAIT') return `<span class="st-pill st-wait">🕒 ${esc(st)}</span>`;
             if (b === 'PACK') return `<span class="st-pill st-proc">📦 ${esc(st)}</span>`;
             if (b === 'READY') return `<span class="st-pill st-ready">🚚 ${esc(st)}</span>`;
-            if (b === 'DONE') return `<span class="st-pill st-done">✓ ${esc(st)}</span>`;
+            if (b === 'WAIT_MGR') return `<span class="st-pill" style="background:#ede9fe;color:#6d28d9;">⏳ Chờ QL xác nhận</span>`;
+            if (b === 'DONE') return `<span class="st-pill st-done">✓ Đã bàn giao</span>`;
             return `<span class="st-pill st-err">⚠ ${esc(st)}</span>`;
         }
 
@@ -525,7 +545,7 @@
         function toggleKpi(f) {
             pkState.kpiFilter = pkState.kpiFilter === f ? 'ALL' : f;
             document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
-            const m = { WAIT: 'kpiWait', PACK: 'kpiPack', READY: 'kpiReady', DONE: 'kpiDone' };
+            const m = { WAIT: 'kpiWait', PACK: 'kpiPack', ISSUE: 'kpiIssue', READY: 'kpiReady', WAIT_MGR: 'kpiWaitMgr', DONE: 'kpiDone' };
             if (pkState.kpiFilter !== 'ALL' && m[pkState.kpiFilter]) document.getElementById(m[pkState.kpiFilter]).classList.add('active');
             renderOrdersTable();
         }
@@ -552,8 +572,12 @@
             const k = pkState.kpi || {};
             document.getElementById('kpiWaitVal').textContent = `${fmtInt(k.waiting_pack)} phiếu`;
             document.getElementById('kpiPackVal').textContent = `${fmtInt(k.packing_now)} phiếu`;
+            const issEl = document.getElementById('kpiIssueVal');
+            if (issEl) issEl.textContent = `${fmtInt(k.issue_count)} phiếu`;
             document.getElementById('kpiReadyVal').textContent = `${fmtInt(k.waiting_handover)} phiếu`;
-            document.getElementById('kpiDoneVal').textContent = `${fmtInt(k.handed_over)} phiếu`;
+            const wmEl = document.getElementById('kpiWaitMgrVal');
+            if (wmEl) wmEl.textContent = `${fmtInt(k.waiting_manager_confirm)} phiếu`;
+            document.getElementById('kpiDoneVal').textContent = `${fmtInt(k.handed_over_confirmed ?? k.handed_over)} phiếu`;
             const mb = document.getElementById('modeBadge');
             mb.textContent = pkState.isDemo ? 'Dữ liệu minh họa · Sẵn sàng dữ liệu thật' : 'Dữ liệu vận hành thực tế D1';
             mb.style.background = pkState.isDemo ? '#d1fae5' : '#dbeafe';
@@ -564,7 +588,7 @@
             const kw = (document.getElementById('searchInp').value || '').trim().toLowerCase();
             const sf = document.getElementById('statusFilter').value;
             const rows = pkState.orders.filter(o => {
-                const b = bucketStatus(o.status);
+                const b = bucketStatus(o.status, o);
                 if (pkState.kpiFilter !== 'ALL' && b !== pkState.kpiFilter) return false;
                 if (sf !== 'ALL' && b !== sf) return false;
                 if (kw) {
@@ -582,7 +606,6 @@
                 <tr class="dg-row ${o.id === pkState.activeId ? 'selected' : ''}" onclick="selectOrder('${esc(o.id)}')">
                     <td>
                         <strong style="color:#066e56;">${esc(o.id)}</strong>
-                        ${o.is_demo_seed ? ' <span style="font-size:10px;background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:99px;font-weight:700;">Mẫu</span>' : ''}
                         <div style="font-size:11px;color:#64748b;">Đơn: ${esc(o.order_code)}</div>
                     </td>
                     <td>
@@ -591,10 +614,10 @@
                     </td>
                     <td>
                         <div><strong>${esc(o.spec_label)}</strong></div>
-                        <div style="font-size:11px;color:#066e56;">Nguồn: ${esc(o.source_label)} (${esc(o.source_ref)})</div>
+                        <div style="font-size:11px;color:#066e56;">${esc(o.stream_label || o.source_label)} (${esc(o.source_ref)})</div>
                     </td>
                     <td><strong>${esc(o.qty_summary)}</strong></td>
-                    <td>${renderStatusBadge(o.status)}</td>
+                    <td>${renderStatusBadge(o.status, o)}</td>
                     <td><strong>${esc(o.received_at)}</strong><div style="font-size:10.5px;color:#b45309;">Hạn: ${esc(o.deadline)}</div></td>
                     <td style="text-align:right;"><button type="button" class="btn-act-sm" onclick="event.stopPropagation();selectOrder('${esc(o.id)}')">Xử lý &rsaquo;</button></td>
                 </tr>
@@ -614,7 +637,7 @@
                 return;
             }
 
-            const isDone = bucketStatus(ord.status) === 'DONE';
+            const isDone = ord.status === 'Đã bàn giao' || ord.status === 'Hoàn thành';
             const progStep = isDone ? 5 : Number(ord.current_step || 1);
             document.getElementById('wsTitle').textContent = `Xử lý phiếu ${ord.id} — ${ord.order_code}`;
             tagsEl.innerHTML = `
@@ -679,7 +702,7 @@
 
                     <div class="fb-banner ${ord.all_supplied ? 'ok' : 'err'}">
                         <span>${ord.all_supplied ? '✓' : '⚠'}</span>
-                        <span>${ord.all_supplied ? 'Hệ thống xác nhận hàng đã cấp đủ theo đơn hàng — sẵn sàng tiếp nhận và thông báo Điều phối.' : 'Hàng đã cấp chưa đủ theo đơn — vui lòng gửi yêu cầu bổ sung tới Điều phối.'}</span>
+                        <span>${ord.all_supplied ? 'Hệ thống xác nhận hàng đã cấp đủ theo đơn hàng — sẵn sàng tiếp nhận và thông báo Điều phối.' : esc(ord.source_warning || 'Hàng đã cấp chưa đủ theo đơn — vui lòng gửi yêu cầu bổ sung tới Điều phối.')}</span>
                     </div>
 
                     <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -690,48 +713,46 @@
                 return;
             }
 
-            // BƯỚC 2: QUÉT MÃ VÀ ĐỐI CHIẾU HÀNG HÓA (IMAGE 3)
+            // BƯỚC 2: QUÉT MÃ VÀ ĐỐI CHIẾU HÀNG HÓA (PHÂN BIỆT ĐƠN VỊ CHÍNH & PCS QUY ĐỔI)
             if (pkState.activeStep === 2) {
                 const chips = ord.items.map(it => {
-                    const rem = it.is_combo ? (it.required_packs - it.checked_packs) : (it.required_pcs - it.checked_pcs);
-                    const uLbl = it.is_combo ? 'Pack' : 'PCS';
-                    if (rem <= 0) {
-                        return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;border-color:#a7f3d0;background:#ecfdf5;color:#065f46;" onclick="quickScanItem('${esc(it.sku)}', 1)">✓ Đủ ${esc(it.sku)} (${it.checked_pcs}/${it.required_pcs} PCS)</button>`;
-                    }
-                    return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;" onclick="quickScanItem('${esc(it.sku)}', ${rem})">Quét nhanh ${esc(it.product_name)} (+${rem} ${uLbl})</button>`;
+                    const ok = it.is_enough_checked;
+                    return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;${ok ? 'border-color:#a7f3d0;background:#ecfdf5;color:#065f46;' : ''}" onclick="document.getElementById('inpItemScan').value='${esc(it.sku)}';pkState.scanInput='${esc(it.sku)}';document.getElementById('inpItemScan').focus();">${esc(it.sku)} (${it.is_combo ? `${it.checked_packs}/${it.required_packs} Pack` : `${it.checked_pcs}/${it.required_pcs} PCS`})</button>`;
                 }).join('');
 
                 body.innerHTML = `
                     <div class="scan-drop">
                         <div style="font-size:20px;color:var(--brand);margin-bottom:3px;">[ ||| ]</div>
                         <div style="font-size:15px;font-weight:800;color:#0f172a;">Quét QR / Barcode sản phẩm hoặc Combo</div>
-                        <div style="font-size:12px;color:var(--muted);">Kiểm tra đúng hàng, đúng đơn và đúng số lượng · Chống quét trùng mã định danh</div>
+                        <div style="font-size:12px;color:var(--muted);">Kiểm tra đúng hàng, đúng đơn và không vượt số lượng đã cấp · Combo đóng sẵn chỉ đối chiếu thành phẩm</div>
                         <div class="scan-row">
                             <input id="inpItemScan" type="text" value="${esc(pkState.scanInput)}" placeholder="Quét mã Combo (CMB-...), mã Box hoặc SKU..." oninput="pkState.scanInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanItem();}" />
                             <input id="inpItemQty" type="number" min="1" value="${pkState.scanQty}" oninput="pkState.scanQty=Math.max(1,Number(this.value||1))" />
                             <button type="button" class="btn-soft" onclick="toggleCam('ITEM')">📷 Camera</button>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanItem()" ${isDone ? 'disabled' : ''}>✓ Đối chiếu</button>
                         </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;">${chips}</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center;"><span style="font-size:11px;color:#64748b;font-weight:700;">Mã cần đối chiếu:</span>${chips}</div>
                         <div id="inlineCamBox"></div>
                     </div>
 
                     <div class="table-box" style="margin-bottom:12px;">
                         <table>
-                            <thead><tr><th>Sản phẩm / Combo</th><th>Yêu cầu</th><th>Đã kiểm</th><th>Kết quả</th></tr></thead>
+                            <thead><tr><th>Sản phẩm / Combo</th><th>Yêu cầu</th><th>Đã cấp</th><th>Đã kiểm</th><th>Kết quả</th></tr></thead>
                             <tbody>
                                 ${ord.items.map(it => `
                                     <tr>
                                         <td><strong>${esc(it.product_name)}</strong> (${esc(it.sku)})</td>
                                         <td><strong>${it.is_combo ? `${it.required_packs} Pack` : `${it.required_pcs} PCS`}</strong></td>
+                                        <td>${it.is_combo ? `${Math.floor(it.supplied_pcs / Math.max(1, it.pcs_per_pack))} Pack` : `${it.supplied_pcs} PCS`}</td>
                                         <td><strong>${it.is_combo ? `${it.checked_packs} Pack` : `${it.checked_pcs} PCS`}</strong></td>
                                         <td>${it.is_enough_checked ? '<span class="st-pill st-proc">✓ Đủ</span>' : '<span class="st-pill st-wait">Chưa đủ</span>'}</td>
                                     </tr>
                                 `).join('')}
                                 <tr style="background:#f8faf9;">
-                                    <td><strong>Tổng quy đổi</strong></td>
-                                    <td><strong>${fmtInt(ord.total_req_pcs)} PCS</strong></td>
-                                    <td><strong>${fmtInt(ord.total_chk_pcs)} PCS</strong></td>
+                                    <td><strong>PCS tương đương</strong></td>
+                                    <td><strong>${fmtInt(ord.total_req_pcs)}</strong></td>
+                                    <td><strong>${fmtInt(ord.items.reduce((a, x) => a + Number(x.supplied_pcs || 0), 0))}</strong></td>
+                                    <td><strong>${fmtInt(ord.total_chk_pcs)}</strong></td>
                                     <td>${ord.all_checked ? '<span class="st-pill st-proc">✓ Khớp 100%</span>' : '<span class="st-pill st-wait">Đang đối chiếu</span>'}</td>
                                 </tr>
                             </tbody>
@@ -821,20 +842,27 @@
                 return;
             }
 
-            // BƯỚC 4: XÁC NHẬN BÀN GIAO VẬN CHUYỂN (IMAGE 5)
+            // BƯỚC 4: XÁC NHẬN BÀN GIAO VẬN CHUYỂN (DANH SÁCH KIỆN + QUY ĐỊNH TRỪ TỒN 1 LẦN)
             const pkgs = ord.packages || [];
             const scannedSet = new Set((ord.scanned_handover_pkgs || []).map(x => String(x).toUpperCase()));
             const matchedAll = ord.handover_diff_pkgs === 0 && ord.handover_need_pkgs > 0;
-            const pkgChips = pkgs.map(p => {
+            const pkgChecklistHtml = pkgs.map(p => {
                 const ok = scannedSet.has(p.package_id.toUpperCase());
-                return `<button type="button" class="btn-soft" style="padding:4px 10px;font-size:11.5px;${ok ? 'border-color:#a7f3d0;background:#ecfdf5;color:#065f46;' : ''}" ${ok || isDone ? 'disabled' : ''} onclick="quickScanHandover('${esc(p.package_id)}')">${ok ? '✓ Đã quét ' : 'Quét kiện '}${esc(p.package_id)}</button>`;
+                return `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid ${ok ? '#a7f3d0' : '#e2e8f0'};background:${ok ? '#ecfdf5' : '#fff'};border-radius:9px;font-size:12px;">
+                        <div><strong>${esc(p.package_id)}</strong> · <span style="color:#64748b;">${esc(p.items_summary || ord.qty_summary)} (${p.weight_kg} kg)</span></div>
+                        ${ok
+                            ? `<span class="st-pill st-done">✓ Đã đối chiếu</span>`
+                            : `<button type="button" class="btn-act-sm" ${isDone ? 'disabled' : ''} onclick="quickScanHandover('${esc(p.package_id)}')">Chưa quét · Quét</button>`}
+                    </div>
+                `;
             }).join('');
 
             body.innerHTML = `
                 <div class="stat-grid-3">
                     <div class="stat-mini"><span>Cần giao</span><strong>${fmtInt(ord.handover_need_pkgs)} kiện</strong></div>
                     <div class="stat-mini"><span>Đã quét</span><strong>${fmtInt(ord.handover_scanned_pkgs)} kiện</strong></div>
-                    <div class="stat-mini ${ord.handover_diff_pkgs === 0 ? '' : 'warn'}"><span>Chênh lệch</span><strong>${fmtInt(ord.handover_diff_pkgs)} kiện</strong></div>
+                    <div class="stat-mini ${ord.handover_diff_pkgs === 0 ? '' : 'warn'}"><span>Còn thiếu</span><strong>${fmtInt(ord.handover_diff_pkgs)} kiện</strong></div>
                 </div>
 
                 ${!isDone ? `
@@ -845,10 +873,13 @@
                             <button type="button" class="btn-soft" onclick="toggleCam('HANDOVER')">📷 Camera</button>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanHandover()">✓ Quét kiện</button>
                         </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px;">${pkgChips}</div>
                         <div id="inlineCamBox"></div>
                     </div>
                 ` : ''}
+
+                <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+                    ${pkgChecklistHtml}
+                </div>
 
                 <div class="meta-box" style="margin-bottom:12px;">
                     <div class="meta-kv"><span>Đơn vị vận chuyển</span><strong>${esc(ord.carrier)}</strong></div>

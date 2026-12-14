@@ -295,7 +295,7 @@
 
     <!-- MODAL XỬ LÝ CHÊNH LỆCH XUẤT HÀNG (8 NGUYÊN NHÂN · 5 PHƯƠNG ÁN LIÊN KẾT PHIẾU GỐC) -->
     <div class="modal-backdrop" id="resolveModal" onclick="if(event.target.id==='resolveModal') closeResolveModal()">
-        <div class="modal-box">
+        <div class="modal-box" style="width:720px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:10px;border-bottom:1px solid #e2ece8;">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <div style="width:36px;height:36px;border-radius:10px;background:#ecfdf5;color:#066e56;display:grid;place-items:center;font-size:18px;">⚖</div>
@@ -306,24 +306,61 @@
                 </div>
                 <button type="button" onclick="closeResolveModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
             </div>
-            <div id="rmDiffBanner" style="margin-top:12px;padding:10px 13px;border-radius:11px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:800;"></div>
-            <div class="f-field">
-                <label>Nguyên nhân chênh lệch</label>
-                <select id="rmCauseSel" onchange="onCauseChange()"></select>
+            <div id="rmDiffBanner" style="margin-top:11px;padding:9px 13px;border-radius:11px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;font-weight:800;"></div>
+            <div id="rmStageCards4" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;"></div>
+            <div id="rmStageStrip" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding:7px 11px;border-radius:9px;background:#f8faf9;border:1px solid #e2ece8;font-size:12px;color:#334155;"></div>
+
+            <div style="display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin-top:12px;">
+                <div>
+                    <div class="f-field" style="margin-top:0;">
+                        <label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                            <span>Nguyên nhân chênh lệch</span>
+                            <select id="rmCauseStatusSel" style="height:24px;padding:0 8px;font-size:11px;font-weight:700;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;width:auto;">
+                                <option value="SUSPECTED">Nghi ngờ · Chưa xác minh</option>
+                                <option value="VERIFIED">Đã xác minh</option>
+                            </select>
+                        </label>
+                        <select id="rmCauseSel" onchange="onCauseChange()"></select>
+                    </div>
+                    <div class="f-field">
+                        <label>Phương án xử lý</label>
+                        <div id="rmActionRadios"></div>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="if(resolvingId) openDocModal(resolvingId)">📄 Xem phiếu gốc &amp; chứng từ</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="f-field" style="margin-top:0;">
+                        <label>Người phụ trách</label>
+                        <select id="rmAssigneeSel"></select>
+                    </div>
+                    <div class="f-field">
+                        <label>Mức độ ưu tiên</label>
+                        <select id="rmPrioritySel">
+                            <option value="URGENT">Khẩn cấp</option>
+                            <option value="HIGH" selected>Cao</option>
+                            <option value="NORMAL">Bình thường</option>
+                        </select>
+                    </div>
+                    <div class="f-field">
+                        <label>Thời hạn xử lý</label>
+                        <input type="text" id="rmDeadlineInp" placeholder="VD: 14/12/2026 · 11:00" />
+                    </div>
+                    <div class="f-field">
+                        <label>Ghi chú xử lý <span style="color:#dc2626;">*</span></label>
+                        <textarea id="rmNoteInp" rows="3" placeholder="Ghi rõ nội dung yêu cầu kiểm tra / bổ sung..."></textarea>
+                    </div>
+                </div>
             </div>
-            <div class="f-field">
-                <label>Phương án xử lý</label>
-                <div id="rmActionRadios"></div>
-            </div>
-            <div class="f-field">
-                <label>Ghi chú xử lý</label>
-                <textarea id="rmNoteInp" rows="3" placeholder="Ghi rõ nội dung yêu cầu kiểm tra / bổ sung..."></textarea>
-            </div>
+
             <div id="rmActionPreview" style="margin-top:11px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12.5px;font-weight:700;"></div>
-            <div style="font-size:11.5px;color:#64748b;margin-top:8px;">Mọi thay đổi đều lưu lại người thực hiện, thời gian, nguyên nhân và kết quả — không cho phép sửa trực tiếp số lượng thực xuất.</div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
-                <button type="button" class="btn-soft" onclick="closeResolveModal()">Hủy</button>
-                <button type="button" class="btn-primary" id="btnSubmitResolve" onclick="submitResolve()">✈ Gửi yêu cầu xử lý</button>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap;">
+                <span style="font-size:11.5px;color:#64748b;">Lưu người thực hiện, thời gian và kết quả xử lý · Không sửa trực tiếp số lượng thực xuất.</span>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn-soft" onclick="closeResolveModal()">Hủy</button>
+                    <button type="button" class="btn-primary" id="btnSubmitResolve" onclick="submitResolve()">✈ Gửi yêu cầu xử lý</button>
+                </div>
             </div>
         </div>
     </div>
@@ -512,6 +549,7 @@
             let rightPanelHtml = '';
             if (r.status === 'Chênh lệch' || r.status === 'Đang xử lý') {
                 const isProc = r.status === 'Đang xử lý';
+                const causeStTxt = r.cause_status === 'VERIFIED' ? 'Đã xác minh' : 'Nghi ngờ · Chưa xác minh';
                 rightPanelHtml = `
                     <div class="action-panel">
                         <div style="padding:9px 11px;border-radius:9px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12.5px;font-weight:800;">
@@ -521,12 +559,20 @@
                             <span style="color:#64748b;font-weight:600;">Trạng thái:</span>
                             <span class="st-pill ${isProc ? 'st-proc' : 'st-diff'}">${esc(r.resolution_label || 'Chưa gửi yêu cầu')}</span>
                         </div>
+                        ${isProc ? `
+                            <div style="font-size:11.5px;color:#334155;background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;display:grid;gap:4px;">
+                                <div><span style="color:#64748b;">Nguyên nhân:</span> <strong>${esc(causeStTxt)}</strong></div>
+                                <div><span style="color:#64748b;">Phụ trách:</span> <strong>${esc(r.resolution_assignee || 'Nhân viên kho')}</strong></div>
+                                <div><span style="color:#64748b;">Ưu tiên / Hạn:</span> <strong>${esc(r.resolution_priority_label || 'Cao')}</strong> · ${esc(r.resolution_deadline || '—')}</div>
+                            </div>
+                        ` : ''}
                         <button type="button" class="btn-full-green" onclick="openResolveModal('${esc(r.id)}')">✈ ${isProc ? 'Cập nhật phương án xử lý' : 'Gửi yêu cầu xử lý'}</button>
                         ${isProc ? `
                             <div style="border-top:1px dashed #cbd5e1;padding-top:9px;margin-top:2px;">
-                                <div style="font-size:11.5px;color:#475569;font-weight:700;margin-bottom:6px;">Cập nhật phản hồi kết quả xử lý (tự tính lại chênh lệch):</div>
+                                <div style="font-size:11.5px;color:#475569;font-weight:700;margin-bottom:6px;">Phản hồi kết quả &amp; đối soát lại (không tự chuyển Đã khớp):</div>
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                    <button type="button" class="btn-soft" style="flex:1;height:32px;font-size:11.5px;" onclick="recordFeedback('${esc(r.id)}', 'SUPPLEMENT_HANDED')">✓ NV đã bàn giao bù</button>
+                                    <button type="button" class="btn-soft" style="flex:1;height:32px;font-size:11.5px;" onclick="recordFeedback('${esc(r.id)}', 'VERIFIED_RECHECK')">✓ Đã xác minh</button>
+                                    <button type="button" class="btn-soft" style="flex:1;height:32px;font-size:11.5px;" onclick="recordFeedback('${esc(r.id)}', 'SUPPLEMENT_HANDED')">✓ NV bàn giao bù</button>
                                     <button type="button" class="btn-soft" style="flex:1;height:32px;font-size:11.5px;" onclick="recordFeedback('${esc(r.id)}', 'MANAGER_APPROVE_EXCEPTION')">✓ QL duyệt ngoại lệ</button>
                                 </div>
                             </div>
@@ -625,20 +671,55 @@
 
         // MODAL XỬ LÝ CHÊNH LỆCH
         let resolvingId = null;
+        let resolveIdemKey = '';
+        function populateAssigneeOptions(actionCode) {
+            const sel = document.getElementById('rmAssigneeSel');
+            const staffs = st.data?.staff_users || [{ name: 'Nguyễn Văn C', role_label: 'Nhân viên kho' }];
+            const mgrs = st.data?.manager_users || [{ name: 'Quản lý kho', role_label: 'Quản lý kho' }];
+            const list = actionCode === 'ESCALATE_MANAGER' ? mgrs : [...staffs, ...mgrs];
+            sel.innerHTML = list.map(u => {
+                const lbl = `${u.name} – ${u.role_label || 'Nhân viên kho'}`;
+                return `<option value="${esc(lbl)}">${esc(lbl)}</option>`;
+            }).join('');
+        }
         function openResolveModal(id) {
             const r = (st.data?.records || []).find(x => x.id === id);
             if (!r) return;
             resolvingId = id;
+            resolveIdemKey = `RES-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
             const firstD = (r.discrepancy_details || [])[0];
-            document.getElementById('rmSub').textContent = `${r.id} · Đơn ${r.order_code} · ${r.platform}`;
+            document.getElementById('rmSub').textContent = `${r.id} · ${r.order_code} · ${r.platform}`;
             document.getElementById('rmDiffBanner').textContent = firstD
                 ? `${firstD.diff_qty < 0 ? 'Thiếu' : 'Thừa'} ${Math.abs(firstD.diff_qty)} ${firstD.unit} ${firstD.product_name} so với yêu cầu`
                 : `Chênh lệch ${r.net_diff} ${r.unit} trên phiếu ${r.id}`;
+
+            document.getElementById('rmStageCards4').innerHTML = `
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+                    <div style="font-size:11px;color:#64748b;">Theo đơn</div>
+                    <strong style="font-size:15px;color:#0f172a;">${fmtInt(r.total_required)} ${esc(r.unit)}</strong>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+                    <div style="font-size:11px;color:#64748b;">Thực lấy</div>
+                    <strong style="font-size:15px;color:#1d4ed8;">${fmtInt(r.total_picked)} ${esc(r.unit)}</strong>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+                    <div style="font-size:11px;color:#64748b;">Đóng gói</div>
+                    <strong style="font-size:15px;color:#d97706;">${fmtInt(r.total_packed)} ${esc(r.unit)}</strong>
+                </div>
+                <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+                    <div style="font-size:11px;color:#64748b;">Bàn giao</div>
+                    <strong style="font-size:15px;color:#059669;">${fmtInt(r.total_handed)} ${esc(r.unit)}</strong>
+                </div>
+            `;
+            document.getElementById('rmStageStrip').innerHTML = firstD
+                ? `<span>🏷 <strong>${esc(firstD.product_name)}:</strong> đã lấy ${fmtInt(firstD.picked_qty)} ${esc(firstD.unit)} → đóng gói ${fmtInt(firstD.packed_qty)} ${esc(firstD.unit)}</span><span>📚 <strong>Công đoạn:</strong> ${esc(firstD.stage_diag || 'Lấy hàng → Đóng gói')}</span>`
+                : `<span>Phiếu nguồn: ${esc(r.source_pick_id || '—')} / ${esc(r.source_pack_id || '—')}</span>`;
 
             const causes = st.data?.cause_options || [];
             const cSel = document.getElementById('rmCauseSel');
             cSel.innerHTML = causes.map(c => `<option value="${esc(c.code)}">${esc(c.label)}</option>`).join('');
             cSel.value = r.resolution_cause || 'PACK_SHORT';
+            document.getElementById('rmCauseStatusSel').value = r.cause_status || 'SUSPECTED';
 
             const actions = st.data?.action_meta || {};
             const actKeys = ['STAFF_RECHECK', 'SUPPLEMENT_TASK', 'RETURN_EXCESS', 'ESCALATE_MANAGER', 'UPDATE_SOURCE_DOC'];
@@ -653,8 +734,16 @@
                 const rad = document.querySelector(`input[name="rmActRadio"][value="${r.resolution_action}"]`);
                 if (rad) rad.checked = true;
             }
+            const curAct = document.querySelector('input[name="rmActRadio"]:checked')?.value || 'STAFF_RECHECK';
+            populateAssigneeOptions(curAct);
+            if (r.resolution_assignee) {
+                const aSel = document.getElementById('rmAssigneeSel');
+                if ([...aSel.options].some(o => o.value === r.resolution_assignee)) aSel.value = r.resolution_assignee;
+            }
+            document.getElementById('rmPrioritySel').value = r.resolution_priority || 'HIGH';
+            document.getElementById('rmDeadlineInp').value = r.resolution_deadline || st.data?.default_deadline || '';
             document.getElementById('rmNoteInp').value = firstD
-                ? `Kiểm tra lại ${Math.abs(firstD.diff_qty)} ${firstD.unit} ${firstD.product_name}: ${firstD.stage_diag}`
+                ? `Xác minh ${Math.abs(firstD.diff_qty)} ${firstD.unit} ${firstD.product_name} (${firstD.stage_diag || 'chưa đóng gói'}).`
                 : `Kiểm tra chênh lệch trên phiếu ${r.id}.`;
             updateActionPreview();
             document.getElementById('resolveModal').classList.add('open');
@@ -670,13 +759,18 @@
         }
         function updateActionPreview() {
             const val = document.querySelector('input[name="rmActRadio"]:checked')?.value || 'STAFF_RECHECK';
-            document.getElementById('rmActionPreview').textContent = (st.data?.action_meta?.[val]?.preview) || 'Hệ thống sẽ ghi nhận và lưu vết xử lý chênh lệch.';
+            populateAssigneeOptions(val);
+            document.getElementById('rmActionPreview').textContent = (st.data?.action_meta?.[val]?.preview) || 'Gửi yêu cầu kiểm tra thực tế. Không tự động lấy bổ sung hoặc thay đổi tồn kho.';
         }
 
         async function submitResolve() {
             if (!resolvingId) return;
             const cause_code = document.getElementById('rmCauseSel').value;
+            const cause_status = document.getElementById('rmCauseStatusSel').value;
             const action_code = document.querySelector('input[name="rmActRadio"]:checked')?.value || 'STAFF_RECHECK';
+            const assignee = document.getElementById('rmAssigneeSel').value;
+            const priority = document.getElementById('rmPrioritySel').value;
+            const deadline = document.getElementById('rmDeadlineInp').value.trim();
             const note = document.getElementById('rmNoteInp').value.trim();
             if (!note) return showToast('Vui lòng nhập ghi chú xử lý chênh lệch.', 'err');
             const btn = document.getElementById('btnSubmitResolve');
@@ -684,7 +778,7 @@
             try {
                 const res = await fetch(`/api/dispatcher/outbound-reconciliation/${encodeURIComponent(resolvingId)}/resolve`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ cause_code, action_code, note })
+                    body: JSON.stringify({ cause_code, cause_status, action_code, assignee, priority, deadline, note, idempotency_key: resolveIdemKey })
                 });
                 const d = await res.json();
                 if (!res.ok || !d.success) throw new Error(d.error || 'Lỗi gửi xử lý chênh lệch.');

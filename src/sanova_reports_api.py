@@ -842,7 +842,7 @@ async def handle_dispatcher_reports_api(
         picking_orders = await db_get_json(env, "picking_orders", []) or []
         prepacking_orders = await db_get_json(env, "prepacking_orders", []) or []
         packing_orders = await db_get_json(env, "packing_orders", []) or []
-        rec_records = await db_get_json(env, "outbound_reconciliation_records", []) or []
+        rec_records = await db_get_json(env, "outbound_reconciliations", []) or []
         wh_config = await db_get_json(env, "warehouse_config", {}) or {}
         audit_logs = await db_get_json(env, "audit_logs", []) or []
         coord_notifs = await db_get_json(env, "coordinator_notifications", []) or []
@@ -881,33 +881,56 @@ async def handle_dispatcher_reports_api(
 
         filtered_tickets = [t for t in all_tickets if _match_ticket(t)]
 
-        # 1. OUTBOUND REPORT
-        total_tickets = len(filtered_tickets)
-        handed_tickets = sum(1 for t in filtered_tickets if t["is_handed"])
+        # 1. OUTBOUND REPORT (Chuẩn hóa đếm theo ĐƠN HÀNG duy nhất `order_code`, không tính trùng nhiều phiếu)
+        order_agg = {}
+        for t in filtered_tickets:
+            okey = str(t.get("order_code") or t.get("id") or "").strip()
+            if okey not in order_agg:
+                order_agg[okey] = {
+                    "order_code": okey,
+                    "date": t["date"],
+                    "platform": t["platform"],
+                    "is_handed": bool(t["is_handed"]),
+                    "is_overdue": bool(t.get("is_overdue")),
+                    "is_cancelled": str(t.get("status_label") or "") == "Đã hủy",
+                }
+            else:
+                cur = order_agg[okey]
+                cur["is_handed"] = cur["is_handed"] and bool(t["is_handed"])
+                cur["is_overdue"] = cur["is_overdue"] or bool(t.get("is_overdue"))
+                if t["date"] > cur["date"]:
+                    cur["date"] = t["date"]
+        dedup_orders = list(order_agg.values())
+
+        total_tickets = len(dedup_orders)
+        handed_tickets = sum(1 for o in dedup_orders if o["is_handed"])
         pending_tickets = total_tickets - handed_tickets
         # CRITICAL: Only count customer-shipped retail PCS (never PRE raw component PCS!)
         retail_pcs_exported = sum(t["handed_qty"] for t in filtered_tickets if t["is_handed"] and t["item_type"] == "Hàng lẻ")
         combo_packs_exported = sum(t["handed_qty"] for t in filtered_tickets if t["is_handed"] and t["item_type"] == "Thành phẩm PRE")
         handover_rate = round((handed_tickets / total_tickets) * 100, 1) if total_tickets else 0.0
 
-        # Trend series per day in window
+        # Trend series per day in window (phân biệt Tiếp nhận, Bàn giao, Quá hạn, Hủy)
         trend = []
         for d in win["days"]:
-            day_t = [t for t in filtered_tickets if t["date"] == d]
+            day_o = [o for o in dedup_orders if o["date"] == d]
             trend.append({
                 "date": d,
                 "label": _fmt_ddmm(d),
-                "received": len(day_t),
-                "handed": sum(1 for t in day_t if t["is_handed"]),
+                "received": len(day_o),
+                "handed": sum(1 for o in day_o if o["is_handed"]),
+                "overdue": sum(1 for o in day_o if not o["is_handed"] and o.get("is_overdue")),
+                "cancelled": sum(1 for o in day_o if o.get("is_cancelled")),
             })
 
-        # Platform breakdown
+        # Platform breakdown (theo đơn hàng duy nhất + sản lượng xuất thực tế)
         platforms_order = ["Shopee", "TikTok Shop", "Lazada", "Website/B2B"]
         platform_rows = []
         for p in platforms_order:
+            po = [o for o in dedup_orders if o["platform"] == p]
             pt = [t for t in filtered_tickets if t["platform"] == p]
-            p_tot = len(pt)
-            p_hand = sum(1 for t in pt if t["is_handed"])
+            p_tot = len(po)
+            p_hand = sum(1 for o in po if o["is_handed"])
             p_pend = p_tot - p_hand
             p_ret = sum(t["handed_qty"] for t in pt if t["is_handed"] and t["item_type"] == "Hàng lẻ")
             p_cmb = sum(t["handed_qty"] for t in pt if t["is_handed"] and t["item_type"] == "Thành phẩm PRE")
@@ -924,7 +947,9 @@ async def handle_dispatcher_reports_api(
                 "rate": p_rate,
             })
 
+        now_vn_str = _vn_now().strftime("%H:%M ngày %d/%m/%Y")
         outbound_report = {
+            "as_of": now_vn_str,
             "kpi": {
                 "total_tickets": total_tickets,
                 "handed_tickets": handed_tickets,
@@ -985,16 +1010,21 @@ async def handle_dispatcher_reports_api(
             exp_pcs = sum(c["expected_component_pcs"] for c in combos_list)
             used_pcs = sum(c["used_component_pcs"] for c in combos_list)
             var_pcs = used_pcs - exp_pcs
+            planned_tot = sum(c["planned_packs"] for c in combos_list)
+            stored_tot = sum(c["stored_packs"] for c in combos_list)
             pre_report = {
                 "report_date": _fmt_ddmmyyyy(win["days"][-1]),
                 "opening_packs": opening,
+                "planned_packs": planned_tot,
                 "packed_added_packs": added,
+                "not_packed_packs": max(0, planned_tot - added),
+                "wait_storage_packs": max(0, added - stored_tot),
                 "shipped_packs": shipped,
                 "closing_packs": closing,
                 "balance_formula": f"{opening:,} + {added:,} − {shipped:,} = {closing:,} Pack".replace(",", "."),
                 "passed_combos": added,
                 "failed_combos": sum(c["failed_packs"] for c in combos_list),
-                "stored_in_pre_packs": sum(c["stored_packs"] for c in combos_list),
+                "stored_in_pre_packs": stored_tot,
                 "exported_pre_packs": shipped,
                 "component_pcs_expected": exp_pcs,
                 "component_pcs_used": used_pcs,
@@ -1005,15 +1035,23 @@ async def handle_dispatcher_reports_api(
             }
         else:
             pre_report = _build_demo_pre_report(f_warehouse, f_staff, win["days"])
+            planned_d = sum(int(c.get("planned_packs") or 0) for c in (pre_report.get("combos") or []))
+            packed_d = int(pre_report.get("passed_combos") or pre_report.get("packed_added_packs") or 0)
+            stored_d = int(pre_report.get("stored_in_pre_packs") or 0)
+            pre_report.setdefault("planned_packs", planned_d)
+            pre_report.setdefault("not_packed_packs", max(0, planned_d - packed_d))
+            pre_report.setdefault("wait_storage_packs", max(0, packed_d - stored_d))
 
-        # 3. RECONCILIATION REPORT
+        # 3. RECONCILIATION REPORT (Tỷ lệ khớp = Đã khớp / Số đơn đã hoàn tất đối soát, không tính đơn chưa đối soát)
         handed_list = [t for t in filtered_tickets if t["is_handed"]]
+        wait_handover_cnt = sum(1 for t in filtered_tickets if not t["is_handed"])
         rec_handed = len(handed_list)
         rec_matched = sum(1 for t in handed_list if t["reconciliation_status"] == "Đã khớp")
         rec_pending = sum(1 for t in handed_list if t["reconciliation_status"] == "Chờ đối soát")
         rec_disc_list = [t for t in handed_list if t["reconciliation_status"] in ("Chênh lệch", "Đang xử lý")]
         rec_disc = len(rec_disc_list)
-        match_rate = round((rec_matched / rec_handed) * 100, 1) if rec_handed else 0.0
+        reconciled_done = rec_matched + rec_disc
+        match_rate = round((rec_matched / reconciled_done) * 100, 1) if reconciled_done else 0.0
 
         cause_counts = {}
         stage_counts = {}
@@ -1032,6 +1070,8 @@ async def handle_dispatcher_reports_api(
         reconciliation_report = {
             "kpi": {
                 "handed_total": rec_handed,
+                "reconciled_done": reconciled_done,
+                "wait_handover": wait_handover_cnt,
                 "matched_total": rec_matched,
                 "pending_total": rec_pending,
                 "discrepancy_total": rec_disc,

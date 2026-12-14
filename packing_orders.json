@@ -1,5 +1,89 @@
 [
   {
+    "id": "DG-20261214-004",
+    "is_demo_seed": false,
+    "order_code": "SO-20261214-004",
+    "platform": "Lazada",
+    "warehouse_id": "KHO-01",
+    "assignee": "Trần Thị D",
+    "received_at": "14/12/2026 09:20",
+    "deadline": "14/12/2026 12:00",
+    "priority": "HIGH",
+    "priority_label": "Cao",
+    "source_ref": "PK-20261214-004",
+    "product_title": "Melon",
+    "qty_summary": "120/150 PCS",
+    "carrier": "J&T Express",
+    "tracking_code": "JT-1214004",
+    "status": "Có sai lệch",
+    "items": [
+      {
+        "sku": "MELON",
+        "product_name": "Melon",
+        "is_combo": false,
+        "required_pcs": 150,
+        "checked_pcs": 120
+      }
+    ]
+  },
+  {
+    "id": "DG-20261214-005",
+    "is_demo_seed": false,
+    "order_code": "SO-20261214-005",
+    "platform": "TikTok Shop",
+    "warehouse_id": "KHO-01",
+    "assignee": "Nguyễn Văn C",
+    "received_at": "14/12/2026 09:10",
+    "deadline": "14/12/2026 17:30",
+    "priority": "NORMAL",
+    "priority_label": "Bình thường",
+    "source_ref": "PK-20261214-005",
+    "product_title": "Combo GEPE (Gentlement + Peach)",
+    "qty_summary": "10 Pack, 20 PCS",
+    "carrier": "J&T Express",
+    "tracking_code": "JNT-005",
+    "status": "Chờ bàn giao",
+    "items": [
+      {
+        "sku": "GEPE",
+        "product_name": "Combo GEPE (Gentlement + Peach)",
+        "is_combo": true,
+        "pcs_per_pack": 2,
+        "required_packs": 10,
+        "checked_packs": 10
+      }
+    ]
+  },
+  {
+    "id": "DG-20261213-006",
+    "is_demo_seed": false,
+    "order_code": "SO-20261213-006",
+    "platform": "Website/B2B",
+    "warehouse_id": "KHO-01",
+    "assignee": "Nguyễn Văn C",
+    "received_at": "13/12/2026 15:30",
+    "handover_at": "13/12/2026 16:40",
+    "deadline": "13/12/2026 17:30",
+    "priority": "NORMAL",
+    "priority_label": "Bình thường",
+    "source_ref": "PK-20261213-006",
+    "product_title": "Combo MTMT (Motion x 2)",
+    "qty_summary": "15 Pack, 30 PCS",
+    "carrier": "Viettel Post",
+    "tracking_code": "VTP-1213006",
+    "status": "Đã bàn giao",
+    "items": [
+      {
+        "sku": "MTMT",
+        "product_name": "Combo MTMT (Motion x 2)",
+        "is_combo": true,
+        "pcs_per_pack": 2,
+        "required_packs": 15,
+        "checked_packs": 15
+      }
+    ]
+  },
+  {
     "id": "DG-M001",
     "is_demo_seed": true,
     "demo_v": 3,

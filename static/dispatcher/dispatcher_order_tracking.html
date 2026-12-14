@@ -1,795 +1,649 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Theo dõi xử lý đơn · SANOVA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Theo dõi xử lý đơn - SANOVA WMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/js/role_common.js"></script>
     <style>
         :root {
-            --sidebar-bg: #033928;
-            --sidebar-active: #086f68;
-            --brand-teal: #086f68;
-            --brand-green: #057a55;
-            --mint-label: #34d399;
-            --mint-text: #a7f3d0;
-            --bg-page: #f8fafc;
-            --card-bg: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
+            --sb-bg: #053829;
+            --sb-active: #0d7a61;
+            --brand: #066e56;
+            --brand-dark: #045643;
+            --bg: #f3f7f5;
+            --card: #ffffff;
+            --border: #dfe8e4;
+            --text: #0f172a;
+            --muted: #64748b;
         }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, sans-serif; }
+        body { display: flex; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
-
-        body {
-            display: flex;
-            height: 100vh;
-            max-height: 100vh;
-            overflow: hidden;
-            background-color: var(--bg-page);
-            color: var(--text-main);
-        }
-
-        /* SIDEBAR CỐ ĐỊNH */
         .sidebar {
-            width: 248px;
-            height: 100vh;
-            background-color: var(--sidebar-bg);
-            color: #ecfdf5;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 22px 14px 18px;
-            flex-shrink: 0;
-            position: sticky;
-            top: 0;
-            left: 0;
-            z-index: 90;
-            user-select: none;
+            width: 242px; min-height: 100vh; position: sticky; top: 0; height: 100vh;
+            background: var(--sb-bg); color: #fff; display: flex; flex-direction: column;
+            justify-content: space-between; padding: 20px 12px; flex-shrink: 0;
         }
-        .brand-header { display: flex; align-items: center; gap: 11px; padding: 0 10px 22px; }
-        .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 1.1px; color: #ffffff; }
-        .nav-category { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--mint-label); padding: 0 12px 12px; }
-        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+        .sb-brand { padding: 4px 10px 16px; }
+        .sb-logo { font-size: 22px; font-weight: 800; letter-spacing: 0.7px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .sb-role-pill {
+            display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 999px;
+            background: rgba(255,255,255,0.12); color: #c7f0e2; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
         .nav-link {
-            display: flex; align-items: center; gap: 12px; padding: 10px 14px;
-            color: var(--mint-text); text-decoration: none; border-radius: 10px;
-            font-size: 13.5px; font-weight: 600; transition: all 0.16s ease;
+            display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 10px;
+            color: #d7ebe4; text-decoration: none; font-size: 13.5px; font-weight: 600; transition: all 0.16s ease;
         }
-        .nav-link:hover { background-color: rgba(255, 255, 255, 0.08); color: #ffffff; }
-        .nav-link.active { background-color: var(--sidebar-active); color: #ffffff; font-weight: 700; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18); }
-        .sidebar-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
-        .logout-link:hover { background-color: rgba(220, 38, 38, 0.22); color: #fca5a5; }
+        .nav-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav-link.active { background: var(--sb-active); color: #fff; font-weight: 700; box-shadow: 0 4px 12px rgba(0,0,0,0.16); }
+        .sb-footer { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+        .nav-link.logout-link { color: #fecaca; }
 
-        /* MAIN WRAPPER & TOPBAR */
-        .main-wrapper { flex: 1; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; }
-        .top-navbar {
-            height: 54px; background: #ffffff; border-bottom: 1px solid var(--border);
-            padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
-            flex-shrink: 0; position: sticky; top: 0; z-index: 50;
+        .main-wrap { flex: 1; min-width: 0; padding: 18px 24px 34px; display: flex; flex-direction: column; gap: 12px; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .page-title { font-size: 24px; font-weight: 800; color: #053829; letter-spacing: -0.4px; }
+        .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+        .mode-pill { font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #fef3c7; color: #92400e; }
+        .user-pill {
+            display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border);
+            border-radius: 999px; padding: 3px 11px 3px 3px; text-decoration: none; color: var(--text);
         }
-        .sync-badge {
-            display: inline-flex; align-items: center; gap: 6px; background: #ecfdf5;
-            border: 1px solid #a7f3d0; color: #065f46; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+        .avatar-circle {
+            width: 29px; height: 29px; border-radius: 50%; background: #0d7a61; color: #fff;
+            font-size: 11px; font-weight: 800; display: grid; place-items: center;
         }
-        .sync-badge.offline { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-        .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; }
-        .sync-badge.offline .sync-dot { background: #dc2626; }
-        .user-chip { display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 700; }
-        .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: #e2e8f0; color: #334155; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
 
-        .content-body { padding: 20px 28px 36px; display: flex; flex-direction: column; gap: 16px; }
-        .page-header-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
-        .page-title { font-size: 25px; font-weight: 800; color: #0f172a; }
-        .page-subtitle { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
-
-        /* 7 THẺ KPI */
-        .kpi-7-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
-        @media (max-width: 1380px) { .kpi-7-row { grid-template-columns: repeat(4, 1fr); } }
-        @media (max-width: 820px)  { .kpi-7-row { grid-template-columns: repeat(2, 1fr); } }
-
-        .kpi-tile {
-            background: #ffffff; border: 1px solid var(--border); border-radius: 13px;
-            padding: 14px 14px 12px; display: flex; flex-direction: column; gap: 6px;
-            cursor: pointer; transition: all 0.15s ease;
-        }
-        .kpi-tile:hover { border-color: #086f68; transform: translateY(-1px); }
-        .kpi-ico { width: 32px; height: 32px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
-        .kpi-val { font-size: 23px; font-weight: 800; color: #0f172a; line-height: 1.1; }
-        .kpi-lbl { font-size: 12px; font-weight: 600; color: #475569; }
-
-        /* WORKSPACE 60% / 40% */
-        .tracking-workspace { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
-        .tracking-workspace.has-drawer { grid-template-columns: 1.5fr 1fr; }
-        @media (max-width: 1240px) { .tracking-workspace.has-drawer { grid-template-columns: 1fr; } }
-
-        .card-box { background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; }
-
-        /* STAGE TABS */
-        .stage-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
-        .st-tab {
-            padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700;
-            border: 1px solid var(--border); background: #ffffff; color: #334155; cursor: pointer;
-        }
-        .st-tab:hover { background: #f1f5f9; }
-        .st-tab.active { background: #057a55; color: #ffffff; border-color: #057a55; }
-
-        .filter-row { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; align-items: center; }
+        .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .ctrl {
-            height: 36px; padding: 0 11px; border: 1px solid #cbd5e1; border-radius: 9px;
-            font-size: 12.5px; font-weight: 500; background: #ffffff; color: #0f172a; outline: none;
+            height: 36px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: var(--text);
+            padding: 0 11px; font-size: 12.5px; font-weight: 600; outline: none;
         }
-        .ctrl:focus { border-color: var(--brand-teal); }
-
-        .btn {
-            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-            height: 36px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 700;
-            cursor: pointer; border: none; text-decoration: none;
+        .ctrl:focus { border-color: var(--brand); }
+        .btn-sync {
+            height: 36px; padding: 0 13px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff;
+            color: #053829; font-size: 12.5px; font-weight: 700; cursor: pointer;
         }
-        .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; color: #1e293b; }
-        .btn-outline:hover { background: #f8fafc; }
-        .btn-warn-soft { background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
+        .btn-sync:hover { background: #f8fafc; border-color: var(--brand); }
 
-        /* DATA TABLE */
-        .data-table { width: 100%; border-collapse: collapse; text-align: left; }
-        .data-table th {
-            background: #f8fafc; color: #475569; font-size: 12px; font-weight: 700;
-            padding: 10px 10px; border-bottom: 1.5px solid var(--border); white-space: nowrap;
+        .toast-bar { display: none; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 700; }
+        .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+        .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+
+        /* 8 KPI CARDS */
+        .kpi-grid-8 { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 9px; }
+        .kpi-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 11px;
+            cursor: pointer; transition: all 0.14s; display: flex; flex-direction: column; gap: 3px;
         }
-        .data-table td { padding: 11px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; vertical-align: middle; }
-        .data-table tr { cursor: pointer; }
-        .data-table tr:hover td { background: #f8fafc; }
-        .data-table tr.selected-row td { background: #ecfdf5; }
+        .kpi-card:hover { border-color: #93d0be; transform: translateY(-1px); }
+        .kpi-card.active { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(6,110,86,0.14); background: #f7fcfa; }
+        .kpi-lbl { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-val { font-size: 20px; font-weight: 800; color: #053829; line-height: 1.1; }
+        .kpi-sub { font-size: 10px; color: #64748b; }
 
-        .mini-prog { display: flex; align-items: center; gap: 7px; }
-        .mini-track { width: 64px; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-        .mini-fill { height: 100%; background: #059669; border-radius: 999px; }
-
-        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-        .bg-purple { background: #f3e8ff; color: #7e22ce; }
-        .bg-blue   { background: #e0f2fe; color: #0369a1; }
-        .bg-amber  { background: #fef3c7; color: #b45309; }
-        .bg-green  { background: #dcfce7; color: #15803d; }
-        .bg-red    { background: #fee2e2; color: #b91c1c; }
-        .bg-gray   { background: #f1f5f9; color: #475569; }
-
-        .icon-eye {
-            width: 30px; height: 30px; border-radius: 8px; border: 1px solid #e2e8f0; background: #ffffff;
-            color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        /* PROGRESS & ALERT STRIP */
+        .prog-strip {
+            background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px;
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
         }
-        .icon-eye:hover { background: #ecfdf5; color: #057a55; border-color: #a7f3d0; }
+        .prog-track { flex: 1; min-width: 180px; height: 10px; background: #e2ece8; border-radius: 999px; overflow: hidden; }
+        .prog-fill { height: 100%; background: linear-gradient(90deg, #066e56, #10b981); border-radius: 999px; transition: width 0.3s; }
 
-        /* RIGHT DETAIL DRAWER: GHIM HEADER & TABS + CUỘN RIÊNG PHẦN NỘI DUNG + GHIM FOOTER */
-        .detail-drawer {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            position: sticky;
-            top: 70px;
-            height: calc(100vh - 96px);
-            display: none;
-            flex-direction: column;
-            overflow: hidden;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-        }
-        .detail-drawer.open { display: flex; }
-
-        .drawer-fixed-top {
-            padding: 16px 20px 12px;
-            border-bottom: 1px solid var(--border);
-            background: #ffffff;
-            flex-shrink: 0;
+        .alert-strip {
+            background: #fff; border: 1px solid #fecaca; border-radius: 12px; padding: 9px 14px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
         }
 
-        .d-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
-        .d-tab {
-            padding: 6px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
-            border: 1px solid #e2e8f0; background: #ffffff; color: #475569; cursor: pointer;
+        /* 60 / 40 SPLIT */
+        .ws-split { display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; align-items: start; }
+        .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 15px 17px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
+        .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .card-title { font-size: 15.5px; font-weight: 800; color: #0f172a; }
+
+        .table-box { border: 1px solid #e2ece8; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th { background: #f2f7f5; color: #334155; font-weight: 700; text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2ece8; white-space: nowrap; }
+        td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr.ord-row { cursor: pointer; transition: background 0.12s; }
+        tr.ord-row:hover { background: #f6fbf9; }
+        tr.ord-row.selected { background: #eaf7f2; }
+        tr.ord-row.row-err { background: #fff5f5; }
+        tr.ord-row.row-err.selected { background: #fee2e2; }
+
+        .st-pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .st-err { background: #fee2e2; color: #b91c1c; }
+        .st-warn { background: #fef3c7; color: #92400e; }
+        .st-pre { background: #f3e8ff; color: #6b21a8; }
+        .st-pick { background: #dbeafe; color: #1d4ed8; }
+        .st-done { background: #dcfce7; color: #166534; }
+        .st-wait { background: #f1f5f9; color: #475569; }
+
+        .mini-track { width: 76px; height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+        .mini-fill { height: 100%; background: #066e56; border-radius: 999px; }
+
+        .btn-act {
+            height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;
+            color: #0f172a; font-size: 11.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
         }
-        .d-tab.active { background: #057a55; color: #ffffff; border-color: #057a55; }
-
-        .drawer-scroll-body {
-            flex: 1;
-            overflow-y: auto;
-            padding: 14px 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
+        .btn-act:hover { border-color: var(--brand); color: var(--brand); }
+        .btn-act.err { border-color: #fca5a5; color: #b91c1c; background: #fff; }
+        .btn-act.err:hover { background: #fef2f2; }
+        .btn-primary {
+            height: 36px; padding: 0 14px; border-radius: 10px; border: none; background: var(--brand);
+            color: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
         }
+        .btn-primary:hover { background: var(--brand-dark); }
 
-        .drawer-fixed-bottom {
-            padding: 12px 20px;
-            border-top: 1px solid var(--border);
-            background: #f8fafc;
-            display: flex;
-            gap: 10px;
-            flex-shrink: 0;
+        .stage-4-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+        .stage-4-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px; }
+        .stage-4-lbl { font-size: 11px; color: #64748b; font-weight: 600; }
+        .stage-4-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+        /* VERTICAL TIMELINE */
+        .tl-list { display: flex; flex-direction: column; gap: 0; margin: 10px 0; }
+        .tl-item { display: flex; gap: 10px; position: relative; padding-bottom: 12px; }
+        .tl-item:last-child { padding-bottom: 0; }
+        .tl-item:not(:last-child)::before {
+            content: ''; position: absolute; left: 10px; top: 22px; bottom: 0; width: 2px; background: #e2e8f0;
         }
-
-        .d-box { border: 1px solid var(--border); border-radius: 11px; padding: 12px 14px; background: #ffffff; }
-        .d-box-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
-        .kv-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 5px 0; border-bottom: 1px dashed #f1f5f9; gap: 10px; }
-        .kv-row:last-child { border-bottom: none; }
-        .kv-row span { color: #64748b; flex-shrink: 0; }
-        .kv-row strong { text-align: right; }
-
-        .stat-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .stat-cell { border: 1px solid var(--border); border-radius: 9px; padding: 9px 10px; background: #f8fafc; }
-        .stat-cell span { display: block; font-size: 11px; color: #64748b; font-weight: 600; }
-        .stat-cell strong { display: block; font-size: 16px; font-weight: 800; margin-top: 2px; }
-
-        .out-prog-card {
-            border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 11px; padding: 11px 14px;
+        .tl-dot {
+            width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+            font-size: 11px; font-weight: 800; flex-shrink: 0; z-index: 1;
         }
-        .out-prog-bar { height: 8px; background: #dcfce7; border-radius: 999px; overflow: hidden; margin: 7px 0; }
-        .out-prog-fill { height: 100%; background: #059669; border-radius: 999px; }
+        .tl-dot.done { background: #059669; color: #fff; }
+        .tl-dot.error { background: #dc2626; color: #fff; }
+        .tl-dot.active { background: #2563eb; color: #fff; }
+        .tl-dot.wait { background: #e2e8f0; color: #64748b; }
+
+        .pager-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12px; color: #64748b; }
+        .pg-btn { width: 28px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; font-weight: 700; cursor: pointer; }
+        .pg-btn.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.48); z-index: 300; align-items: center; justify-content: center; padding: 14px; }
+        .modal-backdrop.open { display: flex; }
+        .modal-box { background: #fff; border-radius: 16px; width: 560px; max-width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 20px; border: 1px solid var(--border); }
+
+        @media (max-width: 1280px) { .kpi-grid-8 { grid-template-columns: repeat(4, 1fr); } .ws-split { grid-template-columns: 1fr; } }
+        @media (max-width: 760px) { .sidebar { display: none; } .kpi-grid-8 { grid-template-columns: repeat(2, 1fr); } .stage-4-grid { grid-template-columns: repeat(2, 1fr); } }
     </style>
-    <script src="/js/role_common.js"></script>
-    <script src="/js/sanova_xlsx_export.js"></script>
 </head>
 <body>
-    
     <aside class="sidebar">
         <div>
-            <div class="brand-header">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2">
-                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
-                </svg>
-                <span class="brand-name">SANOVA</span>
+            <div class="sb-brand">
+                <div class="sb-logo">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="2.2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>
+                    <span>SANOVA</span>
+                </div>
+                <div class="sb-role-pill">ĐIỀU PHỐI KHO</div>
             </div>
-
-            <div class="nav-category">ĐIỀU PHỐI KHO</div>
-
             <ul class="nav-list">
                 <li>
-                    <a href="/dispatcher" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <a class="nav-link" href="/dispatcher">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
                         <span>Tổng quan</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/picking-requests" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M9 12h6"></path><path d="M9 16h6"></path></svg>
+                    <a class="nav-link" href="/dispatcher/picking-requests">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
                         <span>Yêu cầu lấy hàng</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/order-tracking" class="nav-link active">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 7 2 2 4-4"></path><path d="m3 17 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>
+                    <a class="nav-link active" href="/dispatcher/order-tracking">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="7" y1="9" x2="17" y2="9"></line><line x1="7" y1="13" x2="13" y2="13"></line></svg>
                         <span>Theo dõi xử lý đơn</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/reconciliation-data" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M3 9h18"></path><path d="M9 21V9"></path></svg>
+                    <a class="nav-link" href="/dispatcher/reconciliation-data">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14a9 3 0 0 0 18 0V5"></path><path d="M3 12a9 3 0 0 0 18 0"></path></svg>
                         <span>Dữ liệu đối soát</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/outbound-reconciliation" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></svg>
+                    <a class="nav-link" href="/dispatcher/outbound-reconciliation">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
                         <span>Đối soát xuất hàng</span>
                     </a>
                 </li>
                 <li>
-                    <a href="/dispatcher/reports" class="nav-link ">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <a class="nav-link" href="/dispatcher/reports">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
                         <span>Báo cáo &amp; lịch sử</span>
                     </a>
                 </li>
             </ul>
         </div>
-
-        <div class="sidebar-footer">
-            <a href="/dispatcher/profile" class="nav-link ">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <div class="sb-footer">
+            <a class="nav-link" href="/dispatcher/profile">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 <span>Tài khoản cá nhân</span>
             </a>
-            <a href="/logout" class="nav-link logout-link">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            <a class="nav-link logout-link" href="/logout">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 <span>Đăng xuất</span>
             </a>
         </div>
     </aside>
 
-    <main class="main-wrapper">
-        <div class="top-navbar">
-            <span class="sync-badge" id="syncStatusPill"><span class="sync-dot"></span> <span id="syncStatusText">Đồng bộ lúc --:--:--</span></span>
-            <div class="user-chip">
-                <div class="user-avatar">ĐP</div>
-                <span><span data-sanova-user-name>Điều phối viên</span></span>
-            </div>
-        </div>
-
-        <div class="content-body">
-            <div class="page-header-row">
-                <div>
+    <div class="main-wrap">
+        <header class="top-header">
+            <div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                     <h1 class="page-title">Theo dõi xử lý đơn</h1>
-                    <p class="page-subtitle">Giám sát tiến độ OUT &rarr; Pre-packing &rarr; Đóng gói &rarr; Bàn giao · Bấm vào dòng phiếu để xem chi tiết</p>
+                    <span class="mode-pill" id="modeBadge">Đang tải...</span>
                 </div>
-                <div style="display:flex; gap:10px; align-items:center;">
-                    <!-- BỘ LỌC KHOẢNG NGÀY -->
-                    <select class="ctrl" id="fltDateRange" onchange="onDateRangeChange()">
-                        <option value="TODAY" selected>Khoảng ngày: Hôm nay</option>
-                        <option value="7D">7 ngày gần nhất</option>
-                        <option value="30D">30 ngày gần nhất</option>
-                        <option value="CUSTOM">Tùy chỉnh ngày...</option>
-                    </select>
-                    <div id="customDateInputs" style="display:none; gap:6px; align-items:center;">
-                        <input type="date" class="ctrl" id="fltDateFrom" onchange="loadOrderTracking()">
-                        <span style="font-size:12px; color:#64748b;">đến</span>
-                        <input type="date" class="ctrl" id="fltDateTo" onchange="loadOrderTracking()">
-                    </div>
-                    <button class="btn btn-outline" onclick="exportProgressExcel()">⬇ Xuất báo cáo tiến độ</button>
-                </div>
+                <p class="page-sub">Giám sát tiến độ từ tiếp nhận đến bàn giao vận chuyển · Đồng bộ 2 chiều từ phiếu nghiệp vụ kho</p>
             </div>
+            <a class="user-pill" href="/dispatcher/profile">
+                <div class="avatar-circle" id="userAvatar">ĐP</div>
+                <span style="font-size:12px;font-weight:700;" id="userTopName" data-sanova-user-name>Điều phối</span>
+            </a>
+        </header>
 
-            <!-- 7 THẺ KPI THEO CÔNG ĐOẠN -->
-            <section class="kpi-7-row">
-                <div class="kpi-tile" onclick="selectStage('ALL')">
-                    <div class="kpi-ico" style="background:#ecfdf5; color:#059669;">📋</div>
-                    <div class="kpi-val" id="kpiAll">0</div>
-                    <div class="kpi-lbl">Tổng phiếu</div>
-                </div>
-                <div class="kpi-tile" onclick="selectStage('WAITING_PICK')">
-                    <div class="kpi-ico" style="background:#eff6ff; color:#2563eb;">🕒</div>
-                    <div class="kpi-val" id="kpiWaitPick">0</div>
-                    <div class="kpi-lbl">Chờ lấy hàng</div>
-                </div>
-                <div class="kpi-tile" onclick="selectStage('PICKING')">
-                    <div class="kpi-ico" style="background:#fffbeb; color:#d97706;">📦</div>
-                    <div class="kpi-val" id="kpiPicking">0</div>
-                    <div class="kpi-lbl">Đang OUT</div>
-                </div>
-                <div class="kpi-tile" onclick="selectStage('PREPACKING')">
-                    <div class="kpi-ico" style="background:#f5f3ff; color:#7c3aed;">🧩</div>
-                    <div class="kpi-val" id="kpiPrepack">0</div>
-                    <div class="kpi-lbl">Pre-packing</div>
-                </div>
-                <div class="kpi-tile" onclick="selectStage('PACKING')">
-                    <div class="kpi-ico" style="background:#ffedd5; color:#c2410c;">🛍️</div>
-                    <div class="kpi-val" id="kpiPacking">0</div>
-                    <div class="kpi-lbl">Đóng gói</div>
-                </div>
-                <div class="kpi-tile" onclick="selectStage('WAITING_HANDOVER')">
-                    <div class="kpi-ico" style="background:#e0f2fe; color:#0284c7;">🚚</div>
-                    <div class="kpi-val" id="kpiWaitHandover">0</div>
-                    <div class="kpi-lbl">Chờ bàn giao</div>
-                </div>
-                <div class="kpi-tile" onclick="selectStage('HANDED_OVER')">
-                    <div class="kpi-ico" style="background:#dcfce7; color:#15803d;">✅</div>
-                    <div class="kpi-val" id="kpiHandedOver">0</div>
-                    <div class="kpi-lbl">Đã bàn giao</div>
-                </div>
-            </section>
-
-            <!-- WORKSPACE: BẢNG DANH SÁCH (60%) + KHUNG CHI TIẾT CUỘN ĐỘC LẬP (40%) -->
-            <div class="tracking-workspace" id="trackingWorkspace">
-                <section class="card-box">
-                    <div class="stage-tabs">
-                        <button class="st-tab active" data-st="ALL" onclick="selectStage('ALL')">Tất cả (<span id="tbAll">0</span>)</button>
-                        <button class="st-tab" data-st="WAITING_PICK" onclick="selectStage('WAITING_PICK')">Chờ lấy hàng (<span id="tbWaitPick">0</span>)</button>
-                        <button class="st-tab" data-st="PICKING" onclick="selectStage('PICKING')">Đang OUT (<span id="tbPicking">0</span>)</button>
-                        <button class="st-tab" data-st="PREPACKING" onclick="selectStage('PREPACKING')">Pre-packing (<span id="tbPrepack">0</span>)</button>
-                        <button class="st-tab" data-st="PACKING" onclick="selectStage('PACKING')">Đóng gói (<span id="tbPacking">0</span>)</button>
-                        <button class="st-tab" data-st="WAITING_HANDOVER" onclick="selectStage('WAITING_HANDOVER')">Chờ bàn giao (<span id="tbWaitHandover">0</span>)</button>
-                        <button class="st-tab" data-st="HANDED_OVER" onclick="selectStage('HANDED_OVER')">Đã bàn giao (<span id="tbHandedOver">0</span>)</button>
-                    </div>
-
-                    <div class="filter-row">
-                        <input type="text" class="ctrl" id="fltKw" style="flex:1; min-width:190px;" placeholder="Tìm mã phiếu, mã đơn, sản phẩm..." oninput="renderTrackingTable()">
-                        <select class="ctrl" id="fltPlatform" onchange="renderTrackingTable()">
-                            <option value="ALL">Nguồn: Tất cả</option>
-                            <option value="Shopee">Shopee</option>
-                            <option value="TikTok">TikTok</option>
-                            <option value="Lazada">Lazada</option>
-                            <option value="Nội bộ">Nội bộ</option>
-                        </select>
-                        <select class="ctrl" id="fltStaff" onchange="renderTrackingTable()">
-                            <option value="ALL">Nhân viên: Tất cả</option>
-                        </select>
-                        <select class="ctrl" id="fltPriority" onchange="renderTrackingTable()">
-                            <option value="ALL">Ưu tiên: Tất cả</option>
-                            <option value="Khẩn">Khẩn</option>
-                            <option value="Bình thường">Bình thường</option>
-                        </select>
-                        <select class="ctrl" id="fltAlert" onchange="renderTrackingTable()">
-                            <option value="ALL">Cảnh báo: Tất cả</option>
-                            <option value="HAS_ALERT">Có cảnh báo ngoại lệ</option>
-                        </select>
-                    </div>
-
-                    <div style="overflow-x:auto;">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Mã phiếu</th>
-                                    <th>Mã đơn</th>
-                                    <th>Nguồn</th>
-                                    <th>Sản phẩm (SKU)</th>
-                                    <th>Yêu cầu</th>
-                                    <th>Đã OUT</th>
-                                    <th>Tiến độ toàn đơn</th>
-                                    <th>Trạng thái &amp; Cảnh báo</th>
-                                    <th>Thời hạn</th>
-                                    <th>Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody id="trackingTableBody">
-                                <tr><td colspan="10" style="text-align:center; color:#64748b;">Đang tải tiến độ xử lý đơn...</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                <!-- KHUNG CHI TIẾT PHIẾU (HEADER + TABS GHIM CỐ ĐỊNH, CUỘN RIÊNG PHẦN GIỮA, NÚT Ở ĐÁY) -->
-                <aside class="detail-drawer" id="detailDrawer">
-                    <div class="drawer-fixed-top">
-                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                            <div>
-                                <h2 style="font-size:18px; font-weight:800;" id="dTitle">Chi tiết phiếu --</h2>
-                                <p style="font-size:12.5px; color:#64748b; margin-top:2px;" id="dSub">--</p>
-                            </div>
-                            <div style="display:flex; align-items:center; gap:8px;">
-                                <span id="dStageBadge"></span>
-                                <button class="icon-eye" onclick="closeDetailDrawer()" title="Đóng khung chi tiết">✕</button>
-                            </div>
-                        </div>
-
-                        <div class="d-tabs">
-                            <button class="d-tab active" data-dtab="OVERVIEW" onclick="switchDrawerTab('OVERVIEW')">Tổng quan</button>
-                            <button class="d-tab" data-dtab="OUT" onclick="switchDrawerTab('OUT')">Lấy hàng (OUT)</button>
-                            <button class="d-tab" data-dtab="PREPACK" onclick="switchDrawerTab('PREPACK')">Pre-packing</button>
-                            <button class="d-tab" data-dtab="PACKING" onclick="switchDrawerTab('PACKING')">Đóng gói</button>
-                            <button class="d-tab" data-dtab="HANDOVER" onclick="switchDrawerTab('HANDOVER')">Bàn giao</button>
-                            <button class="d-tab" data-dtab="HISTORY" onclick="switchDrawerTab('HISTORY')">Lịch sử</button>
-                        </div>
-                    </div>
-
-                    <div class="drawer-scroll-body" id="drawerTabContent"></div>
-
-                    <div class="drawer-fixed-bottom" id="drawerFooterActions"></div>
-                </aside>
+        <div class="filter-bar">
+            <select class="ctrl" id="fltRange" onchange="onRangeChange()">
+                <option value="today">Hôm nay</option>
+                <option value="7d" selected>7 ngày gần nhất</option>
+                <option value="14d">14 ngày gần nhất</option>
+                <option value="30d">30 ngày gần nhất</option>
+                <option value="custom">Tùy chọn ngày...</option>
+            </select>
+            <div id="customDates" style="display:none;gap:6px;align-items:center;">
+                <input type="date" class="ctrl" id="fltFrom" onchange="loadOrders()" />
+                <span style="font-size:12px;color:#64748b;">→</span>
+                <input type="date" class="ctrl" id="fltTo" onchange="loadOrders()" />
             </div>
+            <select class="ctrl" id="fltPlatform" onchange="loadOrders()">
+                <option value="ALL">Tất cả nền tảng</option>
+                <option value="Shopee">Shopee</option>
+                <option value="TikTok Shop">TikTok Shop</option>
+                <option value="Lazada">Lazada</option>
+                <option value="Website/B2B">Website/B2B</option>
+            </select>
+            <select class="ctrl" id="fltWarehouse" onchange="loadOrders()">
+                <option value="ALL">Tất cả kho</option>
+                <option value="KHO-01">KHO-01</option>
+                <option value="KHO-RT">KHO-RT</option>
+            </select>
+            <select class="ctrl" id="fltStaff" onchange="loadOrders()">
+                <option value="ALL">Tất cả nhân viên</option>
+            </select>
+            <button type="button" class="btn-sync" onclick="loadOrders()">↻ Đồng bộ</button>
         </div>
-    </main>
+
+        <div class="toast-bar" id="toastBar"><span id="toastMsg"></span><button type="button" onclick="hideToast()" style="border:none;background:none;font-size:16px;cursor:pointer;">✕</button></div>
+
+        <!-- 8 THẺ TRẠNG THÁI + THANH TIẾN ĐỘ BÀN GIAO -->
+        <section class="kpi-grid-8" id="kpiGrid8"></section>
+        <div class="prog-strip" id="progStrip"></div>
+        <div class="alert-strip" id="alertStrip"></div>
+
+        <!-- BỐ CỤC 60% DANH SÁCH | 40% CHI TIẾT TIẾN TRÌNH -->
+        <section class="ws-split">
+            <div class="card">
+                <div class="card-head">
+                    <div class="card-title">Danh sách đơn hàng</div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                        <input type="text" class="ctrl" id="fltKw" style="min-width:190px;" placeholder="🔍 Tìm mã đơn, SKU, mã phiếu..." oninput="st.page=1;renderTable();" />
+                        <select class="ctrl" id="fltItemType" onchange="st.page=1;renderTable();">
+                            <option value="ALL">Tất cả loại hàng</option>
+                            <option value="Hàng lẻ">Hàng lẻ</option>
+                            <option value="Combo PRE">Combo PRE</option>
+                            <option value="Hỗn hợp">Hỗn hợp</option>
+                        </select>
+                        <select class="ctrl" id="fltStageSel" onchange="selectStage(this.value)">
+                            <option value="ALL">Tất cả trạng thái</option>
+                            <option value="NEED_ACTION">Cần xử lý</option>
+                            <option value="WAIT_PROCESS">Chờ xử lý</option>
+                            <option value="PICKING">Đang lấy hàng</option>
+                            <option value="WAIT_PRE">Chờ PRE</option>
+                            <option value="PACKING">Đang đóng gói</option>
+                            <option value="WAIT_HANDOVER">Chờ bàn giao</option>
+                            <option value="HANDED_OVER">Đã bàn giao</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-box">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mã đơn / Nền tảng</th>
+                                <th>Hàng hóa</th>
+                                <th>Tiến độ</th>
+                                <th>Trạng thái</th>
+                                <th style="text-align:right;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTbody"></tbody>
+                    </table>
+                </div>
+                <div class="pager-row" id="pagerRow"></div>
+            </div>
+
+            <div class="card" id="detailCard"></div>
+        </section>
+    </div>
+
+    <!-- MODAL TRUY XUẤT PHIẾU GỐC -->
+    <div class="modal-backdrop" id="linkedModal" onclick="if(event.target.id==='linkedModal') closeLinkedModal()">
+        <div class="modal-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #e2ece8;margin-bottom:12px;">
+                <h3 style="font-size:16px;font-weight:800;color:#053829;" id="lmTitle">Phiếu nghiệp vụ liên quan</h3>
+                <button type="button" onclick="closeLinkedModal()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748b;">✕</button>
+            </div>
+            <div id="lmBody"></div>
+        </div>
+    </div>
 
     <script>
-        let allOrders = [];
-        let currentStage = 'ALL';
-        let selectedPickId = null;
-        let currentDrawerTab = 'OVERVIEW';
+        const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-        function onDateRangeChange() {
-            const val = document.getElementById('fltDateRange').value;
-            document.getElementById('customDateInputs').style.display = (val === 'CUSTOM') ? 'inline-flex' : 'none';
-            if (val !== 'CUSTOM') loadOrderTracking();
+        const st = { data: null, stage: 'ALL', page: 1, pageSize: 6, activeOrder: null };
+
+        function showToast(msg, kind = 'ok') {
+            const b = document.getElementById('toastBar');
+            b.className = 'toast-bar ' + kind;
+            document.getElementById('toastMsg').textContent = msg;
+            setTimeout(() => { if (b.classList.contains(kind)) hideToast(); }, 5000);
+        }
+        function hideToast() { document.getElementById('toastBar').className = 'toast-bar'; }
+
+        function onRangeChange() {
+            const v = document.getElementById('fltRange').value;
+            document.getElementById('customDates').style.display = v === 'custom' ? 'inline-flex' : 'none';
+            if (v !== 'custom') loadOrders();
         }
 
-        function selectStage(st) {
-            currentStage = st;
-            document.querySelectorAll('.st-tab').forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-st') === st);
-            });
-            renderTrackingTable();
+        function selectStage(k) {
+            st.stage = k || 'ALL';
+            st.page = 1;
+            document.getElementById('fltStageSel').value = st.stage;
+            renderKpis();
+            renderTable();
         }
 
-        function switchDrawerTab(tabKey) {
-            currentDrawerTab = tabKey;
-            document.querySelectorAll('.d-tab').forEach(b => {
-                b.classList.toggle('active', b.getAttribute('data-dtab') === tabKey);
-            });
-            renderDrawerBody();
+        function stagePillCls(k) {
+            if (k === 'NEED_ACTION') return 'st-err';
+            if (k === 'WAIT_PRE') return 'st-pre';
+            if (k === 'PICKING') return 'st-pick';
+            if (k === 'PACKING' || k === 'WAIT_HANDOVER') return 'st-warn';
+            if (k === 'HANDED_OVER') return 'st-done';
+            return 'st-wait';
         }
 
-        function closeDetailDrawer() {
-            selectedPickId = null;
-            document.getElementById('detailDrawer').classList.remove('open');
-            document.getElementById('trackingWorkspace').classList.remove('has-drawer');
-            renderTrackingTable();
+        function renderKpis() {
+            const c = st.data?.counts || {};
+            const defs = [
+                { key: 'ALL', lbl: 'Tổng đơn', sub: 'Đơn trong kỳ', col: '#053829', val: c.ALL },
+                { key: 'WAIT_PROCESS', lbl: 'Chờ xử lý', sub: 'Chưa bắt đầu', col: '#c2410c', val: c.WAIT_PROCESS },
+                { key: 'PICKING', lbl: 'Đang lấy hàng', sub: 'NV đang lấy', col: '#1d4ed8', val: c.PICKING },
+                { key: 'WAIT_PRE', lbl: 'Chờ PRE', sub: 'Chờ đóng Combo', col: '#7c3aed', val: c.WAIT_PRE },
+                { key: 'PACKING', lbl: 'Đang đóng gói', sub: 'Đang xử lý kiện', col: '#053829', val: c.PACKING },
+                { key: 'WAIT_HANDOVER', lbl: 'Chờ bàn giao', sub: 'Đã đóng kiện', col: '#d97706', val: c.WAIT_HANDOVER },
+                { key: 'HANDED_OVER', lbl: 'Đã bàn giao', sub: 'Hoàn tất xuất', col: '#059669', val: c.HANDED_OVER },
+                { key: 'NEED_ACTION', lbl: 'Cần xử lý', sub: 'Đơn có ngoại lệ', col: '#dc2626', val: c.NEED_ACTION }
+            ];
+            document.getElementById('kpiGrid8').innerHTML = defs.map(d => `
+                <div class="kpi-card ${st.stage === d.key ? 'active' : ''}" onclick="selectStage('${d.key}')">
+                    <div class="kpi-lbl">${d.lbl}</div>
+                    <div class="kpi-val" style="color:${d.col};">${fmtInt(d.val || 0)}</div>
+                    <div class="kpi-sub">${d.sub}</div>
+                </div>
+            `).join('');
+
+            const pct = Number(st.data?.handover_pct || 0);
+            document.getElementById('progStrip').innerHTML = `
+                <strong style="font-size:13px;color:#053829;">Tỷ lệ bàn giao: ${pct}% (${fmtInt(c.HANDED_OVER || 0)}/${fmtInt(c.ALL || 0)} đơn)</strong>
+                <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+            `;
+
+            const needCnt = Number(c.NEED_ACTION || 0);
+            const preCnt = Number(c.WAIT_PRE || 0);
+            const ovCnt = Number(c.OVERDUE || 0);
+            document.getElementById('alertStrip').innerHTML = `
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:12.5px;">
+                    <span style="color:#b91c1c;font-weight:700;">⚠ ${fmtInt(needCnt)} đơn cần xử lý${ovCnt > 0 ? ` (${fmtInt(ovCnt)} quá hạn)` : ''}</span>
+                    <span style="color:#cbd5e1;">|</span>
+                    <span style="color:#6b21a8;font-weight:700;">🕒 ${fmtInt(preCnt)} đơn chờ PRE (chờ kiểm tra trước đóng gói)</span>
+                </div>
+                <button type="button" class="btn-primary" style="height:30px;font-size:12px;" onclick="selectStage('NEED_ACTION')">Xem đơn cần xử lý ›</button>
+            `;
         }
 
-        function renderStageBadge(stageKey, label) {
-            if (stageKey === 'WAITING_PICK') return `<span class="badge bg-purple">🕒 ${label}</span>`;
-            if (stageKey === 'PICKING') return `<span class="badge bg-blue">📦 ${label}</span>`;
-            if (stageKey === 'PREPACKING') return `<span class="badge bg-purple">🧩 ${label}</span>`;
-            if (stageKey === 'PACKING') return `<span class="badge bg-amber">🛍️ ${label}</span>`;
-            if (stageKey === 'WAITING_HANDOVER') return `<span class="badge bg-blue">🚚 ${label}</span>`;
-            return `<span class="badge bg-green">✅ ${label}</span>`;
-        }
-
-        async function loadOrderTracking() {
-            const pill = document.getElementById('syncStatusPill');
-            const txt = document.getElementById('syncStatusText');
-            const range = document.getElementById('fltDateRange').value;
-            const dFrom = document.getElementById('fltDateFrom').value;
-            const dTo = document.getElementById('fltDateTo').value;
-
-            const qs = new URLSearchParams({ range, from: dFrom, to: dTo });
-            try {
-                const res = await fetch(`/api/dispatcher/order-tracking?${qs.toString()}`);
-                if (!res.ok) throw new Error('Sync failed');
-                const data = await res.json();
-
-                pill.classList.remove('offline');
-                txt.textContent = `Đồng bộ lúc ${data.synced_at}`;
-
-                allOrders = data.orders || [];
-                const c = data.counts || {};
-
-                document.getElementById('kpiAll').textContent = c.ALL || 0;
-                document.getElementById('kpiWaitPick').textContent = c.WAITING_PICK || 0;
-                document.getElementById('kpiPicking').textContent = c.PICKING || 0;
-                document.getElementById('kpiPrepack').textContent = c.PREPACKING || 0;
-                document.getElementById('kpiPacking').textContent = c.PACKING || 0;
-                document.getElementById('kpiWaitHandover').textContent = c.WAITING_HANDOVER || 0;
-                document.getElementById('kpiHandedOver').textContent = c.HANDED_OVER || 0;
-
-                document.getElementById('tbAll').textContent = c.ALL || 0;
-                document.getElementById('tbWaitPick').textContent = c.WAITING_PICK || 0;
-                document.getElementById('tbPicking').textContent = c.PICKING || 0;
-                document.getElementById('tbPrepack').textContent = c.PREPACKING || 0;
-                document.getElementById('tbPacking').textContent = c.PACKING || 0;
-                document.getElementById('tbWaitHandover').textContent = c.WAITING_HANDOVER || 0;
-                document.getElementById('tbHandedOver').textContent = c.HANDED_OVER || 0;
-
-                const fltStaff = document.getElementById('fltStaff');
-                const curS = fltStaff.value;
-                fltStaff.innerHTML = `<option value="ALL">Nhân viên: Tất cả</option>` +
-                    (data.staffs || []).map(s => `<option value="${s.name}">${s.label}</option>`).join('');
-                fltStaff.value = curS || 'ALL';
-
-                const urlPick = new URLSearchParams(window.location.search).get('pick_id');
-                if (urlPick && !selectedPickId && allOrders.some(x => x.pick_id === urlPick)) {
-                    selectedPickId = urlPick;
-                    document.getElementById('trackingWorkspace').classList.add('has-drawer');
-                    document.getElementById('detailDrawer').classList.add('open');
+        function getFiltered() {
+            const list = st.data?.orders || [];
+            const kw = (document.getElementById('fltKw').value || '').trim().toLowerCase();
+            const itF = document.getElementById('fltItemType').value;
+            return list.filter(o => {
+                if (st.stage !== 'ALL' && o.stage_key !== st.stage) return false;
+                if (itF !== 'ALL' && o.item_type !== itF) return false;
+                if (kw) {
+                    const lt = [...(o.linked_tickets?.pick_ids || []), ...(o.linked_tickets?.pack_ids || []), ...(o.linked_tickets?.pre_ids || [])].join(' ');
+                    if (!`${o.order_code} ${o.platform} ${o.goods_summary} ${o.assignee} ${lt}`.toLowerCase().includes(kw)) return false;
                 }
-
-                renderTrackingTable();
-                if (selectedPickId) renderDrawerBody();
-            } catch (err) {
-                pill.classList.add('offline');
-                txt.textContent = 'Mất kết nối đồng bộ · Dữ liệu có thể chưa cập nhật';
-            }
-        }
-
-        function renderTrackingTable() {
-            const kw = document.getElementById('fltKw').value.trim().toLowerCase();
-            const plat = document.getElementById('fltPlatform').value;
-            const stf = document.getElementById('fltStaff').value;
-            const prio = document.getElementById('fltPriority').value;
-            const alrt = document.getElementById('fltAlert').value;
-
-            const filtered = allOrders.filter(o => {
-                if (currentStage !== 'ALL' && o.stage_key !== currentStage) return false;
-                if (plat !== 'ALL' && o.platform.toLowerCase() !== plat.toLowerCase()) return false;
-                if (stf !== 'ALL' && o.assignee !== stf) return false;
-                if (prio !== 'ALL' && o.priority !== prio) return false;
-                if (alrt === 'HAS_ALERT' && (!o.alerts || o.alerts.length === 0)) return false;
-                if (kw && !(`${o.pick_id} ${o.order_code} ${o.sku_summary} ${o.assignee}`.toLowerCase().includes(kw))) return false;
                 return true;
             });
+        }
 
-            const tbody = document.getElementById('trackingTableBody');
-            if (!filtered.length) {
-                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#64748b; padding:24px;">Không có đơn hàng nào khớp điều kiện lọc.</td></tr>`;
+        function renderTable() {
+            const rows = getFiltered();
+            const totPages = Math.max(1, Math.ceil(rows.length / st.pageSize));
+            if (st.page > totPages) st.page = totPages;
+            const pageRows = rows.slice((st.page - 1) * st.pageSize, st.page * st.pageSize);
+
+            const tb = document.getElementById('ordersTbody');
+            if (!pageRows.length) {
+                tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Không có đơn hàng nào phù hợp bộ lọc.</td></tr>`;
+            } else {
+                tb.innerHTML = pageRows.map(o => {
+                    const isErr = o.stage_key === 'NEED_ACTION';
+                    return `
+                        <tr class="ord-row ${isErr ? 'row-err' : ''} ${st.activeOrder === o.order_code ? 'selected' : ''}" onclick="selectOrder('${esc(o.order_code)}')">
+                            <td>
+                                <strong style="color:#053829;">${esc(o.order_code)}</strong>
+                                <div style="font-size:11px;color:#64748b;">${esc(o.platform)}${o.is_overdue ? ' · <span style="color:#dc2626;font-weight:700;">Quá hạn</span>' : ''}</div>
+                            </td>
+                            <td>
+                                <div style="font-weight:600;color:#0f172a;">${esc(o.goods_summary)}</div>
+                                <div style="font-size:10.5px;color:#64748b;">${esc(o.item_type)} · ${esc(o.priority_label)}</div>
+                            </td>
+                            <td>
+                                <div style="font-weight:700;font-size:12px;">${fmtInt(o.progress_num)}/${fmtInt(o.total_required)} ${esc(o.unit)}</div>
+                                <div class="mini-track"><div class="mini-fill" style="width:${o.progress_pct}%;background:${isErr ? '#dc2626' : '#066e56'};"></div></div>
+                            </td>
+                            <td><span class="st-pill ${stagePillCls(o.stage_key)}">${esc(o.stage_label)}</span></td>
+                            <td style="text-align:right;" onclick="event.stopPropagation()">
+                                ${o.action_href
+                                    ? `<a class="btn-act ${isErr ? 'err' : ''}" href="${esc(o.action_href)}">${esc(o.action_label)}</a>`
+                                    : (o.action_label === 'Nhắc tiếp nhận'
+                                        ? `<button type="button" class="btn-act" onclick="remindOrder('${esc(o.order_code)}')">Nhắc tiếp nhận</button>`
+                                        : `<button type="button" class="btn-act" onclick="selectOrder('${esc(o.order_code)}')">${esc(o.action_label)}</button>`)}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            const btns = Array.from({ length: totPages }, (_, i) => i + 1)
+                .map(n => `<button type="button" class="pg-btn ${n === st.page ? 'active' : ''}" onclick="st.page=${n};renderTable();">${n}</button>`).join('');
+            document.getElementById('pagerRow').innerHTML = `<span>${pageRows.length}/${rows.length} đơn</span><div style="display:flex;gap:5px;">${btns}</div>`;
+        }
+
+        function selectOrder(oc) {
+            st.activeOrder = oc;
+            renderTable();
+            renderDetail();
+        }
+
+        function renderDetail() {
+            const card = document.getElementById('detailCard');
+            const o = (st.data?.orders || []).find(x => x.order_code === st.activeOrder) || (st.data?.orders || [])[0];
+            if (!o) {
+                card.innerHTML = `<div style="text-align:center;color:#64748b;padding:40px;">Chọn một đơn hàng bên trái để xem tiến trình xử lý chi tiết.</div>`;
                 return;
             }
+            st.activeOrder = o.order_code;
 
-            tbody.innerHTML = filtered.map(o => {
-                const alertsHtml = (o.alerts || []).map(a =>
-                    `<span class="badge ${a.level === 'danger' ? 'bg-red' : (a.level === 'warning' ? 'bg-amber' : 'bg-blue')}" style="margin-top:3px;">⚠ ${a.label}</span>`
-                ).join(' ');
+            const skuHtml = (o.sku_lines || []).length > 1 ? `
+                <div class="table-box" style="margin-bottom:10px;">
+                    <table>
+                        <thead><tr><th>SKU / Combo</th><th style="text-align:right;">Yêu cầu</th><th style="text-align:right;">Thực lấy</th><th style="text-align:right;">Đóng gói</th><th style="text-align:right;">Bàn giao</th></tr></thead>
+                        <tbody>
+                            ${o.sku_lines.map(l => `
+                                <tr>
+                                    <td><strong>${esc(l.product_name)}</strong></td>
+                                    <td style="text-align:right;">${fmtInt(l.required_qty)} ${esc(l.unit)}</td>
+                                    <td style="text-align:right;">${fmtInt(l.picked_qty)}</td>
+                                    <td style="text-align:right;">${fmtInt(l.packed_qty)}</td>
+                                    <td style="text-align:right;">${fmtInt(l.handed_qty)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            ` : '';
 
+            const tlHtml = (o.timeline || []).map(t => {
+                const ic = t.status === 'done' ? '✓' : (t.status === 'error' ? '!' : (t.status === 'active' ? '•' : '🕒'));
                 return `
-                    <tr class="${selectedPickId === o.pick_id ? 'selected-row' : ''}" onclick="openDetailDrawer('${o.pick_id}')">
-                        <td><strong style="color:#086f68;">${o.pick_id}</strong></td>
-                        <td><strong>${o.order_code}</strong></td>
-                        <td>${o.platform}</td>
-                        <td><strong>${o.sku_summary}</strong></td>
-                        <td><strong>${o.total_req_pcs}</strong></td>
-                        <td style="color:#057a55; font-weight:700;">${o.total_out_pcs}</td>
-                        <td title="${o.weight_formula_note}">
-                            <div class="mini-prog">
-                                <div class="mini-track"><div class="mini-fill" style="width:${o.overall_progress_pct}%"></div></div>
-                                <span style="font-weight:700; font-size:11.5px;">${o.overall_progress_pct}%</span>
+                    <div class="tl-item">
+                        <span class="tl-dot ${t.status}">${ic}</span>
+                        <div style="flex:1;min-width:0;">
+                            <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;">
+                                <strong style="color:${t.status === 'error' ? '#dc2626' : '#0f172a'};">${esc(t.title)}</strong>
+                                <span style="font-size:11.5px;color:#475569;font-weight:700;">${esc(t.ref || '')}</span>
                             </div>
-                        </td>
-                        <td>
-                            <div>${renderStageBadge(o.stage_key, o.stage_label)}</div>
-                            <div>${alertsHtml}</div>
-                        </td>
-                        <td style="color:#475569;">${o.deadline}</td>
-                        <td>
-                            <button type="button" class="icon-eye" title="Xem chi tiết tiến độ" onclick="event.stopPropagation(); openDetailDrawer('${o.pick_id}')">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            </button>
-                        </td>
-                    </tr>
+                            <div style="font-size:11.5px;color:#64748b;margin-top:2px;">${esc(t.time)} · ${esc(t.detail)}</div>
+                        </div>
+                    </div>
                 `;
             }).join('');
+
+            const primaryActBtn = o.stage_key === 'NEED_ACTION'
+                ? `<a class="btn-primary" href="${esc(o.action_href || '/dispatcher/outbound-reconciliation')}">✈ Gửi yêu cầu xử lý</a>`
+                : (o.action_label === 'Nhắc tiếp nhận'
+                    ? `<button type="button" class="btn-primary" onclick="remindOrder('${esc(o.order_code)}')">🔔 Nhắc tiếp nhận</button>`
+                    : `<a class="btn-primary" href="/dispatcher/outbound-reconciliation">Mở đối soát xuất hàng ›</a>`);
+
+            card.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                    <div>
+                        <strong style="font-size:16px;color:#053829;">Chi tiết đơn ${esc(o.order_code)}</strong>
+                        <div style="font-size:12px;color:#64748b;margin-top:2px;">${esc(o.platform)} · ${esc(o.warehouse_id)} · ${esc(o.item_type)}</div>
+                    </div>
+                    <span class="st-pill ${stagePillCls(o.stage_key)}">${esc(o.stage_label)}</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;color:#334155;margin-top:9px;padding:7px 10px;background:#f8faf9;border:1px solid #e2ece8;border-radius:9px;">
+                    <span>👤 Phụ trách: <strong>${esc(o.assignee)}</strong></span>
+                    <span style="color:${o.is_overdue ? '#dc2626' : '#334155'};font-weight:${o.is_overdue ? '700' : '500'};">📅 Hạn: ${esc(o.deadline)}${o.is_overdue ? ' (Quá hạn)' : ''}</span>
+                </div>
+                <div class="stage-4-grid">
+                    <div class="stage-4-box"><div class="stage-4-lbl">Yêu cầu</div><div class="stage-4-val">${fmtInt(o.total_required)} ${esc(o.unit)}</div></div>
+                    <div class="stage-4-box"><div class="stage-4-lbl">Thực lấy</div><div class="stage-4-val" style="color:#1d4ed8;">${fmtInt(o.total_picked)} ${esc(o.unit)}</div></div>
+                    <div class="stage-4-box"><div class="stage-4-lbl">Đóng gói</div><div class="stage-4-val" style="color:#d97706;">${fmtInt(o.total_packed)} ${esc(o.unit)}</div></div>
+                    <div class="stage-4-box"><div class="stage-4-lbl">Bàn giao</div><div class="stage-4-val" style="color:#059669;">${fmtInt(o.total_handed)} ${esc(o.unit)}</div></div>
+                </div>
+                ${skuHtml}
+                <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-top:4px;">Tiến trình xử lý</div>
+                <div class="tl-list">${tlHtml}</div>
+                ${o.exception_note ? `<div style="padding:9px 11px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;margin-bottom:10px;">⚠ ${esc(o.exception_note)}</div>` : ''}
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:10px;border-top:1px solid #e2ece8;flex-wrap:wrap;">
+                    <button type="button" onclick="openLinkedModal('${esc(o.order_code)}')" style="border:none;background:none;color:var(--brand);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:underline;">📄 Xem phiếu gốc &amp; lịch sử</button>
+                    ${primaryActBtn}
+                </div>
+            `;
         }
 
-        function openDetailDrawer(pickId) {
-            selectedPickId = pickId;
-            document.getElementById('trackingWorkspace').classList.add('has-drawer');
-            document.getElementById('detailDrawer').classList.add('open');
-            renderTrackingTable();
-            renderDrawerBody();
-        }
-
-        function renderDrawerBody() {
-            const o = allOrders.find(x => x.pick_id === selectedPickId);
+        function openLinkedModal(oc) {
+            const o = (st.data?.orders || []).find(x => x.order_code === oc);
             if (!o) return;
-
-            document.getElementById('dTitle').textContent = `Chi tiết phiếu ${o.pick_id}`;
-            document.getElementById('dSub').textContent = `${o.order_code} · ${o.platform}`;
-            document.getElementById('dStageBadge').innerHTML = renderStageBadge(o.stage_key, o.stage_label);
-
-            const box = document.getElementById('drawerTabContent');
-
-            if (currentDrawerTab === 'OVERVIEW') {
-                const skuTableRows = (o.sku_lines || []).map(l => `
-                    <tr>
-                        <td><strong>${l.sku}</strong></td>
-                        <td>${l.requested_pcs}</td>
-                        <td style="color:#057a55; font-weight:700;">${l.out_pcs}</td>
-                        <td style="color:#d97706; font-weight:700;">${l.packed_pcs}</td>
-                        <td style="color:#0369a1; font-weight:700;">${l.handed_pcs}</td>
-                    </tr>
-                `).join('');
-
-                box.innerHTML = `
-                    <!-- 3 THẺ SỐ LIỆU: YÊU CẦU / ĐÃ OUT / CÒN CẦN LẤY -->
-                    <div class="stat-3">
-                        <div class="stat-cell"><span>Yêu cầu</span><strong>${o.total_req_pcs} PCS</strong></div>
-                        <div class="stat-cell" style="background:#ecfdf5;"><span>Đã OUT</span><strong style="color:#057a55;">${o.total_out_pcs} PCS</strong></div>
-                        <div class="stat-cell" style="background:#eff6ff;"><span>Còn cần lấy</span><strong style="color:#0369a1;">${o.total_rem_out_pcs} PCS</strong></div>
+            const lt = o.linked_tickets || {};
+            document.getElementById('lmTitle').textContent = `Phiếu nghiệp vụ liên quan — ${oc}`;
+            document.getElementById('lmBody').innerHTML = `
+                <div style="display:grid;gap:9px;font-size:13px;">
+                    <div style="padding:9px 11px;border:1px solid #e2ece8;border-radius:10px;background:#f8faf9;">
+                        <strong>Phiếu lấy hàng:</strong> ${(lt.pick_ids || []).length ? lt.pick_ids.map(id => `<a href="/dispatcher/picking-requests?ticket=${esc(id)}" style="color:#066e56;font-weight:700;margin-right:8px;">${esc(id)}</a>`).join('') : 'Chưa phát sinh'}
                     </div>
-
-                    <!-- THANH TIẾN ĐỘ LẤY HÀNG RIÊNG (OUT RÒNG / YÊU CẦU) -->
-                    <div class="out-prog-card">
-                        <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:#065f46;">
-                            <span>Tiến độ lấy hàng (OUT)</span>
-                            <span>${o.pick_progress_pct}%</span>
-                        </div>
-                        <div class="out-prog-bar"><div class="out-prog-fill" style="width:${o.pick_progress_pct}%"></div></div>
-                        <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#14532d;">
-                            <span>Còn cần lấy: <strong>${o.total_rem_out_pcs} PCS</strong></span>
-                            <span>Tiến độ toàn đơn: <strong>${o.overall_progress_pct}%</strong></span>
-                        </div>
+                    <div style="padding:9px 11px;border:1px solid #e2ece8;border-radius:10px;background:#f8faf9;">
+                        <strong>Phiếu Pre-packing:</strong> ${(lt.pre_ids || []).length ? lt.pre_ids.map(id => `<span style="font-weight:700;margin-right:8px;">${esc(id)}</span>`).join('') : 'Không qua Pre-packing (hàng lẻ / có sẵn PRE)'}
                     </div>
-
-                    <!-- THÔNG TIN CHUNG ĐẦY ĐỦ -->
-                    <div class="d-box">
-                        <div class="d-box-title">Thông tin điều phối &amp; thực hiện</div>
-                        <div class="kv-row"><span>Nhân viên phụ trách</span><strong>${o.assignee}</strong></div>
-                        <div class="kv-row"><span>Độ ưu tiên</span><strong>${o.priority === 'Khẩn' ? '<span class="badge bg-red">Khẩn</span>' : 'Bình thường'}</strong></div>
-                        <div class="kv-row"><span>Hạn hoàn thành</span><strong>${o.deadline}</strong></div>
-                        <div class="kv-row"><span>Yêu cầu Combo</span><strong>${o.has_combo ? 'Có (Pre-packing)' : 'Không'}</strong></div>
-                        <div class="kv-row"><span>Cập nhật cuối</span><strong>${o.updated_at}</strong></div>
-                        <div class="kv-row"><span>Ghi chú</span><strong>${o.note || '—'}</strong></div>
+                    <div style="padding:9px 11px;border:1px solid #e2ece8;border-radius:10px;background:#f8faf9;">
+                        <strong>Phiếu đóng gói &amp; bàn giao:</strong> ${(lt.pack_ids || []).length ? lt.pack_ids.map(id => `<span style="font-weight:700;margin-right:8px;">${esc(id)}</span>`).join('') : 'Chưa đóng gói'}
                     </div>
-
-                    <div class="d-box">
-                        <div class="d-box-title">Tiến độ chi tiết theo từng SKU</div>
-                        <table class="data-table">
-                            <thead><tr><th>SKU</th><th>Yêu cầu</th><th>Đã OUT</th><th>Đóng gói</th><th>Bàn giao</th></tr></thead>
-                            <tbody>${skuTableRows}</tbody>
-                        </table>
-                        <div style="font-size:11px; color:#64748b; margin-top:8px;">${o.weight_formula_note}</div>
+                    <div style="padding:9px 11px;border:1px solid #e2ece8;border-radius:10px;background:#f8faf9;">
+                        <strong>Phiếu đối soát:</strong> ${(lt.reconcile_ids || []).length ? lt.reconcile_ids.map(id => `<a href="/dispatcher/outbound-reconciliation" style="color:#066e56;font-weight:700;margin-right:8px;">${esc(id)}</a>`).join('') : 'Chưa tạo phiếu đối soát'}
                     </div>
-                `;
-            } else if (currentDrawerTab === 'OUT') {
-                const rows = (o.tx_logs || []).map(tx => `
-                    <tr>
-                        <td><strong>${tx.box_id}</strong></td>
-                        <td>${tx.location}</td>
-                        <td style="font-weight:700; color:${tx.type === 'RETURNED' ? '#d97706' : '#057a55'};">
-                            ${tx.type === 'RETURNED' ? `RETURNED ${tx.qty_pcs} PCS` : `OUT ${tx.qty_pcs} PCS`}
-                        </td>
-                        <td>${tx.staff} · ${tx.time}</td>
-                    </tr>
-                `).join('');
-                box.innerHTML = `
-                    <div class="d-box">
-                        <div class="d-box-title">Giao dịch OUT &amp; RETURNED thực tế</div>
-                        <table class="data-table">
-                            <thead><tr><th>Box</th><th>Kệ/tầng</th><th>Biến động</th><th>Nhân viên / Giờ</th></tr></thead>
-                            <tbody>${rows || '<tr><td colspan="4" style="text-align:center; color:#64748b;">Chưa phát sinh giao dịch OUT.</td></tr>'}</tbody>
-                        </table>
-                    </div>
-                `;
-            } else if (currentDrawerTab === 'PREPACK') {
-                const pr = o.prepack_info;
-                box.innerHTML = pr.applicable ? `
-                    <div class="d-box">
-                        <div class="d-box-title">Chi tiết Pre-packing &amp; Combo (${pr.id})</div>
-                        <div class="kv-row"><span>Trạng thái</span><strong>${pr.status}</strong></div>
-                        <div class="kv-row"><span>Số lượng Combo đã chuẩn bị</span><strong>${pr.prepared_qty} / ${pr.required_qty} bộ</strong></div>
-                        <div class="kv-row"><span>Nhân viên thực hiện</span><strong>${pr.assignee}</strong></div>
-                    </div>
-                ` : `
-                    <div class="d-box" style="text-align:center; padding:28px 16px; color:#64748b;">
-                        <strong>Không áp dụng</strong>
-                        <p style="font-size:12.5px; margin-top:4px;">Đơn hàng sản phẩm lẻ, chuyển thẳng từ OUT sang Đóng gói.</p>
-                    </div>
-                `;
-            } else if (currentDrawerTab === 'PACKING') {
-                const pk = o.packing_info;
-                const pkgList = (pk.packages || []).map(p => `
-                    <div style="padding:7px 10px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0; font-size:12px; margin-top:6px;">
-                        <strong>${p.package_code}</strong> (${p.condition || 'Nguyên vẹn'}) · ${(p.items || []).map(x => `${x.name}: ${x.qty} ${x.unit}`).join(', ')}
-                    </div>
-                `).join('');
-                box.innerHTML = `
-                    <div class="d-box">
-                        <div class="d-box-title">Thông tin đóng gói (${pk.id})</div>
-                        <div class="kv-row"><span>Trạng thái đóng gói</span><strong>${pk.status}</strong></div>
-                        <div class="kv-row"><span>Số kiện / Tổng PCS đã đóng</span><strong>${pk.packages_count} kiện · ${pk.packed_pcs} PCS</strong></div>
-                        <div class="kv-row"><span>Nhân viên đóng gói</span><strong>${pk.assignee}</strong></div>
-                        ${pkgList}
-                    </div>
-                `;
-            } else if (currentDrawerTab === 'HANDOVER') {
-                const ho = o.handover_info;
-                box.innerHTML = `
-                    <div class="d-box">
-                        <div class="d-box-title">Thông tin bàn giao (${ho.id})</div>
-                        <div class="kv-row"><span>Trạng thái bàn giao</span><strong>${ho.status}</strong></div>
-                        <div class="kv-row"><span>Mã đơn / Nền tảng</span><strong>${o.order_code} · ${o.platform}</strong></div>
-                        <div class="kv-row"><span>Người bàn giao (Staff)</span><strong>${ho.sender}</strong></div>
-                        <div class="kv-row"><span>Đơn vị / Người nhận</span><strong>${ho.receiver}</strong></div>
-                        <div class="kv-row"><span>Manager xác nhận</span><strong>${ho.reviewed_by} (${ho.reviewed_at})</strong></div>
-                        <div class="kv-row"><span>Tổng PCS bàn giao</span><strong>${ho.total_pcs} PCS</strong></div>
-                    </div>
-                `;
-            } else if (currentDrawerTab === 'HISTORY') {
-                const hList = (o.history || []).map(h => `
-                    <div style="padding:8px 10px; background:#f8fafc; border-left:3px solid #086f68; border-radius:6px; font-size:12px;">
-                        <div style="display:flex; justify-content:space-between;">
-                            <strong>${h.event}</strong>
-                            <span style="color:#64748b; font-weight:600;">${h.time}</span>
-                        </div>
-                        <div style="color:#475569; margin-top:2px;">${h.detail} · <strong style="color:#086f68;">${h.actor}</strong></div>
-                    </div>
-                `).join('');
-                box.innerHTML = `
-                    <div class="d-box">
-                        <div class="d-box-title">Dòng thời gian xử lý (Điều phối · Staff · Manager)</div>
-                        <div style="display:flex; flex-direction:column; gap:7px;">${hList || '<div style="color:#64748b; font-size:12.5px;">Chưa có sự kiện ghi nhận.</div>'}</div>
-                    </div>
-                `;
-            }
-
-            // Chỉ hiển thị nút "Xử lý thiếu tồn" khi thực sự phát sinh thiếu tồn (has_real_shortage === true)
-            let footerHtml = `<a href="/dispatcher/picking-requests" class="btn btn-outline" style="flex:1;">👥 Đổi nhân viên</a>`;
-            if (o.has_real_shortage) {
-                footerHtml += `<a href="/dispatcher/picking-requests" class="btn btn-warn-soft" style="flex:1;">⚠️ Xử lý thiếu tồn</a>`;
-            }
-            document.getElementById('drawerFooterActions').innerHTML = footerHtml;
+                </div>
+            `;
+            document.getElementById('linkedModal').classList.add('open');
         }
+        function closeLinkedModal() { document.getElementById('linkedModal').classList.remove('open'); }
 
-        function exportProgressExcel() {
-            let csv = '\uFEFFMã phiếu,Mã đơn,Nguồn,Sản phẩm,PCS yêu cầu,Đã OUT,Tiến độ OUT (%),Tiến độ toàn đơn (%),Công đoạn,Thời hạn,Nhân viên\n';
-            allOrders.forEach(o => {
-                csv += `"${o.pick_id}","${o.order_code}","${o.platform}","${o.sku_summary}",${o.total_req_pcs},${o.total_out_pcs},${o.pick_progress_pct}%,${o.overall_progress_pct}%,"${o.stage_label}","${o.deadline}","${o.assignee}"\n`;
+        async function remindOrder(oc) {
+            const res = await fetch(`/api/dispatcher/order-tracking/${encodeURIComponent(oc)}/remind`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
             });
-            const blob = new Blob([csv], { type: 'application/vnd.ms-excel;charset=utf-8;' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `SANOVA_TheoDoiXuLyDon_${new Date().toISOString().slice(0, 10)}.csv`;
-            a.click();
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Không thể gửi nhắc.', 'err');
+            showToast(d.message, 'ok');
         }
 
-        loadOrderTracking();
-        setInterval(loadOrderTracking, 5000);
+        async function loadOrders() {
+            const qs = new URLSearchParams({
+                range: document.getElementById('fltRange').value,
+                platform: document.getElementById('fltPlatform').value,
+                warehouse: document.getElementById('fltWarehouse').value,
+                staff: document.getElementById('fltStaff').value,
+            });
+            if (document.getElementById('fltRange').value === 'custom') {
+                const f = document.getElementById('fltFrom').value;
+                const t = document.getElementById('fltTo').value;
+                if (f) qs.set('from', f);
+                if (t) qs.set('to', t);
+            }
+            const res = await fetch('/api/dispatcher/order-tracking?' + qs.toString(), { cache: 'no-store' });
+            if (res.status === 401) { window.location.href = '/login'; return; }
+            const d = await res.json();
+            if (!d.success) return showToast(d.error || 'Lỗi tải Theo dõi xử lý đơn', 'err');
+            st.data = d;
+
+            if (d.user?.name) {
+                document.getElementById('userTopName').textContent = d.user.name;
+                const w = d.user.name.trim().split(/\s+/);
+                document.getElementById('userAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : d.user.name.slice(0, 2).toUpperCase();
+            }
+            const mb = document.getElementById('modeBadge');
+            mb.textContent = d.is_demo_mode ? 'Dữ liệu minh họa' : 'Dữ liệu thực tế D1';
+            mb.style.background = d.is_demo_mode ? '#fef3c7' : '#dbeafe';
+            mb.style.color = d.is_demo_mode ? '#92400e' : '#1d4ed8';
+
+            const fltStaff = document.getElementById('fltStaff');
+            const curS = fltStaff.value;
+            fltStaff.innerHTML = `<option value="ALL">Tất cả nhân viên</option>` + (d.staffs || []).map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+            if ([...fltStaff.options].some(o => o.value === curS)) fltStaff.value = curS;
+
+            const urlTicket = new URLSearchParams(window.location.search).get('ticket');
+            if (urlTicket && !st.activeOrder) {
+                const found = (d.orders || []).find(o => o.order_code === urlTicket || (o.linked_tickets?.pick_ids || []).includes(urlTicket));
+                if (found) st.activeOrder = found.order_code;
+            }
+            if (!st.activeOrder && (d.orders || []).length) st.activeOrder = d.orders[0].order_code;
+
+            renderKpis();
+            renderTable();
+            renderDetail();
+        }
+
+        loadOrders();
     </script>
 </body>
 </html>

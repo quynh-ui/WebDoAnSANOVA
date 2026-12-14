@@ -752,6 +752,20 @@
             </div>
 
             <div class="stocktake-cards-list" id="stocktakeCardsContainer"></div>
+
+            <div style="margin-top:22px;border-top:1px solid var(--border);padding-top:16px;">
+                <h3 style="font-size:15px;font-weight:800;color:#063b2c;margin-bottom:10px;">Lịch sử kiểm kê của nhân viên</h3>
+                <div style="overflow-x:auto;">
+                    <table class="inner-table">
+                        <thead>
+                            <tr><th>Thời gian</th><th>Mã phiên</th><th>Hoạt động</th><th>Chi tiết</th><th>Kết quả</th></tr>
+                        </thead>
+                        <tbody id="kkHistoryTbody">
+                            <tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Chưa có lịch sử kiểm kê.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </section>
 
         <!-- ================= MÀN HÌNH 2: THỰC HIỆN KIỂM KÊ ================= -->
@@ -801,7 +815,18 @@
                         <div id="kkBoxInfoBanner" style="display:none; background:#ffffff; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; margin-bottom:12px; font-size:12.5px;"></div>
 
                         <div class="form-field">
-                            <label>Số lượng PCS kiểm đếm thực tế *</label>
+                            <label>Phân loại đối tượng kiểm kê</label>
+                            <select class="form-select" id="kkObjectTypeSelect" disabled>
+                                <option value="ON_SHELF">Hàng trên kệ (Box / PCS)</option>
+                                <option value="OUT">Hàng OUT đang xử lý (PCS)</option>
+                                <option value="RETURNED">Hàng RETURNED (PCS &amp; tình trạng)</option>
+                                <option value="PRE">Thành phẩm PRE (Pack theo lô)</option>
+                                <option value="DAMAGED">Hàng lỗi, hư hỏng (theo dõi riêng)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label id="kkCountedLabel">Số lượng kiểm đếm thực tế *</label>
                             <input type="number" class="form-input" id="kkCountedPcsInput" min="0" placeholder="Nhập số đếm thực tế..." disabled>
                         </div>
 
@@ -931,12 +956,30 @@
     <script>
         let kkState = {
             sessions: [],
+            history: [],
             statusFilter: 'ALL',
             activeSession: null,
             verifiedSlotCode: '',
             slotBoxes: [],
             selectedBox: null
         };
+
+        function showKkToast(msg, isErr = false) {
+            let bar = document.getElementById('kkToastBar');
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = 'kkToastBar';
+                bar.style.cssText = 'position:fixed;top:18px;right:24px;z-index:999;max-width:460px;padding:11px 16px;border-radius:11px;font-size:13px;font-weight:700;box-shadow:0 10px 25px rgba(15,23,42,0.16);display:none;';
+                document.body.appendChild(bar);
+            }
+            bar.style.background = isErr ? '#fef2f2' : '#ecfdf5';
+            bar.style.color = isErr ? '#b91c1c' : '#065f46';
+            bar.style.border = isErr ? '1px solid #fecaca' : '1px solid #a7f3d0';
+            bar.textContent = msg;
+            bar.style.display = 'block';
+            clearTimeout(bar._t);
+            bar._t = setTimeout(() => { bar.style.display = 'none'; }, 4500);
+        }
 
         function switchStocktakeScreen(screenId) {
             document.querySelectorAll('.screen-view').forEach(el => el.classList.remove('active'));
@@ -958,6 +1001,7 @@
                 if (!res.ok) return;
                 const data = await res.json();
                 kkState.sessions = data.sessions || [];
+                kkState.history = data.history || [];
 
                 const stats = data.stats || {};
                 document.getElementById('kpiKkWait').textContent = String(stats.waiting ?? 0).padStart(2, '0');
@@ -967,12 +1011,32 @@
                 document.getElementById('totalKkBadge').textContent = `${kkState.sessions.length} phiếu`;
 
                 renderStocktakeCards();
+                renderKkHistory();
 
                 const params = new URLSearchParams(window.location.search);
                 if (params.get('ticket')) {
                     openStocktakeDetail(params.get('ticket'));
                 }
             } catch (e) {}
+        }
+
+        function renderKkHistory() {
+            const tb = document.getElementById('kkHistoryTbody');
+            if (!tb) return;
+            const rows = kkState.history || [];
+            if (!rows.length) {
+                tb.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Chưa có lịch sử kiểm kê.</td></tr>';
+                return;
+            }
+            tb.innerHTML = rows.slice(0, 20).map(h => `
+                <tr>
+                    <td style="white-space:nowrap;">${h.time || '--'}</td>
+                    <td><strong style="color:#066e56;">${h.code || '--'}</strong></td>
+                    <td>${h.type || '--'}</td>
+                    <td>${h.detail || '--'}</td>
+                    <td><span class="status-pill">${h.result || '--'}</span></td>
+                </tr>
+            `).join('');
         }
 
         function getKkStatusClass(st) {
@@ -1082,7 +1146,7 @@
             if (!kkState.activeSession) return;
             const slotCode = document.getElementById('kkScanShelfInput').value.trim().toUpperCase();
             if (!slotCode) {
-                alert('Vui lòng nhập hoặc quét mã vị trí kệ.');
+                showKkToast('Vui lòng nhập hoặc quét mã vị trí kệ.', true);
                 return;
             }
 
@@ -1094,7 +1158,7 @@
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                alert(data.error || 'Vị trí kệ không thuộc phạm vi kiểm kê này!');
+                showKkToast(data.error || 'Vị trí kệ không thuộc phạm vi kiểm kê này!', true);
                 return;
             }
 
@@ -1121,14 +1185,15 @@
             const tbody = document.getElementById('slotBoxesTbody');
 
             if (kkState.slotBoxes.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#64748b; padding:20px;">Vị trí ${kkState.verifiedSlotCode} hiện không có Box nào trên hệ thống.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#065f46; padding:20px; background:#f0fdf9;">✓ Đã xác nhận vị trí <strong>${kkState.verifiedSlotCode}</strong>: tồn thực tế bằng <strong>0</strong> (phân biệt với vị trí chưa kiểm kê).</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = kkState.slotBoxes.map(b => {
+                const u = b.unit || 'PCS';
                 const isCounted = b.counted_pcs !== null && b.counted_pcs !== undefined;
-                const sysStr = (isBlind && !isCounted) ? '<em>Ẩn (Kiểm mù)</em>' : `${b.system_pcs} PCS`;
-                const actStr = isCounted ? `<strong>${b.counted_pcs} PCS</strong>` : '—';
+                const sysStr = (isBlind && !isCounted) ? '<em>Ẩn (Kiểm mù)</em>' : `${b.system_pcs} ${u}`;
+                const actStr = isCounted ? `<strong>${b.counted_pcs} ${u}</strong>` : '—';
 
                 let resBadge = `<span class="status-pill">Chưa kiểm</span>`;
                 if (b.issue_type === 'NOT_FOUND') {
@@ -1174,22 +1239,26 @@
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                alert(data.error || 'Mã Box không hợp lệ tại vị trí này!');
+                showKkToast(data.error || 'Mã Box không hợp lệ tại vị trí này!', true);
                 return;
             }
 
             if (data.already_counted) {
-                if (!confirm(`Cảnh báo: Box ${data.box.box_id} đã được kiểm đếm trước đó (${data.box.counted_pcs} PCS). Bạn có muốn kiểm đếm lại lượt mới không?`)) {
-                    return;
-                }
+                showKkToast(`Box ${data.box.box_id} đã được kiểm đếm (${data.box.counted_pcs} ${data.box.unit || 'PCS'}) — không cho kiểm đếm trùng.`, true);
+                return;
             }
 
             kkState.selectedBox = data.box;
+            const unitLbl = data.box.unit || 'PCS';
             const banner = document.getElementById('kkBoxInfoBanner');
             banner.style.display = 'block';
             banner.innerHTML = `<strong>${data.box.box_id}</strong> · ${data.box.sku} (${data.box.product_name})` +
-                (kkState.activeSession.blind_count ? '' : ` · Tồn hệ thống: <strong>${data.box.system_pcs} PCS</strong>`);
+                (kkState.activeSession.blind_count ? '' : ` · Tồn hệ thống: <strong>${data.box.system_pcs} ${unitLbl}</strong>`);
 
+            const objSel = document.getElementById('kkObjectTypeSelect');
+            if (objSel) { objSel.disabled = false; objSel.value = data.box.object_type || 'ON_SHELF'; }
+            const lbl = document.getElementById('kkCountedLabel');
+            if (lbl) lbl.textContent = `Số lượng ${unitLbl} kiểm đếm thực tế *`;
             const pcsInput = document.getElementById('kkCountedPcsInput');
             pcsInput.disabled = false;
             pcsInput.value = '';
@@ -1202,7 +1271,7 @@
             if (!kkState.activeSession || !kkState.selectedBox) return;
             const rawVal = document.getElementById('kkCountedPcsInput').value;
             if (rawVal === '' || Number(rawVal) < 0) {
-                alert('Vui lòng nhập số lượng PCS kiểm đếm thực tế (>= 0).');
+                showKkToast('Vui lòng nhập số lượng kiểm đếm thực tế (>= 0).', true);
                 return;
             }
 
@@ -1213,16 +1282,19 @@
                 body: JSON.stringify({
                     slot_code: kkState.verifiedSlotCode,
                     box_id: kkState.selectedBox.box_id,
+                    object_type: document.getElementById('kkObjectTypeSelect')?.value || 'ON_SHELF',
                     counted_pcs: Number(rawVal),
-                    condition: document.getElementById('kkBoxConditionSelect').value
+                    condition: document.getElementById('kkBoxConditionSelect').value,
+                    expected_version: kkState.selectedBox.version
                 })
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                alert(data.error || 'Lỗi lưu kết quả kiểm đếm');
+                showKkToast(data.error || 'Lỗi lưu kết quả kiểm đếm', true);
                 return;
             }
 
+            showKkToast(data.message || 'Đã ghi nhận kết quả kiểm đếm.');
             kkState.slotBoxes = data.slot_boxes || kkState.slotBoxes;
             document.getElementById('execProgressLabel').textContent =
                 `Đã kiểm: ${data.counted_slots}/${data.total_slots} vị trí`;
@@ -1257,10 +1329,10 @@
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                alert(data.error || 'Không thể ghi nhận bất thường');
+                showKkToast(data.error || 'Không thể ghi nhận bất thường', true);
                 return;
             }
-            alert(data.message || 'Đã ghi nhận bất thường kiểm kê.');
+            showKkToast(data.message || 'Đã ghi nhận bất thường kiểm kê.');
             document.getElementById('kkIssueModal').classList.remove('open');
             if (kkState.verifiedSlotCode) {
                 verifyShelfLocation();
@@ -1316,10 +1388,10 @@
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                alert(data.error || 'Không thể gửi kết quả kiểm kê');
+                showKkToast(data.error || 'Không thể gửi kết quả kiểm kê', true);
                 return;
             }
-            alert(data.message || 'Đã gửi kết quả kiểm kê sang Manager phê duyệt thành công!');
+            showKkToast(data.message || 'Đã gửi kết quả kiểm kê sang Quản lý kho xác minh!');
             await loadStocktakeSessions();
             switchStocktakeScreen('screenStocktakeList');
         }

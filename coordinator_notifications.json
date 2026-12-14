@@ -1,42 +1,66 @@
 [
   {
-    "id": "CN-PP-1796897560-4",
-    "time": "10/12/2026 10:12",
+    "id": "CN-1797248752-6",
+    "time": "14/12/2026 11:45",
     "level": "INFO",
-    "ticket_id": "PP-M002",
-    "title": "Tiếp nhận phiếu Pre-packing PP-M002",
-    "detail": "Nguyên Văn C đã tiếp nhận Combo LPM (Lavender + Peach + Melon) (50 Pack).",
+    "ticket_id": "PK-20261214-004-BS",
+    "title": "Nhân viên đã nhận phiếu PK-20261214-004-BS",
+    "detail": "Nguyên Văn C đã tiếp nhận đơn SO-20261214-004 (Melon · 30 PCS).",
     "actor": "Nguyên Văn C",
     "role": "WAREHOUSE_STAFF"
   },
   {
-    "id": "CN-PP-1796897459-3",
-    "time": "10/12/2026 10:10",
-    "level": "INFO",
-    "ticket_id": "PP-M002",
-    "title": "Tiếp nhận phiếu Pre-packing PP-M002",
-    "detail": "Nguyên Văn C đã tiếp nhận Combo LPM (Lavender + Peach + Melon) (50 Pack).",
-    "actor": "Nguyên Văn C",
-    "role": "WAREHOUSE_STAFF"
-  },
-  {
-    "id": "CN-PP-1796897443-2",
-    "time": "10/12/2026 10:10",
+    "id": "CN-PP-1797248220-5",
+    "time": "14/12/2026 11:37",
     "level": "OK",
-    "ticket_id": "PP-M001",
-    "title": "Hoàn thành Pre-packing PP-M001",
-    "detail": "Combo LPV (Lavender + Peach + Vanilla): 100/100 Pack → Đã bàn giao sang Đóng gói & Bàn giao.",
-    "actor": "Nguyên Văn C",
-    "role": "WAREHOUSE_STAFF"
+    "ticket_id": "PP-20261214-002",
+    "title": "Đã giao nhiệm vụ Pre-packing PP-20261214-002: 20 Pack LPM",
+    "detail": "Phân công: Nguyên Văn C · Đã giữ thành phần (60 PCS) · Đích lưu trữ: KHO-01 / Khu PRE (PRE-01-002).",
+    "actor": "Nguyên Văn D",
+    "role": "COORDINATOR"
   },
   {
-    "id": "CN-PP-1796893230-1",
-    "time": "10/12/2026 09:00",
+    "id": "CN-20261214-01",
+    "time": "14/12/2026 09:10",
+    "level": "HIGH",
+    "ticket_id": "PK-20261214-004",
+    "title": "Thiếu 30 PCS Melon trên phiếu PK-20261214-004",
+    "detail": "Trần Thị D báo thực lấy 120/150 PCS Melon (đơn SO-20261214-004) — cần Điều phối xử lý.",
+    "actor": "Trần Thị D",
+    "role": "WAREHOUSE_STAFF",
+    "read": false
+  },
+  {
+    "id": "CN-20261214-02",
+    "time": "14/12/2026 09:05",
     "level": "INFO",
-    "ticket_id": "PRE-0016",
-    "title": "Tiếp nhận phiếu Pre-packing PRE-0016",
-    "detail": "Nguyên Văn C đã tiếp nhận Combo LPV (Lavender + Peach + Vanilla) (1 Pack).",
-    "actor": "Nguyên Văn C",
-    "role": "WAREHOUSE_STAFF"
+    "ticket_id": "DG-20261214-005",
+    "title": "Đã đóng kiện DG-20261214-005 (10 Pack GEPE) — Chờ bàn giao",
+    "detail": "Đơn SO-20261214-005 (TikTok Shop) đã đóng gói xong và chờ bàn giao J&T Express.",
+    "actor": "Nguyễn Văn C",
+    "role": "WAREHOUSE_STAFF",
+    "read": false
+  },
+  {
+    "id": "CN-20261214-03",
+    "time": "14/12/2026 08:45",
+    "level": "INFO",
+    "ticket_id": "PK-20261214-003",
+    "title": "Đang lấy hàng phiếu PK-20261214-003 (Peach)",
+    "detail": "Nguyễn Văn C đang lấy 60/120 PCS Peach cho đơn Shopee SO-20261214-003.",
+    "actor": "Nguyễn Văn C",
+    "role": "WAREHOUSE_STAFF",
+    "read": false
+  },
+  {
+    "id": "CN-20261213-04",
+    "time": "13/12/2026 16:40",
+    "level": "OK",
+    "ticket_id": "DG-20261213-006",
+    "title": "Đã bàn giao DG-20261213-006 (15 Pack MTMT) cho Viettel Post",
+    "detail": "Đơn Website/B2B SO-20261213-006 đã xuất kho và khớp đối soát DS-20261213-006.",
+    "actor": "Nguyễn Văn C",
+    "role": "WAREHOUSE_STAFF",
+    "read": true
   }
 ]

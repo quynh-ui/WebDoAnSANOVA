@@ -376,7 +376,9 @@
                             <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
                             <option value="Đang lấy">Đang lấy</option>
                             <option value="Thiếu hàng">Thiếu hàng</option>
+                            <option value="Có sai lệch">Có sai lệch</option>
                             <option value="Đã lấy đủ">Đã lấy đủ</option>
+                            <option value="Đã hủy">Đã hủy</option>
                         </select>
                     </div>
                     <div class="type-tabs">
@@ -393,6 +395,7 @@
                                     <th>Loại hàng</th>
                                     <th>Yêu cầu</th>
                                     <th>Thực lấy</th>
+                                    <th>Phụ trách / Hạn</th>
                                     <th>Trạng thái</th>
                                 </tr>
                             </thead>
@@ -406,7 +409,7 @@
                 <div class="card">
                     <div class="card-head" style="margin-bottom:10px;">
                         <div class="card-title">Phản hồi từ nhân viên</div>
-                        <span style="font-size:11.5px;color:var(--muted);font-weight:600;">Đồng bộ 2 chiều từ Lấy hàng &amp; Trả hàng</span>
+                        <span id="staffAlertsBadge" style="font-size:11.5px;padding:3px 10px;border-radius:999px;background:#ecfdf5;color:#065f46;font-weight:700;">0 cần xử lý</span>
                     </div>
                     <div id="staffAlertsWrap"></div>
                 </div>
@@ -477,6 +480,7 @@
             // Create wizard
             wizStep: 1,
             wizPlatform: 'Shopee',
+            wizWarehouse: 'KHO-01',
             wizOrderCode: '',
             wizPriority: 'HIGH',
             wizDeadline: '',
@@ -484,7 +488,8 @@
             wizNotes: '',
             wizItems: [{ item_kind: 'RETAIL', sku: 'LAVENDER', required_qty: 100 }],
             wizCheck: null,
-            wizDispatchMode: 'FULL'
+            wizDispatchMode: 'FULL',
+            wizIdemKey: ''
         };
 
         function updateLiveClock() {
@@ -535,9 +540,11 @@
                 { key: 'Chờ giao', val: k.wait_assign, lbl: 'Chờ giao', bg: '#fef3c7', fg: '#d97706', ic: '🕒' },
                 { key: 'Chờ tiếp nhận', val: k.wait_accept, lbl: 'Chờ tiếp nhận', bg: '#eff6ff', fg: '#2563eb', ic: '📥' },
                 { key: 'Đang lấy', val: k.picking, lbl: 'Đang lấy', bg: '#e0f2fe', fg: '#0284c7', ic: '🛒' },
-                { key: 'Thiếu hàng', val: k.shortage, lbl: 'Thiếu hàng', bg: '#fef2f2', fg: '#dc2626', ic: '⚠' },
+                { key: 'Thiếu hàng', val: k.rework ?? k.shortage, lbl: 'Thiếu hàng / Xử lý lại', bg: '#fef2f2', fg: '#dc2626', ic: '⚠' },
+                { key: 'OVERDUE', val: k.overdue || 0, lbl: 'Phiếu quá hạn', bg: '#fff7ed', fg: '#c2410c', ic: '⏰' },
                 { key: 'Đã lấy đủ', val: k.done, lbl: 'Đã lấy đủ', bg: '#ecfdf5', fg: '#059669', ic: '✓' }
             ];
+            document.getElementById('kpiGrid6').style.gridTemplateColumns = 'repeat(7, minmax(0, 1fr))';
             document.getElementById('kpiGrid6').innerHTML = defs.map(d => `
                 <div class="kpi-card ${state.kpiFilter === d.key ? 'active' : ''}" onclick="toggleKpi('${d.key}')">
                     <div class="kpi-ic" style="background:${d.bg};color:${d.fg};">${d.ic}</div>
@@ -555,9 +562,11 @@
             const stF = document.getElementById('statusSel').value;
             return list.filter(t => {
                 if (state.kpiFilter !== 'ALL') {
-                    if (state.kpiFilter === 'Đang lấy' && !['Đang lấy', 'Đang lấy hàng', 'Đã tiếp nhận'].includes(t.status)) return false;
+                    if (state.kpiFilter === 'OVERDUE') { if (!t.is_overdue) return false; }
+                    else if (state.kpiFilter === 'Đang lấy' && !['Đang lấy', 'Đang lấy hàng', 'Đã tiếp nhận'].includes(t.status)) return false;
                     else if (state.kpiFilter === 'Đã lấy đủ' && !['Đã lấy đủ', 'Hoàn thành', 'Hoàn tất'].includes(t.status)) return false;
-                    else if (!['Đang lấy', 'Đã lấy đủ'].includes(state.kpiFilter) && t.status !== state.kpiFilter) return false;
+                    else if (state.kpiFilter === 'Thiếu hàng' && !['Thiếu hàng', 'Có sai lệch', 'Cần xử lý lại'].includes(t.status)) return false;
+                    else if (!['Đang lấy', 'Đã lấy đủ', 'Thiếu hàng', 'OVERDUE'].includes(state.kpiFilter) && t.status !== state.kpiFilter) return false;
                 }
                 if (stF !== 'ALL') {
                     if (stF === 'Đang lấy' && !['Đang lấy', 'Đang lấy hàng', 'Đã tiếp nhận'].includes(t.status)) return false;
@@ -569,7 +578,7 @@
                     if (t.request_type !== state.typeTab && !hasKind) return false;
                 }
                 if (kw) {
-                    const hay = `${t.id} ${t.order_code} ${t.source_label} ${t.product_name} ${(t.eval_items || []).map(x => `${x.sku} ${x.product_name}`).join(' ')}`.toLowerCase();
+                    const hay = `${t.id} ${t.order_code} ${t.source_label} ${t.product_name} ${t.assignee || ''} ${(t.eval_items || []).map(x => `${x.sku} ${x.product_name}`).join(' ')}`.toLowerCase();
                     if (!hay.includes(kw)) return false;
                 }
                 return true;
@@ -585,17 +594,21 @@
 
             const tb = document.getElementById('ticketsTbody');
             if (!pageRows.length) {
-                tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:22px;">Không tìm thấy yêu cầu lấy hàng phù hợp.</td></tr>`;
+                tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:22px;">Không tìm thấy yêu cầu lấy hàng phù hợp.</td></tr>`;
             } else {
                 tb.innerHTML = pageRows.map(t => `
                     <tr class="pk-row ${t.id === state.activeId ? 'selected' : ''}" onclick="selectTicket('${esc(t.id)}')">
                         <td>
                             <strong style="color:#053829;">${esc(t.id)}</strong>
-                            <div style="font-size:11px;color:#64748b;">${esc(t.source_label || t.platform)}</div>
+                            <div style="font-size:11px;color:#64748b;">${esc(t.source_label || t.platform)} · ${esc(t.priority_label || 'Bình thường')}</div>
                         </td>
                         <td><span style="font-weight:600;color:#334155;">${esc(t.request_type_label)}</span></td>
                         <td><strong>${esc(t.qty_display)}</strong></td>
                         <td>${esc(t.picked_display)}</td>
+                        <td>
+                            <div style="font-size:11.5px;font-weight:600;color:#0f172a;">${esc(t.assignee || 'Nhóm nhân viên kho')}</div>
+                            <div style="font-size:10.5px;color:${t.is_overdue ? '#dc2626' : '#64748b'};font-weight:${t.is_overdue ? '700' : '500'};">${esc(t.deadline || '—')}${t.is_overdue ? ' · Quá hạn' : ''}</div>
+                        </td>
                         <td><span class="st-pill ${statusClass(t.status)}">${esc(t.status)}</span></td>
                     </tr>
                 `).join('');
@@ -611,18 +624,36 @@
 
         function renderStaffAlerts() {
             const alerts = state.data?.staff_alerts || [];
+            const badge = document.getElementById('staffAlertsBadge');
+            if (badge) {
+                badge.textContent = alerts.length > 0 ? `${alerts.length} cần xử lý` : '0 cần xử lý';
+                badge.style.background = alerts.length > 0 ? '#fef2f2' : '#ecfdf5';
+                badge.style.color = alerts.length > 0 ? '#dc2626' : '#065f46';
+            }
             const wrap = document.getElementById('staffAlertsWrap');
             if (!alerts.length) {
                 wrap.innerHTML = `<div style="padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12.5px;font-weight:700;">✓ Chưa có phản hồi thiếu hàng / sai lệch cần xử lý.</div>`;
                 return;
             }
             wrap.innerHTML = alerts.map(a => `
-                <div class="alert-fb-row">
-                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                        <strong style="color:#0f172a;font-size:13px;">${esc(a.id)}</strong>
-                        <span style="color:#dc2626;font-weight:800;font-size:12.5px;">Thiếu ${fmtInt(a.shortage_pcs)} ${esc(a.unit)} • Cần điều phối xử lý</span>
+                <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#ffffff;margin-bottom:10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:8px;border-bottom:1px solid #f1f5f9;">
+                        <div>
+                            <strong style="color:#0f172a;font-size:13.5px;">${esc(a.id)}${a.product_name ? ` – ${esc(a.product_name)}` : ''}</strong>
+                            <div style="font-size:12px;color:#64748b;margin-top:2px;">Người thực hiện: ${esc(a.assignee || 'Nhân viên kho')}</div>
+                        </div>
+                        <span class="st-pill" style="background:#fef3c7;color:#b45309;">${esc(a.status || 'Thiếu hàng')}</span>
                     </div>
-                    <button type="button" class="btn-red-outline" onclick="selectTicket('${esc(a.id)}', 3)">Xem phản hồi</button>
+                    <div style="display:flex;flex-direction:column;gap:5px;padding:9px 0;font-size:12.5px;">
+                        <div style="display:flex;justify-content:space-between;"><span style="color:#475569;">Số lượng yêu cầu</span><strong>${fmtInt(a.required_qty || 0)} ${esc(a.unit)}</strong></div>
+                        <div style="display:flex;justify-content:space-between;"><span style="color:#475569;">Số lượng thực lấy</span><strong>${fmtInt(a.picked_qty || 0)} ${esc(a.unit)}</strong></div>
+                        <div style="display:flex;justify-content:space-between;"><span style="color:#475569;">Số lượng còn thiếu</span><strong style="color:#dc2626;">${fmtInt(a.shortage_pcs || 0)} ${esc(a.unit)}</strong></div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;">
+                        <button type="button" class="btn-soft" style="height:30px;font-size:12px;border-radius:999px;" onclick="selectTicket('${esc(a.id)}', 2); state.showLocs=true; renderDetailPanel();">Kiểm tra vị trí khác</button>
+                        <button type="button" class="btn-act-green" style="height:30px;font-size:12px;border-radius:999px;padding:0 12px;background:#dcfce7;color:#065f46;border:1px solid #bbf7d0;font-weight:700;cursor:pointer;" onclick="resolveShortage('${esc(a.id)}', 'SUPPLEMENT_REMAINING')">Giao lấy bổ sung</button>
+                        <button type="button" class="btn-soft" style="height:30px;font-size:12px;border-radius:999px;" onclick="selectTicket('${esc(a.id)}', 3)">Xem phiếu</button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -705,6 +736,29 @@
                 </div>
             `;
 
+            const mainEv = evalItems[0] || {};
+            const stockCards4Html = evalItems.length ? `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;">
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                        <div style="font-size:11px;color:#64748b;font-weight:600;">Tồn đủ điều kiện lấy</div>
+                        <div style="font-size:16px;font-weight:800;color:#0f172a;margin-top:2px;">${fmtInt(mainEv.physical_qty ?? mainEv.available_qty)} ${esc(mainEv.unit || 'PCS')}</div>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                        <div style="font-size:11px;color:#64748b;font-weight:600;">Đã giữ cho nhiệm vụ khác</div>
+                        <div style="font-size:16px;font-weight:800;color:#c2410c;margin-top:2px;">${fmtInt(mainEv.held_qty || 0)} ${esc(mainEv.unit || 'PCS')}</div>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                        <div style="font-size:11px;color:#64748b;font-weight:600;">Tồn khả dụng</div>
+                        <div style="font-size:16px;font-weight:800;color:#066e56;margin-top:2px;">${fmtInt(mainEv.available_qty || 0)} ${esc(mainEv.unit || 'PCS')}</div>
+                    </div>
+                    <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 11px;">
+                        <div style="font-size:11px;color:#64748b;font-weight:600;">Yêu cầu lấy</div>
+                        <div style="font-size:16px;font-weight:800;color:#2563eb;margin-top:2px;">${fmtInt(mainEv.required_qty || 0)} ${esc(mainEv.unit || 'PCS')}</div>
+                    </div>
+                </div>
+                ${state.data?.is_demo_mode ? `<div style="font-size:11px;color:#64748b;margin-bottom:8px;font-style:italic;">Số liệu minh họa, không phải dữ liệu tồn đã xác minh.</div>` : ''}
+            ` : '';
+
             let checkBannerHtml = '';
             if (isDraft) {
                 if (!tk.has_shortage_check) {
@@ -727,9 +781,10 @@
                 }
             }
 
+            const totalLocQty = locs.reduce((acc, l) => acc + Number(l.qty || 0), 0);
             const locsHtml = `
                 <div class="loc-strip">
-                    <div><strong>Vị trí đề xuất:</strong> <span style="color:#475569;">${locs.length ? `${locs.length} điểm lấy hàng (FEFO/FIFO · bỏ qua vị trí khóa)` : 'Chưa có vị trí khả dụng'}</span></div>
+                    <div><strong>Vị trí và Box đề xuất:</strong> <span style="color:#475569;">${locs.length ? `${locs.length} điểm lấy hàng (FEFO/FIFO · bỏ qua vị trí khóa)` : 'Chưa có vị trí khả dụng'}</span></div>
                     <button type="button" class="link-btn" onclick="state.showLocs=!state.showLocs;renderDetailPanel();">${state.showLocs ? 'Thu gọn vị trí' : 'Xem chi tiết vị trí'}</button>
                 </div>
                 ${state.showLocs && locs.length ? `
@@ -746,6 +801,11 @@
                                         <td style="font-size:11px;color:#066e56;font-weight:700;">${esc(l.rule)}</td>
                                     </tr>
                                 `).join('')}
+                                <tr style="background:#f8fafc;font-weight:800;">
+                                    <td colspan="3">Tổng đề xuất</td>
+                                    <td>${fmtInt(totalLocQty)} ${esc(locs[0]?.unit || 'PCS')}</td>
+                                    <td></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
@@ -799,14 +859,23 @@
                     <div class="fb-banner err" style="flex-direction:column;gap:8px;">
                         <div>⚠ <strong>Nhân viên kho phản hồi thiếu hàng:</strong> ${esc(tk.shortage_reason || 'Không đủ hàng thực tế trên kệ.')}</div>
                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <button type="button" class="btn-primary" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'SPLIT_PICKED')">✓ Chốt phần đã lấy &amp; theo dõi phần thiếu</button>
-                            <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'REASSIGN')">↻ Giao lấy bù ở vị trí khác</button>
+                            <button type="button" class="btn-primary" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'SUPPLEMENT_REMAINING')">+ Giao lấy bổ sung (chỉ phần thiếu)</button>
+                            <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'SPLIT_PICKED')">✓ Chốt phần đã lấy</button>
+                            <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="resolveShortage('${esc(tk.id)}', 'REASSIGN')">↻ Kiểm tra vị trí khác</button>
                         </div>
+                    </div>
+                ` : '';
+
+                const recallActionsHtml = tk.status === 'Chờ tiếp nhận' ? `
+                    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn-soft" style="height:32px;font-size:12px;" onclick="recallTicket('${esc(tk.id)}')">↩ Thu hồi về Chờ giao (giải phóng giữ hàng)</button>
+                        <button type="button" class="btn-red-outline" style="height:32px;font-size:12px;" onclick="cancelTicket('${esc(tk.id)}')">✕ Hủy phiếu</button>
                     </div>
                 ` : '';
 
                 actionAreaHtml = `
                     ${shortageResolveHtml}
+                    ${recallActionsHtml}
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f8faf9;border:1px solid #e2ece8;border-radius:11px;padding:10px 12px;font-size:12px;margin-bottom:10px;">
                         <div><span style="color:#64748b;">Loại yêu cầu:</span> <strong>${esc(tk.request_type_label)}</strong></div>
                         <div><span style="color:#64748b;">Phụ trách:</span> <strong>${esc(tk.assignee || 'Nhóm nhân viên kho')}</strong></div>
@@ -832,7 +901,10 @@
             wrap.innerHTML = `
                 <div class="card-head" style="margin-bottom:10px;">
                     <div class="card-title">Chi tiết phiếu ${esc(tk.id)}</div>
-                    <span class="st-pill ${statusClass(tk.status)}">${esc(tk.status)}</span>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        ${tk.is_overdue ? '<span class="st-pill" style="background:#fef2f2;color:#dc2626;">⏰ Quá hạn</span>' : ''}
+                        <span class="st-pill ${statusClass(tk.status)}">${esc(tk.status)}</span>
+                    </div>
                 </div>
                 ${stepperHtml}
                 <div class="meta-strip">
@@ -840,6 +912,7 @@
                     <span>Hạn xử lý: <strong style="color:#b45309;">${esc(tk.deadline)}</strong></span>
                 </div>
                 ${itemsTableHtml}
+                ${stockCards4Html}
                 ${checkBannerHtml}
                 ${locsHtml}
                 ${actionAreaHtml}
@@ -880,6 +953,26 @@
             const d = await res.json();
             if (!res.ok || !d.success) return showToast(d.error || 'Lỗi xử lý thiếu hàng.', 'err');
             showToast(d.message, 'ok');
+            await loadAllData(d.ticket?.id || tid);
+        }
+
+        async function recallTicket(tid) {
+            const res = await fetch(`/api/dispatcher/picking-requests/${encodeURIComponent(tid)}/recall`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+            });
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Không thể thu hồi phiếu.', 'err');
+            showToast(d.message, 'ok');
+            await loadAllData(tid);
+        }
+
+        async function cancelTicket(tid) {
+            const res = await fetch(`/api/dispatcher/picking-requests/${encodeURIComponent(tid)}/cancel`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason: 'Điều phối viên hủy phiếu chưa thực hiện' })
+            });
+            const d = await res.json();
+            if (!res.ok || !d.success) return showToast(d.error || 'Không thể hủy phiếu.', 'err');
+            showToast(d.message, 'ok');
             await loadAllData(tid);
         }
 
@@ -887,6 +980,7 @@
         function openCreateWizard() {
             state.wizStep = 1;
             state.wizPlatform = 'Shopee';
+            state.wizWarehouse = 'KHO-01';
             state.wizOrderCode = '';
             state.wizPriority = 'HIGH';
             state.wizDeadline = state.data?.today_deadline || 'Hôm nay 17:30';
@@ -895,6 +989,7 @@
             state.wizItems = [{ item_kind: 'RETAIL', sku: 'LAVENDER', required_qty: 100 }];
             state.wizCheck = null;
             state.wizDispatchMode = 'FULL';
+            state.wizIdemKey = `PK-WIZ-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
             renderWizard();
             document.getElementById('createWizardModal').classList.add('open');
         }
@@ -916,12 +1011,39 @@
         }
 
         async function goWizStep2() {
+            if (!String(state.wizOrderCode || '').trim()) {
+                return showToast('Vui lòng nhập Mã phiếu nguồn (Đơn hàng hoặc Phiếu PRE).', 'err');
+            }
+            for (const it of state.wizItems) {
+                if (!Number.isInteger(Number(it.required_qty)) || Number(it.required_qty) <= 0) {
+                    return showToast('Số lượng yêu cầu phải là số nguyên dương lớn hơn 0 (TC17).', 'err');
+                }
+            }
+            let payload = { items: state.wizItems, warehouse_id: state.wizWarehouse };
+            if (state.wizItems.length === 1 && state.wizItems[0].item_kind === 'PRE_COMPONENT' && state.wizItems[0].combo_code) {
+                payload = {
+                    combo_code: state.wizItems[0].combo_code,
+                    combo_packs: state.wizItems[0].required_qty,
+                    order_code: state.wizOrderCode,
+                    warehouse_id: state.wizWarehouse,
+                };
+            }
             const res = await fetch('/api/dispatcher/picking-requests/check-stock', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items: state.wizItems })
+                body: JSON.stringify(payload)
             });
             const d = await res.json();
             if (!res.ok || !d.success) return showToast(d.error || 'Lỗi kiểm tra tồn.', 'err');
+            if (payload.combo_code && Array.isArray(d.items)) {
+                d._combo_code = payload.combo_code;
+                d._combo_packs = payload.combo_packs;
+                state.wizItems = d.items.map(it => ({
+                    item_kind: 'PRE_COMPONENT',
+                    sku: it.sku,
+                    product_name: it.product_name,
+                    required_qty: it.required_qty,
+                }));
+            }
             state.wizCheck = d;
             state.wizDispatchMode = d.has_shortage ? 'PARTIAL_AVAILABLE' : 'FULL';
             state.wizStep = 2;
@@ -946,14 +1068,24 @@
                 body.innerHTML = `
                     <div class="f-grid-2">
                         <div class="f-field">
-                            <label>Nền tảng bán hàng / Nguồn yêu cầu</label>
+                            <label>Nguồn yêu cầu (Nền tảng / Nội bộ)</label>
                             <select onchange="state.wizPlatform=this.value">
                                 ${['Shopee', 'TikTok Shop', 'Lazada', 'Website/B2B', 'Nội bộ / Đóng PRE'].map(p => `<option value="${p}" ${p === state.wizPlatform ? 'selected' : ''}>${p}</option>`).join('')}
                             </select>
                         </div>
                         <div class="f-field">
-                            <label>Mã đơn hàng hoặc mã đợt xuất</label>
-                            <input type="text" value="${esc(state.wizOrderCode)}" placeholder="VD: SO-20261210-301 (tự sinh nếu bỏ trống)" oninput="state.wizOrderCode=this.value" />
+                            <label>Kho lấy hàng</label>
+                            <select onchange="state.wizWarehouse=this.value">
+                                <option value="KHO-01" ${state.wizWarehouse === 'KHO-01' ? 'selected' : ''}>KHO-01 – Kho chính</option>
+                                <option value="KHO-RT" ${state.wizWarehouse === 'KHO-RT' ? 'selected' : ''}>KHO-RT – Kho hàng hoàn</option>
+                            </select>
+                        </div>
+                        <div class="f-field">
+                            <label style="display:flex;justify-content:space-between;align-items:center;">
+                                <span>Mã phiếu nguồn <span style="color:#dc2626;">*</span></span>
+                                <button type="button" class="link-btn" style="font-size:11px;" onclick="state.wizOrderCode='SO-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Math.floor(100+Math.random()*900));renderWizard();">Tự sinh mã</button>
+                            </label>
+                            <input type="text" id="wizOrderCodeInp" value="${esc(state.wizOrderCode)}" placeholder="VD: SO-20261214-301 hoặc PP-20261214-001" oninput="state.wizOrderCode=this.value" />
                         </div>
                         <div class="f-field">
                             <label>Mức độ ưu tiên</label>
@@ -967,25 +1099,34 @@
                             <label>Thời hạn hoàn thành</label>
                             <input type="text" value="${esc(state.wizDeadline)}" oninput="state.wizDeadline=this.value" />
                         </div>
+                        <div class="f-field">
+                            <label>Nhân viên phụ trách</label>
+                            <select onchange="state.wizAssignee=this.value">
+                                ${staffOpts.map(s => `<option value="${esc(s)}" ${s === state.wizAssignee ? 'selected' : ''}>${esc(s)}</option>`).join('')}
+                            </select>
+                        </div>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
                         <strong style="font-size:12.5px;">Danh sách sản phẩm cần lấy (hỗ trợ gộp Hàng lẻ &amp; Thành phẩm PRE)</strong>
                         <button type="button" class="btn-soft" style="height:28px;font-size:11.5px;" onclick="addWizItem()">+ Thêm dòng hàng</button>
                     </div>
                     ${state.wizItems.map((it, idx) => {
-                        const isCb = it.item_kind === 'PRE_COMBO';
+                        const isCb = it.item_kind === 'PRE_COMBO' || it.item_kind === 'PRE_COMPONENT';
+                        if (it.item_kind === 'PRE_COMPONENT' && !it.combo_code) {
+                            it.combo_code = it.sku in (comboOpts.reduce((a, c) => (a[c.combo_code] = 1, a), {})) ? it.sku : 'LPV';
+                        }
                         const opts = isCb
-                            ? comboOpts.map(c => `<option value="${esc(c.combo_code)}" ${c.combo_code === it.sku ? 'selected' : ''}>${esc(c.combo_code)} — ${esc(c.combo_name)} (Khả dụng: ${c.available_packs} Pack)</option>`).join('')
+                            ? comboOpts.map(c => `<option value="${esc(c.combo_code)}" ${c.combo_code === (it.combo_code || it.sku) ? 'selected' : ''}>${esc(c.combo_code)} — ${esc(c.combo_name)}${it.item_kind === 'PRE_COMPONENT' ? ' (Tự tính thành phần)' : ` (Khả dụng: ${c.available_packs} Pack)`}</option>`).join('')
                             : retailOpts.map(r => `<option value="${esc(r.sku)}" ${r.sku === it.sku ? 'selected' : ''}>${esc(r.product_name)} (Khả dụng: ${r.available_pcs} PCS)</option>`).join('');
                         return `
                             <div class="wiz-item-row">
                                 <select class="ctrl-inp" onchange="onWizKindChange(${idx}, this.value)">
                                     <option value="RETAIL" ${it.item_kind === 'RETAIL' ? 'selected' : ''}>Hàng lẻ (PCS)</option>
                                     <option value="PRE_COMBO" ${it.item_kind === 'PRE_COMBO' ? 'selected' : ''}>Thành phẩm PRE (Pack)</option>
-                                    <option value="PRE_COMPONENT" ${it.item_kind === 'PRE_COMPONENT' ? 'selected' : ''}>Thành phần đóng PRE (PCS)</option>
+                                    <option value="PRE_COMPONENT" ${it.item_kind === 'PRE_COMPONENT' ? 'selected' : ''}>Thành phần đóng PRE (Pack → PCS)</option>
                                 </select>
-                                <select class="ctrl-inp" onchange="state.wizItems[${idx}].sku=this.value">${opts}</select>
-                                <input type="number" class="ctrl-inp" min="1" value="${it.required_qty}" oninput="state.wizItems[${idx}].required_qty=Math.max(1,Number(this.value||1))" />
+                                <select class="ctrl-inp" onchange="if(state.wizItems[${idx}].item_kind==='PRE_COMPONENT'){state.wizItems[${idx}].combo_code=this.value;}else{state.wizItems[${idx}].sku=this.value;}">${opts}</select>
+                                <input type="number" class="ctrl-inp" min="1" value="${it.required_qty}" title="${it.item_kind === 'PRE_COMPONENT' ? 'Nhập số Pack cần đóng (hệ thống tự quy đổi PCS)' : 'Số lượng'}" oninput="state.wizItems[${idx}].required_qty=Math.max(1,Number(this.value||1))" />
                                 <button type="button" class="btn-soft" style="height:36px;padding:0 10px;color:#dc2626;" onclick="removeWizItem(${idx})">✕</button>
                             </div>
                         `;
@@ -1005,23 +1146,50 @@
             if (state.wizStep === 2) {
                 const ck = state.wizCheck || { items: [], suggested_locations: [] };
                 const shortCombo = (ck.items || []).find(x => x.item_kind === 'PRE_COMBO' && x.shortage_qty > 0);
+                const totReq = (ck.items || []).reduce((a, x) => a + Number(x.required_qty || 0), 0);
+                const totAv = (ck.items || []).reduce((a, x) => a + Number(x.available_qty || 0), 0);
+                const totShort = (ck.items || []).reduce((a, x) => a + Number(x.shortage_qty || 0), 0);
+                const hasFeas = ck.feasible_packs !== null && ck.feasible_packs !== undefined && ck._combo_packs > 0;
+                const feasPct = hasFeas ? Math.min(100, Math.round((Number(ck.feasible_packs) / Number(ck._combo_packs)) * 100)) : 0;
                 body.innerHTML = `
                     <div style="font-size:12.5px;color:#475569;margin-bottom:8px;">Hệ thống tự động phân biệt Hàng lẻ (Khu A-B-C) và Thành phẩm PRE (Khu PRE), bỏ qua vị trí khóa và áp dụng FEFO/FIFO.</div>
                     <div class="table-box">
                         <table>
-                            <thead><tr><th>Sản phẩm</th><th style="text-align:right;">Yêu cầu</th><th style="text-align:right;">Khả dụng</th><th style="text-align:right;">Kết quả</th></tr></thead>
+                            <thead><tr><th>Sản phẩm</th><th style="text-align:right;">Yêu cầu</th><th style="text-align:right;">Khả dụng</th><th style="text-align:right;">Còn thiếu / Kết quả</th></tr></thead>
                             <tbody>
                                 ${(ck.items || []).map(it => `
                                     <tr>
-                                        <td><strong>${esc(it.product_name)}</strong><div style="font-size:10.5px;color:#64748b;">${it.item_kind === 'PRE_COMBO' ? 'Khu PRE' : 'Kho hàng lẻ'}${it.in_progress_pre_packs > 0 ? ` · Đang đóng PRE: ${it.in_progress_pre_packs} Pack` : ''}</div></td>
+                                        <td><strong>${esc(it.product_name)}</strong><div style="font-size:10.5px;color:#64748b;">${it.item_kind === 'PRE_COMBO' ? 'Khu PRE' : (it.item_kind === 'PRE_COMPONENT' ? 'Thành phần đóng PRE' : 'Kho hàng lẻ')}${it.in_progress_pre_packs > 0 ? ` · Đang đóng PRE: ${it.in_progress_pre_packs} Pack` : ''}</div></td>
                                         <td style="text-align:right;"><strong>${fmtInt(it.required_qty)} ${esc(it.unit)}</strong></td>
                                         <td style="text-align:right;">${fmtInt(it.available_qty)} ${esc(it.unit)}</td>
                                         <td style="text-align:right;"><span class="st-pill ${it.is_enough ? 'st-done' : 'st-short'}">${it.is_enough ? 'Đủ hàng' : `Thiếu ${fmtInt(it.shortage_qty)} ${esc(it.unit)}`}</span></td>
                                     </tr>
                                 `).join('')}
+                                <tr style="background:#f8fafc;font-weight:800;">
+                                    <td>Tổng</td>
+                                    <td style="text-align:right;">${fmtInt(totReq)}</td>
+                                    <td style="text-align:right;">${fmtInt(totAv)}</td>
+                                    <td style="text-align:right;color:${totShort > 0 ? '#dc2626' : '#065f46'};">${totShort > 0 ? fmtInt(totShort) : '0'}</td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
+                    ${hasFeas ? `
+                        <div style="margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid ${ck.has_shortage ? '#fed7aa' : '#a7f3d0'};background:${ck.has_shortage ? '#fffbeb' : '#ecfdf5'};">
+                            <div style="font-size:12px;color:#475569;">Khả năng đóng theo số lượng thành phần hiện có (${esc(ck._combo_code || '')})</div>
+                            <div style="font-size:18px;font-weight:800;color:${ck.has_shortage ? '#c2410c' : '#065f46'};margin:3px 0 6px;">${fmtInt(ck.feasible_packs)}/${fmtInt(ck._combo_packs)} Pack</div>
+                            <div style="height:8px;background:#e2e8f0;border-radius:999px;overflow:hidden;margin-bottom:8px;">
+                                <div style="height:100%;width:${feasPct}%;background:${ck.has_shortage ? '#d97706' : '#059669'};border-radius:999px;"></div>
+                            </div>
+                            ${ck.has_shortage ? `
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <button type="button" class="btn-soft" style="height:28px;font-size:11.5px;border-radius:999px;" onclick="submitCreateWizard('DRAFT')">Chờ bổ sung hàng</button>
+                                    <button type="button" class="btn-soft" style="height:28px;font-size:11.5px;border-radius:999px;border-color:#066e56;color:#066e56;" onclick="state.wizDispatchMode='PARTIAL_AVAILABLE';state.wizStep=3;renderWizard();">Giao lấy từng phần</button>
+                                    <button type="button" class="btn-soft" style="height:28px;font-size:11.5px;border-radius:999px;" onclick="state.wizStep=1;renderWizard();">Điều chỉnh kế hoạch</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    ` : ''}
                     ${shortCombo ? `
                         <div class="fb-banner warn" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">
                             <div><strong>⚠ Combo ${esc(shortCombo.sku)} chưa đủ số lượng</strong><div>Có thể lấy ${fmtInt(shortCombo.can_pick_now)} Pack từ khu PRE. Còn thiếu ${fmtInt(shortCombo.shortage_qty)} Pack (cần đóng bổ sung ${fmtInt(shortCombo.need_new_pre_packs)} Pack).</div></div>
@@ -1058,7 +1226,7 @@
             body.innerHTML = `
                 <div style="border:1px solid #e2ece8;border-radius:12px;padding:12px 14px;background:#fbfdfc;margin-bottom:12px;">
                     <div style="font-weight:800;color:#053829;margin-bottom:8px;">Thông tin giao nhiệm vụ lấy hàng</div>
-                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Kho thực hiện</span><strong>KHO-01 – Kho chính</strong></div>
+                    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Kho thực hiện</span><strong>${esc(state.wizWarehouse === 'KHO-RT' ? 'KHO-RT – Kho hàng hoàn' : 'KHO-01 – Kho chính')}</strong></div>
                     <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Loại yêu cầu</span><strong>${esc(ck.request_type_label || 'Hàng lẻ')}</strong></div>
                     <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#64748b;">Mức độ ưu tiên</span><span class="st-pill st-wait-assign">${state.wizPriority === 'URGENT' ? 'Khẩn cấp' : (state.wizPriority === 'HIGH' ? 'Cao' : 'Bình thường')}</span></div>
                     <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:13px;"><span style="color:#64748b;">Kiểm tra tồn khả dụng</span><span class="st-pill ${ck.has_shortage ? 'st-short' : 'st-done'}">${ck.has_combo_shortage ? 'Cần xử lý thiếu Combo' : (ck.has_shortage ? 'Thiếu hàng lẻ' : 'Đủ hàng')}</span></div>
@@ -1102,11 +1270,13 @@
                     save_mode: saveMode,
                     dispatch_mode: state.wizDispatchMode,
                     platform: state.wizPlatform,
+                    warehouse_id: state.wizWarehouse,
                     order_code: state.wizOrderCode,
                     priority: state.wizPriority,
                     deadline: state.wizDeadline,
                     assignee: state.wizAssignee,
                     notes: state.wizNotes,
+                    idempotency_key: state.wizIdemKey,
                     items: state.wizItems
                 })
             });
@@ -1199,7 +1369,12 @@
             renderBellList();
         }
         function renderBellList() {
-            const filtered = bellItems.filter(n => {
+            const active = bellItems.filter(n => !n.read);
+            const dot = document.getElementById('bellDot');
+            dot.textContent = active.length > 99 ? '99+' : String(active.length);
+            dot.style.display = active.length > 0 ? 'flex' : 'none';
+
+            const filtered = active.filter(n => {
                 const text = `${n.title || ''} ${n.detail || ''}`;
                 if (bellTab === 'PRE') return /pre|combo/i.test(text);
                 if (bellTab === 'WARN') return n.level === 'HIGH' || /thiếu|sai lệch|cảnh báo/i.test(text);
@@ -1207,22 +1382,36 @@
             });
             const el = document.getElementById('bellList');
             if (!filtered.length) {
-                el.innerHTML = `<div style="text-align:center;color:#64748b;padding:20px;font-size:12px;">Chưa có thông báo phù hợp.</div>`;
+                el.innerHTML = `<div style="text-align:center;color:#64748b;padding:20px;font-size:12px;">Không có thông báo mới chưa đọc.</div>`;
                 return;
             }
             el.innerHTML = filtered.slice(0, 12).map(n => {
                 const col = n.level === 'HIGH' ? '#dc2626' : (n.level === 'OK' ? '#059669' : '#2563eb');
+                const targetUrl = n.url || n.href || '/dispatcher/order-tracking';
                 return `
-                    <div class="fb-noti-item ${n.read ? '' : 'unread'}">
+                    <a class="fb-noti-item unread" href="${esc(targetUrl)}" style="text-decoration:none;color:inherit;cursor:pointer;" onclick="openPickBellNoti(event, '${esc(n.id || '')}', '${esc(targetUrl)}')">
                         <span class="fb-noti-dot" style="background:${col};"></span>
                         <div style="min-width:0;flex:1;">
                             <div style="font-weight:700;color:#053829;">${esc(n.title || 'Phản hồi từ nhân viên kho')}</div>
                             <div style="color:#475569;margin-top:2px;">${esc(n.detail || '')}</div>
                             <div style="color:#94a3b8;font-size:10.5px;margin-top:2px;">${esc(n.actor || 'Nhân viên kho')} · ${esc(n.time || '')}</div>
                         </div>
-                    </div>
+                    </a>
                 `;
             }).join('');
+        }
+        async function openPickBellNoti(ev, nid, targetUrl) {
+            if (ev) ev.preventDefault();
+            const it = bellItems.find(x => String(x.id || '') === String(nid));
+            if (it) it.read = true;
+            renderBellList();
+            try {
+                await fetch('/api/coordinator/notifications/read', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: nid }), keepalive: true
+                });
+            } catch (_) {}
+            window.location.href = targetUrl || '/dispatcher/order-tracking';
         }
         async function loadBellNotifications() {
             try {

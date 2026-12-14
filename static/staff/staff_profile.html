@@ -385,6 +385,78 @@
             color: #94a3b8;
         }
 
+        .fields-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px 20px;
+        }
+        @media (max-width: 768px) {
+            .fields-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .lang-section {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .lang-pills-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .lang-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            background: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .lang-pill.active {
+            border-color: #10b981;
+            background: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+        }
+        .lang-pill input[type="radio"] {
+            accent-color: #059669;
+            width: 16px;
+            height: 16px;
+            margin: 0;
+        }
+        .status-active-pill.locked {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .perm-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            width: 100%;
+        }
+        .perm-row.allowed { background: #f0fdf4; border-color: #bbf7d0; }
+        .perm-row.denied { background: #f8fafc; border-color: #e2e8f0; opacity: 0.9; }
+        .perm-label { font-size: 13.5px; font-weight: 600; color: #0f172a; }
+        .perm-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+        .perm-badge.ok { background: #dcfce7; color: #15803d; }
+        .perm-badge.no { background: #f1f5f9; color: #64748b; }
+
         .btn-primary {
             background: var(--primary);
             color: #ffffff;
@@ -619,50 +691,72 @@
         <!-- KHỐI 3 TAB CHÍNH -->
         <section class="workspace-card">
             <div class="tabs-row">
-                <button type="button" class="tab-pill active" data-tab="tabPersonal" onclick="switchProfileTab('tabPersonal')">Thông tin cá nhân</button>
-                <button type="button" class="tab-pill" data-tab="tabWork" onclick="switchProfileTab('tabWork')">Công việc &amp; quyền</button>
-                <button type="button" class="tab-pill" data-tab="tabSecurity" onclick="switchProfileTab('tabSecurity')">Bảo mật</button>
+                <button type="button" class="tab-pill active" data-tab="tabPersonal" onclick="SanovaProfile.switchTab('tabPersonal')">Thông tin cá nhân</button>
+                <button type="button" class="tab-pill" data-tab="tabWork" onclick="SanovaProfile.switchTab('tabWork')">Công việc &amp; quyền</button>
+                <button type="button" class="tab-pill" data-tab="tabSecurity" onclick="SanovaProfile.switchTab('tabSecurity')">Bảo mật</button>
             </div>
 
             <!-- ================= TAB 1: THÔNG TIN CÁ NHÂN ================= -->
             <div class="tab-pane active" id="tabPersonal">
                 <div class="pane-header">
                     <h3 class="pane-title">Thông tin cá nhân</h3>
-                    <button type="button" class="btn-edit-pill" id="btnToggleEditProfile" onclick="toggleEditProfileMode()">
+                    <button type="button" class="btn-edit-pill" id="btnToggleEditProfile" onclick="SanovaProfile.toggleEdit()">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                         <span>Chỉnh sửa</span>
                     </button>
                 </div>
 
-                <div class="field-group">
-                    <label>Họ và tên (Do Admin quản lý — Không thể tự sửa)</label>
-                    <div class="input-wrapper">
-                        <input type="text" class="profile-input locked-input" id="inpFullName" readonly>
-                        <svg class="lock-icon-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <div class="fields-grid-2">
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label>Họ và tên (Do Admin quản lý)</label>
+                        <div class="input-wrapper">
+                            <input type="text" class="profile-input locked-input" id="inpFullName" readonly>
+                            <svg class="lock-icon-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </div>
+                    </div>
+
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label>Mã nhân viên (Không thể tự sửa)</label>
+                        <div class="input-wrapper">
+                            <input type="text" class="profile-input locked-input" id="inpStaffCode" readonly>
+                            <svg class="lock-icon-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </div>
+                    </div>
+
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label>Số điện thoại</label>
+                        <input type="text" class="profile-input" id="inpPhone" readonly placeholder="Nhập số điện thoại liên hệ...">
+                    </div>
+
+                    <div class="field-group" style="margin-bottom:0;">
+                        <label>Email liên hệ (Đồng bộ từ Admin)</label>
+                        <div class="input-wrapper">
+                            <input type="email" class="profile-input locked-input" id="inpEmail" readonly>
+                            <svg class="lock-icon-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </div>
                     </div>
                 </div>
 
-                <div class="field-group">
-                    <label>Mã nhân viên (Duy nhất — Không thể tự sửa)</label>
-                    <div class="input-wrapper">
-                        <input type="text" class="profile-input locked-input" id="inpStaffCode" readonly>
-                        <svg class="lock-icon-right" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <div class="lang-section">
+                    <div>
+                        <div style="font-size:14px; font-weight:700; color:#0f172a;">Ngôn ngữ giao diện</div>
+                        <div style="font-size:12.5px; color:#64748b; margin-top:2px;">Áp dụng cho toàn bộ hệ thống SANOVA.</div>
+                    </div>
+                    <div class="lang-pills-row">
+                        <label class="lang-pill active" id="langPillVi" onclick="SanovaProfile.selectLang('vi')">
+                            <input type="radio" name="profileLang" id="langRadioVi" value="vi" checked>
+                            <span>Tiếng Việt</span>
+                        </label>
+                        <label class="lang-pill" id="langPillEn" onclick="SanovaProfile.selectLang('en')">
+                            <input type="radio" name="profileLang" id="langRadioEn" value="en">
+                            <span>English</span>
+                        </label>
                     </div>
                 </div>
 
-                <div class="field-group">
-                    <label>Số điện thoại</label>
-                    <input type="text" class="profile-input" id="inpPhone" readonly placeholder="Nhập số điện thoại liên hệ...">
-                </div>
-
-                <div class="field-group">
-                    <label>Email liên hệ (Đồng bộ dữ liệu tài khoản từ Admin)</label>
-                    <input type="email" class="profile-input" id="inpEmail" readonly>
-                </div>
-
-                <div id="editProfileActions" style="display:none; justify-content:flex-end; gap:10px; margin-top:16px;">
-                    <button type="button" class="btn-edit-pill" onclick="cancelEditProfile()">Hủy</button>
-                    <button type="button" class="btn-primary" onclick="saveProfileContact()">Lưu thay đổi</button>
+                <div id="editProfileActions" style="display:none; justify-content:flex-end; gap:10px; margin-top:18px;">
+                    <button type="button" class="btn-edit-pill" onclick="SanovaProfile.cancelEdit()">Hủy</button>
+                    <button type="button" class="btn-primary" onclick="SanovaProfile.save()">Lưu thay đổi</button>
                 </div>
             </div>
 
@@ -717,15 +811,18 @@
                     </div>
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
                         <span id="pwdPolicyHint" style="font-size:12px; color:#64748b;">Chính sách: Tối thiểu 8 ký tự.</span>
-                        <button type="button" class="btn-primary" onclick="submitStaffChangePassword()">Cập nhật mật khẩu</button>
+                        <button type="button" class="btn-primary" onclick="SanovaProfile.changePassword()">Cập nhật mật khẩu</button>
                     </div>
                 </div>
 
-                <!-- Phiên đăng nhập & Lịch sử đăng nhập -->
+                <!-- Phiên đăng nhập & Thiết bị -->
                 <div class="security-subcard" style="margin-bottom:0;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h4 style="margin-bottom:0;">Phiên đăng nhập &amp; Lịch sử truy cập gần đây</h4>
-                        <a href="/logout" class="btn-danger-sm" style="text-decoration:none;">Đăng xuất phiên hiện tại</a>
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <h4 style="margin-bottom:0;">Phiên đăng nhập &amp; Thiết bị</h4>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn-edit-pill" onclick="SanovaProfile.revokeOthers()">Đăng xuất thiết bị khác</button>
+                            <a href="/logout" class="btn-danger-sm" style="text-decoration:none;">Đăng xuất phiên hiện tại</a>
+                        </div>
                     </div>
                     <div id="sessionsListContainer"></div>
                 </div>
@@ -734,190 +831,7 @@
 
     </main>
 
-    <script>
-        let profileDataCache = null;
-        let isEditingProfile = false;
-
-        function switchProfileTab(tabId) {
-            document.querySelectorAll('.tab-pill').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tabId);
-            });
-            document.querySelectorAll('.tab-pane').forEach(pane => {
-                pane.classList.toggle('active', pane.id === tabId);
-            });
-            if (tabId === 'tabSecurity') {
-                loadStaffSessions();
-            }
-        }
-
-        async function loadStaffProfile() {
-            try {
-                const res = await fetch('/api/staff/profile', { credentials: 'same-origin', cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                profileDataCache = data;
-
-                const u = data.user || {};
-                const shift = data.shift || {};
-
-                // Header Hero Card
-                const initials = (u.name || 'NV').split(' ').slice(-2).map(w => w[0]).join('').toUpperCase();
-                document.getElementById('heroAvatarInitials').textContent = initials || 'NV';
-                document.getElementById('heroFullName').textContent = u.name || '--';
-                document.getElementById('heroCodeRole').textContent = `${u.staff_code || '--'} · ${u.role || 'Nhân viên kho'}`;
-                document.getElementById('heroStatusBadge').textContent = `✓ ${u.status || 'Hoạt động'}`;
-                document.getElementById('heroWarehouse').textContent = u.scope || 'Kho chính - SANOVA';
-                document.getElementById('heroShift').textContent = `${shift.shift_name || 'Ca hiện tại'} (${shift.time_range || ''})`;
-
-                // Tab 1: Thông tin cá nhân (Dữ liệu thật từ Admin users.json)
-                document.getElementById('inpFullName').value = u.name || '';
-                document.getElementById('inpStaffCode').value = u.staff_code || '';
-                document.getElementById('inpPhone').value = u.phone || '';
-                document.getElementById('inpEmail').value = u.email || '';
-
-                // Tab 2: Công việc & quyền
-                document.getElementById('wkStaffCode').textContent = u.staff_code || '--';
-                document.getElementById('wkUsername').textContent = u.username || '--';
-                document.getElementById('wkRole').textContent = u.role || 'Nhân viên kho';
-                document.getElementById('wkWarehouse').textContent = u.scope || 'Kho chính - SANOVA';
-                document.getElementById('wkShift').textContent = `${shift.shift_name || '--'} (${shift.time_range || ''})`;
-                document.getElementById('wkStatus').textContent = u.status || 'Hoạt động';
-                document.getElementById('wkCreatedAt').textContent = u.created_at || 'Theo dữ liệu hệ thống';
-
-                const perms = data.permissions || [];
-                document.getElementById('wkPermissionsList').innerHTML = perms.length
-                    ? perms.map(p => `<span class="perm-tag">✓ ${p}</span>`).join('')
-                    : `<span class="perm-tag">✓ Quyền chuẩn Nhân viên kho SANOVA</span>`;
-
-                // Tab 3: Bảo mật
-                document.getElementById('secLastLoginLabel').textContent = `Đăng nhập gần nhất: ${u.last_login || 'Hôm nay'}`;
-                if (data.password_policy_text) {
-                    document.getElementById('pwdPolicyHint').textContent = data.password_policy_text;
-                }
-            } catch (e) {}
-        }
-
-        function toggleEditProfileMode() {
-            isEditingProfile = true;
-            const phoneInp = document.getElementById('inpPhone');
-            const emailInp = document.getElementById('inpEmail');
-            phoneInp.readOnly = false;
-            emailInp.readOnly = false;
-            phoneInp.classList.add('editable-active');
-            emailInp.classList.add('editable-active');
-            document.getElementById('editProfileActions').style.display = 'flex';
-            phoneInp.focus();
-        }
-
-        function cancelEditProfile() {
-            isEditingProfile = false;
-            const phoneInp = document.getElementById('inpPhone');
-            const emailInp = document.getElementById('inpEmail');
-            phoneInp.readOnly = true;
-            emailInp.readOnly = true;
-            phoneInp.classList.remove('editable-active');
-            emailInp.classList.remove('editable-active');
-            document.getElementById('editProfileActions').style.display = 'none';
-            if (profileDataCache && profileDataCache.user) {
-                phoneInp.value = profileDataCache.user.phone || '';
-                emailInp.value = profileDataCache.user.email || '';
-            }
-        }
-
-        async function saveProfileContact() {
-            const phone = document.getElementById('inpPhone').value.trim();
-            const email = document.getElementById('inpEmail').value.trim();
-
-            if (!email || !email.includes('@')) {
-                alert('Vui lòng nhập địa chỉ Email liên hệ hợp lệ.');
-                return;
-            }
-
-            const res = await fetch('/api/staff/profile', {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ phone: phone, email: email })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Không thể cập nhật thông tin liên hệ');
-                return;
-            }
-            alert(data.message || 'Đã cập nhật thông tin liên hệ thành công!');
-            cancelEditProfile();
-            await loadStaffProfile();
-        }
-
-        async function submitStaffChangePassword() {
-            const curPwd = document.getElementById('pwdCurrent').value;
-            const newPwd = document.getElementById('pwdNew').value;
-            const cfmPwd = document.getElementById('pwdConfirm').value;
-
-            if (!curPwd || !newPwd || !cfmPwd) {
-                alert('Vui lòng nhập đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu.');
-                return;
-            }
-
-            const res = await fetch('/api/staff/change-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({
-                    current_password: curPwd,
-                    new_password: newPwd,
-                    confirm_password: cfmPwd
-                })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) {
-                alert(data.error || 'Đổi mật khẩu thất bại');
-                return;
-            }
-
-            alert('Đổi mật khẩu đăng nhập thành công!');
-            document.getElementById('pwdCurrent').value = '';
-            document.getElementById('pwdNew').value = '';
-            document.getElementById('pwdConfirm').value = '';
-            loadStaffSessions();
-        }
-
-        async function loadStaffSessions() {
-            try {
-                const res = await fetch('/api/staff/sessions', { credentials: 'same-origin', cache: 'no-store' });
-                if (!res.ok) return;
-                const data = await res.json();
-                const sessions = data.sessions || [];
-                const container = document.getElementById('sessionsListContainer');
-
-                if (sessions.length === 0) {
-                    container.innerHTML = `<div style="font-size:13px; color:#64748b;">Không có dữ liệu phiên đăng nhập nào khác.</div>`;
-                    return;
-                }
-
-                container.innerHTML = sessions.map(s => `
-                    <div class="session-row">
-                        <div>
-                            <strong style="font-size:13.5px; color:#0f172a;">${s.device} ${s.is_current ? '<span style="color:#059669; font-size:12px;">(Phiên hiện tại)</span>' : ''}</strong>
-                            <div style="font-size:12px; color:#64748b; margin-top:2px;">IP: ${s.ip} · Thời gian: ${s.time}</div>
-                        </div>
-                        ${!s.is_current ? `<button type="button" class="btn-danger-sm" onclick="revokeStaffSession('${s.id}')">Thu hồi phiên</button>` : ''}
-                    </div>
-                `).join('');
-            } catch (e) {}
-        }
-
-        async function revokeStaffSession(sessId) {
-            const res = await fetch(`/api/staff/sessions/${encodeURIComponent(sessId)}`, {
-                method: 'DELETE', credentials: 'same-origin'
-            });
-            if (res.ok) {
-                alert('Đã thu hồi phiên đăng nhập thành công.');
-                loadStaffSessions();
-            }
-        }
-
-        loadStaffProfile();
-    </script>
+    <script src="/js/role_common.js"></script>
+    <script src="/js/profile_common.js"></script>
 </body>
 </html>

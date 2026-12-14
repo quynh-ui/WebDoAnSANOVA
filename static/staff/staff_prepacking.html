@@ -84,8 +84,10 @@
         .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
         .toast-bar.warn { display: flex; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
 
-        /* 4 KPI CARDS */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        /* 6 KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 11px; margin-bottom: 16px; }
+        @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 760px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
         .kpi-card {
             background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px;
             display: flex; align-items: center; gap: 12px; cursor: pointer; text-align: left; transition: all 0.15s;
@@ -355,7 +357,7 @@
             <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
         </div>
 
-        <!-- 4 KPI CARDS -->
+        <!-- 6 KPI CARDS -->
         <section class="kpi-grid">
             <button type="button" class="kpi-card" id="kpiWait" onclick="toggleKpiFilter('WAIT')">
                 <div class="kpi-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg></div>
@@ -387,6 +389,22 @@
                     <div class="kpi-lbl">Đã đóng Combo</div>
                     <div class="kpi-val" id="kpiDoneVal">—</div>
                     <div class="kpi-sub" id="kpiDoneSub">Pack / PCS tiêu hao</div>
+                </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpiWaitPre" onclick="toggleKpiFilter('ACTIVE')">
+                <div class="kpi-ic" style="background:#fff7ed;color:#c2410c;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                <div>
+                    <div class="kpi-lbl">Chờ lưu trữ PRE</div>
+                    <div class="kpi-val" id="kpiWaitPreVal">—</div>
+                    <div class="kpi-sub">Đã đóng, chưa lên khu PRE</div>
+                </div>
+            </button>
+            <button type="button" class="kpi-card" id="kpiStoredPre" onclick="toggleKpiFilter('DONE')">
+                <div class="kpi-ic" style="background:#eef2ff;color:#4338ca;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg></div>
+                <div>
+                    <div class="kpi-lbl">Đã lưu trữ PRE</div>
+                    <div class="kpi-val" id="kpiStoredPreVal">—</div>
+                    <div class="kpi-sub">Khả dụng cho Điều phối</div>
                 </div>
             </button>
         </section>
@@ -601,7 +619,11 @@
             document.getElementById('kpiActiveVal').textContent = `${fmtInt(k.active_count)} phiếu`;
             document.getElementById('kpiIssueVal').textContent = `${fmtInt(k.issue_count)} phiếu`;
             document.getElementById('kpiDoneVal').textContent = `${fmtInt(k.total_done_packs)} Pack`;
-            document.getElementById('kpiDoneSub').textContent = `${fmtInt(k.total_used_pcs)} PCS đã đóng · ${fmtInt(k.done_count)} phiếu xong`;
+            document.getElementById('kpiDoneSub').textContent = `${fmtInt(k.total_used_pcs)} PCS đã đóng`;
+            const wpEl = document.getElementById('kpiWaitPreVal');
+            const spEl = document.getElementById('kpiStoredPreVal');
+            if (wpEl) wpEl.textContent = `${fmtInt(k.pending_storage_packs)} Pack`;
+            if (spEl) spEl.textContent = `${fmtInt(k.stored_pre_packs)} Pack`;
             const mb = document.getElementById('modeBadge');
             mb.textContent = ppState.isDemo ? 'Dữ liệu minh họa · Sẵn sàng dữ liệu thật' : 'Dữ liệu vận hành thực tế D1';
             mb.style.background = ppState.isDemo ? '#d1fae5' : '#dbeafe';
@@ -633,7 +655,6 @@
                     <tr class="pp-row ${o.id === ppState.activeId ? 'selected' : ''}" onclick="selectOrder('${esc(o.id)}')">
                         <td>
                             <strong style="color:#066e56;">${esc(o.id)}</strong>
-                            ${o.is_demo_seed ? ' <span style="font-size:10px;background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:99px;font-weight:700;">Mẫu</span>' : ''}
                             <div style="font-size:11px;color:#64748b;">KH/Đơn: ${esc(o.plan_code)}</div>
                         </td>
                         <td>
@@ -752,46 +773,66 @@
                 return;
             }
 
-            // BƯỚC 2: KIỂM TRA VÀ QUÉT SẢN PHẨM THÀNH PHẦN
+            // BƯỚC 2: KIỂM TRA VÀ QUÉT SẢN PHẨM THÀNH PHẦN (THEO DÕI THIẾU / DƯ / TỐI ĐA CÓ THỂ ĐÓNG)
             if (ppState.activeStep === 2) {
-                const sampleBoxChips = ord.components.map((c) => {
-                    const remC = c.required_pcs - c.checked_pcs;
-                    if (remC <= 0) {
-                        return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;border-color:#a7f3d0;background:#ecfdf5;color:#065f46;" onclick="quickScanComp('${esc(c.sku)}', 1)">✓ Đủ ${esc(c.product_name)} (${fmtInt(c.checked_pcs)}/${fmtInt(c.required_pcs)})</button>`;
-                    }
-                    return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;" onclick="quickScanComp('${esc(c.sku)}', ${remC})">Quét nhanh ${esc(c.product_name)} (+${remC} PCS)</button>`;
+                const totalReqPcs = Number(ord.required_combos || 0) * Number(ord.pcs_per_pack || 1);
+                const totalChkPcs = Number(ord.total_checked_pcs || 0);
+                const totalShortPcs = Number(ord.total_shortage_checked_pcs || 0);
+                const totalOverPcs = Number(ord.total_over_checked_pcs || 0);
+                const maxCanFromChk = Number(ord.can_produce_from_checked || 0);
+                const compRefChips = ord.components.map((c) => {
+                    const cls = c.is_over_checked ? 'border-color:#fde68a;background:#fffbeb;color:#b45309;' : (c.is_enough_checked ? 'border-color:#a7f3d0;background:#ecfdf5;color:#065f46;' : '');
+                    return `<button type="button" class="btn-soft" style="padding:4px 9px;font-size:11.5px;${cls}" onclick="document.getElementById('inpCompScan').value='${esc(c.sku)}';ppState.scanCode='${esc(c.sku)}';document.getElementById('inpCompScan').focus();">${esc(c.sku)} (${fmtInt(c.checked_pcs)}/${fmtInt(c.required_pcs)} PCS)</button>`;
                 }).join('');
                 body.innerHTML = `
                     <div class="scan-drop">
                         <div style="font-size:22px;color:var(--brand);margin-bottom:4px;">[ ||| ]</div>
                         <div style="font-size:15px;font-weight:800;color:#0f172a;">Quét QR / Barcode sản phẩm thành phần</div>
-                        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Tự động nhận diện mã Box (chống quét trùng) hoặc Barcode dùng chung theo SKU kèm số lượng thực tế</div>
+                        <div style="font-size:12px;color:var(--muted);margin-top:2px;">Phân biệt mã Box riêng biệt (chống quét trùng) với Barcode SKU dùng chung · Không lấy vượt số đã cấp</div>
                         <div class="scan-row">
-                            <input id="inpCompScan" type="text" value="${esc(ppState.scanCode)}" placeholder="Quét mã Box (BOX-...) hoặc Barcode SKU (LAVENDER, PEACH...)" oninput="ppState.scanCode=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanComp();}" />
+                            <input id="inpCompScan" type="text" value="${esc(ppState.scanCode)}" placeholder="Quét mã Box (BOX-...) hoặc Barcode SKU (${ord.components.map(c => esc(c.sku)).join(', ')})" oninput="ppState.scanCode=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanComp();}" />
                             <input id="inpCompQty" type="number" min="1" value="${ppState.scanQty}" title="Số lượng thực tế (cho Barcode SKU dùng chung)" oninput="ppState.scanQty=Math.max(1,Number(this.value||1))" />
                             <button type="button" class="btn-soft" onclick="toggleCam()">📷 Camera</button>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanComp()" ${isDone ? 'disabled' : ''}>✓ Xác nhận quét</button>
                         </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;">${sampleBoxChips}</div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center;">
+                            <span style="font-size:11px;color:#64748b;font-weight:700;">Thành phần phiếu:</span>${compRefChips}
+                        </div>
                         <div id="inlineCamBox"></div>
+                    </div>
+
+                    <div class="stat-grid-4" style="margin-bottom:12px;">
+                        <div class="stat-mini"><span>Yêu cầu đóng</span><strong>${fmtInt(ord.required_combos)} Pack (${fmtInt(totalReqPcs)} PCS)</strong></div>
+                        <div class="stat-mini ${totalShortPcs > 0 ? '' : 'mint'}" style="${totalShortPcs > 0 ? 'background:#fef2f2;border-color:#fecaca;' : ''}">
+                            <span>Còn thiếu</span>
+                            <strong style="color:${totalShortPcs > 0 ? '#dc2626' : '#065f46'};">${fmtInt(totalShortPcs)} PCS</strong>
+                        </div>
+                        <div class="stat-mini" style="${totalOverPcs > 0 ? 'background:#fffbeb;border-color:#fde68a;' : ''}">
+                            <span>Hàng dư đối chiếu</span>
+                            <strong style="color:${totalOverPcs > 0 ? '#b45309' : '#0f172a'};">${fmtInt(totalOverPcs)} PCS</strong>
+                        </div>
+                        <div class="stat-mini mint"><span>Có thể đóng tối đa</span><strong>${fmtInt(maxCanFromChk)} Pack</strong></div>
                     </div>
 
                     <div class="table-box" style="margin-bottom:12px;">
                         <table>
-                            <thead><tr><th>Sản phẩm / Vật tư (tự tải từ định mức Combo)</th><th>Định mức</th><th>Yêu cầu</th><th>Đã kiểm tra</th><th>Trạng thái</th></tr></thead>
+                            <thead><tr><th>Thành phần / Vật tư</th><th>Định mức</th><th>Yêu cầu</th><th>Thực nhận</th><th>Chênh lệch</th><th>Trạng thái</th></tr></thead>
                             <tbody>
                                 ${ord.components.map(c => {
+                                    const diffC = Number(c.checked_pcs || 0) - Number(c.required_pcs || 0);
+                                    const diffStr = diffC > 0 ? `+${fmtInt(diffC)}` : fmtInt(diffC);
                                     const stP = c.is_over_checked
-                                        ? `<span class="st-pill st-warn">⚠ Vượt định mức (cần đối chiếu)</span>`
+                                        ? `<span class="st-pill st-warn">⚠ Dư ${fmtInt(diffC)} PCS (theo dõi trả hàng)</span>`
                                         : (c.is_enough_checked
                                             ? `<span class="st-pill st-done">✓ Đủ thành phần</span>`
-                                            : `<span class="st-pill st-wait">Thiếu ${fmtInt(c.required_pcs - c.checked_pcs)} PCS</span>`);
+                                            : `<span class="st-pill st-wait">Thiếu ${fmtInt(Math.abs(diffC))} PCS</span>`);
                                     return `
                                         <tr>
                                             <td><strong>${esc(c.product_name)}</strong> (${esc(c.sku)})</td>
-                                            <td>${c.qty_per_combo} PCS / Pack</td>
+                                            <td>${c.qty_per_combo} PCS/Pack</td>
                                             <td><strong>${fmtInt(c.required_pcs)} PCS</strong></td>
                                             <td><strong style="color:${c.is_over_checked ? '#b45309' : '#065f46'};">${fmtInt(c.checked_pcs)} PCS</strong>${c.damaged_pcs > 0 ? ` <span style="color:#dc2626;font-size:11px;">(Hỏng: ${c.damaged_pcs})</span>` : ''}</td>
+                                            <td style="font-weight:800;color:${diffC < 0 ? '#dc2626' : (diffC > 0 ? '#b45309' : '#065f46')};">${diffStr}</td>
                                             <td>${stP}</td>
                                         </tr>
                                     `;
@@ -802,10 +843,11 @@
                                         <td>${m.qty_per_combo} ${esc(m.unit)}/Pack</td>
                                         <td>${fmtInt(m.required_qty)} ${esc(m.unit)}</td>
                                         <td><strong>${fmtInt(m.checked_qty)} ${esc(m.unit)}</strong></td>
+                                        <td>${fmtInt(Number(m.checked_qty || 0) - Number(m.required_qty || 0))}</td>
                                         <td>
                                             ${m.checked_qty >= m.required_qty
                                                 ? `<span class="st-pill st-done">✓ Đã kiểm đếm</span>`
-                                                : `<button type="button" class="btn-act-sm" onclick="confirmMaterials('${esc(m.code)}')">✓ Xác nhận đủ vật tư</button>`}
+                                                : `<button type="button" class="btn-act-sm" onclick="confirmMaterials('${esc(m.code)}')">✓ Ghi nhận kiểm vật tư</button>`}
                                         </td>
                                     </tr>
                                 `).join('')}
@@ -813,13 +855,12 @@
                         </table>
                     </div>
 
-                    <div style="font-size:12px;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 12px;margin-bottom:12px;">
-                        Hệ thống tự động đối chiếu mã sản phẩm, chống quét trùng mã Box (đã quét ${ord.scanned_box_ids.length} Box), cảnh báo khi vượt yêu cầu và ghi nhận ngoại lệ khi hàng hỏng/thiếu.
-                    </div>
+                    ${totalOverPcs > 0 ? `<div class="fb-banner warn" style="margin-bottom:10px;"><span>⚠</span><div><strong>Cần đối chiếu hàng dư (${fmtInt(totalOverPcs)} PCS):</strong> Phần PCS dư không tự động đưa vào Combo — theo dõi để trả hàng hoặc xử lý theo yêu cầu hợp lệ.</div></div>` : ''}
+                    ${totalShortPcs > 0 && totalChkPcs > 0 ? `<div class="fb-banner warn" style="margin-bottom:10px;"><span>⚠</span><div><strong>Chờ Điều phối bổ sung:</strong> Thiếu ${fmtInt(totalShortPcs)} PCS thành phần. Không tự lấy thêm hàng ngoài phiếu — chỉ đóng từng phần tối đa ${fmtInt(maxCanFromChk)} Pack nếu Điều phối cho phép.</div></div>` : ''}
 
                     <div style="display:flex;gap:10px;flex-wrap:wrap;">
                         <button type="button" class="btn-soft" onclick="setStep(1)">‹ Quay lại Bước 1</button>
-                        <button type="button" class="btn-soft" style="color:#b45309;border-color:#fde68a;background:#fffbeb;" onclick="openShortageModal()">⚠ Hàng hỏng / Thiếu</button>
+                        <button type="button" class="btn-soft" style="color:#b45309;border-color:#fde68a;background:#fffbeb;" onclick="openShortageModal()">⚠ Báo Điều phối thiếu / hỏng</button>
                         <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmComponents()" ${(!ord.all_components_checked || isDone) ? 'disabled' : ''}>
                             ✓ Xác nhận đủ thành phần &amp; sang Tạo Combo →
                         </button>
@@ -929,13 +970,13 @@
 
             body.innerHTML = `
                 <div class="stat-grid-4">
-                    <div class="stat-mini mint"><span>Yêu cầu</span><strong>${fmtInt(ord.required_combos)} Pack</strong></div>
-                    <div class="stat-mini mint"><span>Hoàn thành</span><strong>${fmtInt(ord.completed_combos)} Pack</strong></div>
+                    <div class="stat-mini"><span>Số Pack yêu cầu</span><strong>${fmtInt(ord.required_combos)} Pack</strong></div>
+                    <div class="stat-mini"><span>Số Pack đã đóng</span><strong>${fmtInt(Number(ord.completed_combos || 0) + Number(ord.failed_combos || 0))} Pack</strong></div>
+                    <div class="stat-mini mint"><span>Thành phẩm đạt yêu cầu</span><strong>${fmtInt(ord.completed_combos)} Pack</strong></div>
                     <div class="stat-mini" style="${ord.failed_combos > 0 ? 'background:#fef2f2;border-color:#fecaca;' : 'background:#eefaf4;border-color:#cce8dc;'}">
-                        <span>Không đạt</span>
+                        <span>Thành phẩm lỗi</span>
                         <strong style="color:${ord.failed_combos > 0 ? '#dc2626' : '#065f46'};">${fmtInt(ord.failed_combos)} Pack</strong>
                     </div>
-                    <div class="stat-mini mint"><span>PCS sử dụng</span><strong>${fmtInt(ord.total_used_pcs)} PCS</strong></div>
                 </div>
 
                 <div style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">Đối soát thành phẩm</div>

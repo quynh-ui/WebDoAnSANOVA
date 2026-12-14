@@ -94,24 +94,26 @@
         .toast-bar.ok { display: flex; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
         .toast-bar.err { display: flex; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
 
-        /* 4 KPI CARDS */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+        /* 6 KPI CARDS */
+        .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
         .kpi-card {
-            background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
-            padding: 15px 18px; display: flex; align-items: center; gap: 14px;
-            cursor: pointer; text-align: left; transition: all 0.16s ease;
+            background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+            padding: 12px 13px; display: flex; align-items: center; gap: 10px;
+            cursor: pointer; text-align: left; transition: all 0.16s ease; min-width: 0;
         }
         .kpi-card:hover { border-color: #99d5c0; }
         .kpi-card.active {
             background: #eef9f4; border-color: var(--brand); box-shadow: 0 0 0 2px rgba(6, 110, 86, 0.10);
         }
         .kpi-ic {
-            width: 44px; height: 44px; border-radius: 12px; background: var(--brand-soft); color: var(--brand);
+            width: 38px; height: 38px; border-radius: 10px; background: var(--brand-soft); color: var(--brand);
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
         .kpi-card.active .kpi-ic { background: #ffffff; }
-        .kpi-lbl { font-size: 12.5px; font-weight: 700; color: #334155; }
-        .kpi-val { font-size: 24px; font-weight: 800; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+        .kpi-lbl { font-size: 11.8px; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .kpi-val { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+        .st-pill.st-rework { background: #fee2e2; color: #b91c1c; }
+        @media (max-width: 1280px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
 
         /* 2-COLUMN WORKSPACE */
         .workspace-grid { display: grid; grid-template-columns: 1.48fr 1fr; gap: 18px; align-items: start; }
@@ -590,42 +592,60 @@
             <button type="button" onclick="hideToast()" style="border:none;background:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
         </div>
 
-        <!-- 4 KPI CARDS (MẪU 1) -->
+        <!-- 6 KPI CARDS (BỔ SUNG CHỜ QUẢN LÝ DUYỆT & CẦN XỬ LÝ LẠI) -->
         <section class="kpi-grid">
             <button class="kpi-card" id="st-Chờ tiếp nhận" type="button" onclick="filterByStat('Chờ tiếp nhận')">
-                <div class="kpi-ic">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <div class="kpi-ic" style="background:#f1f5f9;color:#475569;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
                 </div>
-                <div>
+                <div style="min-width:0;">
                     <div class="kpi-lbl">Chờ tiếp nhận</div>
                     <div class="kpi-val" id="kpi-pending">—</div>
                 </div>
             </button>
-            <button class="kpi-card" id="st-Đang kiểm tra" type="button" onclick="filterByStat('Đang kiểm tra')">
-                <div class="kpi-ic">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
+            <button class="kpi-card" id="st-Đang kiểm đếm" type="button" onclick="filterByStat('Đang kiểm đếm')">
+                <div class="kpi-ic" style="background:#eff6ff;color:#2563eb;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="m9 14 2 2 4-4"></path></svg>
                 </div>
-                <div>
-                    <div class="kpi-lbl">Đang kiểm tra</div>
-                    <div class="kpi-val" id="kpi-checking">—</div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl" style="color:#2563eb;">Đang kiểm đếm</div>
+                    <div class="kpi-val" id="kpi-checking" style="color:#1d4ed8;">—</div>
                 </div>
             </button>
             <button class="kpi-card" id="st-Chờ lưu trữ" type="button" onclick="filterByStat('Chờ lưu trữ')">
-                <div class="kpi-ic">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                <div class="kpi-ic" style="background:#fff7ed;color:#d97706;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 </div>
-                <div>
-                    <div class="kpi-lbl">Chờ lưu trữ</div>
-                    <div class="kpi-val" id="kpi-storing">—</div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl" style="color:#b45309;">Chờ lưu trữ</div>
+                    <div class="kpi-val" id="kpi-storing" style="color:#d97706;">—</div>
+                </div>
+            </button>
+            <button class="kpi-card" id="st-Chờ quản lý duyệt" type="button" onclick="filterByStat('Chờ quản lý duyệt')">
+                <div class="kpi-ic" style="background:#f5f3ff;color:#7c3aed;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl" style="color:#7c3aed;">Chờ quản lý duyệt</div>
+                    <div class="kpi-val" id="kpi-review" style="color:#6d28d9;">—</div>
+                </div>
+            </button>
+            <button class="kpi-card" id="st-Cần xử lý lại" type="button" onclick="filterByStat('Cần xử lý lại')">
+                <div class="kpi-ic" style="background:#fef2f2;color:#dc2626;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                </div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl" style="color:#dc2626;">Cần xử lý lại</div>
+                    <div class="kpi-val" id="kpi-rework" style="color:#dc2626;">—</div>
                 </div>
             </button>
             <button class="kpi-card" id="st-Hoàn tất" type="button" onclick="filterByStat('Hoàn tất')">
-                <div class="kpi-ic">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                <div class="kpi-ic" style="background:#ecfdf5;color:#059669;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
                 </div>
-                <div>
-                    <div class="kpi-lbl">Hoàn tất</div>
-                    <div class="kpi-val" id="kpi-done">—</div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl" style="color:#059669;">Hoàn tất</div>
+                    <div class="kpi-val" id="kpi-done" style="color:#059669;">—</div>
                 </div>
             </button>
         </section>
@@ -654,14 +674,15 @@
                     <div class="filter-bar">
                         <div class="search-wrap">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input class="inp-search" id="searchReceipt" type="text" placeholder="Tìm mã phiếu, SKU, mã Box..." oninput="renderReceiptsTable()" />
+                            <input class="inp-search" id="searchReceipt" type="text" placeholder="Tìm mã phiếu, PO, SKU, nhà cung cấp, mã Box..." oninput="renderReceiptsTable()" />
                         </div>
                         <select class="sel-filter" id="filterStatus" onchange="renderReceiptsTable()">
                             <option value="ALL">▾ Trạng thái</option>
                             <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
-                            <option value="Đang kiểm tra">Đang kiểm tra</option>
+                            <option value="Đang kiểm đếm">Đang kiểm đếm</option>
                             <option value="Chờ lưu trữ">Chờ lưu trữ</option>
                             <option value="Chờ quản lý duyệt">Chờ quản lý duyệt</option>
+                            <option value="Cần xử lý lại">Cần xử lý lại</option>
                             <option value="Hoàn tất">Hoàn tất</option>
                         </select>
                     </div>
@@ -762,10 +783,11 @@
                 <div class="mini-field"><label>Kho tiếp nhận</label><input type="text" id="newWarehouse" value="Kho chính SANOVA" readonly style="background:#f1f5f9;" /></div>
             </div>
 
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <strong style="font-size:13px;">Danh sách hàng nhập</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <strong style="font-size:13px;">Danh sách hàng nhập (tự động gộp dòng cùng SKU, quy cách &amp; lô)</strong>
                 <button class="btn-soft" type="button" onclick="addDraftItemRow()">+ Thêm sản phẩm</button>
             </div>
+            <input type="text" id="draftProductSearch" class="inp-search" style="height:34px;padding:0 11px;margin-bottom:8px;" placeholder="🔍 Lọc nhanh sản phẩm theo tên hoặc mã SKU..." oninput="renderDraftItemRows()" />
             <div id="draftItemsContainer" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;margin-bottom:12px;"></div>
 
             <div class="recon-strip-4" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px;">
@@ -803,12 +825,15 @@
             step1Reason: '',
             step2FilterBoxes: 0,
             step2SelectedSlot: '',
+            step2SplitMode: false,
+            step2SplitAllocs: [],
             step2ZoneFilter: 'ALL',
             step2RackFilter: 'ALL',
             step2FloorFilter: 'ALL',
             step2SlotQuery: '',
             step3LabelIdx: 0,
-            step4FinalConfirm: false
+            step4FinalConfirm: false,
+            isBusy: false
         };
 
         const fmtInt = (n) => Number(n ?? 0).toLocaleString('vi-VN');
@@ -830,10 +855,12 @@
 
         function getKpiBucket(st) {
             if (st === 'Nháp' || st === 'Chờ tiếp nhận') return 'Chờ tiếp nhận';
-            if (st === 'Đang kiểm đếm' || st === 'Đang kiểm tra' || st === 'Chờ chọn vị trí') return 'Đang kiểm tra';
-            if (st === 'Chờ lưu trữ' || st === 'Đang lưu trữ' || st === 'Chờ quản lý duyệt' || st === 'Chờ xác nhận' || st === 'Chờ duyệt') return 'Chờ lưu trữ';
+            if (st === 'Đang kiểm đếm' || st === 'Đang kiểm tra' || st === 'Chờ chọn vị trí') return 'Đang kiểm đếm';
+            if (st === 'Chờ lưu trữ' || st === 'Đang lưu trữ') return 'Chờ lưu trữ';
+            if (st === 'Chờ quản lý duyệt' || st === 'Chờ xác nhận' || st === 'Chờ duyệt') return 'Chờ quản lý duyệt';
+            if (st === 'Cần xử lý lại' || st === 'Cần bổ sung' || st === 'Từ chối') return 'Cần xử lý lại';
             if (st === 'Hoàn tất' || st === 'Hoàn thành') return 'Hoàn tất';
-            return 'Đang kiểm tra';
+            return 'Đang kiểm đếm';
         }
 
         function getTabGroup(st) {
@@ -882,6 +909,9 @@
             if (st === 'Chờ quản lý duyệt' || st === 'Chờ xác nhận' || st === 'Chờ duyệt') {
                 return `<span class="st-pill st-review">• Chờ quản lý duyệt</span>`;
             }
+            if (st === 'Cần xử lý lại' || st === 'Cần bổ sung' || st === 'Từ chối') {
+                return `<span class="st-pill st-rework">↻ ${esc(st)}</span>`;
+            }
             if (st === 'Hoàn tất' || st === 'Hoàn thành') {
                 return `<span class="st-pill st-done">✓ Hoàn tất</span>`;
             }
@@ -928,13 +958,17 @@
         function renderKpis() {
             const list = appState.receipts;
             const cPend = list.filter(r => getKpiBucket(r.status) === 'Chờ tiếp nhận').length;
-            const cCheck = list.filter(r => getKpiBucket(r.status) === 'Đang kiểm tra').length;
+            const cCheck = list.filter(r => getKpiBucket(r.status) === 'Đang kiểm đếm').length;
             const cStore = list.filter(r => getKpiBucket(r.status) === 'Chờ lưu trữ').length;
+            const cReview = list.filter(r => getKpiBucket(r.status) === 'Chờ quản lý duyệt').length;
+            const cRework = list.filter(r => getKpiBucket(r.status) === 'Cần xử lý lại').length;
             const cDone = list.filter(r => getKpiBucket(r.status) === 'Hoàn tất').length;
 
             document.getElementById('kpi-pending').textContent = fmtInt(cPend);
             document.getElementById('kpi-checking').textContent = fmtInt(cCheck);
             document.getElementById('kpi-storing').textContent = fmtInt(cStore);
+            document.getElementById('kpi-review').textContent = fmtInt(cReview);
+            document.getElementById('kpi-rework').textContent = fmtInt(cRework);
             document.getElementById('kpi-done').textContent = fmtInt(cDone);
 
             const badge = document.getElementById('dataModeBadge');
@@ -975,15 +1009,24 @@
                 const act = getReceiptActual(r);
                 const bCnt = act.boxes || exp.boxes || (r.boxes || []).length;
                 const pCnt = act.pcs || exp.pcs || (r.boxes || []).reduce((a, b) => a + Number(b.quantity || 0), 0);
+                const placedCnt = (r.boxes || []).filter(b => b.shelf_position_id).length;
+                const totBoxTrack = (r.boxes || []).length || bCnt;
+                const progPct = totBoxTrack > 0 ? Math.min(100, Math.round((placedCnt / totBoxTrack) * 100)) : 0;
                 const actionBtn = locked
                     ? `<button class="btn-view" type="button" onclick="event.stopPropagation();selectReceipt('${esc(r.id)}')">Xem kết quả ↗</button>`
                     : `<button class="btn-continue" type="button" onclick="event.stopPropagation();selectReceipt('${esc(r.id)}')">Tiếp tục ›</button>`;
 
                 return `
                     <tr class="receipt-row ${isSel ? 'selected' : ''}" onclick="selectReceipt('${esc(r.id)}')">
-                        <td><span class="code-strong">${esc(r.id)}</span>${demoTag}</td>
+                        <td>
+                            <span class="code-strong">${esc(r.id)}</span>${demoTag}
+                            <div style="font-size:11px;color:#64748b;margin-top:2px;">${esc(r.doc_ref || '—')} · ${esc(r.supplier || '')}</div>
+                        </td>
                         <td style="white-space:nowrap;color:#475569;">${esc(r.created_at || '—')}</td>
-                        <td style="white-space:nowrap;font-weight:700;color:#0f172a;">${fmtInt(bCnt)} Box <span style="color:#64748b;font-weight:600;">/ ${fmtInt(pCnt)} PCS</span></td>
+                        <td style="white-space:nowrap;">
+                            <div style="font-weight:700;color:#0f172a;">${fmtInt(bCnt)} Box <span style="color:#64748b;font-weight:600;">/ ${fmtInt(pCnt)} PCS</span></div>
+                            <div style="font-size:10.5px;color:${placedCnt >= totBoxTrack && totBoxTrack > 0 ? '#059669' : '#64748b'};font-weight:700;margin-top:2px;">Lưu trữ: ${fmtInt(placedCnt)}/${fmtInt(totBoxTrack)} Box (${progPct}%)</div>
+                        </td>
                         <td>${renderStatusPill(r)}</td>
                         <td style="text-align:right;">${actionBtn}</td>
                     </tr>
@@ -991,15 +1034,36 @@
             }).join('');
         }
 
+        function syncItemBoxPcsList(it) {
+            const cnt = Math.max(0, Number(it.receivedBoxes || 0));
+            const ppb = Math.max(1, Number(it.packPcs || 48));
+            if (!Array.isArray(it.boxPcsList)) it.boxPcsList = [];
+            if (it.boxPcsList.length !== cnt) {
+                const next = [];
+                for (let i = 0; i < cnt; i++) {
+                    next.push(it.boxPcsList[i] > 0 ? Number(it.boxPcsList[i]) : ppb);
+                }
+                if (cnt > 0 && Number(it.missingPcs || 0) > 0 && it.boxPcsList.length === 0) {
+                    next[cnt - 1] = Math.max(1, ppb - Number(it.missingPcs || 0));
+                }
+                it.boxPcsList = next;
+            }
+            return it.boxPcsList;
+        }
+
         function getStep1Totals() {
             let expBoxes = 0, expPcs = 0, recBoxes = 0, recPcs = 0, missingPcs = 0;
             (appState.step1Items || []).forEach(it => {
                 expBoxes += Number(it.expectedBoxes || 0);
                 expPcs += Number(it.expectedPcs || 0);
-                recBoxes += Number(it.receivedBoxes || 0);
+                const rb = Math.max(0, Number(it.receivedBoxes || 0));
+                recBoxes += rb;
+                const bpl = syncItemBoxPcsList(it);
+                const fullPcs = rb * Number(it.packPcs || 48);
+                const actualSum = bpl.reduce((a, x) => a + Math.max(0, Number(x || 0)), 0);
                 const m = Math.max(0, Number(it.missingPcs || 0));
                 missingPcs += m;
-                recPcs += Math.max(0, Number(it.receivedBoxes || 0) * Number(it.packPcs || 48) - m);
+                recPcs += Math.max(0, (bpl.length === rb && rb > 0 ? actualSum : fullPcs) - m);
             });
             return { expBoxes, expPcs, recBoxes, recPcs, missingPcs, diffPcs: recPcs - expPcs };
         }
@@ -1102,14 +1166,18 @@
                     expectedPcs: expPcs,
                     receivedBoxes: recBoxes,
                     missingPcs,
+                    boxPcsList: Array.isArray(it.box_pcs_list) && it.box_pcs_list.length === recBoxes ? it.box_pcs_list.map(Number) : [],
                     note: it.note || ''
                 };
             });
-            appState.step1ShowShortage = appState.step1Items.some(x => x.missingPcs > 0);
+            appState.step1Items.forEach(syncItemBoxPcsList);
+            appState.step1ShowShortage = appState.step1Items.some(x => x.missingPcs > 0 || (x.boxPcsList || []).some(q => q !== x.packPcs));
             appState.step1Reason = rec?.discrepancy_reason || appState.step1Items[0]?.note || '';
             const tot = getStep1Totals();
             appState.step2FilterBoxes = Math.max(1, tot.recBoxes || tot.expBoxes || 1);
             appState.step2SelectedSlot = rec?.suggested_slot || '';
+            appState.step2SplitAllocs = Array.isArray(rec?.slot_allocations) && rec.slot_allocations.length > 1 ? rec.slot_allocations.map(a => ({ slot_code: a.slot_code, box_count: Number(a.box_count || 0) })) : [];
+            appState.step2SplitMode = appState.step2SplitAllocs.length > 1;
             appState.step3LabelIdx = 0;
             appState.step4FinalConfirm = false;
         }
@@ -1344,14 +1412,30 @@
                         </tbody>
                     </table>
 
-                    <button type="button" class="shortage-link" onclick="toggleShortagePanel()">Có Box thiếu PCS / hàng lỗi?</button>
+                    <button type="button" class="shortage-link" onclick="toggleShortagePanel()">Ghi nhận PCS thực tế từng Box / hàng thiếu lỗi</button>
                     <div class="shortage-panel ${appState.step1ShowShortage ? 'open' : ''}" id="shortagePanel">
-                        ${appState.step1Items.map((it, idx) => `
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-                                <span style="font-size:11.5px;font-weight:700;color:#334155;">${esc(it.name)} — PCS thiếu/lỗi:</span>
-                                <input class="inline-box-inp" id="inpItemMissing_${idx}" style="width:82px;" type="number" min="0" value="${it.missingPcs}" oninput="onStep1ItemMissing(${idx}, this.value)" />
-                            </div>
-                        `).join('')}
+                        ${appState.step1Items.map((it, idx) => {
+                            const bpl = syncItemBoxPcsList(it);
+                            return `
+                                <div style="margin-bottom:8px;">
+                                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+                                        <span style="font-size:11.5px;font-weight:700;color:#334155;">${esc(it.name)} — Hàng lỗi / hỏng (PCS):</span>
+                                        <input class="inline-box-inp" id="inpItemMissing_${idx}" style="width:82px;" type="number" min="0" value="${it.missingPcs}" oninput="onStep1ItemMissing(${idx}, this.value)" />
+                                    </div>
+                                    ${bpl.length > 0 && bpl.length <= 24 ? `
+                                        <div style="font-size:10.5px;color:#64748b;font-weight:600;margin-bottom:4px;">Số PCS thực tế từng Box (VD: sửa Box lẻ 45 PCS thay vì ${it.packPcs} PCS):</div>
+                                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">
+                                            ${bpl.map((q, bi) => `
+                                                <label style="display:flex;align-items:center;justify-content:space-between;gap:4px;background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:3px 6px;font-size:11px;font-weight:700;">
+                                                    <span style="color:#64748b;">B${pad2(bi + 1)}</span>
+                                                    <input id="inpBoxPcs_${idx}_${bi}" type="number" min="1" value="${q}" style="width:46px;border:none;outline:none;text-align:right;font-weight:800;font-size:11.5px;color:#053829;" oninput="onStep1BoxPcs(${idx}, ${bi}, this.value)" />
+                                                </label>
+                                            `).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            `;
+                        }).join('')}
                     </div>
 
                     <div class="stat-grid-3">
@@ -1374,8 +1458,8 @@
 
                     ${hasDiff ? `
                         <div class="reason-box">
-                            <label>⚠ Có chênh lệch hàng hóa — Vui lòng ghi nhận nguyên nhân trước khi tiếp tục *</label>
-                            <input type="text" id="inpStep1Reason" value="${esc(appState.step1Reason)}" placeholder="VD: Giao thiếu 1 Box từ nhà cung cấp, rách vỏ 2 chai..." oninput="onStep1ReasonInput(this.value)" />
+                            <label>⚠ ${tot.diffPcs > 0 ? 'Phát hiện hàng giao dư' : 'Phát hiện hàng giao thiếu'} (${tot.diffPcs > 0 ? '+' : ''}${fmtInt(tot.diffPcs)} PCS) — Ghi nhận nguyên nhân (Quản lý kho sẽ xác nhận trước khi cộng tồn khả dụng) *</label>
+                            <input type="text" id="inpStep1Reason" value="${esc(appState.step1Reason)}" placeholder="VD: Giao dư 1 Box từ nhà cung cấp, Box 06 chỉ có 45 PCS..." oninput="onStep1ReasonInput(this.value)" />
                         </div>
                     ` : ''}
 
@@ -1515,10 +1599,31 @@
                     </div>
                     <input class="scan-quick-inp" id="inpStep2SlotSearch" style="width:100%;height:32px;margin-bottom:8px;" type="text" value="${esc(appState.step2SlotQuery)}" placeholder="Tìm nhanh mã vị trí (VD: A1-003, A2-013)..." oninput="onStep2SlotQuery(this.value)" />
 
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 8px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px;flex-wrap:wrap;">
                         <div class="sec-lbl" style="margin:0;">Các vị trí được đề xuất (${fmtInt(eligible.length)})</div>
-                        <button type="button" class="btn-soft" style="height:26px;padding:0 9px;font-size:11px;" onclick="loadInboundData(appState.activeReceiptId, 2)">↻ Đồng bộ cấu hình kho</button>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                            <button type="button" class="btn-soft" style="height:26px;padding:0 9px;font-size:11px;${appState.step2SplitMode ? 'background:#ecfdf5;border-color:#066e56;color:#065f46;' : ''}" onclick="toggleStep2SplitMode()">${appState.step2SplitMode ? '✓ Đang chia nhiều vị trí' : '⑂ Chia nhiều vị trí'}</button>
+                            <button type="button" class="btn-soft" style="height:26px;padding:0 9px;font-size:11px;" onclick="loadInboundData(appState.activeReceiptId, 2)">↻ Đồng bộ cấu hình kho</button>
+                        </div>
                     </div>
+                    ${appState.step2SplitMode ? `
+                        <div style="background:#f0fdf8;border:1px solid #a7f3d0;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:11.5px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#065f46;margin-bottom:6px;">
+                                <span>Phân bổ chia nhiều vị trí (${fmtInt((appState.step2SplitAllocs || []).reduce((a, x) => a + Number(x.box_count || 0), 0))}/${fmtInt(tot.recBoxes)} Box)</span>
+                                <span style="font-size:11px;color:#047857;">Bấm vào các vị trí bên dưới để thêm</span>
+                            </div>
+                            ${(appState.step2SplitAllocs || []).length ? appState.step2SplitAllocs.map((al, ai) => `
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;background:#fff;border:1px solid #d1fae5;border-radius:7px;padding:4px 8px;">
+                                    <strong>${esc(al.slot_code)}</strong>
+                                    <div style="display:flex;align-items:center;gap:6px;">
+                                        <input type="number" min="1" value="${al.box_count}" style="width:54px;height:26px;border:1px solid #cbd5e1;border-radius:6px;text-align:center;font-weight:700;" oninput="updateSplitAllocQty(${ai}, this.value)" />
+                                        <span>Box</span>
+                                        <button type="button" onclick="removeSplitAlloc(${ai})" style="border:none;background:none;color:#dc2626;font-weight:800;cursor:pointer;">✕</button>
+                                    </div>
+                                </div>
+                            `).join('') : `<div style="color:#64748b;">Chưa chọn vị trí phân bổ nào.</div>`}
+                        </div>
+                    ` : ''}
                     ${eligible.length ? `
                         <div class="slot-list">
                             ${eligible.map(s => {
@@ -1562,8 +1667,8 @@
 
                     <div style="display:flex;gap:8px;">
                         <button type="button" class="btn-soft" style="height:42px;" onclick="setActiveStep(1)">‹ Quay lại</button>
-                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmStep2GenerateQr()" ${!appState.step2SelectedSlot ? 'disabled' : ''}>
-                            <span>Kiểm tra và xác nhận vị trí</span>
+                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="confirmStep2GenerateQr()" ${(appState.step2SplitMode ? (appState.step2SplitAllocs || []).reduce((a, x) => a + Number(x.box_count || 0), 0) !== tot.recBoxes : !appState.step2SelectedSlot) ? 'disabled' : ''}>
+                            <span>${appState.step2SplitMode ? 'Giữ chỗ các vị trí &amp; tạo tem QR' : 'Kiểm tra và xác nhận vị trí'}</span>
                         </button>
                     </div>
                 `;
@@ -1721,17 +1826,23 @@
                 <div class="sec-lbl">Tiến độ kiểm tra Box</div>
                 <div class="slot-bar-track" style="margin:4px 0 8px;"><div class="slot-bar-fill" style="width:${pctDone}%;"></div></div>
 
+                ${!slotVerified ? `
+                    <div class="scan-quick-row" style="margin-bottom:6px;">
+                        <input class="scan-quick-inp" id="inpQuickScanSlot" type="text" placeholder="Bước 4a: Quét QR vị trí đích (${esc(targetSlot)}) rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanSlotQrInput();}" />
+                        <button type="button" class="btn-soft" style="height:34px;" onclick="scanSlotQrInput()">Xác nhận vị trí</button>
+                    </div>
+                ` : ''}
+
                 ${!allPlaced ? `
                     <div class="scan-quick-row">
-                        <input class="scan-quick-inp" id="inpQuickScanBox" type="text" placeholder="Quét QR / Barcode mã Box rồi nhấn Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanQuickBoxInput();}" />
-                        <button type="button" class="btn-soft" style="height:34px;" onclick="scanQuickBoxInput()">Quét</button>
-                        <button type="button" class="btn-soft" style="height:34px;" onclick="placeAllBoxes()">Xác nhận tất cả</button>
+                        <input class="scan-quick-inp" id="inpQuickScanBox" type="text" placeholder="Bước 4b: Quét QR / Barcode từng Box rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanQuickBoxInput();}" />
+                        <button type="button" class="btn-soft" style="height:34px;" onclick="scanQuickBoxInput()">Quét Box</button>
                     </div>
                 ` : ''}
 
                 <div class="check-line" onclick="toggleSlotQrVerified()">
                     <span class="check-circle ${slotVerified ? 'checked' : ''}">${slotVerified ? '✓' : ''}</span>
-                    <span>Đã đối chiếu QR vị trí kệ ${esc(targetSlot)}</span>
+                    <span>${slotVerified ? `Đã quét đúng mã vị trí ${esc(targetSlot)}` : `Chưa quét đối chiếu QR vị trí kệ ${esc(targetSlot)}`}</span>
                 </div>
 
                 <div class="box-check-list">
@@ -1743,14 +1854,15 @@
                                     <span class="check-circle ${isP ? 'checked' : ''}">${isP ? '✓' : ''}</span>
                                     <div style="min-width:0;">
                                         <div style="font-weight:800;color:#0f172a;">${esc(b.box_id)}</div>
-                                        <div style="font-size:11px;color:#64748b;">${esc(b.product_name || b.sku)} · ${fmtInt(b.quantity)} PCS</div>
+                                        <div style="font-size:11px;color:#64748b;">${esc(b.product_name || b.sku)} · ${fmtInt(b.quantity)} PCS · Đích: ${esc(b.suggested_slot || targetSlot)}</div>
                                     </div>
                                 </div>
-                                <span class="box-st-pill ${isP ? 'done' : 'wait'}">${isP ? '✓ Đã lên kệ' : 'Chờ kiểm tra'}</span>
+                                <span class="box-st-pill ${isP ? 'done' : 'wait'}">${isP ? '✓ Đã kiểm tra' : 'Chờ kiểm tra'}</span>
                             </div>
                         `;
                     }).join('')}
                 </div>
+                ${waiting.length > 0 ? `<div style="font-size:11.5px;color:#b45309;font-weight:700;margin:6px 0 10px;">⏱ Còn ${fmtInt(waiting.length)} Box chưa kiểm tra. Chưa đủ điều kiện gửi quản lý duyệt.</div>` : ''}
 
                 <div class="sec-lbl">Đối soát lần cuối</div>
                 <div class="check-line" style="margin-bottom:10px;background:#f8faf9;border:1px solid var(--border);" onclick="toggleStep4FinalConfirm()">
@@ -1773,11 +1885,22 @@
         function onStep1ItemBoxes(idx, val) {
             if (!appState.step1Items[idx]) return;
             appState.step1Items[idx].receivedBoxes = Math.max(0, parseInt(val || '0', 10));
+            appState.step1Items[idx].boxPcsList = [];
+            syncItemBoxPcsList(appState.step1Items[idx]);
             const tot = getStep1Totals();
             appState.step2FilterBoxes = Math.max(1, tot.recBoxes || 1);
             renderReconPanel();
             renderRightStepperAndPanel();
             refocusEnd(`inpItemBoxes_${idx}`);
+        }
+        function onStep1BoxPcs(itemIdx, boxIdx, val) {
+            const it = appState.step1Items[itemIdx];
+            if (!it) return;
+            const bpl = syncItemBoxPcsList(it);
+            bpl[boxIdx] = Math.max(1, parseInt(val || '1', 10));
+            renderReconPanel();
+            renderRightStepperAndPanel();
+            refocusEnd(`inpBoxPcs_${itemIdx}_${boxIdx}`);
         }
         function onStep1ItemMissing(idx, val) {
             if (!appState.step1Items[idx]) return;
@@ -1811,7 +1934,45 @@
             renderRightStepperAndPanel();
             refocusEnd('inpStep2SlotSearch');
         }
+        function toggleStep2SplitMode() {
+            appState.step2SplitMode = !appState.step2SplitMode;
+            if (appState.step2SplitMode) {
+                appState.step2FilterBoxes = 1;
+                if (!appState.step2SplitAllocs.length && appState.step2SelectedSlot) {
+                    const tot = getStep1Totals();
+                    appState.step2SplitAllocs = [{ slot_code: appState.step2SelectedSlot, box_count: Math.max(1, Math.floor(tot.recBoxes / 2)) }];
+                }
+            } else {
+                const tot = getStep1Totals();
+                appState.step2FilterBoxes = Math.max(1, tot.recBoxes || 1);
+            }
+            renderRightStepperAndPanel();
+        }
+        function updateSplitAllocQty(idx, val) {
+            if (!appState.step2SplitAllocs[idx]) return;
+            appState.step2SplitAllocs[idx].box_count = Math.max(1, parseInt(val || '1', 10));
+            renderRightStepperAndPanel();
+        }
+        function removeSplitAlloc(idx) {
+            appState.step2SplitAllocs.splice(idx, 1);
+            renderRightStepperAndPanel();
+        }
         function selectStep2Slot(slotCode) {
+            if (appState.step2SplitMode) {
+                const tot = getStep1Totals();
+                const ex = appState.step2SplitAllocs.find(a => a.slot_code === slotCode);
+                if (ex) {
+                    appState.step2SplitAllocs = appState.step2SplitAllocs.filter(a => a.slot_code !== slotCode);
+                } else {
+                    const used = appState.step2SplitAllocs.reduce((a, x) => a + Number(x.box_count || 0), 0);
+                    const rem = Math.max(1, tot.recBoxes - used);
+                    const slObj = (appState.slots || []).find(s => s.slot_code === slotCode);
+                    const cap = Math.max(1, Number(slObj?.rem_boxes || rem));
+                    appState.step2SplitAllocs.push({ slot_code: slotCode, box_count: Math.min(rem, cap) });
+                }
+                renderRightStepperAndPanel();
+                return;
+            }
             appState.step2SelectedSlot = slotCode;
             renderRightStepperAndPanel();
         }
@@ -1828,11 +1989,12 @@
         }
 
         async function confirmStep1Check() {
+            if (appState.isBusy) return;
             const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
             if (!rec) return;
             const tot = getStep1Totals();
             if (tot.recBoxes <= 0 || tot.recPcs <= 0) {
-                return showToast('Số Box thực nhận phải lớn hơn 0.', true);
+                return showToast('Số Box thực nhận phải lớn hơn 0 (TC17).', true);
             }
             const whEval = evaluateWarehouseSlots(tot.recBoxes);
             if (whEval.capacityStatus === 'INSUFFICIENT') {
@@ -1842,7 +2004,9 @@
                 return showToast('Có chênh lệch hàng hóa — vui lòng nhập nguyên nhân trước khi tiếp tục.', true);
             }
             const items = appState.step1Items.map(it => {
-                const recPcs = Math.max(0, it.receivedBoxes * it.packPcs - it.missingPcs);
+                const bpl = syncItemBoxPcsList(it);
+                const actualSum = bpl.reduce((a, x) => a + Math.max(0, Number(x || 0)), 0);
+                const recPcs = Math.max(0, (bpl.length === it.receivedBoxes && it.receivedBoxes > 0 ? actualSum : it.receivedBoxes * it.packPcs) - it.missingPcs);
                 return {
                     sku: it.sku,
                     detail_skus: it.detail_skus,
@@ -1854,53 +2018,89 @@
                     received_boxes: it.receivedBoxes,
                     received_pcs: recPcs,
                     damaged_pcs: it.missingPcs,
+                    box_pcs_list: bpl,
                     note: appState.step1Reason || it.note || ''
                 };
             });
-            const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    status: 'Chờ chọn vị trí',
-                    discrepancy_reason: appState.step1Reason || '',
-                    items
-                })
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error || 'Lỗi lưu kết quả kiểm đếm', true);
-            showToast(`Đã xác nhận kiểm đếm ${fmtInt(tot.recBoxes)} Box (${fmtInt(tot.recPcs)} PCS) — Chọn vị trí lưu trữ.`);
-            await loadInboundData(rec.id, 2);
+            appState.isBusy = true;
+            try {
+                const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        status: 'Chờ chọn vị trí',
+                        expected_version: rec.version,
+                        discrepancy_reason: appState.step1Reason || '',
+                        items
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.error || 'Lỗi lưu kết quả kiểm đếm', true);
+                if (whEval.capacityStatus === 'SPLIT_ONLY') {
+                    appState.step2SplitMode = true;
+                    appState.step2FilterBoxes = 1;
+                }
+                showToast(`Đã xác nhận kiểm đếm ${fmtInt(tot.recBoxes)} Box (${fmtInt(tot.recPcs)} PCS) — Chọn vị trí lưu trữ.`);
+                await loadInboundData(rec.id, 2);
+            } catch (_) {
+                showToast('Mất kết nối mạng khi lưu kiểm đếm. Vui lòng thử lại.', true);
+            } finally {
+                appState.isBusy = false;
+            }
         }
 
         async function confirmStep2GenerateQr() {
+            if (appState.isBusy) return;
             const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
             if (!rec) return;
-            const slotCode = appState.step2SelectedSlot;
-            if (!slotCode) return showToast('Vui lòng chọn một vị trí lưu trữ đủ sức chứa.', true);
+            const tot = getStep1Totals();
+            const isSplit = appState.step2SplitMode && (appState.step2SplitAllocs || []).length > 0;
+            const slotCode = isSplit ? appState.step2SplitAllocs[0].slot_code : appState.step2SelectedSlot;
+            if (!slotCode) return showToast('Vui lòng chọn ít nhất một vị trí lưu trữ đủ sức chứa.', true);
+            if (isSplit) {
+                const sumAlloc = appState.step2SplitAllocs.reduce((a, x) => a + Number(x.box_count || 0), 0);
+                if (sumAlloc !== tot.recBoxes) {
+                    return showToast(`Tổng số Box phân bổ (${sumAlloc}) phải bằng tổng số Box của phiếu (${tot.recBoxes}).`, true);
+                }
+            }
 
-            const itemsPayload = appState.step1Items.map(it => ({
-                sku: it.sku,
-                product_name: it.name,
-                box_count: Math.max(1, it.receivedBoxes),
-                pcs_per_box: it.packPcs,
-                total_passed_pcs: Math.max(1, it.receivedBoxes * it.packPcs - it.missingPcs)
-            }));
-
-            const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/boxes/bulk`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    items: itemsPayload,
-                    suggested_slot: slotCode,
-                    replace_unplaced: true
-                })
+            const itemsPayload = appState.step1Items.map(it => {
+                const bpl = syncItemBoxPcsList(it);
+                const actualSum = bpl.reduce((a, x) => a + Math.max(0, Number(x || 0)), 0);
+                return {
+                    sku: it.sku,
+                    product_name: it.name,
+                    box_count: Math.max(1, it.receivedBoxes),
+                    pcs_per_box: it.packPcs,
+                    box_pcs_list: bpl,
+                    total_passed_pcs: Math.max(1, (bpl.length === it.receivedBoxes ? actualSum : it.receivedBoxes * it.packPcs) - it.missingPcs)
+                };
             });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error || 'Không thể xác nhận vị trí & tạo mã Box', true);
-            showToast(data.reused_ids
-                ? `Đã cập nhật vị trí đích ${slotCode} (giữ nguyên ${data.created_count} mã Box duy nhất).`
-                : `Đã khóa vị trí ${slotCode} và tạo ${data.created_count} mã Box duy nhất kèm tem QR/Barcode.`);
-            await loadInboundData(rec.id, 3);
+
+            appState.isBusy = true;
+            try {
+                const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/boxes/bulk`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        items: itemsPayload,
+                        suggested_slot: slotCode,
+                        slot_allocations: isSplit ? appState.step2SplitAllocs : null,
+                        replace_unplaced: true
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.error || 'Không thể xác nhận vị trí & tạo mã Box', true);
+                const slotSummary = isSplit ? appState.step2SplitAllocs.map(a => `${a.slot_code}(${a.box_count})`).join(' + ') : slotCode;
+                showToast(data.reused_ids
+                    ? `Đã cập nhật vị trí đích ${slotSummary} (giữ nguyên ${data.created_count} mã Box duy nhất).`
+                    : `Đã giữ chỗ ${slotSummary} và tạo ${data.created_count} mã Box duy nhất kèm tem QR/Barcode.`);
+                await loadInboundData(rec.id, 3);
+            } catch (_) {
+                showToast('Mất kết nối mạng khi giữ chỗ và sinh mã Box. Vui lòng thử lại.', true);
+            } finally {
+                appState.isBusy = false;
+            }
         }
 
         async function printQrLabels(printAll = true) {
@@ -1985,100 +2185,128 @@
             renderRightStepperAndPanel();
         }
 
-        async function confirmSingleBoxPlaced(boxIdOrQr) {
+        async function scanSlotQrInput() {
+            const inp = document.getElementById('inpQuickScanSlot');
+            const raw = (inp?.value || '').trim().toUpperCase().replace(/^LOC:[A-Z0-9-]+:/, '').replace(/^LOC:/, '');
             const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
             if (!rec) return;
-            const slotCode = rec.suggested_slot || (rec.boxes || [])[0]?.suggested_slot || '';
-            const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/placements`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    box_qr: boxIdOrQr,
-                    shelf_position_id: slotCode,
-                    slot_qr_verified: Boolean(rec.slot_qr_verified)
-                })
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error || 'Không thể xác nhận Box lên kệ', true);
-            showToast(`Đã kiểm tra & xác nhận ${data.box?.box_id || boxIdOrQr} lên vị trí ${slotCode}.`);
-            await loadInboundData(rec.id, 4);
+            const expectedSlots = new Set((rec.boxes || []).map(b => String(b.suggested_slot || rec.suggested_slot || '').toUpperCase()).filter(Boolean));
+            if (rec.suggested_slot) expectedSlots.add(String(rec.suggested_slot).toUpperCase());
+            if (!raw) return showToast('Vui lòng quét hoặc nhập mã QR vị trí đích.', true);
+            if (expectedSlots.size && !expectedSlots.has(raw)) {
+                return showToast(`Quét sai vị trí (${raw}) — vị trí đích của phiếu là ${[...expectedSlots].join(', ')}!`, true);
+            }
+            if (inp) inp.value = '';
+            if (!rec.slot_qr_verified) await toggleSlotQrVerified();
+            showToast(`✓ Đã quét đúng mã vị trí ${raw}. Tiếp tục quét từng Box lên kệ.`);
+        }
+
+        async function confirmSingleBoxPlaced(boxIdOrQr) {
+            if (appState.isBusy) return;
+            const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
+            if (!rec) return;
+            const targetBox = (rec.boxes || []).find(b =>
+                String(b.box_id || '').toUpperCase() === String(boxIdOrQr).toUpperCase()
+                || String(b.internal_qr || '').toUpperCase() === String(boxIdOrQr).toUpperCase()
+                || String(b.barcode || '').toUpperCase() === String(boxIdOrQr).toUpperCase()
+            );
+            const slotCode = (targetBox?.suggested_slot) || rec.suggested_slot || (rec.boxes || [])[0]?.suggested_slot || '';
+            appState.isBusy = true;
+            try {
+                const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/placements`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        box_qr: boxIdOrQr,
+                        shelf_position_id: slotCode,
+                        slot_qr_verified: Boolean(rec.slot_qr_verified)
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.error || 'Không thể xác nhận Box lên kệ', true);
+                if (data.already_placed) {
+                    showToast(data.warning || `Box ${boxIdOrQr} đã được quét kiểm tra trước đó — không ghi nhận trùng.`, true);
+                } else {
+                    showToast(`✓ Đã kiểm tra & xác nhận ${data.box?.box_id || boxIdOrQr} lên vị trí ${slotCode}.`);
+                }
+                await loadInboundData(rec.id, 4);
+            } catch (_) {
+                showToast('Mất kết nối mạng khi xác nhận Box lên kệ. Vui lòng thử lại.', true);
+            } finally {
+                appState.isBusy = false;
+            }
         }
 
         function scanQuickBoxInput() {
             const inp = document.getElementById('inpQuickScanBox');
             const raw = (inp?.value || '').trim();
             if (!raw) return showToast('Vui lòng nhập hoặc quét mã QR / Barcode Box.', true);
-            const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
-            const lockedSlot = String(rec?.suggested_slot || (rec?.boxes || [])[0]?.suggested_slot || '').trim().toUpperCase();
             const parsed = window.SanovaCodes ? window.SanovaCodes.parseScannedCode(raw) : { boxId: raw, slotCode: '' };
-            if (parsed.slotCode && lockedSlot && parsed.slotCode !== lockedSlot) {
-                return showToast(`Vị trí trên tem QR (${parsed.slotCode}) không khớp vị trí đích đã cố định (${lockedSlot})!`, true);
-            }
             if (inp) inp.value = '';
             confirmSingleBoxPlaced(parsed.boxId || raw);
         }
 
-        async function placeAllBoxes() {
-            const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
-            if (!rec) return;
-            const slotCode = rec.suggested_slot || (rec.boxes || [])[0]?.suggested_slot || '';
-            const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/placements`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    place_all: true,
-                    shelf_position_id: slotCode,
-                    slot_qr_verified: true
-                })
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error || 'Không thể xác nhận tất cả Box', true);
-            showToast(`Đã kiểm tra & lên kệ toàn bộ ${data.placed_count} Box tại vị trí ${slotCode}.`);
-            await loadInboundData(rec.id, 4);
-        }
-
         async function submitReceiptToManager() {
+            if (appState.isBusy) return;
             const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
             if (!rec) return;
-            const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/submit`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ note: 'Đã kiểm đếm, chọn vị trí cố định, in tem QR/Barcode và đối soát lên kệ đầy đủ.' })
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error || 'Không thể gửi quản lý duyệt', true);
-            showToast(data.message || `Đã gửi phiếu ${rec.id} chờ quản lý duyệt.`);
-            await loadInboundData(rec.id, 4);
+            appState.isBusy = true;
+            try {
+                const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/submit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note: 'Đã kiểm đếm, chọn vị trí cố định, in tem QR/Barcode và quét đối soát từng Box đầy đủ.' })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.error || 'Không thể gửi quản lý duyệt', true);
+                showToast(data.message || `Đã gửi phiếu ${rec.id} chờ quản lý duyệt.`);
+                await loadInboundData(rec.id, 4);
+            } catch (_) {
+                showToast('Mất kết nối mạng khi gửi Quản lý duyệt. Vui lòng thử lại.', true);
+            } finally {
+                appState.isBusy = false;
+            }
         }
 
         // =========================================================================
         // MODAL TẠO PHIẾU NHẬP MỚI (ĐA SẢN PHẨM, CHUẨN HÓA THEO TÊN + QUY CÁCH)
         // =========================================================================
         let draftReceiptRows = [];
+        let draftIdemKey = '';
         function openCreateModal() {
             const whEl = document.getElementById('newWarehouse');
             if (whEl) whEl.value = appState.warehouseName || 'Kho chính SANOVA';
+            const srch = document.getElementById('draftProductSearch');
+            if (srch) srch.value = '';
+            draftIdemKey = `INB-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
             const defProd = appState.productGroups[0] || { group_key: 'GENTLEMENT__50', sku: 'GENTLEMENT', name: 'Gentlement', pcs_per_box: 50 };
-            draftReceiptRows = [{ group_key: defProd.group_key, boxes: 5 }];
+            draftReceiptRows = [{ group_key: defProd.group_key, boxes: 5, batch_code: '' }];
             renderDraftItemRows();
             document.getElementById('createModal').classList.add('open');
         }
         function renderDraftItemRows() {
             const box = document.getElementById('draftItemsContainer');
             if (!box) return;
-            const groups = appState.productGroups;
+            const kw = (document.getElementById('draftProductSearch')?.value || '').trim().toLowerCase();
+            const allGroups = appState.productGroups;
+            const filteredGroups = kw
+                ? allGroups.filter(p => `${p.name} ${p.sku} ${(p.sku_list || []).join(' ')}`.toLowerCase().includes(kw))
+                : allGroups;
+            const groups = filteredGroups.length ? filteredGroups : allGroups;
             box.innerHTML = draftReceiptRows.map((row, idx) => {
-                const prod = groups.find(p => p.group_key === row.group_key) || groups[0] || { pcs_per_box: 50, sku_count: 1, stock_boxes: 0 };
+                const prod = allGroups.find(p => p.group_key === row.group_key) || groups[0] || { pcs_per_box: 50, sku_count: 1, stock_boxes: 0 };
                 const ppb = Number(prod.pcs_per_box || 48);
                 const pcs = Math.max(0, Number(row.boxes || 0)) * ppb;
+                const opts = groups.some(p => p.group_key === row.group_key) ? groups : [prod, ...groups];
                 return `
-                    <div style="display:grid;grid-template-columns:1.9fr 66px 80px 92px 32px;gap:8px;align-items:center;">
+                    <div style="display:grid;grid-template-columns:1.65fr 64px 74px 72px 84px 30px;gap:6px;align-items:center;">
                         <select class="sel-filter" style="min-width:0;width:100%;" onchange="draftReceiptRows[${idx}].group_key=this.value;renderDraftItemRows()">
-                            ${groups.map(p => `<option value="${esc(p.group_key)}" ${p.group_key === row.group_key ? 'selected' : ''}>${esc(p.name)} · ${p.pcs_per_box} PCS/Box${p.sku_count > 1 ? ` (${p.sku_count} mã)` : ''}</option>`).join('')}
+                            ${opts.map(p => `<option value="${esc(p.group_key)}" ${p.group_key === row.group_key ? 'selected' : ''}>${esc(p.name)} (${esc(p.sku)}) · ${p.pcs_per_box}/Box</option>`).join('')}
                         </select>
-                        <div style="font-size:12px;font-weight:700;text-align:center;color:#475569;">${ppb}/Box</div>
-                        <input type="number" min="1" value="${row.boxes}" style="height:36px;border:1px solid var(--border);border-radius:8px;padding:0 8px;font-weight:700;" oninput="draftReceiptRows[${idx}].boxes=Math.max(1,Number(this.value||1));updateDraftSummary()" />
-                        <div style="font-size:12.5px;font-weight:800;color:var(--brand);text-align:right;" id="draftRowPcs_${idx}">${fmtInt(pcs)} PCS</div>
+                        <div style="font-size:11.5px;font-weight:700;text-align:center;color:#475569;">${ppb}/Box</div>
+                        <input type="text" value="${esc(row.batch_code || '')}" placeholder="Lô hàng" style="height:36px;border:1px solid var(--border);border-radius:8px;padding:0 7px;font-size:11.5px;font-weight:600;" oninput="draftReceiptRows[${idx}].batch_code=this.value" />
+                        <input type="number" min="1" value="${row.boxes}" style="height:36px;border:1px solid var(--border);border-radius:8px;padding:0 7px;font-weight:700;" oninput="draftReceiptRows[${idx}].boxes=Math.max(1,Number(this.value||1));updateDraftSummary()" />
+                        <div style="font-size:12px;font-weight:800;color:var(--brand);text-align:right;" id="draftRowPcs_${idx}">${fmtInt(pcs)} PCS</div>
                         <button type="button" class="btn-soft" style="padding:0;justify-content:center;" onclick="removeDraftItemRow(${idx})">✕</button>
                     </div>
                 `;
@@ -2089,7 +2317,7 @@
         function addDraftItemRow() {
             const groups = appState.productGroups;
             const nextProd = groups[draftReceiptRows.length % Math.max(1, groups.length)] || { group_key: '' };
-            draftReceiptRows.push({ group_key: nextProd.group_key, boxes: 1 });
+            draftReceiptRows.push({ group_key: nextProd.group_key, boxes: 1, batch_code: '' });
             renderDraftItemRows();
         }
         function removeDraftItemRow(idx) {
@@ -2117,6 +2345,7 @@
         }
 
         async function submitCreateReceipt() {
+            if (appState.isBusy) return;
             const supplier = document.getElementById('newSupplier').value.trim();
             const docRef = document.getElementById('newDocRef').value.trim();
             if (!supplier || !docRef) {
@@ -2126,11 +2355,12 @@
             const items = draftReceiptRows.map(row => {
                 const prod = groups.find(p => p.group_key === row.group_key) || { sku: 'GENTLEMENT', name: 'Gentlement', pcs_per_box: 50, sku_list: ['GENTLEMENT'], group_key: 'GENTLEMENT__50' };
                 const ppb = Number(prod.pcs_per_box || 48);
-                const expB = Math.max(1, Number(row.boxes || 1));
+                const expB = Number(row.boxes || 0);
                 return {
                     sku: prod.sku,
                     detail_skus: prod.sku_list || [prod.sku],
                     group_key: prod.group_key,
+                    batch_code: (row.batch_code || '').trim().toUpperCase(),
                     product_name: prod.name,
                     pcs_per_box: ppb,
                     expected_boxes: expB,
@@ -2141,26 +2371,38 @@
                     note: ''
                 };
             });
-            const res = await fetch('/api/staff/inbound', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    supplier,
-                    doc_ref: docRef,
-                    vehicle_code: document.getElementById('newVehicle').value.trim(),
-                    notes: document.getElementById('newNotes').value.trim(),
-                    sku: items[0].sku,
-                    product_name: items[0].product_name,
-                    pcs_per_box: items[0].pcs_per_box,
-                    expected_boxes: items[0].expected_boxes,
-                    items
-                })
-            });
-            const data = await res.json();
-            if (!res.ok) return showToast(data.error || 'Không thể tạo phiếu nhập', true);
-            closeCreateModal();
-            showToast(`Đã tạo phiếu nhập ${data.receipt.id} — Bắt đầu Bước 1: Tiếp nhận & kiểm đếm.`);
-            await loadInboundData(data.receipt.id, 1);
+            if (items.some(i => i.expected_boxes <= 0 || i.expected_pcs <= 0)) {
+                return showToast('Số lượng Box phải là số nguyên dương lớn hơn 0 (TC17).', true);
+            }
+            appState.isBusy = true;
+            try {
+                const res = await fetch('/api/staff/inbound', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        idempotency_key: draftIdemKey,
+                        supplier,
+                        doc_ref: docRef,
+                        vehicle_code: document.getElementById('newVehicle').value.trim(),
+                        notes: document.getElementById('newNotes').value.trim(),
+                        sku: items[0].sku,
+                        product_name: items[0].product_name,
+                        pcs_per_box: items[0].pcs_per_box,
+                        expected_boxes: items[0].expected_boxes,
+                        items
+                    })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) return showToast(data.error || 'Không thể tạo phiếu nhập', true);
+                closeCreateModal();
+                const warnPart = data.warning ? ` (${data.warning})` : '';
+                showToast(`Đã tạo phiếu nhập ${data.receipt.id} — Bắt đầu Bước 1: Tiếp nhận & kiểm đếm.${warnPart}`);
+                await loadInboundData(data.receipt.id, 1);
+            } catch (_) {
+                showToast('Mất kết nối mạng khi tạo phiếu nhập. Vui lòng thử lại.', true);
+            } finally {
+                appState.isBusy = false;
+            }
         }
 
         function buildFallbackProductGroups(rawProducts) {

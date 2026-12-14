@@ -169,7 +169,7 @@
         .stage-lbl { font-size: 11px; font-weight: 700; color: #475569; }
         .stage-arrow { display: flex; align-items: center; color: #94a3b8; font-weight: 800; font-size: 14px; }
         .prog-bar-track { height: 14px; background: #e8f3ee; border-radius: 999px; overflow: hidden; }
-        .prog-bar-fill { height: 100%; background: linear-gradient(90deg, #066e56, #10b981); border-radius: 999px; transition: width 0.35s ease; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 800; min-width: 34px; }
+        .prog-bar-fill { height: 100%; background: linear-gradient(90deg, #066e56, #10b981); border-radius: 999px; transition: width 0.35s ease; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 10px; font-weight: 800; min-width: fit-content; padding: 0 9px; white-space: nowrap; }
 
         /* CÔNG VIỆC CẦN THEO DÕI */
         .watch-list { display: flex; flex-direction: column; gap: 9px; }
@@ -360,19 +360,19 @@
         <!-- HEADER + BỘ LỌC TOÀN TRANG + CHUÔNG PHẢN HỒI NHÂN VIÊN KHO -->
         <header class="top-header">
             <div>
-                <div class="title-row">
-                    <h1 class="page-title">Tổng quan điều phối</h1>
+                <div class="title-row" style="gap:10px;flex-wrap:wrap;">
+                    <h1 class="page-title" data-i18n="Tổng quan điều phối">Tổng quan điều phối</h1>
                     <span class="mode-pill" id="modeBadge">Đang tải...</span>
+                    <span class="page-sub" id="liveClockSub" style="margin:0;">—</span>
                 </div>
-                <p class="page-sub" id="liveClockSub">—</p>
             </div>
             <div class="header-controls">
                 <select class="filter-sel" id="rangeSel" onchange="onRangeChange()">
-                    <option value="today">Hôm nay</option>
-                    <option value="7d" selected>7 ngày gần đây</option>
-                    <option value="14d">14 ngày gần đây</option>
-                    <option value="30d">30 ngày gần đây</option>
-                    <option value="custom">Tùy chọn ngày...</option>
+                    <option value="today" data-i18n="Hôm nay">Hôm nay</option>
+                    <option value="7d" selected data-i18n="7 ngày gần đây">7 ngày gần đây</option>
+                    <option value="14d" data-i18n="14 ngày gần đây">14 ngày gần đây</option>
+                    <option value="30d" data-i18n="30 ngày gần đây">30 ngày gần đây</option>
+                    <option value="custom" data-i18n="Tùy chọn ngày...">Tùy chọn ngày...</option>
                 </select>
                 <div class="custom-dates" id="customDatesBox">
                     <input type="date" class="filter-date" id="inpFrom" onchange="loadDashboard()" />
@@ -380,7 +380,7 @@
                     <input type="date" class="filter-date" id="inpTo" onchange="loadDashboard()" />
                 </div>
                 <select class="filter-sel" id="platformSel" onchange="loadDashboard()">
-                    <option value="ALL">Tất cả nền tảng</option>
+                    <option value="ALL" data-i18n="Tất cả nền tảng">Tất cả nền tảng</option>
                     <option value="Shopee">Shopee</option>
                     <option value="TikTok Shop">TikTok Shop</option>
                     <option value="Lazada">Lazada</option>
@@ -423,20 +423,21 @@
         <!-- 6 THẺ THỐNG KÊ + BIẾN ĐỘNG THEO KỲ -->
         <section class="kpi-grid-6" id="kpiGrid6"></section>
 
-        <!-- HÀNG 2: TIẾN ĐỘ XỬ LÝ ĐƠN (DONUT + 4 CÔNG ĐOẠN) + CÔNG VIỆC CẦN THEO DÕI -->
+        <!-- HÀNG 2: TIẾN ĐỘ XỬ LÝ ĐƠN (DONUT + 5 CÔNG ĐOẠN) + CÔNG VIỆC CẦN THEO DÕI -->
         <section class="grid-row-2">
             <div class="card">
                 <div class="card-head">
-                    <div class="card-title"><span>Tiến độ xử lý đơn</span></div>
-                    <a href="/dispatcher/order-tracking" class="link-more">Xem tất cả tiến độ ›</a>
+                    <div class="card-title"><span data-i18n="Tiến độ xử lý đơn">Tiến độ xử lý đơn</span></div>
+                    <a href="/dispatcher/order-tracking" class="link-more" data-i18n="Xem tất cả tiến độ ›">Xem tất cả tiến độ ›</a>
                 </div>
                 <div class="prog-body" id="progressPipelineWrap"></div>
+                <div style="font-size:11.5px;color:#64748b;margin-top:10px;padding-top:8px;border-top:1px dashed #e2ece8;" data-i18n="Tỷ lệ này phản ánh tiến độ bàn giao của các đơn trong cùng phạm vi thời gian, không phải tỷ lệ giao hàng thành công đến khách hàng.">Tỷ lệ này phản ánh tiến độ bàn giao của các đơn trong cùng phạm vi thời gian, không phải tỷ lệ giao hàng thành công đến khách hàng.</div>
             </div>
 
             <div class="card">
                 <div class="card-head">
-                    <div class="card-title"><span>Công việc cần theo dõi</span></div>
-                    <span class="soft-tag" id="watchBadge">Chủ động theo dõi</span>
+                    <div class="card-title"><span data-i18n="Công việc cần theo dõi">Công việc cần theo dõi</span></div>
+                    <span class="soft-tag" id="watchBadge" data-i18n="Ưu tiên quá hạn & thiếu hàng">Ưu tiên quá hạn &amp; thiếu hàng</span>
                 </div>
                 <div class="watch-list" id="watchListWrap"></div>
             </div>
@@ -446,29 +447,29 @@
         <section class="card">
             <div class="card-head">
                 <div class="card-title">
-                    <span>🏭 Thành phẩm PRE • KHO-01 / Khu PRE</span>
+                    <span data-i18n="🏭 Thành phẩm PRE • KHO-01 / Khu PRE">🏭 Thành phẩm PRE • KHO-01 / Khu PRE</span>
                     <span class="soft-tag ok" id="preSyncTag">✓ Đã đồng bộ Khu PRE</span>
                 </div>
-                <button type="button" class="btn-act-green" onclick="openAssignPreModal()">+ Giao nhiệm vụ Pre-packing</button>
+                <button type="button" class="btn-act-green" onclick="openAssignPreModal()" data-i18n="+ Giao nhiệm vụ Pre-packing">+ Giao nhiệm vụ Pre-packing</button>
             </div>
 
             <div class="pre-stats-3" id="preStats3"></div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
-                <strong style="font-size:13.5px;color:#0f172a;">Khả năng đáp ứng nhu cầu Combo</strong>
-                <span style="font-size:11.5px;color:var(--muted);">Đơn vị: Pack · Cần thêm = MAX(0, Nhu cầu − Khả dụng − Đang đóng)</span>
+                <strong style="font-size:13.5px;color:#0f172a;" data-i18n="Khả năng đáp ứng nhu cầu Combo">Khả năng đáp ứng nhu cầu Combo</strong>
+                <span style="font-size:11.5px;color:var(--muted);" data-i18n="Đơn vị: Pack · Thiếu ngay = MAX(0, Nhu cầu − Khả dụng) · Cần giao thêm = MAX(0, Nhu cầu − Khả dụng − Đang đóng đủ điều kiện)">Đơn vị: Pack · Thiếu ngay = MAX(0, Nhu cầu − Khả dụng) · Cần giao thêm = MAX(0, Nhu cầu − Khả dụng − Đang đóng đủ điều kiện)</span>
             </div>
             <div class="table-box">
                 <table>
                     <thead>
                         <tr>
-                            <th>Combo</th>
-                            <th>Nhu cầu</th>
-                            <th>Khả dụng</th>
-                            <th>Đang đóng</th>
-                            <th>Cần thêm</th>
-                            <th>Trạng thái</th>
-                            <th style="text-align:right;">Thao tác</th>
+                            <th data-i18n="Combo / Định mức">Combo / Định mức</th>
+                            <th data-i18n="Nhu cầu còn lại">Nhu cầu còn lại</th>
+                            <th data-i18n="Khả dụng">Khả dụng</th>
+                            <th data-i18n="Đang đóng đủ điều kiện">Đang đóng đủ điều kiện</th>
+                            <th data-i18n="Thiếu ngay">Thiếu ngay</th>
+                            <th data-i18n="Cần giao thêm">Cần giao thêm</th>
+                            <th style="text-align:right;" data-i18n="Thao tác">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="preFulfillmentTbody"></tbody>
@@ -479,24 +480,25 @@
             <div class="sys-recommend-card" id="sysRecommendBox"></div>
         </section>
 
-        <!-- HÀNG 4: PHIẾU THEO NỀN TẢNG (CỘT / XU HƯỚNG) + ĐỐI SOÁT XUẤT HÀNG -->
+        <!-- HÀNG 4: ĐƠN HÀNG THEO NỀN TẢNG (CỘT / XU HƯỚNG) + ĐỐI SOÁT XUẤT HÀNG -->
         <section class="grid-row-4">
             <div class="card">
                 <div class="card-head">
-                    <div class="card-title"><span id="platCardTitle">Phiếu theo nền tảng</span></div>
+                    <div class="card-title"><span id="platCardTitle" data-i18n="Đơn hàng theo nền tảng">Đơn hàng theo nền tảng</span></div>
                     <div class="tab-pills">
-                        <button type="button" class="tab-pill active" id="tabPlatBar" onclick="switchChartMode('BAR')">Theo nền tảng</button>
-                        <button type="button" class="tab-pill" id="tabPlatLine" onclick="switchChartMode('LINE')">Xu hướng đơn</button>
+                        <button type="button" class="tab-pill active" id="tabPlatBar" onclick="switchChartMode('BAR')" data-i18n="Theo nền tảng">Theo nền tảng</button>
+                        <button type="button" class="tab-pill" id="tabPlatLine" onclick="switchChartMode('LINE')" data-i18n="Xu hướng đơn">Xu hướng đơn</button>
                     </div>
                 </div>
                 <div id="platformBarsWrap" class="bar-list"></div>
+                <div id="platformTotalFoot" style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:9px;border-top:1px solid #e2ece8;font-size:12.5px;font-weight:700;color:#053829;"></div>
                 <div id="trendChartWrap" style="display:none;width:100%;min-height:190px;"></div>
             </div>
 
             <div class="card">
                 <div class="card-head">
-                    <div class="card-title"><span>Đối soát xuất hàng</span></div>
-                    <a href="/dispatcher/outbound-reconciliation" class="link-more">Mở đối soát ›</a>
+                    <div class="card-title"><span data-i18n="Đối soát xuất hàng">Đối soát xuất hàng</span></div>
+                    <a href="/dispatcher/outbound-reconciliation" class="link-more" data-i18n="Mở đối soát ›">Mở đối soát ›</a>
                 </div>
                 <div id="reconcileWrap"></div>
             </div>
@@ -505,19 +507,21 @@
         <!-- HÀNG 5: PHIẾU GẦN ĐÂY (5 PHIẾU MỚI NHẤT) — GỌN GÀNG, PHẢN HỒI ĐÃ ĐƯA LÊN CHUÔNG THÔNG BÁO -->
         <section class="card">
             <div class="card-head">
-                <div class="card-title"><span>📋 Phiếu gần đây (5 phiếu mới nhất)</span></div>
-                <a href="/dispatcher/order-tracking" class="link-more">Xem tất cả ›</a>
+                <div class="card-title"><span data-i18n="📋 Phiếu gần đây (5 phiếu mới nhất)">📋 Phiếu gần đây (5 phiếu mới nhất)</span></div>
+                <a href="/dispatcher/order-tracking" class="link-more" data-i18n="Xem tất cả ›">Xem tất cả ›</a>
             </div>
             <div class="table-box">
                 <table>
                     <thead>
                         <tr>
-                            <th>Mã phiếu / Đơn</th>
-                            <th>Sản phẩm</th>
-                            <th>Nghiệp vụ</th>
-                            <th>Nền tảng</th>
-                            <th>Số lượng</th>
-                            <th>Trạng thái</th>
+                            <th data-i18n="Mã phiếu / Đơn">Mã phiếu / Đơn</th>
+                            <th data-i18n="Sản phẩm">Sản phẩm</th>
+                            <th data-i18n="Nghiệp vụ">Nghiệp vụ</th>
+                            <th data-i18n="Nền tảng">Nền tảng</th>
+                            <th data-i18n="Số lượng">Số lượng</th>
+                            <th data-i18n="Người thực hiện">Người thực hiện</th>
+                            <th data-i18n="Thời hạn">Thời hạn</th>
+                            <th data-i18n="Trạng thái">Trạng thái</th>
                         </tr>
                     </thead>
                     <tbody id="recentTicketsTbody"></tbody>
@@ -648,6 +652,129 @@
         let bellTab = 'ALL';
         let currentAssignSessionKey = '';
         let assignStockEnough = true;
+        let currentLang = localStorage.getItem('sanova_lang') || 'vi';
+
+        const VI_TO_EN = {
+            "Tổng quan điều phối": "Dispatch Overview",
+            "ĐIỀU PHỐI KHO": "DISPATCH & COORDINATION",
+            "Tổng quan": "Overview",
+            "Yêu cầu lấy hàng": "Picking Requests",
+            "Theo dõi xử lý đơn": "Order Tracking",
+            "Dữ liệu đối soát": "Reconciliation Data",
+            "Đối soát xuất hàng": "Outbound Reconciliation",
+            "Báo cáo & lịch sử": "Reports & History",
+            "Tài khoản cá nhân": "My Account",
+            "Đăng xuất": "Log Out",
+            "Hôm nay": "Today",
+            "7 ngày gần đây": "Last 7 days",
+            "14 ngày gần đây": "Last 14 days",
+            "30 ngày gần đây": "Last 30 days",
+            "Tùy chọn ngày...": "Custom dates...",
+            "Tất cả nền tảng": "All Platforms",
+            "Tất cả kho": "All Warehouses",
+            "↻ Đồng bộ": "↻ Sync",
+            "↻ Đang đồng bộ...": "↻ Syncing...",
+            "Tổng đơn hàng": "Total Orders",
+            "Đang xử lý": "In Progress",
+            "Thiếu hàng": "Shortage",
+            "Đã bàn giao": "Handed Over",
+            "Chờ đối soát": "Pending Reconcile",
+            "Có chênh lệch": "Discrepancy",
+            "Đơn hàng duy nhất": "Unique orders",
+            "Chưa hoàn tất bàn giao": "Not yet handed over",
+            "Trong số đang xử lý": "Among in-progress",
+            "Đã xuất khỏi kho": "Shipped from warehouse",
+            "Chờ đối chiếu vận đơn": "Awaiting waybill check",
+            "Cần kiểm tra lại": "Needs review",
+            "Tiến độ xử lý đơn": "Order Processing Progress",
+            "Xem tất cả tiến độ ›": "View all progress ›",
+            "Chờ lấy": "Wait Pick",
+            "Đang lấy": "Picking",
+            "Đang đóng gói": "Packing",
+            "Chờ bàn giao": "Wait Handover",
+            "Tỷ lệ này phản ánh tiến độ bàn giao của các đơn trong cùng phạm vi thời gian, không phải tỷ lệ giao hàng thành công đến khách hàng.": "This rate reflects handover progress within the selected period, not final customer delivery rate.",
+            "Công việc cần theo dõi": "Action Required",
+            "Ưu tiên quá hạn & thiếu hàng": "Overdue & shortage first",
+            "🏭 Thành phẩm PRE • KHO-01 / Khu PRE": "🏭 PRE Finished Goods • KHO-01 / PRE Zone",
+            "+ Giao nhiệm vụ Pre-packing": "+ Assign Pre-packing",
+            "Khả năng đáp ứng nhu cầu Combo": "Combo Demand Fulfillment",
+            "Đơn vị: Pack · Thiếu ngay = MAX(0, Nhu cầu − Khả dụng) · Cần giao thêm = MAX(0, Nhu cầu − Khả dụng − Đang đóng đủ điều kiện)": "Unit: Pack · Immediate Shortage = MAX(0, Demand − Available) · Need to Pack = MAX(0, Demand − Available − Eligible In-Progress)",
+            "Combo / Định mức": "Combo / Formula",
+            "Nhu cầu còn lại": "Remaining Demand",
+            "Khả dụng": "Available",
+            "Đang đóng đủ điều kiện": "Eligible In-Progress",
+            "Thiếu ngay": "Immediate Shortage",
+            "Cần giao thêm": "Need to Pack",
+            "Thao tác": "Action",
+            "Đã đóng hôm nay": "Packed Today",
+            "Đã giữ cho đơn": "Reserved for Orders",
+            "Giao đóng ›": "Assign ›",
+            "Lấy từ PRE ›": "Pick from PRE ›",
+            "Xem tiến độ ›": "Track ›",
+            "Đơn hàng theo nền tảng": "Orders by Platform",
+            "Theo nền tảng": "By Platform",
+            "Xu hướng đơn": "Order Trend",
+            "Xu hướng xử lý đơn hàng": "Order Processing Trend",
+            "Mở đối soát ›": "Open Reconcile ›",
+            "Chưa đối soát": "Not Reconciled",
+            "Chưa có dữ liệu đối soát": "No reconciliation data yet",
+            "📋 Phiếu gần đây (5 phiếu mới nhất)": "📋 Recent Tickets (Latest 5)",
+            "Xem tất cả ›": "View all ›",
+            "Mã phiếu / Đơn": "Ticket / Order",
+            "Sản phẩm": "Product",
+            "Nghiệp vụ": "Operation",
+            "Nền tảng": "Platform",
+            "Số lượng": "Quantity",
+            "Người thực hiện": "Assignee",
+            "Thời hạn": "Deadline",
+            "Trạng thái": "Status",
+            "Dữ liệu thực tế D1": "Live D1 Data",
+            "Số liệu minh họa": "Demo Data",
+            "Đã kết nối D1": "Connected to D1"
+        };
+
+        function t(vi) {
+            return currentLang === 'en' ? (VI_TO_EN[vi] || vi) : vi;
+        }
+
+        function applyStaticI18n() {
+            document.documentElement.lang = currentLang;
+            const btn = document.getElementById('btnLangToggle');
+            if (btn) btn.textContent = currentLang === 'en' ? '🌐 EN' : '🌐 VI';
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+            // Sidebar labels
+            const sideMap = {
+                '.sb-role-pill': 'ĐIỀU PHỐI KHO',
+                'a[href="/dispatcher"] span': 'Tổng quan',
+                'a[href="/dispatcher/picking-requests"] span': 'Yêu cầu lấy hàng',
+                'a[href="/dispatcher/order-tracking"] span': 'Theo dõi xử lý đơn',
+                'a[href="/dispatcher/reconciliation-data"] span': 'Dữ liệu đối soát',
+                'a[href="/dispatcher/outbound-reconciliation"] span': 'Đối soát xuất hàng',
+                'a[href="/dispatcher/reports"] span': 'Báo cáo & lịch sử',
+                'a[href="/dispatcher/profile"] span': 'Tài khoản cá nhân',
+                'a[href="/logout"] span': 'Đăng xuất'
+            };
+            Object.entries(sideMap).forEach(([sel, vi]) => {
+                const el = document.querySelector(sel);
+                if (el) el.textContent = t(vi);
+            });
+            const syncBtn = document.getElementById('btnSyncDash');
+            if (syncBtn && !syncBtn.disabled) syncBtn.textContent = t('↻ Đồng bộ');
+        }
+
+        function toggleLang() {
+            currentLang = currentLang === 'vi' ? 'en' : 'vi';
+            localStorage.setItem('sanova_lang', currentLang);
+            applyStaticI18n();
+            if (dashData) {
+                renderAllFromDashData(dashData);
+            } else {
+                renderKpiCards(null, false);
+            }
+        }
 
         function showToast(msg, kind = 'ok') {
             const b = document.getElementById('toastBar');
@@ -667,34 +794,33 @@
             chartMode = mode;
             document.getElementById('tabPlatBar').classList.toggle('active', mode === 'BAR');
             document.getElementById('tabPlatLine').classList.toggle('active', mode === 'LINE');
-            document.getElementById('platCardTitle').textContent = mode === 'BAR' ? 'Phiếu theo nền tảng' : 'Xu hướng xử lý đơn hàng';
+            document.getElementById('platCardTitle').textContent = mode === 'BAR' ? t('Đơn hàng theo nền tảng') : t('Xu hướng xử lý đơn hàng');
             document.getElementById('platformBarsWrap').style.display = mode === 'BAR' ? 'flex' : 'none';
+            document.getElementById('platformTotalFoot').style.display = mode === 'BAR' ? 'flex' : 'none';
             document.getElementById('trendChartWrap').style.display = mode === 'LINE' ? 'block' : 'none';
         }
 
-        function renderKpiCards(kpi) {
+        function renderKpiCards(kpi, loaded = true) {
             const defs = [
-                { key: 'total', lbl: 'Tổng phiếu', bg: '#eff6ff', fg: '#2563eb', href: '/dispatcher/order-tracking', goodDown: false, ic: '📋' },
-                { key: 'processing', lbl: 'Đang xử lý', bg: '#fef3c7', fg: '#d97706', href: '/dispatcher/order-tracking', goodDown: false, ic: '📦' },
-                { key: 'shortage', lbl: 'Thiếu tồn', bg: '#fef2f2', fg: '#dc2626', href: '/dispatcher/picking-requests', goodDown: true, ic: '⚠' },
-                { key: 'handed_over', lbl: 'Đã bàn giao', bg: '#ecfdf5', fg: '#059669', href: '/dispatcher/outbound-reconciliation', goodDown: false, ic: '🚚' },
-                { key: 'pending_reconcile', lbl: 'Chờ đối soát', bg: '#f5f3ff', fg: '#7c3aed', href: '/dispatcher/outbound-reconciliation', goodDown: true, ic: '🕒' },
-                { key: 'discrepancy', lbl: 'Có chênh lệch', bg: '#fff7ed', fg: '#c2410c', href: '/dispatcher/outbound-reconciliation', goodDown: true, ic: '⚖' }
+                { key: 'total', lbl: 'Tổng đơn hàng', bg: '#eff6ff', fg: '#2563eb', href: '/dispatcher/order-tracking', ic: '📋' },
+                { key: 'processing', lbl: 'Đang xử lý', bg: '#fef3c7', fg: '#d97706', href: '/dispatcher/order-tracking', ic: '📦' },
+                { key: 'shortage', lbl: 'Thiếu hàng', bg: '#fef2f2', fg: '#dc2626', href: '/dispatcher/picking-requests', ic: '⚠' },
+                { key: 'handed_over', lbl: 'Đã bàn giao', bg: '#ecfdf5', fg: '#059669', href: '/dispatcher/outbound-reconciliation', ic: '🚚' },
+                { key: 'pending_reconcile', lbl: 'Chờ đối soát', bg: '#f5f3ff', fg: '#7c3aed', href: '/dispatcher/outbound-reconciliation', ic: '🕒' },
+                { key: 'discrepancy', lbl: 'Có chênh lệch', bg: '#fff7ed', fg: '#c2410c', href: '/dispatcher/outbound-reconciliation', ic: '⚖' }
             ];
             document.getElementById('kpiGrid6').innerHTML = defs.map(d => {
-                const it = kpi[d.key] || { value: 0, delta_pct: 0 };
-                const dp = Number(it.delta_pct || 0);
-                const isUp = dp >= 0;
-                const cls = d.goodDown ? (dp <= 0 ? 'delta-good-down' : 'delta-down') : (isUp ? 'delta-up' : 'delta-down');
-                const sign = dp > 0 ? '+' : '';
+                const it = (kpi && kpi[d.key]) || null;
+                const valStr = loaded && it && it.value !== undefined && it.value !== null ? fmtInt(it.value) : '—';
+                const subStr = (loaded && it && it.subtext) ? `<span style="font-size:11px;color:#64748b;font-weight:600;">${esc(t(it.subtext))}</span>` : '';
                 return `
                     <a class="kpi-card" href="${d.href}">
                         <div class="kpi-ic" style="background:${d.bg};color:${d.fg};">${d.ic}</div>
                         <div class="kpi-meta">
-                            <div class="kpi-lbl">${d.lbl}</div>
+                            <div class="kpi-lbl">${esc(t(d.lbl))}</div>
                             <div class="kpi-bot">
-                                <div class="kpi-val">${fmtInt(it.value)}</div>
-                                <span class="delta-pill ${cls}">${sign}${dp.toFixed(0)}%</span>
+                                <div class="kpi-val">${valStr}</div>
+                                ${subStr}
                             </div>
                         </div>
                     </a>
@@ -705,13 +831,16 @@
         function renderProgressPipeline(prog) {
             const stages = prog?.stages || [];
             const donePct = Number(prog?.done_pct || 0);
+            const handedCnt = Number(prog?.handed_over || 0);
+            const totalOrders = Number(prog?.total_orders || 0);
             const r = 48, cx = 62, cy = 62, circ = 2 * Math.PI * r;
             const dashDone = (donePct / 100) * circ;
             const stageMeta = {
                 WAIT_PICK: { ic: '📋', cls: '' },
                 PICKING: { ic: '🛒', cls: 'st-pick' },
                 PACKING: { ic: '📦', cls: 'st-pack' },
-                HANDED_OVER: { ic: '🚚', cls: 'st-done' }
+                WAIT_HANDOVER: { ic: '🚚', cls: 'st-pack' },
+                HANDED_OVER: { ic: '✅', cls: 'st-done' }
             };
             const boxesHtml = stages.map((s, idx) => {
                 const m = stageMeta[s.key] || { ic: '•', cls: '' };
@@ -719,25 +848,27 @@
                     <div class="stage-box ${m.cls}">
                         <span class="stage-ic">${m.ic}</span>
                         <span class="stage-num">${fmtInt(s.count)}</span>
-                        <span class="stage-lbl">${esc(s.label)}</span>
+                        <span class="stage-lbl">${esc(t(s.label))}</span>
                     </div>
                     ${idx < stages.length - 1 ? '<span class="stage-arrow">→</span>' : ''}
                 `;
             }).join('');
 
+            const unitOrder = currentLang === 'en' ? 'orders' : 'đơn';
+            const doneWord = currentLang === 'en' ? 'handed over' : 'đã bàn giao';
             document.getElementById('progressPipelineWrap').innerHTML = `
                 <svg width="124" height="124" viewBox="0 0 124 124" style="flex-shrink:0;">
                     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c7ecd7" stroke-width="14"></circle>
                     <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#066e56" stroke-width="14"
                         stroke-dasharray="${dashDone.toFixed(1)} ${(circ - dashDone).toFixed(1)}"
                         stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"></circle>
-                    <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="22" font-weight="800" fill="#053829">${donePct}%</text>
-                    <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">tiến độ</text>
+                    <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="20" font-weight="800" fill="#053829">${donePct}%</text>
+                    <text x="${cx}" y="${cy + 13}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${fmtInt(handedCnt)}/${fmtInt(totalOrders)} ${unitOrder}</text>
                 </svg>
                 <div class="prog-right">
                     <div class="stage-flow">${boxesHtml}</div>
                     <div class="prog-bar-track">
-                        <div class="prog-bar-fill" style="width:${Math.max(donePct, 8)}%;">${donePct}%</div>
+                        <div class="prog-bar-fill" style="width:${Math.max(donePct, 8)}%;">${donePct}% ${doneWord}</div>
                     </div>
                 </div>
             `;
@@ -767,91 +898,92 @@
             const rows = pp?.fulfillment_rows || [];
             const needTotal = rows.reduce((a, r) => a + Number(r.need_to_pack || 0), 0);
             const tag = document.getElementById('preSyncTag');
-            tag.textContent = needTotal > 0 ? `Cần bổ sung ${fmtInt(needTotal)} Pack` : '✓ Đã đồng bộ Khu PRE · Đủ tồn đáp ứng';
+            tag.textContent = needTotal > 0
+                ? (currentLang === 'en' ? `Need ${fmtInt(needTotal)} more Pack` : `Cần bổ sung ${fmtInt(needTotal)} Pack`)
+                : (currentLang === 'en' ? '✓ PRE Zone Synced · Sufficient Stock' : '✓ Đã đồng bộ Khu PRE · Đủ tồn đáp ứng');
             tag.className = 'soft-tag ' + (needTotal > 0 ? 'warn' : 'ok');
 
+            document.getElementById('preStats3').style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
             document.getElementById('preStats3').innerHTML = `
                 <div class="pre-stat-card">
                     <div class="pre-stat-ic" style="background:#ecfdf5;color:#059669;">📦</div>
                     <div>
-                        <div class="pre-stat-lbl">Đã đóng trong ngày</div>
-                        <div class="pre-stat-val">${fmtInt(pp.packed_packs)} Pack <span style="font-size:12.5px;font-weight:700;color:#64748b;">(${fmtInt(pp.packed_pcs)} PCS)</span></div>
+                        <div class="pre-stat-lbl">${esc(t('Đã đóng hôm nay'))}</div>
+                        <div class="pre-stat-val">${fmtInt(pp.packed_packs)} Pack</div>
                     </div>
                 </div>
                 <div class="pre-stat-card">
                     <div class="pre-stat-ic" style="background:#eff6ff;color:#2563eb;">📚</div>
                     <div>
-                        <div class="pre-stat-lbl">Tồn khả dụng Khu PRE (${fmtInt(pp.used_slots)}/${fmtInt(pp.total_slots)} vị trí)</div>
-                        <div class="pre-stat-val">${fmtInt(pp.ending_stock_packs)} Pack <span style="font-size:11.5px;font-weight:700;color:#d97706;">(Giữ: ${fmtInt(pp.reserved_packs)})</span></div>
+                        <div class="pre-stat-lbl">${esc(t('Khả dụng'))} (${currentLang === 'en' ? 'Actual' : 'Thực tế'}: ${fmtInt(pp.actual_stock_packs ?? pp.ending_stock_packs)} Pack)</div>
+                        <div class="pre-stat-val">${fmtInt(pp.available_packs ?? pp.ending_stock_packs)} Pack</div>
+                    </div>
+                </div>
+                <div class="pre-stat-card">
+                    <div class="pre-stat-ic" style="background:#fef3c7;color:#d97706;">🔒</div>
+                    <div>
+                        <div class="pre-stat-lbl">${esc(t('Đã giữ cho đơn'))}</div>
+                        <div class="pre-stat-val">${fmtInt(pp.reserved_packs)} Pack</div>
                     </div>
                 </div>
                 <div class="pre-stat-card">
                     <div class="pre-stat-ic" style="background:#f0fdf4;color:#066e56;">🚚</div>
                     <div>
-                        <div class="pre-stat-lbl">Đã bàn giao vận chuyển</div>
+                        <div class="pre-stat-lbl">${esc(t('Đã bàn giao'))}</div>
                         <div class="pre-stat-val">${fmtInt(pp.handed_packs)} Pack</div>
                     </div>
                 </div>
             `;
 
             document.getElementById('preFulfillmentTbody').innerHTML = rows.map(r => {
-                let stHtml = `<span class="st-chip ok">Đủ hàng</span>`;
-                let actHtml = `<a class="btn-act-outline" href="/dispatcher/picking-requests">Lấy từ PRE ›</a>`;
+                let actHtml = `<a class="btn-act-outline" href="/dispatcher/picking-requests">${esc(t('Lấy từ PRE ›'))}</a>`;
                 if (r.action_state === 'NEED_ASSIGN') {
-                    stHtml = `<span class="st-chip need">Cần giao đóng</span>`;
-                    actHtml = `<button type="button" class="btn-act-green" onclick="openAssignPreModal('${esc(r.combo_code)}', ${r.need_to_pack})">Giao đóng ›</button>`;
+                    actHtml = `<button type="button" class="btn-act-green" onclick="openAssignPreModal('${esc(r.combo_code)}', ${r.need_to_pack})">${esc(t('Giao đóng ›'))}</button>`;
                 } else if (r.action_state === 'WAITING_PRE') {
-                    stHtml = `<span class="st-chip wait">Chờ đóng</span>`;
-                    actHtml = `<a class="btn-act-outline" href="/dispatcher/order-tracking">Xem tiến độ ›</a>`;
+                    actHtml = `<a class="btn-act-outline" href="/dispatcher/order-tracking">${esc(t('Xem tiến độ ›'))}</a>`;
                 }
+                const blockedNote = Number(r.blocked_packs || 0) > 0
+                    ? `<div style="font-size:10.5px;color:#dc2626;font-weight:700;">${fmtInt(r.blocked_packs)} ${currentLang === 'en' ? 'Pack blocked (missing comp.)' : 'Pack bị chặn (thiếu TP)'}</div>`
+                    : '';
                 return `
                     <tr>
                         <td>
                             <strong style="color:#053829;">${esc(r.combo_code)}</strong>
                             <div style="font-size:11px;color:#64748b;">${esc(r.formula_text)}${r.slots?.length ? ` · ${esc(r.slots.join(', '))}` : ''}</div>
                         </td>
-                        <td><strong>${fmtInt(r.demand_packs)}</strong></td>
-                        <td><strong style="color:#065f46;">${fmtInt(r.available_packs)}</strong></td>
-                        <td><strong style="color:#1d4ed8;">${fmtInt(r.in_progress_packs)}</strong></td>
-                        <td><strong style="color:${r.need_to_pack > 0 ? '#c2410c' : '#065f46'};">${fmtInt(r.need_to_pack)}</strong></td>
-                        <td>${stHtml}</td>
+                        <td><strong>${fmtInt(r.demand_packs)} Pack</strong></td>
+                        <td><strong style="color:#065f46;">${fmtInt(r.available_packs)} Pack</strong></td>
+                        <td><strong style="color:#1d4ed8;">${fmtInt(r.in_progress_packs)} Pack</strong></td>
+                        <td><strong style="color:${Number(r.immediate_shortage || 0) > 0 ? '#c2410c' : '#065f46'};">${fmtInt(r.immediate_shortage || 0)} Pack</strong></td>
+                        <td>
+                            <strong style="color:${Number(r.need_to_pack || 0) > 0 ? '#c2410c' : '#065f46'};">${fmtInt(r.need_to_pack)} Pack</strong>
+                            ${blockedNote}
+                        </td>
                         <td style="text-align:right;">${actHtml}</td>
                     </tr>
                 `;
             }).join('');
 
-            // VÙNG ĐỀ XUẤT NGẮN GỌN TỪ HỆ THỐNG (THAY THẾ PHẦN MÔ PHỎNG)
+            // VÙNG ĐỀ XUẤT NGẮN GỌN TỪ HỆ THỐNG (KIỂM TRA TỒN THÀNH PHẦN TRƯỚC KHI GIAO)
             const topNeed = rows.slice().sort((a, b) => Number(b.need_to_pack || 0) - Number(a.need_to_pack || 0))[0];
             const recBox = document.getElementById('sysRecommendBox');
             if (topNeed && Number(topNeed.need_to_pack || 0) > 0) {
-                const compText = (topNeed.components || []).map(c => `${fmtInt(topNeed.need_to_pack * Number(c.qty_per_combo || 1))} ${esc(c.product_name)}`).join(' + ');
+                const totalCompPcs = (topNeed.components || []).reduce((acc, c) => acc + topNeed.need_to_pack * Number(c.qty_per_combo || 1), 0);
+                const compText = (topNeed.components || []).map(c => `${fmtInt(topNeed.need_to_pack * Number(c.qty_per_combo || 1))} ${esc(c.product_name)}`).join(' + ') + ` = ${fmtInt(totalCompPcs)} PCS`;
+                const compOk = topNeed.components_enough !== false;
+                const stockBadge = compOk
+                    ? `<span class="st-chip ok">${currentLang === 'en' ? '✓ Components sufficient' : '✓ Đủ tồn thành phần'}</span>`
+                    : `<span class="st-chip need">⚠ ${esc((topNeed.missing_components || []).join(', '))}</span>`;
                 recBox.innerHTML = `
-                    <div class="sys-rec-head">
-                        <div style="display:flex;align-items:center;gap:7px;font-size:14px;font-weight:800;color:#0f172a;">
-                            <span>💡</span><span>Đề xuất từ hệ thống</span>
+                    <div class="sys-rec-foot" style="padding:2px 0;gap:12px;">
+                        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;">
+                            <span style="font-weight:800;color:#053829;">💡 ${currentLang === 'en' ? `Recommend: pack ${fmtInt(topNeed.need_to_pack)} more Pack ${esc(topNeed.combo_code)}` : `Đề xuất: đóng thêm ${fmtInt(topNeed.need_to_pack)} Pack ${esc(topNeed.combo_code)}`}</span>
+                            <span style="color:#cbd5e1;">|</span>
+                            <span style="color:#475569;font-weight:600;">${compText}</span>
+                            ${stockBadge}
+                            <span style="font-size:12px;color:#64748b;">ⓘ ${currentLang === 'en' ? 'In-progress not counted as available' : 'Đang đóng không tính vào tồn khả dụng'}</span>
                         </div>
-                        <span class="st-chip need">${esc(topNeed.combo_code)}</span>
-                    </div>
-                    <div class="sys-rec-metrics">
-                        <div>
-                            <div class="sys-rec-lbl">Nhu cầu</div>
-                            <div class="sys-rec-val" style="color:#0f172a;">${fmtInt(topNeed.demand_packs)} Pack</div>
-                        </div>
-                        <div>
-                            <div class="sys-rec-lbl">Có thể lấy ngay</div>
-                            <div class="sys-rec-val" style="color:#066e56;">${fmtInt(topNeed.can_pick_now)} Pack</div>
-                        </div>
-                        <div>
-                            <div class="sys-rec-lbl">Cần đóng thêm</div>
-                            <div class="sys-rec-val" style="color:#b45309;">${fmtInt(topNeed.need_to_pack)} Pack</div>
-                        </div>
-                    </div>
-                    <div class="sys-rec-foot">
-                        <div>
-                            <div style="font-weight:700;color:#0f172a;">Hệ thống đề xuất giao nhân viên đóng bổ sung <strong>${fmtInt(topNeed.need_to_pack)} Pack ${esc(topNeed.combo_code)}</strong> để đáp ứng nhu cầu hiện tại.</div>
-                            <div style="font-size:12px;color:#64748b;margin-top:3px;">Thành phần cần sử dụng: <strong>${compText}</strong>.</div>
-                        </div>
-                        <button type="button" class="btn-act-green" onclick="openAssignPreModal('${esc(topNeed.combo_code)}', ${topNeed.need_to_pack})">Giao đóng ${fmtInt(topNeed.need_to_pack)} Pack ›</button>
+                        <button type="button" class="btn-act-green" onclick="openAssignPreModal('${esc(topNeed.combo_code)}', ${topNeed.need_to_pack})">${currentLang === 'en' ? 'Check stock & assign ›' : 'Kiểm tra tồn &amp; giao đóng ›'}</button>
                     </div>
                 `;
             } else {
@@ -861,11 +993,11 @@
                         <div style="display:flex;align-items:center;gap:9px;">
                             <span style="font-size:18px;">✓</span>
                             <div>
-                                <div style="font-weight:800;color:#065f46;">${waitRow ? `Đã giao đủ nhiệm vụ đóng bổ sung (${esc(waitRow.combo_code)}: đang đóng ${fmtInt(waitRow.in_progress_packs)} Pack).` : 'Toàn bộ Combo tại Khu PRE đã đủ tồn khả dụng đáp ứng nhu cầu hiện tại.'}</div>
-                                <div style="font-size:12px;color:#64748b;margin-top:2px;">Điều phối có thể tạo yêu cầu lấy hàng trực tiếp từ Khu PRE hoặc theo dõi tiến độ các phiếu đang đóng.</div>
+                                <div style="font-weight:800;color:#065f46;">${waitRow ? `Đã giao đủ nhiệm vụ đóng bổ sung (${esc(waitRow.combo_code)}: đang đóng ${fmtInt(waitRow.in_progress_packs)} Pack).` : (currentLang === 'en' ? 'All Combos in PRE Zone have sufficient available stock.' : 'Toàn bộ Combo tại Khu PRE đã đủ tồn khả dụng đáp ứng nhu cầu hiện tại.')}</div>
+                                <div style="font-size:12px;color:#64748b;margin-top:2px;">${currentLang === 'en' ? 'Coordinator can create picking requests from PRE or track progress.' : 'Điều phối có thể tạo yêu cầu lấy hàng trực tiếp từ Khu PRE hoặc theo dõi tiến độ các phiếu đang đóng.'}</div>
                             </div>
                         </div>
-                        <a class="btn-act-outline" href="/dispatcher/order-tracking">Xem tiến độ ›</a>
+                        <a class="btn-act-outline" href="/dispatcher/order-tracking">${esc(t('Xem tiến độ ›'))}</a>
                     </div>
                 `;
             }
@@ -877,6 +1009,7 @@
 
         function renderPlatformBars(bars) {
             const maxV = Math.max(1, ...(bars || []).map(b => Number(b.count || 0)));
+            const totalSum = (bars || []).reduce((acc, b) => acc + Number(b.count || 0), 0);
             const colors = { 'Shopee': '#059669', 'TikTok Shop': '#066e56', 'Lazada': '#10b981', 'Website/B2B': '#6ee7b7' };
             document.getElementById('platformBarsWrap').innerHTML = (bars || []).map(b => {
                 const w = b.count > 0 ? Math.max(6, Math.round((b.count / maxV) * 100)) : 0;
@@ -888,6 +1021,11 @@
                     </div>
                 `;
             }).join('');
+            const foot = document.getElementById('platformTotalFoot');
+            if (foot) {
+                foot.innerHTML = `<span>${esc(t('Tổng đơn hàng'))}</span><span>${fmtInt(totalSum)}</span>`;
+                foot.style.display = chartMode === 'BAR' ? 'flex' : 'none';
+            }
         }
 
         function renderLineChart(points) {
@@ -912,29 +1050,36 @@
         }
 
         function renderReconcile(rec) {
-            const totalH = Number(rec?.total_handed_over || 0);
+            const hasData = Boolean(rec?.has_data);
+            const totalRec = Number(rec?.reconciled_count ?? rec?.total_handed_over ?? 0);
             const matched = Number(rec?.matched || 0);
             const pend = Number(rec?.pending || 0);
             const disc = Number(rec?.discrepancy || 0);
+            const matchVal = hasData ? `✓ ${fmtInt(matched)}/${fmtInt(totalRec)}` : t('Chưa đối soát');
+            const matchLbl = hasData
+                ? (currentLang === 'en' ? `Matched (${Number(rec?.success_pct ?? 0)}% reconciled)` : `Khớp (${Number(rec?.success_pct ?? 0)}% số đơn đã đối soát)`)
+                : t('Chưa có dữ liệu đối soát');
             document.getElementById('reconcileWrap').innerHTML = `
                 <div class="rec-3">
-                    <div class="rec-tile ok">
-                        <div class="rec-tile-val" style="color:#065f46;">✓ ${fmtInt(matched)}/${fmtInt(totalH)}</div>
-                        <div class="rec-tile-lbl">Khớp (${Number(rec?.success_pct || 0)}%)</div>
+                    <div class="rec-tile ${hasData ? 'ok' : ''}">
+                        <div class="rec-tile-val" style="color:${hasData ? '#065f46' : '#64748b'};">${matchVal}</div>
+                        <div class="rec-tile-lbl">${matchLbl}</div>
                     </div>
                     <div class="rec-tile">
                         <div class="rec-tile-val" style="color:#334155;">🕒 ${fmtInt(pend)}</div>
-                        <div class="rec-tile-lbl">Chờ đối soát</div>
+                        <div class="rec-tile-lbl">${esc(t('Chờ đối soát'))}</div>
                     </div>
                     <div class="rec-tile ${disc > 0 ? 'warn' : ''}">
                         <div class="rec-tile-val" style="color:${disc > 0 ? '#c2410c' : '#334155'};">⚖ ${fmtInt(disc)}</div>
-                        <div class="rec-tile-lbl">Chênh lệch (${Number(rec?.discrepancy_pct || 0)}%)</div>
+                        <div class="rec-tile-lbl">${esc(t('Có chênh lệch'))}</div>
                     </div>
                 </div>
                 <div style="font-size:12px;color:#475569;background:#f8faf9;border:1px solid #e2ece8;border-radius:10px;padding:9px 12px;">
-                    ${disc > 0
-                        ? `⚠ Phát sinh <strong>${fmtInt(disc)} phiếu chênh lệch</strong> cần đối chiếu với đơn vị vận chuyển.`
-                        : (pend > 0 ? `🕒 Còn <strong>${fmtInt(pend)} phiếu</strong> đã bàn giao vận chuyển đang chờ chốt đối soát.` : `✓ Toàn bộ phiếu đã bàn giao đều khớp dữ liệu xuất kho & vận chuyển.`)}
+                    ${!hasData
+                        ? (pend > 0 ? `🕒 ${currentLang === 'en' ? `${fmtInt(pend)} handed-over orders awaiting reconciliation.` : `Hiện có <strong>${fmtInt(pend)} đơn</strong> đã bàn giao đang chờ đối soát (chưa có dữ liệu đối chiếu).`}` : (currentLang === 'en' ? 'No reconciled orders in the selected scope yet.' : 'Chưa có đơn hàng đã đối soát trong phạm vi lọc.'))
+                        : (disc > 0
+                            ? `⚠ Phát sinh <strong>${fmtInt(disc)} đơn chênh lệch</strong> cần đối chiếu với đơn vị vận chuyển.`
+                            : (pend > 0 ? `🕒 Còn <strong>${fmtInt(pend)} đơn</strong> đã bàn giao vận chuyển đang chờ chốt đối soát.` : `✓ Toàn bộ đơn đã đối soát đều khớp dữ liệu xuất kho & vận chuyển.`))}
                 </div>
             `;
         }
@@ -942,13 +1087,15 @@
         function renderRecentTickets(list) {
             const tb = document.getElementById('recentTicketsTbody');
             if (!list || !list.length) {
-                tb.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Chưa có phiếu nào theo bộ lọc hiện tại.</td></tr>`;
+                tb.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:16px;">${currentLang === 'en' ? 'No tickets match the current filter.' : 'Chưa có phiếu nào theo bộ lọc hiện tại.'}</td></tr>`;
                 return;
             }
             tb.innerHTML = list.slice(0, 5).map(t => {
                 const stBg = t.stage === 'HANDED_OVER' ? '#dcfce7;color:#166534'
                     : (t.is_shortage || t.is_discrepancy ? '#fef2f2;color:#b91c1c'
-                    : (t.stage === 'PACKING' ? '#fef3c7;color:#92400e' : '#eff6ff;color:#1d4ed8'));
+                    : (t.stage === 'PACKING' || t.stage === 'WAIT_HANDOVER' ? '#fef3c7;color:#92400e' : '#eff6ff;color:#1d4ed8'));
+                const dlStyle = t.is_overdue ? 'color:#dc2626;font-weight:700;' : 'color:#64748b;';
+                const dlBadge = t.is_overdue ? ` <span style="font-size:10px;background:#fef2f2;color:#dc2626;padding:1px 5px;border-radius:6px;">${currentLang === 'en' ? 'Overdue' : 'Quá hạn'}</span>` : '';
                 return `
                     <tr>
                         <td><strong style="color:#066e56;">${esc(t.id)}</strong><div style="font-size:10.5px;color:#64748b;">${esc(t.order_code)}</div></td>
@@ -956,6 +1103,8 @@
                         <td style="color:#475569;">${esc(t.type)}</td>
                         <td>${esc(t.platform)}</td>
                         <td><strong>${esc(t.qty_label)}</strong></td>
+                        <td style="color:#334155;">${esc(t.assignee || 'Nhân viên kho')}</td>
+                        <td style="${dlStyle}font-size:12px;">${esc(t.deadline || '—')}${dlBadge}</td>
                         <td><span class="st-pill" style="background:${stBg};">${esc(t.status)}</span></td>
                     </tr>
                 `;
@@ -978,22 +1127,24 @@
             dot.textContent = unread > 99 ? '99+' : String(unread);
             dot.style.display = unread > 0 ? 'flex' : 'none';
 
-            const filtered = all.filter(fb => {
+            const unreadList = all.filter(x => !x.read);
+            const filteredUnread = unreadList.filter(fb => {
                 if (bellTab === 'PRE') return /pre|combo/i.test(`${fb.event_type} ${fb.title}`);
                 if (bellTab === 'WARN') return fb.level === 'HIGH' || /thiếu|sai lệch/i.test(`${fb.event_type} ${fb.title}`);
                 return true;
             });
 
             const list = document.getElementById('bellList');
-            if (!filtered.length) {
-                list.innerHTML = `<div style="text-align:center;color:#64748b;padding:22px;font-size:12px;">Chưa có phản hồi phù hợp trong mục này.</div>`;
+            if (!filteredUnread.length) {
+                list.innerHTML = `<div style="text-align:center;color:#64748b;padding:22px;font-size:12px;">Không có thông báo mới chưa đọc.</div>`;
                 return;
             }
-            list.innerHTML = filtered.map(fb => {
+            list.innerHTML = filteredUnread.map(fb => {
                 const dotCol = fb.level === 'HIGH' ? '#dc2626' : (fb.level === 'OK' ? '#059669' : '#2563eb');
                 const tagCls = fb.level === 'HIGH' ? 'high' : '';
+                const targetUrl = fb.url || fb.href || '/dispatcher/order-tracking';
                 return `
-                    <div class="fb-item ${fb.read ? '' : 'unread'}">
+                    <a class="fb-item unread" href="${esc(targetUrl)}" style="text-decoration:none;color:inherit;cursor:pointer;" onclick="openDispNoti(event, '${esc(fb.id || '')}', '${esc(targetUrl)}')">
                         <span class="fb-dot" style="background:${dotCol};"></span>
                         <div style="min-width:0;flex:1;">
                             <div class="fb-tags">
@@ -1005,9 +1156,28 @@
                             <div style="color:#475569;margin-top:2px;">${esc(fb.detail)}</div>
                             <div style="color:#94a3b8;font-size:10.5px;margin-top:2px;">${esc(fb.actor)} · ${esc(fb.time)}</div>
                         </div>
-                    </div>
+                    </a>
                 `;
             }).join('');
+        }
+
+        async function openDispNoti(ev, nid, targetUrl) {
+            if (ev) ev.preventDefault();
+            if (dashData) {
+                const it = (dashData.staff_feedback || []).find(x => String(x.id || '') === String(nid));
+                if (it && !it.read) {
+                    it.read = true;
+                    dashData.unread_notifications_count = Math.max(0, Number(dashData.unread_notifications_count || 1) - 1);
+                    renderBellFeedback();
+                }
+            }
+            try {
+                await fetch('/api/coordinator/notifications/read', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: nid }), keepalive: true
+                });
+            } catch (_) {}
+            window.location.href = targetUrl || '/dispatcher/order-tracking';
         }
 
         function toggleBell() { document.getElementById('bellPopover').classList.toggle('open'); }
@@ -1211,33 +1381,14 @@
             }
         }
 
-        async function loadDashboard() {
-            const range = document.getElementById('rangeSel').value;
-            const platform = document.getElementById('platformSel').value;
-            const qs = new URLSearchParams({ range, platform });
-            if (range === 'custom') {
-                const f = document.getElementById('inpFrom').value;
-                const t = document.getElementById('inpTo').value;
-                if (f) qs.set('from', f);
-                if (t) qs.set('to', t);
-            }
-            const res = await fetch('/api/dispatcher/dashboard?' + qs.toString(), { cache: 'no-store' });
-            if (res.status === 401) { window.location.href = '/login'; return; }
-            const d = await res.json();
-            if (!d.success) { showToast(d.error || 'Lỗi tải Tổng quan điều phối', 'err'); return; }
-            dashData = d;
-
-            if (d.user?.name) {
-                document.getElementById('userTopName').textContent = d.user.name;
-                const w = d.user.name.trim().split(/\s+/);
-                document.getElementById('userAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : d.user.name.slice(0, 2).toUpperCase();
-            }
+        function renderAllFromDashData(d) {
+            if (!d) return;
             const mb = document.getElementById('modeBadge');
-            mb.textContent = d.data_mode === 'LIVE' ? 'Dữ liệu thực tế D1' : 'Dữ liệu sẽ được cập nhật sớm';
+            mb.textContent = d.data_mode === 'LIVE' ? t('Dữ liệu thực tế D1') : t('Số liệu minh họa');
             mb.style.background = d.data_mode === 'LIVE' ? '#dbeafe' : '#fef3c7';
             mb.style.color = d.data_mode === 'LIVE' ? '#1d4ed8' : '#92400e';
 
-            renderKpiCards(d.kpi || {});
+            renderKpiCards(d.kpi || {}, true);
             renderProgressPipeline(d.progress || {});
             renderWatchItems(d.watch_items || []);
             renderPreSection(d.prepack_summary || {});
@@ -1246,16 +1397,51 @@
             renderReconcile(d.reconciliation || {});
             renderRecentTickets(d.recent_tickets || []);
             renderBellFeedback();
+            switchChartMode(chartMode);
+        }
+
+        async function loadDashboard() {
+            const range = document.getElementById('rangeSel').value;
+            const platform = document.getElementById('platformSel').value;
+            const qs = new URLSearchParams({ range, platform, warehouse: 'ALL' });
+            if (range === 'custom') {
+                const f = document.getElementById('inpFrom').value;
+                const toVal = document.getElementById('inpTo').value;
+                if (f) qs.set('from', f);
+                if (toVal) qs.set('to', toVal);
+            }
+            try {
+                const res = await fetch('/api/dispatcher/dashboard?' + qs.toString(), { cache: 'no-store' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                const d = await res.json();
+                if (!d.success) {
+                    renderKpiCards(null, false);
+                    showToast(d.error || 'Lỗi tải Tổng quan điều phối', 'err');
+                    return;
+                }
+                dashData = d;
+                if (d.user?.name) {
+                    document.getElementById('userTopName').textContent = d.user.name;
+                    const w = d.user.name.trim().split(/\s+/);
+                    document.getElementById('userAvatar').textContent = w.length >= 2 ? (w[w.length - 2][0] + w[w.length - 1][0]).toUpperCase() : d.user.name.slice(0, 2).toUpperCase();
+                }
+                renderAllFromDashData(d);
+            } catch (err) {
+                renderKpiCards(null, false);
+                showToast(err.message || 'Lỗi kết nối máy chủ', 'err');
+            }
         }
 
         async function syncNow() {
             const btn = document.getElementById('btnSyncDash');
-            btn.disabled = true; btn.textContent = '↻ Đang đồng bộ...';
+            btn.disabled = true; btn.textContent = t('↻ Đang đồng bộ...');
             try {
                 await loadDashboard();
-                showToast('✓ Đã đồng bộ dữ liệu Tổng quan điều phối, Khu PRE & chuông phản hồi Nhân viên kho.', 'ok');
+                showToast(currentLang === 'en'
+                    ? '✓ Synced Dispatch Overview, PRE Zone & Warehouse Staff feedback.'
+                    : '✓ Đã đồng bộ dữ liệu Tổng quan điều phối, Khu PRE & chuông phản hồi Nhân viên kho.', 'ok');
             } finally {
-                btn.disabled = false; btn.textContent = '↻ Đồng bộ';
+                btn.disabled = false; btn.textContent = t('↻ Đồng bộ');
             }
         }
 
@@ -1263,13 +1449,17 @@
             const el = document.getElementById('liveClockSub');
             if (!el) return;
             const now = new Date();
-            const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+            const days = currentLang === 'en'
+                ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+                : ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
             const pad = (n) => String(n).padStart(2, '0');
             const dayName = days[now.getDay()];
             const dateStr = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`;
             const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
             el.textContent = `${dayName}, ${dateStr} · ${timeStr}`;
         }
+        applyStaticI18n();
+        renderKpiCards(null, false);
         updateLiveClock();
         setInterval(updateLiveClock, 1000);
 

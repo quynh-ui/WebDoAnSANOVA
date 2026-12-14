@@ -639,7 +639,7 @@
         if (!_pendingUserPrefs || !global.SanovaI18n) return;
         const user = _pendingUserPrefs;
         _pendingUserPrefs = null;
-        if (!localStorage.getItem("sanova_lang") && (user.lang === "en" || user.lang === "vi")) {
+        if (user.lang === "en" || user.lang === "vi") {
             global.SanovaI18n.setLanguage(user.lang, false);
         }
         if (!localStorage.getItem("sanova_theme") && (user.theme === "dark" || user.theme === "light")) {
@@ -675,8 +675,330 @@
         initUnifiedManagerSidebar();
         initUnifiedManagerWarehouseSelector();
         initUnifiedManagerBell();
+        initUnifiedDispatcherBell();
+        initUnifiedStaffBell();
         if (global.SanovaI18n) global.SanovaI18n.translate();
     });
+
+    function initUnifiedDispatcherBell() {
+        if (!global.location || !global.location.pathname.startsWith("/dispatcher")) return;
+        // Nếu trang đã có sẵn chuông thông báo (#bellPopover), không tạo trùng
+        if (document.getElementById("bellPopover") || document.getElementById("sanovaDispBellWrap")) return;
+
+        const userPill = document.querySelector(".top-header .user-pill, .top-navbar .user-chip, .user-pill, .user-chip");
+        if (!userPill || !userPill.parentNode) return;
+
+        if (!document.getElementById("sanovaDispBellStyle")) {
+            const st = document.createElement("style");
+            st.id = "sanovaDispBellStyle";
+            st.textContent = `
+                .sanova-disp-bell-wrap { position: relative; display: inline-flex; align-items: center; }
+                .sanova-disp-bell-btn {
+                    width: 36px; height: 36px; border-radius: 10px;
+                    border: 1px solid #dfe8e4; background: #ffffff; color: #334155;
+                    display: inline-grid; place-items: center; cursor: pointer; position: relative;
+                }
+                .sanova-disp-bell-btn:hover { border-color: #93d0be; background: #f8fbfa; }
+                .sanova-disp-bell-dot {
+                    position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+                    border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 10px; font-weight: 800;
+                    display: none; align-items: center; justify-content: center;
+                }
+                .sanova-disp-bell-pop {
+                    position: absolute; top: 44px; right: 0; width: 400px; max-width: 92vw; background: #ffffff;
+                    border: 1px solid #dfe8e4; border-radius: 16px; box-shadow: 0 18px 44px rgba(15,23,42,0.18);
+                    display: none; z-index: 400; overflow: hidden; text-align: left;
+                }
+                .sanova-disp-bell-pop.open { display: block; }
+                .sanova-disp-fb { display: flex; gap: 9px; align-items: flex-start; padding: 9px 10px; border-radius: 11px; background: #f8faf9; border: 1px solid #e2ece8; font-size: 12px; margin-bottom: 7px; }
+                .sanova-disp-fb.unread { background: #f0fdf8; border-color: #bce5d5; }
+            `;
+            document.head.appendChild(st);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.id = "sanovaDispBellWrap";
+        wrap.className = "sanova-disp-bell-wrap";
+        wrap.innerHTML = `
+            <button type="button" class="sanova-disp-bell-btn" id="sanovaDispBellBtn" title="Phản hồi tự động từ Nhân viên kho">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <span class="sanova-disp-bell-dot" id="sanovaDispBellDot">0</span>
+            </button>
+            <div class="sanova-disp-bell-pop" id="sanovaDispBellPop">
+                <div style="padding:11px 14px;border-bottom:1px solid #e2ece8;display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <strong style="font-size:13.5px;color:#053829;">🔔 Phản hồi từ Nhân viên kho</strong>
+                        <div style="font-size:11px;color:#64748b;">Cập nhật tự động 2 chiều toàn phân hệ Điều phối</div>
+                    </div>
+                    <button type="button" id="sanovaDispReadAllBtn" style="border:none;background:none;color:#066e56;font-size:11.5px;font-weight:700;cursor:pointer;">Đánh dấu đã đọc</button>
+                </div>
+                <div id="sanovaDispBellTabs" style="display:flex;gap:5px;padding:8px 12px;background:#f8faf9;border-bottom:1px solid #e2ece8;">
+                    <button type="button" data-dtab="ALL" class="sanova-disp-tab active" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Tất cả</button>
+                    <button type="button" data-dtab="PRE" class="sanova-disp-tab" style="border:1px solid transparent;background:transparent;color:#64748b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">PRE / Combo</button>
+                    <button type="button" data-dtab="WARN" class="sanova-disp-tab" style="border:1px solid transparent;background:transparent;color:#64748b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Thiếu hàng / Cảnh báo</button>
+                </div>
+                <div id="sanovaDispBellList" style="max-height:340px;overflow-y:auto;padding:10px 11px;"></div>
+                <div style="padding:8px 14px;border-top:1px solid #e2ece8;background:#f8faf9;text-align:right;">
+                    <a href="/dispatcher/reports" style="font-size:12px;font-weight:700;color:#066e56;text-decoration:none;">Xem toàn bộ lịch sử ›</a>
+                </div>
+            </div>
+        `;
+
+        // Đảm bảo userPill và chuông nằm chung cụm bên phải
+        if (userPill.parentNode.classList.contains("top-header") || userPill.parentNode.classList.contains("top-navbar")) {
+            const group = document.createElement("div");
+            group.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-shrink:0;";
+            userPill.parentNode.insertBefore(group, userPill);
+            group.appendChild(wrap);
+            group.appendChild(userPill);
+        } else {
+            userPill.parentNode.insertBefore(wrap, userPill);
+        }
+
+        const btn = document.getElementById("sanovaDispBellBtn");
+        const pop = document.getElementById("sanovaDispBellPop");
+        const dot = document.getElementById("sanovaDispBellDot");
+        const listEl = document.getElementById("sanovaDispBellList");
+        const readBtn = document.getElementById("sanovaDispReadAllBtn");
+
+        const escHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        let _dispItems = [];
+        let _dispTab = "ALL";
+
+        function renderDispItems() {
+            const active = _dispItems.filter((fb) => !fb.read);
+            dot.textContent = active.length > 99 ? "99+" : String(active.length);
+            dot.style.display = active.length > 0 ? "flex" : "none";
+
+            const filtered = active.filter((fb) => {
+                if (_dispTab === "PRE") return /pre|combo/i.test(`${fb.event_type || ""} ${fb.title || ""}`);
+                if (_dispTab === "WARN") return fb.level === "HIGH" || /thiếu|sai lệch/i.test(`${fb.event_type || ""} ${fb.title || ""}`);
+                return true;
+            });
+            if (!filtered.length) {
+                listEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:22px;font-size:12px;">Không có thông báo mới chưa đọc.</div>';
+                return;
+            }
+            listEl.innerHTML = filtered.slice(0, 15).map((fb) => {
+                const col = fb.level === "HIGH" ? "#dc2626" : (fb.level === "OK" ? "#059669" : "#2563eb");
+                const href = fb.url || fb.href || "/dispatcher/order-tracking";
+                return `
+                    <a href="${escHtml(href)}" data-nid="${escHtml(fb.id || "")}" class="sanova-disp-fb unread" style="text-decoration:none;color:inherit;cursor:pointer;">
+                        <span style="width:8px;height:8px;border-radius:50%;background:${col};margin-top:5px;flex-shrink:0;"></span>
+                        <div style="min-width:0;flex:1;">
+                            ${fb.event_type ? `<div style="font-size:10px;font-weight:800;color:#065f46;margin-bottom:2px;">${escHtml(fb.event_type)}</div>` : ""}
+                            <div style="font-weight:700;color:#0f172a;">${escHtml(fb.title || "Cập nhật nghiệp vụ")}</div>
+                            <div style="color:#475569;margin-top:2px;">${escHtml(fb.detail || "")}</div>
+                            <div style="color:#94a3b8;font-size:10.5px;margin-top:2px;">${escHtml(fb.actor || "Hệ thống")} · ${escHtml(fb.time || "")}</div>
+                        </div>
+                    </a>
+                `;
+            }).join("");
+
+            listEl.querySelectorAll("a.sanova-disp-fb").forEach((a) => {
+                a.addEventListener("click", async function (e) {
+                    e.preventDefault();
+                    const nid = a.getAttribute("data-nid");
+                    const target = a.getAttribute("href") || "/dispatcher/order-tracking";
+                    const it = _dispItems.find((x) => String(x.id || "") === String(nid));
+                    if (it) it.read = true;
+                    renderDispItems();
+                    try {
+                        await global.fetch("/api/coordinator/notifications/read", {
+                            method: "POST", headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ id: nid }), keepalive: true
+                        });
+                    } catch (_) {}
+                    global.location.href = target;
+                });
+            });
+        }
+
+        wrap.querySelectorAll(".sanova-disp-tab").forEach((tb) => {
+            tb.addEventListener("click", function (e) {
+                e.stopPropagation();
+                _dispTab = tb.getAttribute("data-dtab") || "ALL";
+                wrap.querySelectorAll(".sanova-disp-tab").forEach((x) => {
+                    const act = x === tb;
+                    x.style.background = act ? "#ecfdf5" : "transparent";
+                    x.style.borderColor = act ? "#a7f3d0" : "transparent";
+                    x.style.color = act ? "#065f46" : "#64748b";
+                });
+                renderDispItems();
+            });
+        });
+
+        async function loadDispatcherBell() {
+            try {
+                const res = await global.fetch("/api/coordinator/notifications", { cache: "no-store" });
+                if (!res.ok) return;
+                const d = await res.json();
+                _dispItems = d.notifications || d.items || [];
+                const unread = Number(d.unread_count ?? _dispItems.filter((x) => !x.read).length);
+                dot.textContent = unread > 99 ? "99+" : String(unread);
+                dot.style.display = unread > 0 ? "flex" : "none";
+                renderDispItems();
+            } catch (_) {}
+        }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            pop.classList.toggle("open");
+        });
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest("#sanovaDispBellWrap")) pop.classList.remove("open");
+        });
+        readBtn.addEventListener("click", async function () {
+            try { await global.fetch("/api/coordinator/notifications/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (_) {}
+            dot.style.display = "none";
+            listEl.querySelectorAll(".sanova-disp-fb.unread").forEach((el) => el.classList.remove("unread"));
+            pop.classList.remove("open");
+        });
+
+        global.refreshDispatcherNotifications = loadDispatcherBell;
+        loadDispatcherBell();
+    }
+
+    function initUnifiedStaffBell() {
+        if (!global.location || !global.location.pathname.startsWith("/staff")) return;
+        // Trang staff_dashboard đã có sẵn #bellDd riêng
+        if (document.getElementById("bellDd") || document.getElementById("sanovaStaffBellWrap")) return;
+
+        // Tìm nút chuông tĩnh hiện có (<a href="/staff/dashboard" class="circle-icon-btn">...</a>) hoặc user-chip / top-actions để gắn chuông đồng bộ
+        const staticBellLink = document.querySelector('a.circle-icon-btn[href="/staff/dashboard"]');
+        const userChip = document.querySelector(".top-actions .user-chip, .top-navbar .user-chip, .header-right .user-chip, .user-chip, .user-pill");
+        const anchor = staticBellLink || userChip;
+        if (!anchor || !anchor.parentNode) return;
+
+        if (!document.getElementById("sanovaStaffBellStyle")) {
+            const st = document.createElement("style");
+            st.id = "sanovaStaffBellStyle";
+            st.textContent = `
+                .sanova-staff-bell-wrap { position: relative; display: inline-flex; align-items: center; }
+                .sanova-staff-bell-btn {
+                    width: 38px; height: 38px; border-radius: 12px;
+                    border: 1px solid #dfe8e4; background: #ffffff; color: #334155;
+                    display: inline-grid; place-items: center; cursor: pointer; position: relative;
+                }
+                .sanova-staff-bell-btn:hover { border-color: #93d0be; background: #f8fbfa; }
+                .sanova-staff-bell-dot {
+                    position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
+                    border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 10px; font-weight: 800;
+                    display: none; align-items: center; justify-content: center;
+                }
+                .sanova-staff-bell-pop {
+                    position: absolute; top: 46px; right: 0; width: 390px; max-width: 92vw; background: #ffffff;
+                    border: 1px solid #dfe8e4; border-radius: 16px; box-shadow: 0 18px 44px rgba(15,23,42,0.18);
+                    display: none; z-index: 420; overflow: hidden; text-align: left;
+                }
+                .sanova-staff-bell-pop.open { display: block; }
+                .sanova-staff-noti-item {
+                    display: flex; gap: 9px; align-items: flex-start; padding: 9px 11px;
+                    border-radius: 11px; background: #f0fdf8; border: 1px solid #bce5d5;
+                    margin-bottom: 7px; text-decoration: none; color: inherit; cursor: pointer;
+                }
+                .sanova-staff-noti-item:hover { background: #e6faef; }
+            `;
+            document.head.appendChild(st);
+        }
+
+        const wrap = document.createElement("div");
+        wrap.id = "sanovaStaffBellWrap";
+        wrap.className = "sanova-staff-bell-wrap";
+        wrap.innerHTML = `
+            <button type="button" class="sanova-staff-bell-btn" id="sanovaStaffBellBtn" title="Thông báo công việc">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                <span class="sanova-staff-bell-dot" id="sanovaStaffBellDot">0</span>
+            </button>
+            <div class="sanova-staff-bell-pop" id="sanovaStaffBellPop">
+                <div style="padding:11px 14px;border-bottom:1px solid #e2ece8;display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:13px;color:#053829;">🔔 Thông báo công việc</strong>
+                    <button type="button" id="sanovaStaffReadAllBtn" style="border:none;background:none;color:#066e56;font-size:11.5px;font-weight:700;cursor:pointer;">Đánh dấu đã đọc</button>
+                </div>
+                <div id="sanovaStaffBellList" style="max-height:340px;overflow-y:auto;padding:10px 11px;"></div>
+            </div>
+        `;
+
+        if (staticBellLink) {
+            staticBellLink.parentNode.replaceChild(wrap, staticBellLink);
+        } else {
+            anchor.parentNode.insertBefore(wrap, anchor);
+        }
+
+        const btn = document.getElementById("sanovaStaffBellBtn");
+        const pop = document.getElementById("sanovaStaffBellPop");
+        const dot = document.getElementById("sanovaStaffBellDot");
+        const listEl = document.getElementById("sanovaStaffBellList");
+        const readAllBtn = document.getElementById("sanovaStaffReadAllBtn");
+        const escHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+        let _staffNotis = [];
+
+        function renderStaffBell() {
+            const active = _staffNotis.filter((n) => !n.is_read);
+            dot.textContent = active.length > 99 ? "99+" : String(active.length);
+            dot.style.display = active.length > 0 ? "flex" : "none";
+            if (!active.length) {
+                listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-size:12px;">Không có thông báo công việc mới.</div>';
+                return;
+            }
+            listEl.innerHTML = active.map((n) => `
+                <a class="sanova-staff-noti-item" href="${escHtml(n.target_url || "/staff/dashboard")}" data-nid="${escHtml(n.id)}">
+                    <span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;background:#dcfce7;color:#166534;white-space:nowrap;">${escHtml(n.category || "Việc mới")}</span>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-size:12px;font-weight:700;color:#053829;line-height:1.35;">${escHtml(n.title)}</div>
+                        <div style="display:flex;justify-content:space-between;gap:6px;margin-top:2px;font-size:11px;color:#64748b;">
+                            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(n.message || "")}</span>
+                            <span style="white-space:nowrap;color:#94a3b8;">${escHtml(n.time || "")}</span>
+                        </div>
+                    </div>
+                </a>
+            `).join("");
+
+            listEl.querySelectorAll("a.sanova-staff-noti-item").forEach((a) => {
+                a.addEventListener("click", async function (e) {
+                    e.preventDefault();
+                    const nid = a.getAttribute("data-nid");
+                    const target = a.getAttribute("href") || "/staff/dashboard";
+                    const it = _staffNotis.find((x) => String(x.id) === String(nid));
+                    if (it) it.is_read = true;
+                    renderStaffBell();
+                    try {
+                        await global.fetch(`/api/staff/notifications/${encodeURIComponent(nid)}/read`, { method: "POST", credentials: "include", keepalive: true });
+                    } catch (_) {}
+                    global.location.href = target;
+                });
+            });
+        }
+
+        async function loadStaffBell() {
+            try {
+                const res = await global.fetch("/api/staff/dashboard?scope=today", { credentials: "include", cache: "no-store" });
+                if (!res.ok) return;
+                const d = await res.json();
+                _staffNotis = Array.isArray(d.notifications) ? d.notifications : [];
+                renderStaffBell();
+            } catch (_) {}
+        }
+
+        btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            pop.classList.toggle("open");
+        });
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest("#sanovaStaffBellWrap")) pop.classList.remove("open");
+        });
+        readAllBtn.addEventListener("click", async function () {
+            const unreadList = _staffNotis.filter((n) => !n.is_read);
+            unreadList.forEach((n) => { n.is_read = true; });
+            renderStaffBell();
+            pop.classList.remove("open");
+            await Promise.all(unreadList.map((n) => global.fetch(`/api/staff/notifications/${encodeURIComponent(n.id)}/read`, { method: "POST", credentials: "include" }).catch(() => {})));
+        });
+
+        global.refreshStaffNotifications = loadStaffBell;
+        loadStaffBell();
+    }
 
     global.SanovaRoleCommon = {
         ensureRoleAuth,
