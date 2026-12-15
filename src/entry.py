@@ -3976,15 +3976,20 @@ async def _build_staff_dashboard_payload(env, username: str, user: dict, scope_m
                 url_cn = f"/staff/prepacking?ticket={tid_cn}" if tid_cn.startswith("PP-") else f"/staff/picking-returns?ticket={tid_cn}"
                 notis.append({"id": nid, "type": "assigned", "source": "Điều phối", "title": t_cn, "message": cn.get("detail") or "", "time": cn.get("time") or f"Hôm nay {now_hm}", "is_read": nid in read_ids, "target_url": url_cn})
 
-    # Hoạt động gần đây của nhân viên kho (bỏ đăng nhập/đăng xuất)
+    # Hoạt động gần đây của CHÍNH nhân viên kho đang đăng nhập (bỏ đăng nhập/đăng xuất, đồng bộ phạm vi cá nhân với Lịch sử giao dịch)
     blocked_actions = ("đăng nhập", "đăng xuất", "đổi mật khẩu", "mật khẩu", "phân quyền", "vai trò")
     recent_acts = []
     seen_act_keys = set()
+    my_act_tokens = {t for t in (emp_name.lower(), str(username or "").lower(), emp_code.lower()) if t}
     for lg in (logs if isinstance(logs, list) else []):
         if not isinstance(lg, dict):
             continue
         act_str = str(lg.get("action") or "").strip()
         if not act_str or any(b in act_str.lower() for b in blocked_actions):
+            continue
+        lg_actor = str(lg.get("actor") or "").strip().lower()
+        lg_user = str(lg.get("username") or "").strip().lower()
+        if lg_actor and not any(t in lg_actor or t == lg_user for t in my_act_tokens):
             continue
         dedup_k = f"{act_str}|{lg.get('target') or ''}|{lg.get('time') or ''}"
         if dedup_k in seen_act_keys:
@@ -4013,8 +4018,9 @@ async def _build_staff_dashboard_payload(env, username: str, user: dict, scope_m
                 "status": t["status"],
             })
 
-    # Đồng bộ sức chứa kho & Khu PRE trực tiếp từ Cấu hình kho Quản lý kho
-    enr_wh = _enrich_warehouse_config_for_manager(wh_cfg, active_inb, active_pp, active_pk)
+    # Đồng bộ sức chứa kho & Khu PRE trực tiếp từ Cấu hình kho Quản lý kho (kèm vị trí đang khóa kiểm kê)
+    st_locked_dash = await _get_active_stocktake_locked_slots(env)
+    enr_wh = _enrich_warehouse_config_for_manager(wh_cfg, active_inb, active_pp, active_pk, stocktake_locked_map=st_locked_dash)
     pre_sum = enr_wh.get("pre_summary") or {}
     _, slots_live = _flatten_warehouse_slots_for_inbound(wh_cfg, active_inb, target_warehouse_id=wh_id, pre_zone_mode="ALL")
     wh_summary = {
@@ -25708,24 +25714,105 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                 return "OUT", "Khu chờ xuất (OUT)", "PCS, Pack", "Hàng đã lấy khỏi kệ, chưa xuất kho"
             return "REGULAR", "Khu hàng thường", "Box, PCS", "Box và sản phẩm bên trong Box"
 
+        def _detect_scope_mode(s: dict) -> tuple:
+            """Nhận diện đúng 5 loại phạm vi do Quản lý kho tạo: RACK, FLOOR_RANGE, ZONE, SKU, PRE."""
+            inv_kind = str(s.get("inventory_kind") or "").strip().upper()
+            ct_up = str(s.get("count_type") or s.get("scope_type_label") or "").upper()
+            sc_up = str(s.get("scope") or "").upper()
+            if inv_kind == "PRE" or "PRE" in ct_up or "PRE" in sc_up or "COMBO" in ct_up:
+                return "PRE", "Khu PRE (Pack/Combo)"
+            if "SKU" in ct_up or "SẢN PHẨM" in ct_up or sc_up.startswith("SKU") or re.search(r"\bSP\d{3,}\b", sc_up):
+                return "SKU", "Theo SKU"
+            if "TẦNG" in ct_up or "DẢI" in ct_up or "VỊ TRÍ" in ct_up or re.search(r"TẦNG\s*\d", sc_up) or re.search(r"[A-Z]\d+-\d+\s*[-–~]\s*[A-Z]\d+-\d+", sc_up):
+                return "FLOOR_RANGE", "Theo tầng / dải vị trí"
+            if "KHU VỰC" in ct_up or ("KHU " in sc_up and "PRE" not in sc_up):
+                return "ZONE", "Theo khu vực"
+            return "RACK", "Theo kệ"
+
         def _resolve_session_slots(s: dict) -> list:
-            inv_kind = str(s.get("inventory_kind") or ("PRE" if "PRE" in str(s.get("scope") or "").upper() else "REGULAR")).upper()
+            scope_mode, _ = _detect_scope_mode(s)
             scope_str = str(s.get("scope") or "")
             scope_up = scope_str.upper()
             wh_id = str(s.get("warehouse_id") or "KHO-01").strip().upper()
-            if inv_kind == "PRE":
+            assigned_total = int(s.get("total_slots") or 0)
+
+            # Nếu Quản lý đã chỉ định danh sách slot cụ thể
+            explicit_slots = [str(x).strip().upper() for x in (s.get("assigned_slots") or []) if x]
+            if explicit_slots:
+                exp_set = set(explicit_slots)
+                return [sl for sl in slots_all if str(sl.get("slot_code") or "").upper() in exp_set]
+
+            if scope_mode == "PRE":
                 matched = [sl for sl in slots_all if sl.get("is_pre_zone") or str(sl.get("slot_code") or "").upper().startswith("PRE-")]
-            elif "RT" in scope_up or "HOÀN" in scope_up:
-                matched = [sl for sl in slots_all if "RT" in str(sl.get("warehouse_id") or "").upper() or "RT" in str(sl.get("slot_code") or "").upper()]
-            else:
-                rack_m = re.search(r"(?:KỆ|RACK)\s*([A-Z0-9]+)", scope_up)
-                if not rack_m:
-                    rack_m = re.search(r"\b([A-Z]\d+)\b", scope_up)
-                rack_target = rack_m.group(1) if rack_m else ""
-                if rack_target:
-                    matched = [sl for sl in slots_all if str(sl.get("rack_id") or "").upper() == rack_target and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+            elif scope_mode == "SKU":
+                # Tìm tất cả vị trí đang chứa SKU hoặc tên sản phẩm khớp phạm vi
+                kw_sku = re.sub(r"(?i)^(theo\s+)?sku\s*[:\-]?\s*", "", scope_str).split("·")[0].strip().upper()
+                sku_slots = set()
+                for b in (wh_data.get("boxes") or []):
+                    if isinstance(b, dict) and b.get("shelf_position_id"):
+                        if not kw_sku or kw_sku in str(b.get("sku") or "").upper() or kw_sku in str(b.get("product_name") or "").upper():
+                            sku_slots.add(str(b.get("shelf_position_id")).strip().upper())
+                for r in receipts:
+                    for b in (r.get("boxes") or []):
+                        if isinstance(b, dict) and b.get("shelf_position_id"):
+                            if not kw_sku or kw_sku in str(b.get("sku") or "").upper() or kw_sku in str(b.get("product_name") or "").upper():
+                                sku_slots.add(str(b.get("shelf_position_id")).strip().upper())
+                matched = [sl for sl in slots_all if str(sl.get("slot_code") or "").upper() in sku_slots]
+                if not matched:
+                    matched = [sl for sl in slots_all if not sl.get("is_pre_zone") and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)][:max(1, assigned_total or 8)]
+            elif scope_mode == "FLOOR_RANGE":
+                rng_m = re.search(r"([A-Z]\d+)-(\d+)\s*[-–~]\s*([A-Z]\d+)-(\d+)", scope_up)
+                fl_m = re.search(r"TẦNG\s*(\d+)", scope_up)
+                rack_m = re.search(r"(?:KỆ|RACK)\s*([A-Z0-9]+)|\b([A-Z]\d+)\b", scope_up)
+                rack_target = (rack_m.group(1) or rack_m.group(2)) if rack_m else ""
+                if rng_m:
+                    rk_r, n1, n2 = rng_m.group(1), int(rng_m.group(2)), int(rng_m.group(4))
+                    matched = []
+                    for sl in slots_all:
+                        sc_c = str(sl.get("slot_code") or "").upper()
+                        m_s = re.match(r"^([A-Z]\d+)-(\d+)$", sc_c)
+                        if m_s and m_s.group(1) == rk_r and n1 <= int(m_s.group(2)) <= n2:
+                            matched.append(sl)
+                elif fl_m:
+                    fl_no = str(int(fl_m.group(1))).zfill(2)
+                    matched = [
+                        sl for sl in slots_all
+                        if str(sl.get("floor_no") or "").zfill(2) == fl_no
+                        and (not rack_target or str(sl.get("rack_id") or "").upper() == rack_target)
+                        and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)
+                    ]
                 else:
                     matched = [sl for sl in slots_all if not sl.get("is_pre_zone") and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+            elif scope_mode == "ZONE":
+                if "RT" in scope_up or "HOÀN" in scope_up:
+                    matched = [sl for sl in slots_all if "RT" in str(sl.get("warehouse_id") or "").upper() or "RT" in str(sl.get("slot_code") or "").upper()]
+                else:
+                    rack_m = re.search(r"\b([A-Z]\d+)\b", scope_up)
+                    zone_m = re.search(r"KHU(?:\s+VỰC)?\s+([A-Z0-9]+)", scope_up)
+                    rk_t = rack_m.group(1) if rack_m else ""
+                    zn_t = zone_m.group(1) if zone_m else ""
+                    if rk_t:
+                        matched = [sl for sl in slots_all if str(sl.get("rack_id") or "").upper() == rk_t and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+                    elif zn_t:
+                        matched = [sl for sl in slots_all if (zn_t in str(sl.get("zone_id") or "").upper() or zn_t in str(sl.get("zone_name") or "").upper() or str(sl.get("rack_id") or "").upper().startswith(zn_t)) and not sl.get("is_pre_zone")]
+                    else:
+                        matched = [sl for sl in slots_all if not sl.get("is_pre_zone") and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+            else:
+                if "RT" in scope_up or "HOÀN" in scope_up:
+                    matched = [sl for sl in slots_all if "RT" in str(sl.get("warehouse_id") or "").upper() or "RT" in str(sl.get("slot_code") or "").upper()]
+                else:
+                    rack_m = re.search(r"(?:KỆ|RACK)\s*([A-Z0-9]+)", scope_up)
+                    if not rack_m:
+                        rack_m = re.search(r"\b([A-Z]\d+)\b", scope_up)
+                    rack_target = rack_m.group(1) if rack_m else ""
+                    if rack_target:
+                        matched = [sl for sl in slots_all if str(sl.get("rack_id") or "").upper() == rack_target and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+                    else:
+                        matched = [sl for sl in slots_all if not sl.get("is_pre_zone") and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+
+            # Giữ đúng số lượng vị trí được Quản lý phân công (nếu phân công một phần của kệ/khu)
+            if assigned_total > 0 and len(matched) > assigned_total:
+                matched = matched[:assigned_total]
             return matched
 
         def _build_session_slots_map(s: dict, matched_slots: list) -> list:
@@ -25833,6 +25920,12 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
 
             out["status"] = st_mapped
             out["inventory_kind"] = inv_kind
+            scope_mode, scope_mode_label = _detect_scope_mode(out)
+            out["scope_mode"] = scope_mode
+            out["scope_mode_label"] = scope_mode_label
+            out["goods_type_label"] = "Thành phẩm PRE – Pack" if area_type == "PRE" else "Hàng lẻ – Box / PCS"
+            out["warehouse_label"] = out.get("warehouse_label") or ("KHO-RT – Kho trả hàng" if str(out.get("warehouse_id") or "").upper() == "KHO-RT" else f"{out.get('warehouse_id') or 'KHO-01'} – Kho chính")
+            out["mode"] = out.get("mode") or ("Kiểm kê đột xuất" if "đột xuất" in str(out.get("scope") or "").lower() else "Kiểm kê định kỳ")
             out["area_type"] = area_type
             out["area_label"] = area_label
             out["area_object"] = area_object
@@ -26557,6 +26650,9 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             if not recs and not verified_slots_now:
                 return json_response({"success": False, "error": "Cần kiểm đếm ít nhất 1 Box/vị trí trước khi gửi kết quả."}, 400)
             note = str(body.get("note") or sess.get("submit_note") or "").strip()
+            ev_img = str(body.get("evidence_image") or "").strip()
+            if ev_img and len(ev_img) <= 200000:
+                sess["submit_evidence"] = ev_img
 
             # Tổng hợp kết quả theo phiên để Quản lý kho xem & phê duyệt
             sys_total = sum(int(r.get("system_pcs") or 0) for r in recs)

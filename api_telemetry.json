@@ -1,5 +1,237 @@
 [
   {
+    "ts": "2026-12-15T16:38:22.692744+00:00",
+    "ms": 51,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/transactions"
+  },
+  {
+    "ts": "2026-12-15T16:14:45.818004+00:00",
+    "ms": 47,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/transactions"
+  },
+  {
+    "ts": "2026-12-15T16:14:43.225547+00:00",
+    "ms": 27,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/transactions"
+  },
+  {
+    "ts": "2026-12-15T16:13:30.269693+00:00",
+    "ms": 31,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/transactions"
+  },
+  {
+    "ts": "2026-12-15T16:13:28.736701+00:00",
+    "ms": 31,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-15T16:13:28.653104+00:00",
+    "ms": 6,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:13:28.593845+00:00",
+    "ms": 13,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/packing"
+  },
+  {
+    "ts": "2026-12-15T16:13:27.574265+00:00",
+    "ms": 4,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:13:27.510222+00:00",
+    "ms": 28,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-15T16:13:27.390200+00:00",
+    "ms": 5,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-15T16:13:26.715133+00:00",
+    "ms": 3,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:13:26.670847+00:00",
+    "ms": 25,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-15T16:13:26.602843+00:00",
+    "ms": 32,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/picking-returns"
+  },
+  {
+    "ts": "2026-12-15T16:13:25.572989+00:00",
+    "ms": 3,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:13:25.535903+00:00",
+    "ms": 33,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-15T16:13:25.387468+00:00",
+    "ms": 43,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/scan/history"
+  },
+  {
+    "ts": "2026-12-15T16:13:08.385793+00:00",
+    "ms": 34,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/transactions"
+  },
+  {
+    "ts": "2026-12-15T16:13:07.226899+00:00",
+    "ms": 30,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-15T16:13:07.150491+00:00",
+    "ms": 6,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:13:07.076043+00:00",
+    "ms": 8,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/packing"
+  },
+  {
+    "ts": "2026-12-15T16:13:04.938762+00:00",
+    "ms": 18,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/stock-counts"
+  },
+  {
+    "ts": "2026-12-15T16:12:59.570809+00:00",
+    "ms": 13,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/stock-counts/KK-0104/summary"
+  },
+  {
+    "ts": "2026-12-15T16:12:59.497140+00:00",
+    "ms": 17,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/stock-counts/KK-0104"
+  },
+  {
+    "ts": "2026-12-15T16:12:19.306599+00:00",
+    "ms": 21,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/stock-counts"
+  },
+  {
+    "ts": "2026-12-15T16:12:17.642713+00:00",
+    "ms": 4,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:12:17.583965+00:00",
+    "ms": 86,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-15T16:12:17.388887+00:00",
+    "ms": 385,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T16:12:03.867601+00:00",
+    "ms": 108,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T16:12:03.675258+00:00",
+    "ms": 18,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "GET",
+    "path": "/api/staff/stock-counts"
+  },
+  {
     "ts": "2026-12-15T09:27:13.662816+00:00",
     "ms": 69,
     "status": 401,
@@ -11761,238 +11993,6 @@
   },
   {
     "ts": "2026-12-13T10:43:58.422490+00:00",
-    "ms": 31,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:43:43.420951+00:00",
-    "ms": 35,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:43:35.921861+00:00",
-    "ms": 43,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:43:13.409485+00:00",
-    "ms": 36,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:42:58.427706+00:00",
-    "ms": 37,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:42:43.393455+00:00",
-    "ms": 11,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:42:33.113145+00:00",
-    "ms": 6,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/profile"
-  },
-  {
-    "ts": "2026-12-13T10:42:33.080509+00:00",
-    "ms": 8,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-13T10:42:33.030620+00:00",
-    "ms": 7,
-    "status": 200,
-    "outcome": "success",
-    "method": "POST",
-    "path": "/manager/api/profile/preferences"
-  },
-  {
-    "ts": "2026-12-13T10:42:32.998354+00:00",
-    "ms": 6,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/profile"
-  },
-  {
-    "ts": "2026-12-13T10:42:32.969320+00:00",
-    "ms": 12,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-13T10:42:32.930896+00:00",
-    "ms": 16,
-    "status": 200,
-    "outcome": "success",
-    "method": "POST",
-    "path": "/manager/api/profile/preferences"
-  },
-  {
-    "ts": "2026-12-13T10:42:28.400252+00:00",
-    "ms": 28,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:42:13.411815+00:00",
-    "ms": 25,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:41:58.411914+00:00",
-    "ms": 31,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:41:43.451796+00:00",
-    "ms": 55,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:41:35.318232+00:00",
-    "ms": 36,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:41:15.421695+00:00",
-    "ms": 29,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:40:14.428445+00:00",
-    "ms": 35,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:39:13.483220+00:00",
-    "ms": 61,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:38:58.391844+00:00",
-    "ms": 17,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:38:43.402046+00:00",
-    "ms": 16,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:38:28.424285+00:00",
-    "ms": 35,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:38:13.486019+00:00",
-    "ms": 69,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:37:58.438505+00:00",
-    "ms": 32,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:37:51.873882+00:00",
-    "ms": 31,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:37:13.410824+00:00",
-    "ms": 22,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:36:58.424555+00:00",
-    "ms": 26,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:36:43.438148+00:00",
-    "ms": 44,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:36:28.546741+00:00",
     "ms": 31,
     "status": 200,
     "outcome": "success",

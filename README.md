@@ -20,7 +20,7 @@ Hệ thống phân quyền theo **4 vai trò nghiệp vụ**:
 - Tổng quan kho, tồn kho gộp theo sản phẩm và trạng thái tồn thực tế (`/manager`).
 - Quản lý danh mục sản phẩm chuẩn hóa theo quy cách `PCS/Box` (`/manager/products`).
 - Cấu hình sơ đồ kho (Kho, Khu vực, Kệ, Tầng, Vị trí, ngưỡng cảnh báo) & **Khu PRE – Pre-packing** quản lý Combo đóng sẵn (`/manager/warehouse-config`).
-- Theo dõi tồn kho, phê duyệt phiếu nhập/xuất, kiểm kê kho, chốt ca/chốt ngày & báo cáo (`/manager/inventory`, `/manager/approvals`, `/manager/stocktake`, `/manager/daily-closing`, `/manager/reports`).
+- Theo dõi tồn kho (hiển thị trạng thái vị trí đang tạm khóa kiểm kê), phê duyệt phiếu nhập/xuất, kiểm kê kho & điều chỉnh tồn (hỗ trợ yêu cầu kiểm lại, mở khóa khẩn cấp vị trí), chốt ca/chốt ngày & báo cáo (`/manager/inventory`, `/manager/approvals`, `/manager/stocktake`, `/manager/daily-closing`, `/manager/reports`).
 - Chuông thông báo đồng bộ toàn phân hệ và chuyển đổi đa ngôn ngữ (**Tiếng Việt / English**).
 
 ### 1.3. Nhân viên kho (Staff — `/staff`)
@@ -29,7 +29,9 @@ Hệ thống phân quyền theo **4 vai trò nghiệp vụ**:
 - **Quét QR / Barcode** đa chế độ (Camera, máy quét, nhập tay), tự động đề xuất nghiệp vụ theo trạng thái Box (`/staff/scan`).
 - **Lấy hàng & Trả hàng** theo nhiệm vụ Điều phối giao, ưu tiên FEFO/FIFO, chống quét trùng (`/staff/picking-returns`).
 - **Pre-packing & Combo** 4 bước (Tiếp nhận → Kiểm tra → Đóng Combo → Đối soát & lưu trữ vào Khu PRE) (`/staff/prepacking`).
-- **Đóng gói & Bàn giao**, **Kiểm kê kho**, **Lịch sử giao dịch** (`/staff/packing-handover`, `/staff/stocktake`, `/staff/history`).
+- **Đóng gói & Bàn giao** (`/staff/packing-handover`).
+- **Kiểm kê kho** chuẩn 5 bước (Tiếp nhận → Xác nhận vị trí → Kiểm đếm thực tế → Đối chiếu & giải trình → Gửi Quản lý kho phê duyệt), tổng quan 5 trạng thái (`Chờ kiểm kê`, `Đang kiểm kê`, `Yêu cầu kiểm lại`, `Chờ phê duyệt`, `Hoàn thành`), sơ đồ kiểm kê trực quan theo tầng/vị trí, quét QR bằng máy quét/Camera, chế độ kiểm kê mù, phân biệt 4 khu vực (`Hàng thường`, `Pre-packing`, `Hàng hoàn`, `Chờ xuất`), tạm khóa vị trí đang kiểm kê và đồng bộ hai chiều với Quản lý kho (`/staff/stocktake`).
+- **Lịch sử giao dịch** cá nhân theo bố cục bảng danh sách + bảng chi tiết bên phải, lọc theo thời gian/ca làm/kho/9 nhóm nghiệp vụ, phân tách rõ tra cứu QR với biến động tồn kho, hiển thị luồng biến động & lịch sử xử lý, truy xuất phiếu gốc, chỉ đọc (không sửa/xóa) và xuất Excel trong phạm vi quyền nhân viên (`/staff/history`).
 
 ### 1.4. Điều phối kho (Dispatcher — `/dispatcher`)
 - Tổng quan điều phối, tiến độ xử lý đơn theo 4 công đoạn, theo dõi khả năng đáp ứng thành phẩm PRE và giao nhiệm vụ đóng bổ sung (`/dispatcher`).
@@ -95,6 +97,8 @@ Dự án được cấu hình sẵn trong `wrangler.toml` (Worker Python, D1 Dat
 ```powershell
 npx wrangler deploy
 ```
+
+> **Lưu ý vận hành D1:** Khi cập nhật mã nguồn, chỉ cần chạy `npx wrangler deploy` để giữ nguyên dữ liệu kiểm kê, tồn kho và giao dịch đang vận hành trên Cloudflare D1 (không chạy script ghi đè dữ liệu mẫu lên D1 khi đã có dữ liệu thật).
 
 ---
 
