@@ -1,5 +1,24 @@
 [
   {
+    "id": "SEC-20261215-CF79D5",
+    "event_type": "Sử dụng phiên đã bị thu hồi",
+    "severity": "Cao",
+    "username": "E Nguyễn",
+    "description": "Phát hiện yêu cầu tới /api/auth/me dùng phiên đã thu hồi của E Nguyễn",
+    "ip": "127.0.0.1",
+    "device": "Windows · Chrome",
+    "event_count": 1,
+    "created_at": "15/12/2026 16:26",
+    "created_at_iso": "2026-12-15T09:26:44.965823+00:00",
+    "time_short": "16:26",
+    "date": "2026-12-15",
+    "status": "Chưa xử lý",
+    "resolution_note": "",
+    "resolved_by": "",
+    "resolved_at": "",
+    "incident_id": ""
+  },
+  {
     "id": "SEC-20261214-86796E",
     "event_type": "Sử dụng phiên đã bị thu hồi",
     "severity": "Cao",

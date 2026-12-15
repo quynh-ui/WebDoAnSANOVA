@@ -130,6 +130,23 @@
         .sel-filter { height: 36px; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; font-size: 12.5px; font-weight: 600; background: #ffffff; color: #334155; }
 
         .table-box { border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+        .orders-pager {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef2f1; font-size: 12px; color: #475569;
+        }
+        .orders-pager-left, .orders-pager-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .pager-sel {
+            height: 30px; border: 1px solid var(--border); border-radius: 8px; background: #ffffff;
+            padding: 0 8px; font-size: 12px; font-weight: 600; color: #0f172a; cursor: pointer;
+        }
+        .pager-btn {
+            min-width: 30px; height: 30px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--border);
+            background: #ffffff; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        .pager-btn:hover:not(:disabled) { border-color: #93d0be; background: #f0fdf8; color: #066e56; }
+        .pager-btn.active { background: var(--brand); border-color: var(--brand); color: #ffffff; }
+        .pager-btn:disabled { opacity: 0.45; cursor: not-allowed; }
         table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
         th { text-align: left; padding: 9px 12px; background: #eef6f2; color: #334155; font-weight: 700; border-bottom: 1px solid var(--border); white-space: nowrap; }
         td { padding: 10px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
@@ -167,6 +184,50 @@
             background: #dcfce7; color: #066e56; font-size: 12px; font-weight: 800;
         }
         .guide-split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; margin-top: 12px; }
+        .pick-guide-grid { display: grid; grid-template-columns: 0.92fr 1.12fr 1.28fr; gap: 12px; margin-top: 12px; align-items: stretch; }
+        .pick-subcard { background: #ffffff; border: 1px solid #dfe8e4; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; min-width: 0; }
+        .pick-subcard.steps-bg { background: linear-gradient(180deg, #f3fbf7 0%, #ffffff 100%); border-color: #d6efe3; }
+        .pick-subhead { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 10px; }
+        .pick-step-list { display: flex; flex-direction: column; gap: 9px; }
+        .pick-step-row { display: flex; align-items: flex-start; gap: 9px; background: #ffffff; border: 1px solid #e6efeb; border-radius: 11px; padding: 9px 10px; }
+        .pick-step-num { width: 22px; height: 22px; border-radius: 50%; background: #10b981; color: #ffffff; font-size: 11.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+        .pick-step-ico { width: 26px; height: 26px; border-radius: 8px; background: #ecfdf5; color: #059669; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .pick-step-txt strong { display: block; font-size: 12px; font-weight: 800; color: #0f172a; line-height: 1.25; }
+        .pick-step-txt span { display: block; font-size: 11px; color: #475569; margin-top: 2px; line-height: 1.35; }
+        .pick-rack-stage { background: #f8fbfa; border: 1px solid #e2ece8; border-radius: 12px; padding: 10px 10px 0; }
+        .pick-dir-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .pick-dir-pill { font-size: 10.5px; font-weight: 700; padding: 4px 8px; border-radius: 99px; text-align: center; line-height: 1.2; white-space: nowrap; }
+        .pick-dir-pill.out { background: #dcfce7; color: #065f46; border: 1px solid #a7f3d0; }
+        .pick-dir-pill.in { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+        .pick-dir-arrow { flex: 1; height: 3px; background: linear-gradient(90deg, #10b981, #059669); border-radius: 99px; position: relative; min-width: 24px; }
+        .pick-dir-arrow::after { content: ""; position: absolute; right: -2px; top: 50%; transform: translateY(-50%); border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #059669; }
+        .pick-rack-frame { position: relative; padding: 0 10px; }
+        .pick-boxes-row { display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 4px 2px 0; position: relative; z-index: 2; }
+        .pick-carton {
+            flex: 1; max-width: 110px; min-width: 72px; background: linear-gradient(180deg, #f8d88e 0%, #f1c067 100%);
+            border: 1.5px solid #d49b3d; border-radius: 8px 8px 4px 4px; padding: 6px 6px 5px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            cursor: pointer; position: relative; transition: transform 0.15s, box-shadow 0.15s;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+        }
+        .pick-carton:hover { transform: translateY(-2px); }
+        .pick-carton.priority-1 { border: 2px solid #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16), 0 6px 14px rgba(16, 185, 129, 0.18); }
+        .pick-carton.done { opacity: 0.72; border-color: #059669; background: linear-gradient(180deg, #d1fae5 0%, #a7f3d0 100%); }
+        .pick-carton-flap { width: 100%; height: 7px; border-bottom: 1px dashed rgba(120, 74, 15, 0.28); margin-bottom: 5px; display: flex; justify-content: flex-end; align-items: center; }
+        .pick-carton-bar { width: 22px; height: 5px; background: #ffffff; border-radius: 2px; border: 1px solid #cbd5e1; background-image: repeating-linear-gradient(90deg, #334155 0 1px, transparent 1px 3px); }
+        .pick-carton-label { background: #ffffff; border-radius: 5px; padding: 4px 6px; width: 100%; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); margin-bottom: 5px; }
+        .pick-carton-code { font-size: 12px; font-weight: 800; color: #0f172a; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pick-carton-pcs { font-size: 10.5px; font-weight: 700; color: #475569; margin-top: 1px; }
+        .pick-carton-badge { font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; white-space: nowrap; }
+        .pick-carton.priority-1 .pick-carton-badge { background: #10b981; color: #ffffff; border-color: #10b981; }
+        .pick-carton.done .pick-carton-badge { background: #065f46; color: #ffffff; border-color: #065f46; }
+        .pick-rack-beam { height: 9px; background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%); border-radius: 4px; margin: 0 -4px; position: relative; z-index: 1; }
+        .pick-rack-legs { display: flex; justify-content: space-between; margin: 0 -2px; }
+        .pick-rack-leg { width: 8px; height: 14px; background: #64748b; border-radius: 0 0 3px 3px; }
+        .pick-note-box { margin-top: 10px; background: #ffffff; border: 1px solid #e2ece8; border-radius: 10px; padding: 9px 11px; font-size: 11px; color: #334155; line-height: 1.5; }
+        .pick-note-head { display: flex; align-items: center; gap: 5px; font-weight: 800; color: #0f172a; margin-bottom: 3px; }
+        .pick-order-pill { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; color: #475569; white-space: nowrap; }
+        .pick-order-pill.first { background: #dcfce7; color: #065f46; }
         .shelf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
         .shelf-cell {
             padding: 9px 4px; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff;
@@ -262,10 +323,14 @@
         .f-field label { display: block; font-size: 11.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
         .f-field input, .f-field select { width: 100%; height: 36px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; font-size: 12.5px; }
 
+        @media (max-width: 1440px) {
+            .pick-guide-grid { grid-template-columns: 1fr 1fr; }
+            .pick-guide-grid > .pick-subcard:last-child { grid-column: 1 / -1; }
+        }
         @media (max-width: 1180px) {
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
             .workspace-grid { grid-template-columns: 1fr; }
-            .guide-split { grid-template-columns: 1fr; }
+            .guide-split, .pick-guide-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -438,9 +503,9 @@
                     <div class="filter-row">
                         <div class="search-wrap">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                            <input class="inp-search" id="searchOrderInp" type="text" placeholder="Tìm theo mã phiếu, sản phẩm, vị trí..." oninput="renderOrdersTable()" />
+                            <input class="inp-search" id="searchOrderInp" type="text" placeholder="Tìm theo mã phiếu, sản phẩm, vị trí..." oninput="prState.ordersPage=1;renderOrdersTable()" />
                         </div>
-                        <select class="sel-filter" id="statusFilterSel" onchange="renderOrdersTable()">
+                        <select class="sel-filter" id="statusFilterSel" onchange="prState.ordersPage=1;renderOrdersTable()">
                             <option value="ALL">Tất cả trạng thái</option>
                             <option value="Chờ tiếp nhận">Chờ tiếp nhận</option>
                             <option value="Đang thực hiện">Đã tiếp nhận / Đang lấy</option>
@@ -463,6 +528,7 @@
                             <tbody id="ordersTbody"></tbody>
                         </table>
                     </div>
+                    <div class="orders-pager" id="ordersPager"></div>
                 </div>
 
                 <!-- HƯỚNG DẪN LẤY HÀNG / TRẢ HÀNG + SƠ ĐỒ KỆ ĐỒNG BỘ TỪ CẤU HÌNH KHO -->
@@ -564,6 +630,8 @@
             activeId: null,
             activeStep: 1,
             kpiFilter: 'ALL',
+            ordersPage: 1,
+            ordersPageSize: 5,
             issueMode: 'DISCREPANCY', // 'SHORTAGE' | 'DISCREPANCY' | 'SUPPORT'
             pickMode: 'FULL_BOX', // 'FULL_BOX' | 'PARTIAL_PCS'
             scanInputVal: '',
@@ -654,6 +722,7 @@
             stopInlineCamera();
             prState.tab = tab;
             prState.kpiFilter = 'ALL';
+            prState.ordersPage = 1;
             document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
             applyTabChrome(tab);
 
@@ -700,6 +769,7 @@
 
         function filterByKpi(bucket) {
             prState.kpiFilter = prState.kpiFilter === bucket ? 'ALL' : bucket;
+            prState.ordersPage = 1;
             document.querySelectorAll('.kpi-card').forEach(c => c.classList.remove('active'));
             const idMap = { 'Chờ tiếp nhận': 'kpiCardPending', 'Đang thực hiện': 'kpiCardActive', 'Thiếu / Sai lệch': 'kpiCardReview', 'Hoàn thành': 'kpiCardDone' };
             if (prState.kpiFilter !== 'ALL' && idMap[prState.kpiFilter]) {
@@ -805,6 +875,18 @@
             openCreateModal(groupKey);
         }
 
+        function setOrdersPage(page) {
+            prState.ordersPage = Math.max(1, Number(page || 1));
+            renderOrdersTable();
+        }
+
+        function setOrdersPageSize(size) {
+            const val = Number(size);
+            prState.ordersPageSize = (val === 10) ? 10 : 5;
+            prState.ordersPage = 1;
+            renderOrdersTable();
+        }
+
         function renderOrdersTable() {
             const kw = (document.getElementById('searchOrderInp').value || '').trim().toLowerCase();
             const stF = document.getElementById('statusFilterSel').value;
@@ -820,11 +902,57 @@
             });
 
             const tbody = document.getElementById('ordersTbody');
-            if (!rows.length) {
+            const pager = document.getElementById('ordersPager');
+            const pageSize = prState.ordersPageSize === 10 ? 10 : 5;
+            const totalRows = rows.length;
+            const totalPages = Math.max(1, Math.ceil(totalRows / pageSize));
+            if (prState.ordersPage > totalPages) prState.ordersPage = totalPages;
+            if (prState.ordersPage < 1) prState.ordersPage = 1;
+
+            if (!totalRows) {
                 tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px;">Chưa có nhiệm vụ phù hợp.</td></tr>`;
+                if (pager) {
+                    pager.innerHTML = `
+                        <div class="orders-pager-left">
+                            <span>Hiển thị 0 / 0 phiếu</span>
+                            <select class="pager-sel" onchange="setOrdersPageSize(this.value)">
+                                <option value="5" ${pageSize === 5 ? 'selected' : ''}>5 hàng / trang</option>
+                                <option value="10" ${pageSize === 10 ? 'selected' : ''}>10 hàng / trang</option>
+                            </select>
+                        </div>
+                        <div class="orders-pager-right"></div>
+                    `;
+                }
                 return;
             }
-            tbody.innerHTML = rows.map(x => {
+
+            const startIdx = (prState.ordersPage - 1) * pageSize;
+            const pageRows = rows.slice(startIdx, startIdx + pageSize);
+
+            if (pager) {
+                const fromNum = startIdx + 1;
+                const toNum = startIdx + pageRows.length;
+                const pageBtns = [];
+                for (let p = 1; p <= totalPages; p++) {
+                    pageBtns.push(`<button type="button" class="pager-btn ${p === prState.ordersPage ? 'active' : ''}" onclick="setOrdersPage(${p})">${p}</button>`);
+                }
+                pager.innerHTML = `
+                    <div class="orders-pager-left">
+                        <span>Hiển thị <strong>${fromNum}–${toNum}</strong> / <strong>${totalRows}</strong> phiếu</span>
+                        <select class="pager-sel" onchange="setOrdersPageSize(this.value)" title="Số hàng hiển thị mỗi trang">
+                            <option value="5" ${pageSize === 5 ? 'selected' : ''}>5 hàng / trang</option>
+                            <option value="10" ${pageSize === 10 ? 'selected' : ''}>10 hàng / trang</option>
+                        </select>
+                    </div>
+                    <div class="orders-pager-right">
+                        <button type="button" class="pager-btn" onclick="setOrdersPage(${prState.ordersPage - 1})" ${prState.ordersPage <= 1 ? 'disabled' : ''}>‹ Trước</button>
+                        ${pageBtns.join('')}
+                        <button type="button" class="pager-btn" onclick="setOrdersPage(${prState.ordersPage + 1})" ${prState.ordersPage >= totalPages ? 'disabled' : ''}>Sau ›</button>
+                    </div>
+                `;
+            }
+
+            tbody.innerHTML = pageRows.map(x => {
                 const isSel = x.id === prState.activeId;
                 const unitLbl = x.unit || (x.flow_type === 'PRE_FINISHED' ? 'Pack' : 'PCS');
                 const ppbVal = Number(x.pcs_per_box || 0);
@@ -871,10 +999,21 @@
             if (prState.tab === 'OUT') {
                 const targetSlot = ord.target_slot || (ord.route_slots || [])[0] || 'A1-007';
                 const slotObj = prState.slotsMain.find(s => s.slot_code === targetSlot) || prState.slotsMain[0] || { rack_id: 'A1', floor_no: '01', slot_code: targetSlot, warehouse_id: 'KHO-01' };
-                const sameFloorSlots = prState.slotsMain.filter(s => s.rack_id === slotObj.rack_id && pad2(s.floor_no) === pad2(slotObj.floor_no)).slice(0, 12);
                 const routeSlots = (ord.route_slots && ord.route_slots.length) ? ord.route_slots : [targetSlot];
                 const candBoxes = ord.candidate_boxes || [];
                 const pickedIds = new Set((ord.picked_boxes || []).map(b => String(b.box_id).toUpperCase()));
+                const rackDisplay = esc(slotObj.rack_id || 'A1');
+                const floorDisplay = pad2(slotObj.floor_no || '01');
+                const primarySlot = esc(routeSlots[0] || targetSlot);
+                const firstUnpickedIdx = candBoxes.findIndex(b => !pickedIds.has(String(b.box_id).toUpperCase()));
+                const activeIdx = firstUnpickedIdx >= 0 ? firstUnpickedIdx : 0;
+                const rackBoxes = candBoxes.slice(0, 3);
+
+                const shortBoxCode = (boxId) => {
+                    const s = String(boxId || '').trim();
+                    const parts = s.split('-');
+                    return parts.length > 1 ? parts[parts.length - 1] : s.slice(-6);
+                };
 
                 box.innerHTML = `
                     <div class="card-head" style="margin-bottom:8px;">
@@ -885,37 +1024,119 @@
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;">
                         <span style="color:#475569;font-weight:700;">📍 Lộ trình lấy hàng:</span>
-                        <span class="route-pill">${esc(slotObj.warehouse_id || 'KHO-01')} &gt; Kệ ${esc(slotObj.rack_id)} &gt; Tầng ${pad2(slotObj.floor_no)} &gt; ${routeSlots.map(esc).join(' → ')}</span>
+                        <span class="route-pill">${esc(slotObj.warehouse_id || 'KHO-01')} &gt; Kệ ${rackDisplay} &gt; Tầng ${floorDisplay} &gt; ${routeSlots.map(esc).join(' → ')}</span>
                     </div>
 
-                    <div class="guide-split">
-                        <div>
-                            <div style="font-size:12.5px;font-weight:800;color:#0f172a;">Sơ đồ kệ ${esc(slotObj.rack_id)} (Tầng ${pad2(slotObj.floor_no)})</div>
-                            <div class="shelf-grid">
-                                ${sameFloorSlots.map(sl => {
-                                    const isT = routeSlots.includes(sl.slot_code) || sl.slot_code === targetSlot;
-                                    const isL = sl.status !== 'Đang sử dụng';
-                                    return `<div class="shelf-cell ${isT ? 'target' : ''} ${isL ? 'locked' : ''}" title="${esc(sl.slot_code)} · ${sl.current_boxes}/${sl.max_boxes} Box">${esc(sl.slot_code)}</div>`;
-                                }).join('')}
+                    <div class="pick-guide-grid">
+                        <!-- CỘT 1: CÁC BƯỚC THỰC HIỆN -->
+                        <div class="pick-subcard steps-bg">
+                            <div class="pick-subhead">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                                <span>Các bước thực hiện</span>
+                            </div>
+                            <div class="pick-step-list">
+                                <div class="pick-step-row">
+                                    <span class="pick-step-num">1</span>
+                                    <span class="pick-step-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+                                    <div class="pick-step-txt">
+                                        <strong>Đến đúng vị trí</strong>
+                                        <span>Di chuyển đến Kệ ${rackDisplay}, Tầng ${floorDisplay}, Vị trí ${primarySlot}.</span>
+                                    </div>
+                                </div>
+                                <div class="pick-step-row">
+                                    <span class="pick-step-num">2</span>
+                                    <span class="pick-step-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><rect x="7" y="7" width="10" height="10" rx="1"></rect></svg></span>
+                                    <div class="pick-step-txt">
+                                        <strong>Quét mã Box</strong>
+                                        <span>Quét QR/Barcode của Box theo thứ tự hệ thống.</span>
+                                    </div>
+                                </div>
+                                <div class="pick-step-row">
+                                    <span class="pick-step-num">3</span>
+                                    <span class="pick-step-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg></span>
+                                    <div class="pick-step-txt">
+                                        <strong>Lấy đúng số lượng</strong>
+                                        <span>Lấy hàng theo số PCS của mỗi Box.</span>
+                                    </div>
+                                </div>
+                                <div class="pick-step-row">
+                                    <span class="pick-step-num">4</span>
+                                    <span class="pick-step-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg></span>
+                                    <div class="pick-step-txt">
+                                        <strong>Xác nhận</strong>
+                                        <span>Sau khi lấy đủ, xác nhận "Hoàn thành lấy hàng".</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div>
-                            <div style="font-size:12.5px;font-weight:800;color:#0f172a;margin-bottom:6px;">Danh sách Box cần quét (ưu tiên lấy ngoài trước)</div>
-                            <div class="table-box">
+
+                        <!-- CỘT 2: SƠ ĐỒ VỊ TRÍ + GHI CHÚ -->
+                        <div class="pick-subcard">
+                            <div class="pick-subhead">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                                <span>Sơ đồ vị trí ${primarySlot} (Tầng ${floorDisplay})</span>
+                            </div>
+                            <div class="pick-rack-stage">
+                                <div class="pick-dir-row">
+                                    <span class="pick-dir-pill out">Ngoài cùng<br>(lấy trước)</span>
+                                    <div class="pick-dir-arrow"></div>
+                                    <span class="pick-dir-pill in">Trong cùng<br>(lấy sau)</span>
+                                </div>
+                                <div class="pick-rack-frame">
+                                    <div class="pick-boxes-row">
+                                        ${rackBoxes.length ? rackBoxes.map((b, i) => {
+                                            const done = pickedIds.has(String(b.box_id).toUpperCase());
+                                            const isFirst = !done && i === activeIdx;
+                                            return `
+                                                <div class="pick-carton ${isFirst ? 'priority-1' : ''} ${done ? 'done' : ''}" onclick="prefillPickBox('${esc(b.box_id)}', ${b.quantity}, '${esc(b.shelf_position_id)}')" title="${esc(b.box_id)} · ${fmtInt(b.quantity)} PCS">
+                                                    <div class="pick-carton-flap"><span class="pick-carton-bar"></span></div>
+                                                    <div class="pick-carton-label">
+                                                        <div class="pick-carton-code">${esc(shortBoxCode(b.box_id))}</div>
+                                                        <div class="pick-carton-pcs">${fmtInt(b.quantity)} PCS</div>
+                                                    </div>
+                                                    <span class="pick-carton-badge">${done ? '✓ Đã lấy' : `Lấy thứ ${i + 1}`}</span>
+                                                </div>
+                                            `;
+                                        }).join('') : '<div style="padding:18px 8px;font-size:11.5px;color:#64748b;text-align:center;">Chưa có Box khả dụng trên vị trí này.</div>'}
+                                    </div>
+                                    <div class="pick-rack-beam"></div>
+                                    <div class="pick-rack-legs"><span class="pick-rack-leg"></span><span class="pick-rack-leg"></span></div>
+                                </div>
+                            </div>
+                            <div class="pick-note-box">
+                                <div class="pick-note-head">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                                    <span>Ghi chú:</span>
+                                </div>
+                                <div>• Lấy hàng theo thứ tự: <strong>từ ngoài vào trong</strong> (theo hướng mũi tên).</div>
+                                <div>• <strong>FIFO:</strong> ưu tiên Box nhập kho trước.</div>
+                                <div>• <strong>FEFO:</strong> ưu tiên Box có hạn sử dụng gần nhất.</div>
+                            </div>
+                        </div>
+
+                        <!-- CỘT 3: DANH SÁCH BOX CẦN QUÉT -->
+                        <div class="pick-subcard">
+                            <div class="pick-subhead">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line></svg>
+                                <span>Danh sách Box cần quét (ưu tiên lấy ngoài trước)</span>
+                            </div>
+                            <div class="table-box" style="flex:1;">
                                 <table>
-                                    <thead><tr><th>STT</th><th>Mã Box (QR/Barcode)</th><th>Tồn</th><th>Trạng thái</th></tr></thead>
+                                    <thead><tr><th>STT</th><th>Mã Box (QR/Barcode)</th><th>Tồn</th><th>Thứ tự</th><th>Trạng thái</th></tr></thead>
                                     <tbody>
                                         ${candBoxes.length ? candBoxes.slice(0, 6).map((b, i) => {
-                                            const done = pickedIds.has(b.box_id);
+                                            const done = pickedIds.has(String(b.box_id).toUpperCase());
+                                            const isFirst = !done && i === activeIdx;
                                             return `
                                                 <tr style="cursor:pointer;" onclick="prefillPickBox('${esc(b.box_id)}', ${b.quantity}, '${esc(b.shelf_position_id)}')">
                                                     <td>${i + 1}</td>
                                                     <td><strong style="color:#066e56;">${esc(b.box_id)}</strong><div style="font-size:10.5px;color:#64748b;">Vị trí: ${esc(b.shelf_position_id)}</div></td>
                                                     <td><strong>${fmtInt(b.quantity)}</strong> PCS</td>
+                                                    <td><span class="pick-order-pill ${isFirst ? 'first' : ''}">Lấy thứ ${i + 1}</span></td>
                                                     <td><span class="st-pill ${done ? 'st-done' : 'st-wait'}">${done ? '✓ Đã quét' : 'Chờ quét'}</span></td>
                                                 </tr>
                                             `;
-                                        }).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:12px;">Không có Box khả dụng cho SKU này.</td></tr>'}
+                                        }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:12px;">Không có Box khả dụng cho SKU này.</td></tr>'}
                                     </tbody>
                                 </table>
                             </div>

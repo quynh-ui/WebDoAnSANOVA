@@ -50,14 +50,31 @@
     };
 
     async function ensureRoleAuth() {
-        try {
-            const res = await global.fetch("/api/auth/me");
-            if (!res.ok) {
-                localStorage.removeItem("sanova_token");
-                localStorage.removeItem("sanova_user");
-                global.location.href = "/login";
-                return null;
+        let res = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+                res = await global.fetch("/api/auth/me");
+                if (res.status < 500 && res.status !== 429) break;
+            } catch (_) {
+                res = null;
             }
+            if (attempt === 0) {
+                await new Promise(function (r) { setTimeout(r, 400); });
+            }
+        }
+        if (!res) {
+            return null;
+        }
+        if (res.status === 401) {
+            localStorage.removeItem("sanova_token");
+            localStorage.removeItem("sanova_user");
+            global.location.href = "/login";
+            return null;
+        }
+        if (!res.ok) {
+            return null;
+        }
+        try {
             const data = await res.json();
             const user = data.user || {};
             localStorage.setItem("sanova_user", JSON.stringify(user));
@@ -68,7 +85,6 @@
             });
             return user;
         } catch (_) {
-            global.location.href = "/login";
             return null;
         }
     }
@@ -864,8 +880,8 @@
         // Trang staff_dashboard đã có sẵn #bellDd riêng
         if (document.getElementById("bellDd") || document.getElementById("sanovaStaffBellWrap")) return;
 
-        // Tìm nút chuông tĩnh hiện có (<a href="/staff/dashboard" class="circle-icon-btn">...</a>) hoặc user-chip / top-actions để gắn chuông đồng bộ
-        const staticBellLink = document.querySelector('a.circle-icon-btn[href="/staff/dashboard"]');
+        // Tìm nút chuông tĩnh hiện có (<a href="/staff/dashboard" class="circle-icon-btn|icon-bell">...</a>) hoặc user-chip / top-actions để gắn chuông đồng bộ
+        const staticBellLink = document.querySelector('a.circle-icon-btn[href="/staff/dashboard"], a.icon-bell[href="/staff/dashboard"]');
         const userChip = document.querySelector(".top-actions .user-chip, .top-navbar .user-chip, .header-right .user-chip, .user-chip, .user-pill");
         const anchor = staticBellLink || userChip;
         if (!anchor || !anchor.parentNode) return;

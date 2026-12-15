@@ -869,9 +869,88 @@ def _session_id_for_token(token: str) -> str:
     return f"SES-{digest}"
 
 
+def _session_store_key(token: str) -> str:
+    return f"session:{token}"
+
+
+async def _db_get_session(env, token: str):
+    if not token:
+        return None
+    sess = await db_get_json(env, _session_store_key(token), None)
+    if isinstance(sess, dict):
+        return sess
+    # Tương thích ngược với các phiên cũ đang lưu trong blob "sessions"
+    legacy = await db_get_json(env, "sessions", {})
+    if isinstance(legacy, dict) and isinstance(legacy.get(token), dict):
+        sess = legacy[token]
+        try:
+            await db_set_json(env, _session_store_key(token), sess)
+        except Exception:
+            pass
+        return sess
+    return None
+
+
+async def _db_set_session(env, token: str, sess: dict):
+    if not token or not isinstance(sess, dict):
+        return
+    await db_set_json(env, _session_store_key(token), sess)
+
+
+async def _db_delete_session(env, token: str):
+    if not token:
+        return
+    try:
+        await env.DATABASE.prepare("DELETE FROM json_store WHERE store_key = ?").bind(_session_store_key(token)).run()
+    except Exception:
+        pass
+    try:
+        legacy = await db_get_json(env, "sessions", {})
+        if isinstance(legacy, dict) and token in legacy:
+            legacy.pop(token, None)
+            await db_set_json(env, "sessions", legacy)
+    except Exception:
+        pass
+
+
+async def _db_list_sessions(env) -> dict:
+    sessions = {}
+    try:
+        res = await env.DATABASE.prepare(
+            "SELECT store_key, payload FROM json_store WHERE store_key LIKE 'session:%'"
+        ).all()
+        raw_results = getattr(res, "results", None)
+        if raw_results is not None and hasattr(raw_results, "to_py"):
+            rows = raw_results.to_py()
+        else:
+            rows = list(raw_results or [])
+        for row in rows:
+            k = row.get("store_key") if isinstance(row, dict) else getattr(row, "store_key", None)
+            p = row.get("payload") if isinstance(row, dict) else getattr(row, "payload", None)
+            if k and str(k).startswith("session:") and p is not None:
+                tk = str(k)[len("session:"):]
+                try:
+                    val = json.loads(p)
+                    if isinstance(val, dict):
+                        sessions[tk] = val
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    try:
+        legacy = await db_get_json(env, "sessions", {})
+        if isinstance(legacy, dict):
+            for tk, sv in legacy.items():
+                if tk not in sessions and isinstance(sv, dict):
+                    sessions[tk] = sv
+    except Exception:
+        pass
+    return sessions
+
+
 async def _revoke_user_sessions(env, username: str, reason: str, except_token: str = "") -> int:
-    """Thu hồi thực tế tất cả phiên đăng nhập của một tài khoản trên D1/sessions."""
-    sessions = await db_get_json(env, "sessions", {})
+    """Thu hồi thực tế tất cả phiên đăng nhập của một tài khoản trên D1."""
+    sessions = await _db_list_sessions(env)
     if not isinstance(sessions, dict):
         return 0
     now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -886,9 +965,8 @@ async def _revoke_user_sessions(env, username: str, reason: str, except_token: s
         sv["revoked"] = True
         sv["revoked_reason"] = reason
         sv["revoked_at"] = now_str
+        await _db_set_session(env, tk, sv)
         revoked_cnt += 1
-    if revoked_cnt > 0:
-        await db_set_json(env, "sessions", sessions)
     return revoked_cnt
 
 
@@ -1000,8 +1078,7 @@ async def get_authenticated_user(env, request):
     token = _extract_bearer_token(request)
     if not token:
         return None, None
-    sessions = await db_get_json(env, "sessions", {})
-    sess = sessions.get(token) if isinstance(sessions, dict) else None
+    sess = await _db_get_session(env, token)
     req_path = urlparse(getattr(request, "url", "") or "").path
     is_bg_poll = (
         req_path in ("/admin/api/notifications", "/admin/api/health", "/api/health")
@@ -1059,12 +1136,12 @@ async def get_authenticated_user(env, request):
                 sess["revoked"] = True
                 sess["revoked_reason"] = f"Hết thời hạn tối đa của phiên ({max_hours} giờ)"
                 sess["revoked_at"] = now_utc.strftime("%Y-%m-%d %H:%M:%S")
-                sessions[token] = sess
-                await db_set_json(env, "sessions", sessions)
+                await _db_set_session(env, token, sess)
                 return None, None
         except Exception:
             pass
 
+    dt_last = None
     last_act_raw = sess.get("last_active") or created_raw
     if last_act_raw:
         try:
@@ -1075,11 +1152,10 @@ async def get_authenticated_user(env, request):
                 sess["revoked"] = True
                 sess["revoked_reason"] = f"Tự động hết hạn phiên (không hoạt động quá {timeout_min} phút)"
                 sess["revoked_at"] = now_utc.strftime("%Y-%m-%d %H:%M:%S")
-                sessions[token] = sess
-                await db_set_json(env, "sessions", sessions)
+                await _db_set_session(env, token, sess)
                 return None, None
         except Exception:
-            pass
+            dt_last = None
 
     username = sess.get("username")
     users = await db_get_json(env, "users", {})
@@ -1088,8 +1164,7 @@ async def get_authenticated_user(env, request):
         sess["revoked"] = True
         sess["revoked_reason"] = "Tài khoản bị khóa hoặc ngừng hoạt động"
         sess["revoked_at"] = now_utc.strftime("%Y-%m-%d %H:%M:%S")
-        sessions[token] = sess
-        await db_set_json(env, "sessions", sessions)
+        await _db_set_session(env, token, sess)
         return None, None
 
     # Đảm bảo mã định danh ổn định & kiểm tra lại quyền nếu vai trò người dùng vừa thay đổi
@@ -1103,18 +1178,23 @@ async def get_authenticated_user(env, request):
         sess["revoked"] = True
         sess["revoked_reason"] = "Vai trò người dùng đã thay đổi, yêu cầu đăng nhập lại"
         sess["revoked_at"] = now_utc.strftime("%Y-%m-%d %H:%M:%S")
-        sessions[token] = sess
-        await db_set_json(env, "sessions", sessions)
+        await _db_set_session(env, token, sess)
         return None, None
 
-    # Chỉ cập nhật last_active với thao tác thực của người dùng (KHÔNG kéo dài phiên bằng polling nền)
+    # Chỉ cập nhật last_active với thao tác thực của người dùng (throttle >= 60s để tránh ghi đè đồng thời lên D1)
     if not is_bg_poll:
-        sess["last_active"] = now_utc.isoformat()
-        sess["expires_at"] = (now_utc + timedelta(minutes=timeout_min)).isoformat()
-        sess.setdefault("session_id", _session_id_for_token(token))
-        sess.setdefault("role_snapshot", live_role_norm)
-        sessions[token] = sess
-        await db_set_json(env, "sessions", sessions)
+        need_write = (
+            not sess.get("session_id")
+            or not sess.get("role_snapshot")
+            or dt_last is None
+            or (now_utc - dt_last).total_seconds() >= 60
+        )
+        if need_write:
+            sess["last_active"] = now_utc.isoformat()
+            sess["expires_at"] = (now_utc + timedelta(minutes=timeout_min)).isoformat()
+            sess.setdefault("session_id", _session_id_for_token(token))
+            sess.setdefault("role_snapshot", live_role_norm)
+            await _db_set_session(env, token, sess)
     return username, {**user_obj, "username": username, "current_token": token}
 
 async def require_admin(env, request):
@@ -5702,10 +5782,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 tok_out = _extract_bearer_token(request)
                 u_out, u_obj_out = await get_authenticated_user(self.env, request)
                 if tok_out:
-                    sess_map = await db_get_json(self.env, "sessions", {})
-                    if isinstance(sess_map, dict) and tok_out in sess_map:
-                        sess_map.pop(tok_out, None)
-                        await db_set_json(self.env, "sessions", sess_map)
+                    await _db_delete_session(self.env, tok_out)
                 if u_out and u_obj_out:
                     await append_audit_log(
                         self.env,
@@ -5913,8 +5990,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             exp_iso = (now_utc_login + timedelta(minutes=timeout_min_login)).isoformat()
             max_exp_iso = (now_utc_login + timedelta(hours=max_sess_hours)).isoformat()
             token = secrets.token_hex(24)
-            sessions = await db_get_json(self.env, "sessions", {})
-            sessions[token] = {
+            await _db_set_session(self.env, token, {
                 "session_id": _session_id_for_token(token),
                 "username": matched_username,
                 "role_snapshot": _normalize_role_display(matched_user.get("role", "")),
@@ -5925,8 +6001,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 "expires_at": exp_iso,
                 "max_expires_at": max_exp_iso,
                 "revoked": False,
-            }
-            await db_set_json(self.env, "sessions", sessions)
+            })
 
             # Theo dõi thiết bị quen thuộc -> phát hiện đăng nhập từ thiết bị mới (mức Trung bình)
             known_devs = matched_user.get("known_devices")
@@ -5986,9 +6061,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             token = _extract_bearer_token(request)
             username, user = await get_authenticated_user(self.env, request)
             if token:
-                sessions = await db_get_json(self.env, "sessions", {})
-                sessions.pop(token, None)
-                await db_set_json(self.env, "sessions", sessions)
+                await _db_delete_session(self.env, token)
             if username and user:
                 await append_audit_log(
                     self.env,
@@ -6348,7 +6421,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             if err:
                 return err
             users = await db_get_json(self.env, "users", {})
-            sessions = await db_get_json(self.env, "sessions", {})
+            sessions = await _db_list_sessions(self.env)
             logs = await db_get_json(self.env, "audit_logs", [])
             sys_cfg = await db_get_json(self.env, "system_settings", DEFAULT_SYSTEM_SETTINGS)
 
@@ -6446,7 +6519,10 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                     sid = sv.get("session_id") or _session_id_for_token(tk)
                     if not sv.get("session_id"):
                         sv["session_id"] = sid
-                        sessions_mutated = True
+                        try:
+                            await _db_set_session(self.env, tk, sv)
+                        except Exception:
+                            pass
 
                     session_counts[su] = session_counts.get(su, 0) + 1
                     active_session_list.append(
@@ -6466,12 +6542,6 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                             "is_current": tk == actor_user.get("current_token"),
                         }
                     )
-            if sessions_mutated:
-                try:
-                    await db_set_json(self.env, "sessions", sessions)
-                except Exception:
-                    pass
-
             # 3. Thống kê hoạt động 30 ngày thực tế theo từng người dùng (phục vụ Drawer chi tiết)
             cutoff_30d = now_vn - timedelta(days=30)
             stats_30d = {}
@@ -6998,7 +7068,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             session_id = str(data.get("session_id") or "").strip()
             token_id = str(data.get("token_id") or "").strip()
 
-            sessions = await db_get_json(self.env, "sessions", {})
+            sessions = await _db_list_sessions(self.env)
             if not isinstance(sessions, dict):
                 sessions = {}
             now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -7044,7 +7114,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             sessions[matched_tk]["revoked_reason"] = f"Thu hồi thủ công bởi {actor_uname}"
             sessions[matched_tk]["revoked_at"] = now_str
             try:
-                await db_set_json(self.env, "sessions", sessions)
+                await _db_set_session(self.env, matched_tk, sessions[matched_tk])
             except Exception as exc:
                 return json_response({"success": False, "error": f"Mất kết nối D1 khi thu hồi phiên: {str(exc)}"}, 503)
 
@@ -8981,7 +9051,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
 
                 # Thu hồi mọi phiên đăng nhập cũ (chỉ giữ nguyên phiên hiện tại của Admin đang thao tác)
                 current_tok = actor_user.get("current_token")
-                sessions_now = await db_get_json(self.env, "sessions", {})
+                sessions_now = await _db_list_sessions(self.env)
                 revoked_sessions_cnt = 0
                 if isinstance(sessions_now, dict):
                     for tk, sv in sessions_now.items():
@@ -8989,8 +9059,8 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                             sv["revoked"] = True
                             sv["revoked_at"] = now_utc.isoformat()
                             sv["revoked_reason"] = f"Thu hồi tự động sau khi phục hồi bản sao {snap_id}"
+                            await _db_set_session(self.env, tk, sv)
                             revoked_sessions_cnt += 1
-                    await db_set_json(self.env, "sessions", sessions_now)
 
                 final_cfg = await db_get_json(self.env, "system_settings", DEFAULT_SYSTEM_SETTINGS)
                 final_cfg.setdefault("general", {})["restore_in_progress"] = False
@@ -9099,7 +9169,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 range_key = "24h"
 
             users = await db_get_json(self.env, "users", {})
-            sessions = await db_get_json(self.env, "sessions", {})
+            sessions = await _db_list_sessions(self.env)
             logs = await db_get_json(self.env, "audit_logs", [])
             alerts = await db_get_json(self.env, "security_alerts", [])
             sys_cfg = await db_get_json(self.env, "system_settings", DEFAULT_SYSTEM_SETTINGS)
@@ -9712,7 +9782,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 return err
             data = await read_json_body(request)
             session_ref = str(data.get("session_ref", "")).strip()
-            sessions = await db_get_json(self.env, "sessions", {})
+            sessions = await _db_list_sessions(self.env)
             now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
             target_token = None
@@ -9733,7 +9803,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             if not target_token:
                 return json_response({"success": False, "error": "Không tìm thấy phiên truy cập cần thu hồi."}, 404)
 
-            await db_set_json(self.env, "sessions", sessions)
+            await _db_set_session(self.env, target_token, sessions[target_token])
             await append_audit_log(
                 self.env,
                 actor_user.get("name", actor_uname),
@@ -17173,7 +17243,7 @@ async def _handle_unified_profile_api(env, request, path: str, method: str, qs: 
         if user_rec.get("status") != "Hoạt động":
             return json_response({"success": False, "error": "Tài khoản đang bị khóa hoặc ngừng hoạt động."}, 403)
 
-        sessions = await db_get_json(env, "sessions", {})
+        sessions = await _db_list_sessions(env)
         if not isinstance(sessions, dict):
             sessions = {}
         sys_cfg = await db_get_json(env, "system_settings", DEFAULT_SYSTEM_SETTINGS)
@@ -17325,10 +17395,10 @@ async def _handle_unified_profile_api(env, request, path: str, method: str, qs: 
                     sv["revoked"] = True
                     sv["revoked_at"] = now_str
                     sv["revoked_reason"] = "Người dùng tự thu hồi thiết bị"
+                    await _db_set_session(env, tk, sv)
                     revoked_any = True
             if not revoked_any:
                 return json_response({"success": False, "error": "Không tìm thấy phiên đăng nhập cần thu hồi."}, 404)
-            await db_set_json(env, "sessions", sessions)
             await append_audit_log(
                 env, actor_name, uname, "Bảo mật & truy cập",
                 f"Thu hồi phiên thiết bị ({sid})", uname, request=request,
@@ -17471,7 +17541,7 @@ async def _handle_unified_profile_api(env, request, path: str, method: str, qs: 
                         sv["revoked"] = True
                         sv["revoked_at"] = now_str
                         sv["revoked_reason"] = "Đổi mật khẩu cá nhân"
-                await db_set_json(env, "sessions", sessions)
+                        await _db_set_session(env, tk, sv)
 
             await append_audit_log(
                 env, actor_name, uname, "Bảo mật & truy cập",
@@ -17488,8 +17558,8 @@ async def _handle_unified_profile_api(env, request, path: str, method: str, qs: 
                     sv["revoked"] = True
                     sv["revoked_at"] = now_str
                     sv["revoked_reason"] = "Đăng xuất thiết bị khác"
+                    await _db_set_session(env, tk, sv)
                     revoked_cnt += 1
-            await db_set_json(env, "sessions", sessions)
             await append_audit_log(
                 env, actor_name, uname, "Bảo mật & truy cập",
                 f"Đăng xuất các thiết bị khác ({revoked_cnt} phiên)", uname, request=request,
@@ -17505,9 +17575,9 @@ async def _handle_unified_profile_api(env, request, path: str, method: str, qs: 
                     sv["revoked"] = True
                     sv["revoked_at"] = now_str
                     sv["revoked_reason"] = "Thu hồi phiên thiết bị"
+                    await _db_set_session(env, tk, sv)
                     revoked_any = True
             if revoked_any:
-                await db_set_json(env, "sessions", sessions)
                 await append_audit_log(
                     env, actor_name, uname, "Bảo mật & truy cập",
                     f"Thu hồi phiên thiết bị ({sid})", uname, request=request,

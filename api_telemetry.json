@@ -1,5 +1,181 @@
 [
   {
+    "ts": "2026-12-15T09:27:13.662816+00:00",
+    "ms": 69,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T09:26:58.644713+00:00",
+    "ms": 53,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T09:26:44.996489+00:00",
+    "ms": 107,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T08:45:57.489675+00:00",
+    "ms": 66,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:45:49.285100+00:00",
+    "ms": 37,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:45:26.775364+00:00",
+    "ms": 14,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T08:39:05.833631+00:00",
+    "ms": 76,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:38:41.932801+00:00",
+    "ms": 60,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:35:04.911023+00:00",
+    "ms": 186,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:35:01.659353+00:00",
+    "ms": 148,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:34:54.117459+00:00",
+    "ms": 188,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:34:47.555317+00:00",
+    "ms": 174,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:33:19.617614+00:00",
+    "ms": 196,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:33:06.167352+00:00",
+    "ms": 175,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:31:22.672387+00:00",
+    "ms": 256,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:31:08.419836+00:00",
+    "ms": 28,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-15T08:30:24.419770+00:00",
+    "ms": 5,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:30:12.359390+00:00",
+    "ms": 25,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:29:44.254129+00:00",
+    "ms": 272,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:29:31.451741+00:00",
+    "ms": 292,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:29:25.017320+00:00",
+    "ms": 278,
+    "status": 500,
+    "outcome": "server_error",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
+    "ts": "2026-12-15T08:29:20.748340+00:00",
+    "ms": 304,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/auth/login"
+  },
+  {
     "ts": "2026-12-15T06:46:49.359210+00:00",
     "ms": 48,
     "status": 200,
@@ -11818,182 +11994,6 @@
   {
     "ts": "2026-12-13T10:36:28.546741+00:00",
     "ms": 31,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:36:13.446316+00:00",
-    "ms": 58,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:35:58.387353+00:00",
-    "ms": 17,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:35:43.393737+00:00",
-    "ms": 18,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:35:28.439254+00:00",
-    "ms": 51,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:35:13.427391+00:00",
-    "ms": 37,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:34:58.501588+00:00",
-    "ms": 86,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:34:43.462699+00:00",
-    "ms": 38,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:34:28.374200+00:00",
-    "ms": 61,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:34:13.420326+00:00",
-    "ms": 37,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:33:58.432328+00:00",
-    "ms": 44,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:33:43.420232+00:00",
-    "ms": 25,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:33:28.407328+00:00",
-    "ms": 21,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:33:13.457199+00:00",
-    "ms": 48,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:32:58.465898+00:00",
-    "ms": 65,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:32:43.432332+00:00",
-    "ms": 42,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:32:28.465299+00:00",
-    "ms": 70,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:32:13.460844+00:00",
-    "ms": 54,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:31:58.450146+00:00",
-    "ms": 57,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:31:43.407059+00:00",
-    "ms": 24,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:31:28.455765+00:00",
-    "ms": 71,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:31:13.150123+00:00",
-    "ms": 20,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/manager/api/notifications"
-  },
-  {
-    "ts": "2026-12-13T10:30:59.133662+00:00",
-    "ms": 36,
     "status": 200,
     "outcome": "success",
     "method": "GET",

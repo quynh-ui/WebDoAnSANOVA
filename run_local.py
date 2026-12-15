@@ -42,6 +42,7 @@ IGNORED_JSON_FILES = {
 # Lưu phiên đăng nhập tạm ở thư mục TEMP để không tạo file rác trong git,
 # đồng thời không bị mất phiên khi Flask tự reload sau khi sửa code.
 SESSIONS_CACHE_FILE = Path(tempfile.gettempdir()) / "sanova_local_sessions.json"
+SESSIONS_CACHE_DIR = Path(tempfile.gettempdir()) / "sanova_local_sessions"
 
 
 # ==============================================================================
@@ -237,7 +238,12 @@ class _LocalD1Statement:
             return _D1AllResult(rows)
         if "FROM JSON_STORE" in sql_up:
             rows = []
+            like_prefix = None
+            if "WHERE STORE_KEY LIKE 'SESSION:%'" in sql_up:
+                like_prefix = "session:"
             for key, payload in self._db.read_all_payloads().items():
+                if like_prefix is not None and not str(key).startswith(like_prefix):
+                    continue
                 rows.append({"store_key": key, "payload": payload})
             return _D1AllResult(rows)
         return _D1AllResult([])
@@ -286,7 +292,11 @@ class _LocalD1Statement:
                     self._write_table(tbl_up, rows)
                     return {"success": True}
 
-        # DELETE support for test/admin cleanup if needed
+        # DELETE support for json_store and incident tables
+        if sql_up.startswith("DELETE FROM JSON_STORE WHERE STORE_KEY = ?") and self._params:
+            self._db.delete_payload(str(self._params[0]))
+            return {"success": True}
+
         if sql_up.startswith("DELETE FROM "):
             m = re.match(r"DELETE\s+FROM\s+([a-zA-Z0-9_]+)\s+WHERE\s+(id|incident_id)\s*=\s*\?", self._sql, re.IGNORECASE)
             if m and self._params:
@@ -306,12 +316,25 @@ class LocalJsonDatabase:
         self.root_dir = root_dir
 
     def _path_for_key(self, store_key: str) -> Path:
-        if store_key == "sessions":
+        raw_key = str(store_key).strip()
+        if raw_key == "sessions":
             return SESSIONS_CACHE_FILE
-        safe_name = os.path.basename(str(store_key).strip())
+        if raw_key.startswith("session:"):
+            SESSIONS_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+            tok = re.sub(r"[^a-zA-Z0-9._-]", "_", raw_key[len("session:"):])
+            return SESSIONS_CACHE_DIR / f"{tok}.json"
+        safe_name = os.path.basename(raw_key)
         if not safe_name.endswith(".json"):
             safe_name += ".json"
         return self.root_dir / safe_name
+
+    def delete_payload(self, store_key: str):
+        path = self._path_for_key(store_key)
+        try:
+            if path.is_file():
+                path.unlink()
+        except Exception:
+            pass
 
     def read_payload(self, store_key: str):
         path = self._path_for_key(store_key)
@@ -336,6 +359,12 @@ class LocalJsonDatabase:
                 result["sessions"] = SESSIONS_CACHE_FILE.read_text(encoding="utf-8")
             except Exception:
                 pass
+        if SESSIONS_CACHE_DIR.is_dir():
+            for p in SESSIONS_CACHE_DIR.glob("*.json"):
+                try:
+                    result[f"session:{p.stem}"] = p.read_text(encoding="utf-8")
+                except Exception:
+                    continue
         return result
 
     def write_payload(self, store_key: str, payload: str):
