@@ -3855,7 +3855,16 @@ async def _build_staff_dashboard_payload(env, username: str, user: dict, scope_m
         if not ref_id:
             continue
         st_raw = s.get("status") or "Đang thực hiện"
-        m_st = "Chờ thực hiện" if st_raw == "Chưa bắt đầu" else ("Chờ xác nhận" if st_raw in ("Chờ duyệt", "Đối chiếu") else ("Hoàn thành" if st_raw == "Hoàn tất" else "Đang thực hiện"))
+        if st_raw == "Yêu cầu kiểm lại":
+            m_st = "Cần xử lý lại"
+        elif st_raw in ("Chưa bắt đầu", "Chờ thực hiện", "Chờ kiểm kê"):
+            m_st = "Chờ thực hiện"
+        elif st_raw in ("Chờ duyệt", "Chờ phê duyệt", "Đối chiếu", "Chờ xác nhận"):
+            m_st = "Chờ xác nhận"
+        elif st_raw in ("Hoàn tất", "Hoàn thành", "Đã hoàn tất"):
+            m_st = "Hoàn thành"
+        else:
+            m_st = "Đang thực hiện"
         tot_sl = max(1, int(s.get("total_slots") or 1))
         cnt_sl = int(s.get("counted_slots") or 0)
         tid = f"TSK-{ref_id}"
@@ -3870,16 +3879,16 @@ async def _build_staff_dashboard_payload(env, username: str, user: dict, scope_m
             "progress_text": f"{cnt_sl}/{tot_sl} vị trí",
             "progress_pct": min(100, round((cnt_sl / tot_sl) * 100)),
             "quantity_text": f"{cnt_sl}/{tot_sl} vị trí",
-            "deadline": _short_deadline(s.get("time_range") or ""),
+            "deadline": _short_deadline(s.get("deadline") or s.get("time_range") or ""),
             "time_label": str(s.get("start_at") or s.get("time_range") or now_vn.strftime("%H:%M %d/%m")),
             "updated_at": str(s.get("snapshot_at") or now_hm),
             "assigned_employee": emp_code,
             "warehouse_id": s.get("warehouse_id") or wh_id,
             "status": m_st,
-            "priority": "Thường",
-            "priority_rank": 3,
+            "priority": "Khẩn cấp" if m_st == "Cần xử lý lại" else (s.get("priority_label") or "Thường"),
+            "priority_rank": 1 if m_st == "Cần xử lý lại" else 3,
             "is_carryover": bool(s.get("is_carryover", False)) and m_st != "Hoàn thành",
-            "rejection_reason": "",
+            "rejection_reason": str(s.get("recount_reason") or s.get("reject_reason") or ""),
             "target_url": f"/staff/stocktake?ticket={ref_id}",
             "is_demo_seed": False,
         }
@@ -12917,7 +12926,8 @@ async def _build_unified_inventory_dataset(env, warehouse_id: str = "ALL"):
         return tot_p
 
     # 1. Ánh xạ sơ đồ vị trí, sức chứa kệ thực tế & tồn Khu PRE từ warehouse_config (đồng bộ 100% với Cấu hình kho & Tổng quan)
-    enriched_cfg = _enrich_warehouse_config_for_manager(wh_cfg, inbound_list, prepack_list, packing_list)
+    st_locked_inv = await _get_active_stocktake_locked_slots(env)
+    enriched_cfg = _enrich_warehouse_config_for_manager(wh_cfg, inbound_list, prepack_list, packing_list, stocktake_locked_map=st_locked_inv)
     whs = enriched_cfg.get("warehouses") or []
     target_whs = (
         [w for w in whs if isinstance(w, dict)]
@@ -13920,6 +13930,26 @@ async def _handle_manager_inventory_api(env, request, path: str, method: str, qs
 # ==============================================================================
 
 
+async def _get_active_stocktake_locked_slots(env) -> dict:
+    """Trả về map {slot_code_upper: session_id} cho các vị trí đang tạm khóa do kiểm kê."""
+    raw_st = await db_get_json(env, "stocktake_data", {})
+    if not isinstance(raw_st, dict):
+        return {}
+    locked_map = {}
+    for s in (raw_st.get("sessions") or []):
+        if not isinstance(s, dict):
+            continue
+        st = str(s.get("status") or "").strip()
+        if st not in ("Đang kiểm kê", "Đang thực hiện", "Yêu cầu kiểm lại"):
+            continue
+        sid = str(s.get("id") or "").strip()
+        for sc in (s.get("locked_slots") or []):
+            sc_u = str(sc or "").strip().upper()
+            if sc_u:
+                locked_map[sc_u] = sid
+    return locked_map
+
+
 async def _build_stocktake_snapshot_map(env) -> dict:
     """Chụp mốc tồn hệ thống hiện tại theo SKU (PCS) & Combo PRE (Pack) từ nguồn dữ liệu thống nhất D1."""
     dataset = await _build_unified_inventory_dataset(env, "ALL")
@@ -14445,6 +14475,10 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
             if isinstance(assignees, str):
                 assignees = [x.strip() for x in assignees.split(",") if x.strip()]
             mode = str(body.get("mode") or "Kiểm kê định kỳ").strip()
+            priority_in = str(body.get("priority") or "NORMAL").strip().upper()
+            if priority_in not in ("NORMAL", "HIGH", "URGENT"):
+                priority_in = "NORMAL"
+            blind_flag = bool(body.get("blind_count", False)) or ("mù" in mode.lower())
             start_at = str(body.get("start_at") or now_dt.strftime("%d/%m/%Y %H:%M")).strip()
             end_at = str(body.get("end_at") or (now_dt + timedelta(hours=4)).strftime("%d/%m/%Y %H:%M")).strip()
             note = str(body.get("note") or "").strip()
@@ -14456,7 +14490,7 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
 
             # Kiểm tra chồng lấn phạm vi đang hoạt động
             for s in sessions:
-                if s.get("status") in ("Chưa bắt đầu", "Đang thực hiện", "Đang kiểm kê", "Đối chiếu"):
+                if s.get("status") in ("Chưa bắt đầu", "Chờ kiểm kê", "Chờ thực hiện", "Đang thực hiện", "Đang kiểm kê", "Yêu cầu kiểm lại", "Đối chiếu"):
                     if str(s.get("warehouse_id") or "KHO-01").upper() == wh_id and scope_target.lower() in str(s.get("scope") or "").lower():
                         return json_response({
                             "success": False,
@@ -14476,7 +14510,10 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
                 "count_type": count_type,
                 "scope": scope_target,
                 "assignee": ", ".join(assignees),
+                "assigned_by": actor_name,
                 "mode": mode,
+                "priority": priority_in,
+                "blind_count": blind_flag,
                 "start_at": start_at,
                 "end_at": end_at,
                 "deadline": end_at,
@@ -14489,13 +14526,14 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
                 "system_pcs": None,
                 "counted_pcs": None,
                 "diff_pcs": None,
-                "status": "Đang kiểm kê",
+                "status": "Chờ kiểm kê",
                 "note": note,
                 "created_by": actor_name,
                 "created_by_id": (uobj or {}).get("user_id", ""),
                 "created_by_username": uname or "",
                 "created_by_staff_code": (uobj or {}).get("staff_code", ""),
                 "results": [],
+                "locked_slots": [],
                 "version": 1,
             }
             sessions.insert(0, new_session)
@@ -14594,7 +14632,7 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
             )
             return json_response({"success": True, "adjustment": _enrich_stocktake_adjustment(new_adj, {sid: sess}, uname, uobj), "message": f"Đã lập yêu cầu điều chỉnh {adj_id} (tồn kho chưa thay đổi cho đến khi được phê duyệt)."})
 
-        # 4. GET /manager/api/stock-counts/{id} & /{id}/results
+        # 4. GET /manager/api/stock-counts/{id}, /{id}/results & POST /{id}/emergency-unlock
         if path.startswith("/manager/api/stock-counts/"):
             rest = path[len("/manager/api/stock-counts/"):]
             parts = [p for p in rest.split("/") if p]
@@ -14608,6 +14646,40 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
                 if sub == "results":
                     return json_response({"success": True, "session_id": sid, "results": en_sess.get("results") or []})
                 return json_response({"success": True, "session": en_sess})
+            if len(parts) >= 2 and parts[1] == "emergency-unlock" and method == "POST":
+                sid = parts[0]
+                sess = next((s for s in sessions if s.get("id") == sid), None)
+                if not sess:
+                    return json_response({"success": False, "error": f"Không tìm thấy phiên kiểm kê {sid}."}, 404)
+                body_u = await read_json_body(request)
+                unlock_reason = str(body_u.get("reason") or "Mở khóa khẩn cấp bởi Quản lý kho").strip()
+                prev_locks = list(sess.get("locked_slots") or [])
+                sess["locked_slots"] = []
+                sess["needs_reverify"] = True
+                sess["emergency_unlocked_by"] = actor_name
+                sess["emergency_unlocked_at"] = now_str
+                sess["emergency_unlock_reason"] = unlock_reason
+                history_list.insert(0, {
+                    "time": now_str,
+                    "actor": actor_name,
+                    "code": sid,
+                    "type": "Mở khóa khẩn cấp vị trí kiểm kê",
+                    "detail": f"Đã mở khóa {len(prev_locks)} vị trí · Lý do: {unlock_reason} (Đánh dấu cần kiểm tra lại)",
+                    "result": "Cần kiểm tra lại",
+                })
+                st_data["sessions"] = sessions
+                st_data["history"] = history_list[:100]
+                await db_set_json(env, "stocktake_data", st_data)
+                await append_audit_log(
+                    env, actor_name, uname or "manager", "Kiểm kê & phê duyệt",
+                    f"Mở khóa khẩn cấp vị trí kiểm kê phiên {sid}", sid,
+                    reason=unlock_reason, request=request,
+                )
+                return json_response({
+                    "success": True,
+                    "message": f"Đã mở khóa khẩn cấp {len(prev_locks)} vị trí của phiên {sid} và đánh dấu kết quả cần kiểm tra lại.",
+                    "session": _enrich_stocktake_session(sess, adjustments, now_dt),
+                })
 
         # 6. Các route thao tác trên phiếu điều chỉnh /manager/api/stock-adjustments/{id}/{action}
         adj_prefix = "/manager/api/stock-adjustments/"
@@ -14930,7 +15002,19 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
                 })
                 for s in sessions:
                     if s.get("id") == adj.get("session_id"):
-                        s["status"] = "Đang thực hiện"
+                        s["status"] = "Yêu cầu kiểm lại"
+                        s["recount_reason"] = note
+                        s["recount_requested_by"] = actor_name
+                        s["recount_requested_at"] = now_str
+                        # Khóa lại các vị trí cần kiểm tra lại
+                        recount_locs = sorted({
+                            str(it.get("location") or it.get("slot_code") or "").strip().upper()
+                            for it in (adj.get("items") or adj.get("lines") or [])
+                            if isinstance(it, dict) and (it.get("location") or it.get("slot_code"))
+                        })
+                        if recount_locs:
+                            s["locked_slots"] = recount_locs
+                            s["recount_slots"] = recount_locs
 
                 st_data["sessions"] = sessions
                 st_data["adjustments"] = adjustments
@@ -14940,7 +15024,7 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
                     "code": adj_id,
                     "type": "Yêu cầu kiểm đếm lại",
                     "detail": note,
-                    "result": "Đang xử lý",
+                    "result": "Yêu cầu kiểm lại",
                 })
                 st_data["history"] = history_list[:100]
                 await db_set_json(env, "stocktake_data", st_data)
@@ -14948,7 +15032,7 @@ async def _handle_manager_stocktake_api(env, request, path: str, method: str, qs
                     env, actor_name, uname or "manager", "Nghiệp vụ kho",
                     f"Yêu cầu kiểm đếm lại {adj_id}: {note}", adj_id, request=request
                 )
-                return json_response({"success": True, "message": f"Đã chuyển {adj_id} sang yêu cầu kiểm đếm lại.", "adjustment": adj})
+                return json_response({"success": True, "message": f"Đã chuyển {adj_id} sang yêu cầu kiểm đếm lại và trả nhiệm vụ về nhân viên.", "adjustment": adj})
 
         return None
     except Exception as exc:
@@ -19275,13 +19359,14 @@ def _validate_slot_allocation_backend(cfg: dict, slot_code: str, add_boxes: int 
     return False, f"Không tìm thấy vị trí {sc} trong cấu hình kho.", 404
 
 
-def _enrich_warehouse_config_for_manager(wh_cfg: dict, receipts: list, prepacking_orders: list = None, packing_orders: list = None) -> dict:
+def _enrich_warehouse_config_for_manager(wh_cfg: dict, receipts: list, prepacking_orders: list = None, packing_orders: list = None, stocktake_locked_map: dict = None) -> dict:
     """Làm giàu warehouse_config với ngưỡng cảnh báo riêng, tách biệt % sức chứa Box & % tải trọng kg, 5 trạng thái vị trí, mã QR vị trí và hàng hóa đang lưu trữ."""
     out = deepcopy(wh_cfg if isinstance(wh_cfg, dict) else DEFAULT_WH_CONFIG_SEED)
     _ensure_prepacking_zone_in_config(out)
     zone_rules = _ensure_zone_rules_in_config(out)
     default_warn = int((out.get("default_rules") or {}).get("warn_threshold_pct") or 90)
     reserved_map = _compute_reserved_boxes_by_slot(receipts)
+    st_lock_map = stocktake_locked_map if isinstance(stocktake_locked_map, dict) else {}
 
     # Gom hàng hóa (Box/PCS theo SKU) đang nằm trên kệ theo từng slot_code từ inbound_receipts
     stored_by_slot = {}
@@ -19472,9 +19557,10 @@ def _enrich_warehouse_config_for_manager(wh_cfg: dict, receipts: list, prepackin
                         box_pct = round((cur_b / float(max_b)) * 100.0, 1) if max_b > 0 else 0.0
                         weight_pct = round((cur_w / float(max_w)) * 100.0, 1) if max_w > 0 else 0.0
                         raw_status = str(sl.get("status") or "Đang sử dụng").strip()
+                        st_lock_sid = st_lock_map.get(sc, "")
 
-                        if raw_status in ("Tạm khóa", "Ngừng sử dụng"):
-                            comp_state = "Tạm khóa"
+                        if raw_status in ("Tạm khóa", "Ngừng sử dụng") or st_lock_sid:
+                            comp_state = f"Đang kiểm kê ({st_lock_sid})" if st_lock_sid else "Tạm khóa"
                             st_wh["locked_slots"] += 1
                         else:
                             st_wh["available_slots"] += 1
@@ -19489,6 +19575,9 @@ def _enrich_warehouse_config_for_manager(wh_cfg: dict, receipts: list, prepackin
                                 st_wh["empty_slots"] += 1
                             else:
                                 comp_state = "Đang sử dụng"
+
+                        sl["stocktake_locked"] = bool(st_lock_sid)
+                        sl["stocktake_session_id"] = st_lock_sid
 
                         sl["internal_id"] = str(sl.get("internal_id") or f"LOCID-{wid}-{sc}")
                         sl["qr_code"] = str(sl.get("qr_code") or f"LOC:{wid}:{sc}")
@@ -19612,7 +19701,8 @@ async def _handle_manager_warehouse_config_api(env, request, path: str, method: 
                 a for a in (stocktake.get("adjustments", []) if isinstance(stocktake, dict) else [])
                 if isinstance(a, dict) and a.get("status") == "Chờ phê duyệt"
             ])
-            enriched = _enrich_warehouse_config_for_manager(cfg, receipts, prepacking_orders, packing_orders)
+            st_locked_cfg = await _get_active_stocktake_locked_slots(env)
+            enriched = _enrich_warehouse_config_for_manager(cfg, receipts, prepacking_orders, packing_orders, stocktake_locked_map=st_locked_cfg)
             return json_response({
                 "success": True,
                 "config": enriched,
@@ -19622,7 +19712,8 @@ async def _handle_manager_warehouse_config_api(env, request, path: str, method: 
 
         # 1B. GET /manager/api/warehouse-config/export — Xuất Excel/CSV cấu hình vị trí kho
         if path == "/manager/api/warehouse-config/export" and method == "GET":
-            enriched = _enrich_warehouse_config_for_manager(cfg, receipts, prepacking_orders, packing_orders)
+            st_locked_cfg = await _get_active_stocktake_locked_slots(env)
+            enriched = _enrich_warehouse_config_for_manager(cfg, receipts, prepacking_orders, packing_orders, stocktake_locked_map=st_locked_cfg)
             out = io.StringIO()
             out.write("\ufeff")
             w = csv.writer(out)
@@ -21101,6 +21192,18 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                     400,
                 )
 
+            # Kiểm soát biến động khi đang kiểm kê: tạm khóa vị trí đang kiểm kê
+            st_locked_map = await _get_active_stocktake_locked_slots(env)
+            if slot_code in st_locked_map:
+                return json_response(
+                    {
+                        "success": False,
+                        "code": "SLOT_LOCKED_BY_STOCKTAKE",
+                        "error": f"Vị trí {slot_code} đang tạm khóa nghiệp vụ để kiểm kê (phiên {st_locked_map[slot_code]}). Không thể đưa hàng lên kệ lúc này.",
+                    },
+                    409,
+                )
+
             boxes = target.get("boxes") or []
             to_place = []
             if place_all:
@@ -21704,6 +21807,16 @@ async def _handle_staff_scan_api(env, request, path: str, method: str):
                     })
                     scan_status_lbl = "Lệch vị trí"
                     scan_status_type = "warn"
+
+                # Case 7b: Vị trí đang tạm khóa do phiên kiểm kê
+                st_locked_scan = await _get_active_stocktake_locked_slots(env)
+                lock_sid_scan = st_locked_scan.get(actual_slot or "", "")
+                if lock_sid_scan:
+                    warnings.append({
+                        "code": "SLOT_LOCKED_BY_STOCKTAKE",
+                        "level": "danger",
+                        "message": f"Vị trí {actual_slot} đang tạm khóa nghiệp vụ do phiên kiểm kê {lock_sid_scan}. Không thực hiện nhập/lấy/trả hàng tại vị trí này.",
+                    })
 
                 # Case 8: Box không còn đủ PCS
                 if qty <= 0:
@@ -22800,6 +22913,20 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                 if pick_mode != "FULL_BOX" and req_pick_pcs <= 0:
                     return json_response({"success": False, "error": "Số lượng lấy (PCS) phải lớn hơn 0."}, 400)
 
+                # Kiểm soát biến động khi đang kiểm kê: tạm khóa vị trí đang kiểm kê
+                pick_slot_chk = str(bx.get("shelf_position_id") or bx.get("slot_code") or "").strip().upper()
+                if pick_slot_chk:
+                    st_locked_map = await _get_active_stocktake_locked_slots(env)
+                    if pick_slot_chk in st_locked_map:
+                        return json_response(
+                            {
+                                "success": False,
+                                "code": "SLOT_LOCKED_BY_STOCKTAKE",
+                                "error": f"Vị trí {pick_slot_chk} đang tạm khóa nghiệp vụ để kiểm kê (phiên {st_locked_map[pick_slot_chk]}). Không thể lấy hàng tại vị trí này.",
+                            },
+                            409,
+                        )
+
                 # TC25: Kiểm tra phiên bản & tồn thực tế hiện hành trên Box để chống mất cập nhật / xung đột đồng thời
                 live_box_qty = int(bx.get("quantity") or 0)
                 live_box_ver = int(bx.get("box_version") or 1)
@@ -23177,6 +23304,16 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                 sl = slot_by_code[slot_c]
                 if sl.get("status") != "Đang sử dụng":
                     return json_response({"success": False, "error": f"Vị trí {slot_c} đang bị khóa."}, 400)
+                st_locked_map = await _get_active_stocktake_locked_slots(env)
+                if slot_c in st_locked_map:
+                    return json_response(
+                        {
+                            "success": False,
+                            "code": "SLOT_LOCKED_BY_STOCKTAKE",
+                            "error": f"Vị trí {slot_c} đang tạm khóa nghiệp vụ để kiểm kê (phiên {st_locked_map[slot_c]}). Không thể trả hàng về vị trí này.",
+                        },
+                        409,
+                    )
                 if (ro.get("condition") in ("PENDING_QC", "DAMAGED") or ro.get("return_type") == "CUSTOMER") and sl.get("warehouse_id") != "KHO-RT" and slots_rt:
                     return json_response({"success": False, "error": f"Hàng hoàn khách / '{ro.get('condition_label')}' phải tiếp nhận tại Kho trả hàng / Khu kiểm định (KHO-RT) trước khi nhập kho chính."}, 400)
                 ro["target_slot"] = slot_c
@@ -23191,6 +23328,16 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                     return json_response({"success": False, "error": "Chưa chọn vị trí trả hàng đích."}, 400)
                 if scanned_slot and scanned_slot != target_slot:
                     return json_response({"success": False, "error": f"Vị trí quét ({scanned_slot}) không khớp vị trí trả đích ({target_slot})."}, 400)
+                st_locked_map = await _get_active_stocktake_locked_slots(env)
+                if target_slot in st_locked_map:
+                    return json_response(
+                        {
+                            "success": False,
+                            "code": "SLOT_LOCKED_BY_STOCKTAKE",
+                            "error": f"Vị trí {target_slot} đang tạm khóa nghiệp vụ để kiểm kê (phiên {st_locked_map[target_slot]}). Không thể hoàn tất trả hàng lên kệ lúc này.",
+                        },
+                        409,
+                    )
 
                 cond = str(ro.get("condition") or "INTACT").upper()
                 can_restock = cond in ("INTACT", "OPENED_BOX") and ro.get("return_type") == "INTERNAL"
@@ -25430,9 +25577,47 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             )
 
         staff_name = str(uobj.get("name") or uname or "Nhân viên kho").strip()
+        staff_code_cur = str(uobj.get("staff_code") or "").strip().upper()
         role_code_cur = str(uobj.get("role_code") or ROLE_NAME_TO_KEY.get(uobj.get("role", ""), "WAREHOUSE_STAFF")).strip().upper()
+        if role_code_cur not in ("WAREHOUSE_STAFF", "WAREHOUSE_MANAGER", "ADMIN"):
+            return json_response(
+                {"success": False, "error": "Vai trò hiện tại không có quyền thực hiện nghiệp vụ Kiểm kê kho."},
+                status=403,
+            )
+
         now_dt = datetime.now(timezone.utc) + timedelta(hours=7)
         now_str = now_dt.strftime("%d/%m/%Y %H:%M")
+
+        users_map = await db_get_json(env, "users", {})
+        if not isinstance(users_map, dict):
+            users_map = {}
+
+        def _is_assigned_to_current_user(sess_obj: dict) -> bool:
+            if role_code_cur in ("WAREHOUSE_MANAGER", "ADMIN"):
+                return True
+            raw_ass = str(sess_obj.get("assignee") or "").strip().lower()
+            if not raw_ass:
+                return True
+            generic_tokens = ("all_staff", "nhân viên kho", "nhóm nhân viên kho", "danh sách nhiệm vụ chung", "staff")
+            if any(tok in raw_ass for tok in generic_tokens):
+                return True
+            ass_parts = [p.strip() for p in re.split(r"[,;/]", raw_ass) if p.strip()]
+            my_tokens = {t for t in (staff_name.lower(), str(uname or "").lower(), staff_code_cur.lower()) if t}
+            if any(p in my_tokens for p in ass_parts):
+                return True
+            # Chỉ chặn nếu phiếu được giao đích danh cho một nhân viên khác đang tồn tại trong hệ thống (khớp chính xác từng tên/mã)
+            for uk, uv in users_map.items():
+                if not isinstance(uv, dict) or uk == uname:
+                    continue
+                other_tokens = {
+                    str(uv.get("name") or "").strip().lower(),
+                    str(uk or "").strip().lower(),
+                    str(uv.get("staff_code") or "").strip().lower(),
+                }
+                other_tokens.discard("")
+                if any(p in other_tokens for p in ass_parts):
+                    return False
+            return True
 
         raw_st = await db_get_json(env, "stocktake_data", {})
         st_data = await _ensure_stocktake_seed_in_d1(env, raw_st)
@@ -25450,37 +25635,268 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             wh_data = {}
         raw_receipts = await db_get_json(env, "inbound_receipts", [])
         receipts = [r for r in (raw_receipts if isinstance(raw_receipts, list) else []) if isinstance(r, dict) and not _is_legacy_placeholder_inbound(r)]
+        raw_prepacks = await db_get_json(env, "prepacking_orders", [])
+        prepacks = [p for p in (raw_prepacks if isinstance(raw_prepacks, list) else []) if isinstance(p, dict)]
+        raw_returns = await db_get_json(env, "return_orders", [])
+        return_orders = [r for r in (raw_returns if isinstance(raw_returns, list) else []) if isinstance(r, dict)]
+        raw_picks = await db_get_json(env, "picking_orders", [])
+        picking_orders = [p for p in (raw_picks if isinstance(raw_picks, list) else []) if isinstance(p, dict)]
 
         _, slots_all = _flatten_warehouse_slots_for_inbound(wh_cfg, receipts, target_warehouse_id="")
         slot_by_code = {str(s.get("slot_code") or "").strip().upper(): s for s in slots_all if s.get("slot_code")}
 
+        # Map tồn kho hệ thống thực tế theo từng vị trí (đồng bộ 4 khu: Thường / PRE / Hàng hoàn / Chờ xuất)
+        live_slot_stock = {}
+        for b in (wh_data.get("boxes") or []):
+            if isinstance(b, dict) and b.get("shelf_position_id"):
+                sc = str(b.get("shelf_position_id")).strip().upper()
+                ent = live_slot_stock.setdefault(sc, {"boxes": 0, "pcs": 0})
+                ent["boxes"] += 1
+                ent["pcs"] += max(0, int(b.get("quantity") or 0))
+        for r in receipts:
+            for b in (r.get("boxes") or []):
+                if isinstance(b, dict) and b.get("shelf_position_id"):
+                    sc = str(b.get("shelf_position_id")).strip().upper()
+                    ent = live_slot_stock.setdefault(sc, {"boxes": 0, "pcs": 0})
+                    ent["boxes"] += 1
+                    ent["pcs"] += max(0, int(b.get("quantity") or 0))
+        for sl_raw in slots_all:
+            if sl_raw.get("is_pre_zone") or str(sl_raw.get("slot_code") or "").upper().startswith("PRE-"):
+                sc = str(sl_raw.get("slot_code") or "").strip().upper()
+                pk_q = max(0, int(sl_raw.get("opening_packs") or 0) + int(sl_raw.get("packed_today_packs") or 0))
+                if pk_q > 0:
+                    ent = live_slot_stock.setdefault(sc, {"boxes": 0, "pcs": 0})
+                    ent["boxes"] += 1
+                    ent["pcs"] += pk_q
+        for ro in return_orders:
+            ts = str(ro.get("target_slot") or "").strip().upper()
+            if ts and str(ro.get("status") or "") not in ("Đã hủy", "Hoàn thành"):
+                ent = live_slot_stock.setdefault(ts, {"boxes": 0, "pcs": 0})
+                ent["boxes"] += 1
+                ent["pcs"] += max(0, int(ro.get("actual_pcs") or ro.get("expected_pcs") or 0))
+
+        # Map phiếu điều chỉnh theo session_id để đồng bộ chênh lệch đã ghi nhận lên sơ đồ
+        adj_by_session = {}
+        for a in adjustments:
+            sid_a = str(a.get("session_id") or "").strip()
+            if sid_a:
+                adj_by_session.setdefault(sid_a, []).append(a)
+
         def _staff_status_map(raw_status: str) -> str:
             st = str(raw_status or "").strip()
             if st in ("Chưa bắt đầu", "Chờ thực hiện", "Chờ kiểm kê", ""):
-                return "Chờ thực hiện"
+                return "Chờ kiểm kê"
             if st in ("Đang thực hiện", "Đang kiểm kê", "Đối chiếu"):
                 return "Đang kiểm kê"
             if st in ("Chờ duyệt", "Chờ phê duyệt", "Chờ xác nhận"):
                 return "Chờ phê duyệt"
             if st in ("Hoàn tất", "Đã hoàn tất", "Hoàn thành"):
-                return "Hoàn tất"
-            if st == "Yêu cầu kiểm lại":
+                return "Hoàn thành"
+            if st in ("Yêu cầu kiểm lại", "Kiểm lại"):
                 return "Yêu cầu kiểm lại"
             return st
 
-        def _format_staff_session(s: dict) -> dict:
+        def _detect_area_meta(s: dict) -> tuple:
+            inv_kind = str(s.get("inventory_kind") or "").strip().upper()
+            scope_up = str(s.get("scope") or "").upper()
+            wh_id = str(s.get("warehouse_id") or "").upper()
+            if inv_kind == "PRE" or "PRE" in scope_up or "COMBO" in scope_up:
+                return "PRE", "Khu Pre-packing", "Pack", "Thành phẩm Combo đã đóng"
+            if inv_kind == "RETURNED" or "RT" in wh_id or "HOÀN" in scope_up or "RETURN" in scope_up:
+                return "RETURNED", "Khu hàng hoàn (RETURNED)", "Box, PCS", "Sản phẩm đã trả về, chờ xử lý"
+            if inv_kind == "OUT" or "CHỜ XUẤT" in scope_up or "KHU OUT" in scope_up:
+                return "OUT", "Khu chờ xuất (OUT)", "PCS, Pack", "Hàng đã lấy khỏi kệ, chưa xuất kho"
+            return "REGULAR", "Khu hàng thường", "Box, PCS", "Box và sản phẩm bên trong Box"
+
+        def _resolve_session_slots(s: dict) -> list:
+            inv_kind = str(s.get("inventory_kind") or ("PRE" if "PRE" in str(s.get("scope") or "").upper() else "REGULAR")).upper()
+            scope_str = str(s.get("scope") or "")
+            scope_up = scope_str.upper()
+            wh_id = str(s.get("warehouse_id") or "KHO-01").strip().upper()
+            if inv_kind == "PRE":
+                matched = [sl for sl in slots_all if sl.get("is_pre_zone") or str(sl.get("slot_code") or "").upper().startswith("PRE-")]
+            elif "RT" in scope_up or "HOÀN" in scope_up:
+                matched = [sl for sl in slots_all if "RT" in str(sl.get("warehouse_id") or "").upper() or "RT" in str(sl.get("slot_code") or "").upper()]
+            else:
+                rack_m = re.search(r"(?:KỆ|RACK)\s*([A-Z0-9]+)", scope_up)
+                if not rack_m:
+                    rack_m = re.search(r"\b([A-Z]\d+)\b", scope_up)
+                rack_target = rack_m.group(1) if rack_m else ""
+                if rack_target:
+                    matched = [sl for sl in slots_all if str(sl.get("rack_id") or "").upper() == rack_target and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+                else:
+                    matched = [sl for sl in slots_all if not sl.get("is_pre_zone") and (not wh_id or str(sl.get("warehouse_id") or "").upper() == wh_id)]
+            return matched
+
+        def _build_session_slots_map(s: dict, matched_slots: list) -> list:
+            verified = set(str(v).strip().upper() for v in (s.get("verified_slots") or []) if v)
+            counts_by_slot = {}
+            for rc in (s.get("staff_counts") or []):
+                if isinstance(rc, dict):
+                    sc = str(rc.get("slot_code") or "").strip().upper()
+                    if sc:
+                        counts_by_slot.setdefault(sc, []).append(rc)
+            # Đồng bộ thêm kết quả từ results & adjustments (cho các phiên đã gửi / hoàn tất / kiểm kê cũ)
+            if not counts_by_slot:
+                for rc in (s.get("results") or []):
+                    if isinstance(rc, dict):
+                        sc = str(rc.get("location") or rc.get("slot_code") or "").strip().upper()
+                        if sc:
+                            counts_by_slot.setdefault(sc, []).append(rc)
+                for adj_s in adj_by_session.get(str(s.get("id") or ""), []):
+                    for it in (adj_s.get("items") or adj_s.get("lines") or []):
+                        if isinstance(it, dict):
+                            sc = str(it.get("location") or it.get("slot_code") or "").strip().upper()
+                            if sc:
+                                counts_by_slot.setdefault(sc, []).append({
+                                    "slot_code": sc,
+                                    "box_id": it.get("box_code") or it.get("box_id") or "",
+                                    "system_pcs": int(it.get("system_pcs") or it.get("system_qty") or 0),
+                                    "counted_pcs": int(it.get("counted_pcs") or it.get("counted_qty") or 0),
+                                    "diff": int(it.get("counted_pcs") or it.get("counted_qty") or 0) - int(it.get("system_pcs") or it.get("system_qty") or 0),
+                                })
+
+            # Chuẩn hóa mã vị trí ngắn (vd A1-01 -> A1-001) để khớp với sơ đồ warehouse_config
+            norm_counts_by_slot = {}
+            for k_sc, v_list in counts_by_slot.items():
+                norm_counts_by_slot.setdefault(k_sc, []).extend(v_list)
+                m_short = re.match(r"^([A-Z]\d+)-(\d{1,2})$", k_sc)
+                if m_short:
+                    padded = f"{m_short.group(1)}-{m_short.group(2).zfill(3)}"
+                    norm_counts_by_slot.setdefault(padded, []).extend(v_list)
+
+            st_sess = _staff_status_map(s.get("status"))
+            stored_counted = int(s.get("counted_slots") or 0)
+            explicit_counted_count = len(verified) + len([k for k in counts_by_slot if k not in verified])
+            need_synthetic_fill = max(0, stored_counted - explicit_counted_count) if (stored_counted > 0 and explicit_counted_count < stored_counted) else 0
+            filled_so_far = 0
+
+            out_map = []
+            for sl in matched_slots:
+                sc = str(sl.get("slot_code") or "").strip().upper()
+                recs = norm_counts_by_slot.get(sc, [])
+                live_info = live_slot_stock.get(sc) or {"boxes": 0, "pcs": 0}
+                if recs:
+                    sys_q = sum(int(r.get("system_pcs") or 0) for r in recs)
+                    act_q = sum(int(r.get("counted_pcs") or 0) for r in recs)
+                    diff_q = act_q - sys_q
+                    has_issue = any(bool(r.get("issue_type")) or int(r.get("diff") or (int(r.get("counted_pcs") or 0) - int(r.get("system_pcs") or 0))) != 0 for r in recs)
+                    st_slot = "diff" if has_issue else "matched"
+                    box_cnt = len(recs)
+                elif sc in verified:
+                    sys_q = live_info["pcs"]
+                    act_q = live_info["pcs"]
+                    diff_q = 0
+                    st_slot = "empty_verified" if live_info["boxes"] == 0 else "matched"
+                    box_cnt = live_info["boxes"]
+                elif st_sess in ("Chờ phê duyệt", "Hoàn thành") or filled_so_far < need_synthetic_fill:
+                    filled_so_far += 1
+                    sys_q = live_info["pcs"]
+                    act_q = live_info["pcs"]
+                    diff_q = 0
+                    st_slot = "matched" if live_info["boxes"] > 0 else "empty_verified"
+                    box_cnt = live_info["boxes"]
+                else:
+                    sys_q = live_info["pcs"]
+                    act_q = 0
+                    diff_q = 0
+                    st_slot = "uncounted"
+                    box_cnt = live_info["boxes"]
+                out_map.append({
+                    "slot_code": sc,
+                    "short_code": sc.split("-")[-1] if "-" in sc else sc,
+                    "warehouse_id": sl.get("warehouse_id") or "KHO-01",
+                    "zone_id": sl.get("zone_id") or "",
+                    "zone_name": sl.get("zone_name") or "",
+                    "rack_id": sl.get("rack_id") or "",
+                    "floor_no": str(sl.get("floor_no") or "01").zfill(2),
+                    "status": st_slot,
+                    "system_pcs": sys_q,
+                    "counted_pcs": act_q,
+                    "diff_pcs": diff_q,
+                    "box_count": box_cnt,
+                    "live_box_count": live_info["boxes"],
+                    "live_system_pcs": live_info["pcs"],
+                })
+            return out_map
+
+        def _format_staff_session(s: dict, include_slots_map: bool = False) -> dict:
             out = dict(s)
             st_mapped = _staff_status_map(out.get("status"))
-            inv_kind = str(out.get("inventory_kind") or ("PRE" if "PRE" in str(out.get("scope") or "").upper() else "REGULAR")).upper()
+            area_type, area_label, unit_display, area_object = _detect_area_meta(out)
+            inv_kind = "PRE" if area_type == "PRE" else "REGULAR"
+            matched_slots = _resolve_session_slots(out)
+            slots_map_built = _build_session_slots_map(out, matched_slots)
+            recount_slots_set = {str(x).strip().upper() for x in (out.get("recount_slots") or []) if x}
+            for sm in slots_map_built:
+                sm["is_recount_target"] = sm["slot_code"] in recount_slots_set
+
             out["status"] = st_mapped
             out["inventory_kind"] = inv_kind
-            out["unit"] = "Pack" if inv_kind == "PRE" else "PCS"
-            out["scope_type_label"] = out.get("count_type") or out.get("mode") or ("Khu PRE (Pack)" if inv_kind == "PRE" else "Định kỳ")
+            out["area_type"] = area_type
+            out["area_label"] = area_label
+            out["area_object"] = area_object
+            out["unit"] = "Pack" if area_type == "PRE" else "PCS"
+            out["unit_display"] = unit_display
+            raw_mode = str(out.get("mode") or out.get("count_type") or out.get("scope_type_label") or "").lower()
+            out["count_kind"] = "Đột xuất" if ("đột xuất" in raw_mode or "spot" in raw_mode or "đột xuất" in str(out.get("scope") or "").lower()) else "Định kỳ"
+            out["scope_type_label"] = out.get("count_type") or out.get("mode") or out["count_kind"]
             out["snapshot_time"] = out.get("snapshot_at") or out.get("snapshot_time") or ""
             out["blind_count"] = bool(out.get("blind_count") or ("mù" in str(out.get("mode") or "").lower()))
-            out["total_slots"] = max(1, int(out.get("total_slots") or 1))
+            derived_total = len(matched_slots) if matched_slots else int(out.get("total_slots") or 1)
+            out["total_slots"] = max(1, int(out.get("total_slots") or derived_total or 1))
             verified = out.get("verified_slots") if isinstance(out.get("verified_slots"), list) else []
-            out["counted_slots"] = max(int(out.get("counted_slots") or 0), len(verified))
+            matched_cnt = sum(1 for sm in slots_map_built if sm["status"] in ("matched", "empty_verified"))
+            diff_cnt = sum(1 for sm in slots_map_built if sm["status"] == "diff")
+            uncounted_cnt = sum(1 for sm in slots_map_built if sm["status"] == "uncounted")
+            if slots_map_built:
+                out["total_slots"] = len(slots_map_built)
+                out["counted_slots"] = matched_cnt + diff_cnt
+            else:
+                out["counted_slots"] = min(out["total_slots"], max(int(out.get("counted_slots") or 0), len(verified)))
+            out["matched_slots_count"] = matched_cnt
+            out["diff_slots_count"] = diff_cnt
+            out["uncounted_slots_count"] = uncounted_cnt
+            out["warehouse_id"] = out.get("warehouse_id") or (matched_slots[0].get("warehouse_id") if matched_slots else "KHO-01")
+            out["rack_id"] = out.get("rack_id") or (matched_slots[0].get("rack_id") if matched_slots else "")
+            out["zone_id"] = out.get("zone_id") or (matched_slots[0].get("zone_id") if matched_slots else "")
+            out["zone_name"] = out.get("zone_name") or (matched_slots[0].get("zone_name") if matched_slots else "")
+            out["floors"] = sorted({sm["floor_no"] for sm in slots_map_built if sm.get("floor_no")}, reverse=True)
+            out["assigned_by"] = out.get("assigned_by") or out.get("created_by") or "Quản lý kho"
+            out["priority"] = str(out.get("priority") or ("URGENT" if st_mapped == "Yêu cầu kiểm lại" else "NORMAL")).upper()
+            out["priority_label"] = out.get("priority_label") or ("Khẩn cấp" if out["priority"] == "URGENT" else ("Cao" if out["priority"] == "HIGH" else "Bình thường"))
+            out["deadline"] = out.get("deadline") or out.get("end_at") or out.get("time_range") or "--"
+            dl_dt = _parse_stocktake_dt(str(out.get("deadline") or ""))
+            out["is_overdue"] = bool(dl_dt and dl_dt < now_dt.replace(tzinfo=None) and st_mapped not in ("Hoàn thành", "Chờ phê duyệt"))
+            out["recount_reason"] = out.get("recount_reason") or out.get("reject_reason") or ""
+            out["needs_reverify"] = bool(out.get("needs_reverify", False))
+            locked_list = [str(x).upper() for x in (out.get("locked_slots") or []) if x]
+            out["locked_slots_count"] = len(locked_list)
+            out["is_slot_locked"] = bool(locked_list) or st_mapped in ("Đang kiểm kê", "Yêu cầu kiểm lại")
+            out["can_execute"] = _is_assigned_to_current_user(out)
+            out["last_saved_at"] = out.get("last_saved_at") or ""
+
+            # Chỉ mục tìm kiếm nhanh theo mã phiếu, sản phẩm, SKU, mã Box, vị trí
+            search_parts = [
+                str(out.get("id") or ""),
+                str(out.get("scope") or ""),
+                str(out.get("warehouse_id") or ""),
+                str(out.get("rack_id") or ""),
+                str(out.get("zone_name") or ""),
+                str(out.get("assignee") or ""),
+            ]
+            for rc in (out.get("staff_counts") or []):
+                if isinstance(rc, dict):
+                    search_parts.extend([str(rc.get("box_id") or ""), str(rc.get("sku") or ""), str(rc.get("product_name") or ""), str(rc.get("slot_code") or "")])
+            for rc in (out.get("results") or []):
+                if isinstance(rc, dict):
+                    search_parts.extend([str(rc.get("box_id") or ""), str(rc.get("sku") or ""), str(rc.get("product_name") or ""), str(rc.get("location") or "")])
+            for sm in slots_map_built:
+                search_parts.append(str(sm.get("slot_code") or ""))
+            out["search_index"] = " ".join(p for p in search_parts if p).lower()
+
+            if include_slots_map:
+                out["slots_map"] = slots_map_built
             return out
 
         def _collect_slot_items(slot_code: str, sess: dict) -> list:
@@ -25509,14 +25925,72 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                             "box_id": bid,
                             "sku": str(pi.get("combo_code") or "PRE").upper(),
                             "product_name": pi.get("combo_name") or pi.get("combo_code") or "Thành phẩm PRE",
+                            "slot_code": sc_u,
+                            "lot_no": pi.get("batch_code") or "—",
+                            "expiry_date": pi.get("expiry_date") or "—",
+                            "pcs_per_box": 1,
+                            "box_status": "Thành phẩm PRE",
                             "object_type": "PRE",
                             "unit": "Pack",
                             "system_pcs": sys_q,
                             "counted_pcs": prev.get("counted_pcs") if prev else None,
                             "condition": prev.get("condition") if prev else "Bình thường",
+                            "note": prev.get("note") if prev else "",
                             "issue_type": prev.get("issue_type") if prev else "",
                             "version": int(pi.get("version") or 1),
                         })
+                # Đồng bộ thành phẩm PRE trực tiếp từ cấu hình kho (warehouse_config) & lệnh prepacking đã hoàn thành
+                sl_pre = slot_by_code.get(sc_u)
+                if sl_pre:
+                    cc = str(sl_pre.get("combo_code") or "").strip().upper()
+                    pk_q = max(0, int(sl_pre.get("opening_packs") or 0) + int(sl_pre.get("packed_today_packs") or 0))
+                    bid_pre = f"PRE-{cc or sc_u}"
+                    if pk_q > 0 and bid_pre not in seen_ids:
+                        seen_ids.add(bid_pre)
+                        prev = counts_map.get(bid_pre)
+                        items.append({
+                            "box_id": bid_pre,
+                            "sku": cc or "PRE",
+                            "product_name": sl_pre.get("combo_name") or cc or f"Thành phẩm PRE ({sc_u})",
+                            "slot_code": sc_u,
+                            "lot_no": sl_pre.get("batch_code") or "Lô PRE",
+                            "expiry_date": "—",
+                            "pcs_per_box": 1,
+                            "box_status": "Thành phẩm Combo",
+                            "object_type": "PRE",
+                            "unit": "Pack",
+                            "system_pcs": pk_q,
+                            "counted_pcs": prev.get("counted_pcs") if prev else None,
+                            "condition": prev.get("condition") if prev else "Bình thường",
+                            "note": prev.get("note") if prev else "",
+                            "issue_type": prev.get("issue_type") if prev else "",
+                            "version": 1,
+                        })
+                for pp in prepacks:
+                    if str(pp.get("target_slot") or pp.get("slot_code") or "").strip().upper() == sc_u and str(pp.get("status") or "") in ("Hoàn thành", "Hoàn tất", "Đã lưu trữ"):
+                        bid_pp = str(pp.get("batch_code") or pp.get("id") or "").strip().upper()
+                        if bid_pp and bid_pp not in seen_ids:
+                            seen_ids.add(bid_pp)
+                            prev = counts_map.get(bid_pp)
+                            sys_q = int(pp.get("actual_packs") or pp.get("target_packs") or 0)
+                            items.append({
+                                "box_id": bid_pp,
+                                "sku": str(pp.get("combo_code") or "PRE").upper(),
+                                "product_name": pp.get("combo_name") or pp.get("combo_code") or "Thành phẩm PRE",
+                                "slot_code": sc_u,
+                                "lot_no": pp.get("batch_code") or "—",
+                                "expiry_date": "—",
+                                "pcs_per_box": 1,
+                                "box_status": "Thành phẩm PRE",
+                                "object_type": "PRE",
+                                "unit": "Pack",
+                                "system_pcs": sys_q,
+                                "counted_pcs": prev.get("counted_pcs") if prev else None,
+                                "condition": prev.get("condition") if prev else "Bình thường",
+                                "note": prev.get("note") if prev else "",
+                                "issue_type": prev.get("issue_type") if prev else "",
+                                "version": 1,
+                            })
             else:
                 for b in (wh_data.get("boxes") or []):
                     if isinstance(b, dict) and str(b.get("shelf_position_id") or "").strip().upper() == sc_u:
@@ -25528,11 +26002,17 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                                 "box_id": bid,
                                 "sku": str(b.get("sku") or "").upper(),
                                 "product_name": b.get("product_name") or b.get("sku") or "",
+                                "slot_code": sc_u,
+                                "lot_no": b.get("lot_no") or b.get("batch_code") or b.get("lot") or "—",
+                                "expiry_date": b.get("expiry_date") or b.get("hsd") or "—",
+                                "pcs_per_box": int(b.get("pcs_per_box") or b.get("initial_quantity") or b.get("quantity") or 0),
+                                "box_status": b.get("status") or b.get("condition") or "Nguyên vẹn",
                                 "object_type": "RETURNED" if "RT" in sc_u else "ON_SHELF",
                                 "unit": "PCS",
                                 "system_pcs": int(b.get("quantity") or 0),
                                 "counted_pcs": prev.get("counted_pcs") if prev else None,
                                 "condition": prev.get("condition") if prev else "Bình thường",
+                                "note": prev.get("note") if prev else "",
                                 "issue_type": prev.get("issue_type") if prev else "",
                                 "version": int(b.get("box_version") or 1),
                             })
@@ -25547,14 +26027,45 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                                     "box_id": bid,
                                     "sku": str(b.get("sku") or "").upper(),
                                     "product_name": b.get("product_name") or b.get("sku") or "",
-                                    "object_type": "ON_SHELF",
+                                    "slot_code": sc_u,
+                                    "lot_no": b.get("lot_no") or b.get("batch_code") or b.get("lot") or "—",
+                                    "expiry_date": b.get("expiry_date") or b.get("hsd") or "—",
+                                    "pcs_per_box": int(b.get("pcs_per_box") or b.get("initial_quantity") or b.get("quantity") or 0),
+                                    "box_status": b.get("status") or b.get("condition") or "Nguyên vẹn",
+                                    "object_type": "RETURNED" if "RT" in sc_u else "ON_SHELF",
                                     "unit": "PCS",
                                     "system_pcs": int(b.get("quantity") or 0),
                                     "counted_pcs": prev.get("counted_pcs") if prev else None,
                                     "condition": prev.get("condition") if prev else "Bình thường",
+                                    "note": prev.get("note") if prev else "",
                                     "issue_type": prev.get("issue_type") if prev else "",
                                     "version": int(b.get("box_version") or 1),
                                 })
+                # Đồng bộ hàng hoàn (RETURNED) tại vị trí kho trả hàng
+                for ro in return_orders:
+                    if str(ro.get("target_slot") or "").strip().upper() == sc_u and str(ro.get("status") or "") not in ("Đã hủy",):
+                        bid_rt = str(ro.get("new_box_id") or ro.get("original_box_id") or ro.get("id") or "").strip().upper()
+                        if bid_rt and bid_rt not in seen_ids:
+                            seen_ids.add(bid_rt)
+                            prev = counts_map.get(bid_rt)
+                            items.append({
+                                "box_id": bid_rt,
+                                "sku": str(ro.get("sku") or "").upper(),
+                                "product_name": ro.get("product_name") or ro.get("sku") or "Hàng hoàn",
+                                "slot_code": sc_u,
+                                "lot_no": "Hàng hoàn",
+                                "expiry_date": "—",
+                                "pcs_per_box": int(ro.get("actual_pcs") or ro.get("expected_pcs") or 0),
+                                "box_status": ro.get("condition_label") or "Hàng hoàn chờ xử lý",
+                                "object_type": "RETURNED",
+                                "unit": "PCS",
+                                "system_pcs": int(ro.get("actual_pcs") or ro.get("expected_pcs") or 0),
+                                "counted_pcs": prev.get("counted_pcs") if prev else None,
+                                "condition": prev.get("condition") if prev else "Bình thường",
+                                "note": prev.get("note") if prev else "",
+                                "issue_type": prev.get("issue_type") if prev else "",
+                                "version": 1,
+                            })
 
             # Thêm các bất thường phát sinh ngoài danh sách tại vị trí này (nếu có)
             for bid_c, rec_c in counts_map.items():
@@ -25575,16 +26086,37 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
 
         # 1. GET /api/staff/stock-counts
         if path == "/api/staff/stock-counts" and method == "GET":
-            formatted = [_format_staff_session(s) for s in sessions]
+            assigned_sessions = [s for s in sessions if _is_assigned_to_current_user(s)]
+            formatted = [_format_staff_session(s, include_slots_map=True) for s in assigned_sessions]
+            # Sắp xếp ưu tiên: Yêu cầu kiểm lại -> Quá hạn -> Đang kiểm kê -> Chờ kiểm kê -> Chờ phê duyệt -> Hoàn thành
+            st_rank = {"Yêu cầu kiểm lại": 0, "Đang kiểm kê": 1, "Chờ kiểm kê": 2, "Chờ phê duyệt": 3, "Hoàn thành": 4}
+            prio_rank = {"URGENT": 0, "HIGH": 1, "NORMAL": 2}
+            formatted.sort(key=lambda x: (
+                0 if x.get("status") == "Yêu cầu kiểm lại" else (1 if x.get("is_overdue") else 2),
+                st_rank.get(x.get("status"), 5),
+                prio_rank.get(x.get("priority"), 2),
+                str(x.get("id") or ""),
+            ))
             stats = {
-                "waiting": sum(1 for s in formatted if s["status"] == "Chờ thực hiện"),
-                "counting": sum(1 for s in formatted if s["status"] in ("Đang kiểm kê", "Yêu cầu kiểm lại")),
+                "waiting": sum(1 for s in formatted if s["status"] == "Chờ kiểm kê"),
+                "counting": sum(1 for s in formatted if s["status"] == "Đang kiểm kê"),
+                "recount": sum(1 for s in formatted if s["status"] == "Yêu cầu kiểm lại"),
                 "pending_approval": sum(1 for s in formatted if s["status"] == "Chờ phê duyệt"),
-                "completed": sum(1 for s in formatted if s["status"] == "Hoàn tất"),
+                "completed": sum(1 for s in formatted if s["status"] == "Hoàn thành"),
             }
+            tot_sl = sum(int(s.get("total_slots") or 0) for s in formatted)
+            cnt_sl = sum(int(s.get("counted_slots") or 0) for s in formatted)
+            today_pct = min(100, round((cnt_sl / tot_sl) * 100)) if tot_sl > 0 else 0
             return json_response({
                 "success": True,
                 "stats": stats,
+                "today_progress": {"counted_slots": cnt_sl, "total_slots": tot_sl, "percent": today_pct},
+                "filters_meta": {
+                    "warehouses": sorted({str(sl.get("warehouse_id") or "") for sl in slots_all if sl.get("warehouse_id")}),
+                    "zones": sorted({str(sl.get("zone_name") or sl.get("zone_id") or "") for sl in slots_all if sl.get("zone_name") or sl.get("zone_id")}),
+                    "racks": sorted({str(sl.get("rack_id") or "") for sl in slots_all if sl.get("rack_id")}),
+                    "floors": sorted({str(sl.get("floor_no") or "").zfill(2) for sl in slots_all if sl.get("floor_no")}),
+                },
                 "sessions": formatted,
                 "history": history_list[:40],
                 "staff": {"username": uname, "name": staff_name, "role": uobj.get("role") or "Nhân viên kho", "role_code": role_code_cur},
@@ -25616,23 +26148,67 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                 "error": "Nhân viên kho không có quyền phê duyệt hoặc từ chối điều chỉnh tồn kho (TC23).",
             }, 403)
 
+        # Chặn nhân viên thao tác trên phiếu không được phân công (kiểm tra tại API)
+        if not _is_assigned_to_current_user(sess):
+            return json_response({
+                "success": False,
+                "error": f"Phiếu kiểm kê {sess_id} không được phân công cho bạn ({staff_name}).",
+            }, 403)
+
         if not action and method == "GET":
-            return json_response({"success": True, "session": _format_staff_session(sess)})
+            return json_response({"success": True, "session": _format_staff_session(sess, include_slots_map=True)})
 
         if action == "summary" and method == "GET":
             recs = [r for r in (sess.get("staff_counts") or []) if isinstance(r, dict)]
+            if not recs:
+                # Đồng bộ kết quả từ results hoặc phiếu điều chỉnh liên kết (cho các phiếu đã gửi/hoàn tất)
+                for r_res in (sess.get("results") or []):
+                    if isinstance(r_res, dict):
+                        recs.append({
+                            "slot_code": r_res.get("location") or r_res.get("slot_code") or "—",
+                            "box_id": r_res.get("box_id") or r_res.get("box_code") or "—",
+                            "sku": r_res.get("sku") or "—",
+                            "product_name": r_res.get("product_name") or r_res.get("name") or "",
+                            "unit": r_res.get("unit") or "PCS",
+                            "system_pcs": int(r_res.get("system_pcs") or r_res.get("system_qty") or 0),
+                            "counted_pcs": int(r_res.get("counted_pcs") or r_res.get("counted_qty") or 0),
+                            "condition": r_res.get("condition") or "Bình thường",
+                            "note": r_res.get("note") or "",
+                            "issue_type": r_res.get("issue_type") or "",
+                        })
+            if not recs:
+                for adj_s in adj_by_session.get(sess_id, []):
+                    for it in (adj_s.get("items") or adj_s.get("lines") or []):
+                        if isinstance(it, dict):
+                            recs.append({
+                                "slot_code": it.get("location") or it.get("slot_code") or "—",
+                                "box_id": it.get("box_code") or it.get("box_id") or "—",
+                                "sku": it.get("sku") or "—",
+                                "product_name": it.get("name") or it.get("product_name") or "",
+                                "unit": adj_s.get("unit") or "PCS",
+                                "system_pcs": int(it.get("system_pcs") or it.get("system_qty") or 0),
+                                "counted_pcs": int(it.get("counted_pcs") or it.get("counted_qty") or 0),
+                                "condition": adj_s.get("status") or "Đã ghi nhận chênh lệch",
+                                "note": adj_s.get("explanation") or adj_s.get("reason") or "",
+                                "issue_type": it.get("issue_type") or "",
+                            })
             matched_b = sum(1 for r in recs if not r.get("issue_type") and int(r.get("counted_pcs") or 0) == int(r.get("system_pcs") or 0))
             diff_b = sum(1 for r in recs if not r.get("issue_type") and int(r.get("counted_pcs") or 0) != int(r.get("system_pcs") or 0))
             misc_b = sum(1 for r in recs if r.get("issue_type") in ("WRONG_LOCATION", "UNREGISTERED_BOX"))
             lost_b = sum(1 for r in recs if r.get("issue_type") in ("NOT_FOUND", "DAMAGED_BOX"))
-            fmt_s = _format_staff_session(sess)
+            fmt_s = _format_staff_session(sess, include_slots_map=True)
+            uncounted_list = [sm["slot_code"] for sm in (fmt_s.get("slots_map") or []) if sm.get("status") == "uncounted"]
             return json_response({
                 "success": True,
                 "session_id": sess_id,
                 "status": fmt_s["status"],
                 "unit": fmt_s["unit"],
+                "area_label": fmt_s.get("area_label") or "Khu hàng thường",
                 "counted_slots": fmt_s["counted_slots"],
                 "total_slots": fmt_s["total_slots"],
+                "uncounted_slots": uncounted_list,
+                "recount_reason": fmt_s.get("recount_reason") or "",
+                "needs_reverify": fmt_s.get("needs_reverify", False),
                 "matched_boxes": matched_b,
                 "diff_boxes": diff_b,
                 "misc_boxes": misc_b,
@@ -25642,18 +26218,94 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
 
         body = await read_json_body(request)
 
-        # 2. POST /api/staff/stock-counts/<id>/start — Chốt mốc tồn đối chiếu khi bắt đầu
+        # 2. POST /api/staff/stock-counts/<id>/start — Tiếp nhận nhiệm vụ, chốt mốc tồn & khóa vị trí phạm vi
         if action == "start" and method == "POST":
+            cur_st = _staff_status_map(sess.get("status"))
+            if cur_st in ("Chờ phê duyệt", "Hoàn thành"):
+                return json_response({"success": True, "session": _format_staff_session(sess, include_slots_map=True)})
             if not sess.get("snapshot_stock_map"):
                 sess["snapshot_stock_map"] = await _build_stocktake_snapshot_map(env)
             if not sess.get("snapshot_at"):
                 sess["snapshot_at"] = now_str
-            sess["status"] = "Đang kiểm kê"
+            if cur_st != "Yêu cầu kiểm lại":
+                sess["status"] = "Đang kiểm kê"
             sess["started_by"] = staff_name
+            sess["started_at"] = sess.get("started_at") or now_str
+            sess["locked_slots"] = [str(sl.get("slot_code") or "").upper() for sl in _resolve_session_slots(sess) if sl.get("slot_code")]
             sessions[idx_s] = sess
             st_data["sessions"] = sessions
             await db_set_json(env, "stocktake_data", st_data)
-            return json_response({"success": True, "session": _format_staff_session(sess)})
+            return json_response({"success": True, "session": _format_staff_session(sess, include_slots_map=True)})
+
+        # 2b. POST /api/staff/stock-counts/<id>/save-progress — Lưu tiến độ / Tạm dừng (Auto-save)
+        if action == "save-progress" and method == "POST":
+            if _staff_status_map(sess.get("status")) in ("Chờ phê duyệt", "Hoàn thành"):
+                return json_response({"success": False, "error": "Phiếu đã gửi duyệt hoặc hoàn thành."}, 409)
+            if "note" in body:
+                sess["submit_note"] = str(body.get("note") or "").strip()
+            if "blind_count" in body and not sess.get("blind_count_enforced"):
+                sess["blind_count"] = bool(body.get("blind_count"))
+            sess["last_saved_at"] = now_str
+            sess["last_saved_by"] = staff_name
+            sessions[idx_s] = sess
+            st_data["sessions"] = sessions
+            await db_set_json(env, "stocktake_data", st_data)
+            return json_response({
+                "success": True,
+                "message": f"Đã lưu tiến độ kiểm kê lúc {now_str}.",
+                "session": _format_staff_session(sess, include_slots_map=True),
+            })
+
+        # 2c. POST /api/staff/stock-counts/<id>/verify-empty — Xác nhận vị trí trống thực tế (phân biệt với chưa kiểm kê)
+        if action == "verify-empty" and method == "POST":
+            if _staff_status_map(sess.get("status")) in ("Chờ phê duyệt", "Hoàn thành"):
+                return json_response({"success": False, "error": "Phiếu đã gửi duyệt hoặc hoàn thành — không thể sửa."}, 409)
+            slot_code = str(body.get("slot_code") or "").strip().upper()
+            if not slot_code or slot_code not in slot_by_code:
+                return json_response({"success": False, "error": "Mã vị trí không hợp lệ."}, 400)
+            slot_items = _collect_slot_items(slot_code, sess)
+            # Nếu hệ thống đang có Box tại vị trí này nhưng thực tế trống -> ghi nhận thiếu Box (NOT_FOUND) cho các Box đó
+            if slot_items:
+                counts_list = sess.setdefault("staff_counts", [])
+                for bx in slot_items:
+                    if bx.get("counted_pcs") is None:
+                        counts_list.append({
+                            "slot_code": slot_code,
+                            "box_id": bx["box_id"],
+                            "sku": bx["sku"],
+                            "product_name": bx["product_name"],
+                            "object_type": bx.get("object_type") or "ON_SHELF",
+                            "unit": bx.get("unit") or "PCS",
+                            "system_pcs": int(bx.get("system_pcs") or 0),
+                            "counted_pcs": 0,
+                            "diff": -int(bx.get("system_pcs") or 0),
+                            "discrepancy_type": "Thiếu hàng",
+                            "condition": "Vị trí thực tế trống (không tìm thấy Box)",
+                            "note": str(body.get("note") or "Vị trí đáng lẽ có hàng nhưng thực tế trống").strip(),
+                            "issue_type": "NOT_FOUND",
+                            "counted_by": staff_name,
+                            "counted_at": now_str,
+                        })
+            verified = sess.setdefault("verified_slots", [])
+            if slot_code not in verified:
+                verified.append(slot_code)
+            sess["counted_slots"] = max(int(sess.get("counted_slots") or 0), len(verified))
+            if _staff_status_map(sess.get("status")) == "Chờ kiểm kê":
+                sess["status"] = "Đang kiểm kê"
+            sess["last_saved_at"] = now_str
+            sessions[idx_s] = sess
+            st_data["sessions"] = sessions
+            await db_set_json(env, "stocktake_data", st_data)
+            return json_response({
+                "success": True,
+                "message": (
+                    f"Đã ghi nhận vị trí {slot_code} thực tế trống (phát hiện thiếu {len(slot_items)} Box so với hệ thống)."
+                    if slot_items else
+                    f"Đã xác nhận vị trí {slot_code} trống thực tế (Khớp 0 Box)."
+                ),
+                "slot_boxes": _collect_slot_items(slot_code, sess),
+                "session": _format_staff_session(sess, include_slots_map=True),
+            })
 
         # 3. POST /api/staff/stock-counts/<id>/scan — Quét vị trí kệ / Box / PRE (TC05, TC18)
         if action == "scan" and method == "POST":
@@ -25702,7 +26354,32 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                 slot_items = _collect_slot_items(slot_code, sess)
                 hit = next((x for x in slot_items if x["box_id"] == code_u), None)
                 if not hit:
-                    return json_response({"success": False, "error": f"Không tìm thấy mã Box / lô PRE '{code_u}' tại vị trí {slot_code} (TC18)."}, 404)
+                    # Kiểm tra xem Box có tồn tại ở vị trí khác trong kho không (phát hiện sai vị trí)
+                    other_slot = None
+                    for b_all in (wh_data.get("boxes") or []):
+                        if isinstance(b_all, dict) and str(b_all.get("box_id") or "").strip().upper() == code_u:
+                            other_slot = str(b_all.get("shelf_position_id") or "").strip().upper()
+                            break
+                    if not other_slot:
+                        for r_all in receipts:
+                            for b_all in (r_all.get("boxes") or []):
+                                if isinstance(b_all, dict) and str(b_all.get("box_id") or "").strip().upper() == code_u:
+                                    other_slot = str(b_all.get("shelf_position_id") or "").strip().upper()
+                                    break
+                            if other_slot:
+                                break
+                    if other_slot:
+                        return json_response({
+                            "success": False,
+                            "wrong_location": True,
+                            "expected_slot": other_slot,
+                            "error": f"Box '{code_u}' đang nằm sai vị trí! Hệ thống ghi nhận ở {other_slot}, không phải {slot_code}.",
+                        }, 409)
+                    return json_response({
+                        "success": False,
+                        "not_in_system": True,
+                        "error": f"Mã Box / lô PRE '{code_u}' không tồn tại trên hệ thống tại vị trí {slot_code} (TC18).",
+                    }, 404)
                 already = hit.get("counted_pcs") is not None
                 return json_response({
                     "success": True,
@@ -25714,13 +26391,19 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
 
         # 4. POST /api/staff/stock-counts/<id>/counts — Ghi nhận kết quả kiểm đếm (KHÔNG sửa tồn kho chính thức!)
         if action == "counts" and method == "POST":
-            if _staff_status_map(sess.get("status")) in ("Chờ phê duyệt", "Hoàn tất"):
-                return json_response({"success": False, "error": "Phiên kiểm kê đã gửi duyệt hoặc hoàn tất — không thể sửa số liệu."}, 409)
+            if _staff_status_map(sess.get("status")) in ("Chờ phê duyệt", "Hoàn thành"):
+                return json_response({"success": False, "error": "Phiên kiểm kê đã gửi duyệt hoặc hoàn thành — không thể sửa số liệu."}, 409)
             slot_code = str(body.get("slot_code") or "").strip().upper()
             box_id = str(body.get("box_id") or "").strip().upper()
             object_type = str(body.get("object_type") or "ON_SHELF").strip().upper()
             cond = str(body.get("condition") or "Bình thường").strip()
-            allow_recount = bool(body.get("allow_recount", False)) or sess.get("status") == "Yêu cầu kiểm lại"
+            note_c = str(body.get("note") or "").strip()
+            reason_code = str(body.get("reason_code") or "").strip()
+            evidence_img = str(body.get("evidence_image") or "").strip()
+            if len(evidence_img) > 200000:
+                evidence_img = ""
+            manual_entry = bool(body.get("manual_entry", False))
+            allow_recount = bool(body.get("allow_recount", False)) or _staff_status_map(sess.get("status")) == "Yêu cầu kiểm lại"
             try:
                 counted_val = int(body.get("counted_pcs"))
             except Exception:
@@ -25744,18 +26427,27 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                 return json_response({"success": False, "error": f"Box {box_id} đã được kiểm đếm trong phiên này — không cho kiểm đếm trùng."}, 409)
 
             unit_lbl = target_bx.get("unit") or ("Pack" if sess.get("inventory_kind") == "PRE" else "PCS")
+            diff_val = counted_val - int(target_bx["system_pcs"])
+            disc_type = "Khớp tồn" if diff_val == 0 else ("Thiếu hàng" if diff_val < 0 else "Thừa hàng")
             rec_obj = {
                 "slot_code": slot_code,
                 "box_id": box_id,
                 "sku": target_bx["sku"],
                 "product_name": target_bx["product_name"],
+                "lot_no": target_bx.get("lot_no") or "—",
+                "expiry_date": target_bx.get("expiry_date") or "—",
                 "object_type": object_type if object_type in ("ON_SHELF", "OUT", "RETURNED", "PRE", "DAMAGED") else target_bx["object_type"],
                 "unit": unit_lbl,
                 "system_pcs": int(target_bx["system_pcs"]),
                 "counted_pcs": counted_val,
-                "diff": counted_val - int(target_bx["system_pcs"]),
+                "diff": diff_val,
+                "discrepancy_type": disc_type,
                 "condition": cond,
-                "issue_type": "DAMAGED_BOX" if "hư hỏng" in cond.lower() else "",
+                "reason_code": reason_code,
+                "note": note_c,
+                "evidence_image": evidence_img,
+                "manual_entry": manual_entry,
+                "issue_type": "DAMAGED_BOX" if ("hư hỏng" in cond.lower() or "hết hạn" in cond.lower()) else "",
                 "counted_by": staff_name,
                 "counted_at": now_str,
             }
@@ -25768,17 +26460,20 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             if slot_code and slot_code not in verified:
                 verified.append(slot_code)
             sess["counted_slots"] = max(int(sess.get("counted_slots") or 0), len(verified))
-            sess["status"] = "Đang kiểm kê"
+            if _staff_status_map(sess.get("status")) != "Yêu cầu kiểm lại":
+                sess["status"] = "Đang kiểm kê"
+            sess["last_saved_at"] = now_str
             sessions[idx_s] = sess
             st_data["sessions"] = sessions
             await db_set_json(env, "stocktake_data", st_data)
 
             return json_response({
                 "success": True,
-                "message": f"Đã ghi nhận kiểm đếm {box_id}: {counted_val} {unit_lbl} (Chờ Quản lý kho xác minh nếu có chênh lệch).",
+                "message": f"Đã ghi nhận kiểm đếm {box_id}: {counted_val} {unit_lbl} ({disc_type}). Chờ Quản lý kho xác minh nếu có chênh lệch.",
                 "slot_boxes": _collect_slot_items(slot_code, sess),
                 "counted_slots": sess["counted_slots"],
                 "total_slots": max(1, int(sess.get("total_slots") or 1)),
+                "session": _format_staff_session(sess, include_slots_map=True),
             })
 
         # 5. POST /api/staff/stock-counts/<id>/issues — Ghi nhận bất thường (KHÔNG tự sinh Box mới vào tồn kho!)
@@ -25832,14 +26527,36 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             sessions[idx_s] = sess
             st_data["sessions"] = sessions
             await db_set_json(env, "stocktake_data", st_data)
-            return json_response({"success": True, "message": f"Đã ghi nhận bất thường {issue_type} cho {box_code} (chờ Quản lý kho xác minh)."})
+            return json_response({
+                "success": True,
+                "message": f"Đã ghi nhận bất thường {issue_type} cho {box_code} (chờ Quản lý kho xác minh).",
+                "session": _format_staff_session(sess, include_slots_map=True),
+            })
 
         # 6. POST /api/staff/stock-counts/<id>/submit — Gửi kết quả kiểm kê sang Quản lý kho (chưa đổi tồn kho!)
         if action == "submit" and method == "POST":
+            cur_st = _staff_status_map(sess.get("status"))
+            if cur_st in ("Chờ phê duyệt", "Hoàn thành"):
+                return json_response({
+                    "success": False,
+                    "error": f"Phiếu {sess_id} đã ở trạng thái '{cur_st}' — không thể gửi trùng kết quả.",
+                }, 409)
+
+            fmt_chk = _format_staff_session(sess, include_slots_map=True)
+            uncounted_slots = [sm["slot_code"] for sm in (fmt_chk.get("slots_map") or []) if sm.get("status") == "uncounted"]
+            if uncounted_slots:
+                sample_str = ", ".join(uncounted_slots[:5]) + ("..." if len(uncounted_slots) > 5 else "")
+                return json_response({
+                    "success": False,
+                    "uncounted_slots": uncounted_slots,
+                    "error": f"Không thể gửi phiếu khi còn {len(uncounted_slots)} vị trí chưa kiểm đếm ({sample_str}).",
+                }, 400)
+
             recs = [r for r in (sess.get("staff_counts") or []) if isinstance(r, dict)]
-            if not recs:
+            verified_slots_now = sess.get("verified_slots") or []
+            if not recs and not verified_slots_now:
                 return json_response({"success": False, "error": "Cần kiểm đếm ít nhất 1 Box/vị trí trước khi gửi kết quả."}, 400)
-            note = str(body.get("note") or "").strip()
+            note = str(body.get("note") or sess.get("submit_note") or "").strip()
 
             # Tổng hợp kết quả theo phiên để Quản lý kho xem & phê duyệt
             sys_total = sum(int(r.get("system_pcs") or 0) for r in recs)
@@ -25855,6 +26572,8 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             sess["submitted_by"] = staff_name
             sess["submitted_at"] = now_str
             sess["submit_note"] = note
+            sess["locked_slots"] = []
+            sess["needs_reverify"] = False
             sess["results"] = [
                 {
                     "location": r.get("slot_code"),
@@ -25865,7 +26584,9 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
                     "system_pcs": r.get("system_pcs"),
                     "counted_pcs": r.get("counted_pcs"),
                     "diff_pcs": r.get("diff"),
+                    "discrepancy_type": r.get("discrepancy_type") or "",
                     "condition": r.get("condition"),
+                    "note": r.get("note") or "",
                     "issue_type": r.get("issue_type") or "",
                 }
                 for r in recs
@@ -25873,36 +26594,87 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             sessions[idx_s] = sess
             st_data["sessions"] = sessions
 
-            # Nếu có chênh lệch -> tạo phiếu yêu cầu điều chỉnh chờ Quản lý kho phê duyệt (TC23: người lập ≠ người duyệt)
+            # Nếu có chênh lệch -> tạo mới hoặc cập nhật phiếu yêu cầu điều chỉnh chờ Quản lý kho phê duyệt (TC23)
             if has_diff:
                 adj_id = f"ADJ-{sess_id.replace('KK-', '')}"
-                if not any(str(a.get("id")) == adj_id for a in adjustments):
+                diff_lines = [r for r in recs if int(r.get("diff") or 0) != 0 or r.get("issue_type")]
+                existing_adj = next((a for a in adjustments if str(a.get("id")) == adj_id or str(a.get("session_id")) == sess_id), None)
+                if existing_adj:
+                    existing_adj["status"] = "Chờ duyệt"
+                    existing_adj["lines"] = diff_lines
+                    existing_adj["items"] = diff_lines
+                    existing_adj["reason"] = note or existing_adj.get("reason") or f"Chênh lệch kiểm kê phiên {sess_id} ({diff_total:+d})"
+                    existing_adj["version"] = int(existing_adj.get("version") or 1) + 1
+                    existing_adj["scope_completed"] = True
+                    existing_adj.setdefault("history", []).insert(0, {
+                        "time": now_str,
+                        "actor": staff_name,
+                        "action": "Gửi lại kết quả kiểm kê",
+                        "note": note or f"Cập nhật kết quả kiểm đếm lại ({diff_total:+d})",
+                    })
+                else:
                     adjustments.insert(0, {
                         "id": adj_id,
                         "session_id": sess_id,
                         "warehouse_id": sess.get("warehouse_id") or "KHO-01",
                         "inventory_kind": sess.get("inventory_kind") or "REGULAR",
                         "unit": "Pack" if sess.get("inventory_kind") == "PRE" else "PCS",
+                        "scope": sess.get("scope") or "",
+                        "count_type": sess.get("count_type") or "Theo kệ",
+                        "sender": staff_name,
                         "created_by": staff_name,
                         "created_by_id": (uobj or {}).get("user_id", ""),
                         "created_by_username": uname or "",
                         "created_at": now_str,
+                        "sent_at": now_str,
+                        "snapshot_at": sess.get("snapshot_at") or now_str,
+                        "snapshot_stock_map": sess.get("snapshot_stock_map") or {},
+                        "scope_completed": True,
                         "reason": note or f"Chênh lệch kiểm kê phiên {sess_id} ({diff_total:+d})",
+                        "explanation": note or f"Chênh lệch kiểm kê phiên {sess_id} ({diff_total:+d})",
                         "status": "Chờ duyệt",
-                        "lines": [r for r in recs if int(r.get("diff") or 0) != 0 or r.get("issue_type")],
+                        "lines": diff_lines,
+                        "items": diff_lines,
+                        "version": 1,
+                        "history": [{
+                            "time": now_str,
+                            "actor": staff_name,
+                            "action": "Gửi kết quả kiểm kê",
+                            "note": note or f"Gửi đề xuất đối chiếu từ phiên {sess_id}",
+                        }],
                     })
-                    st_data["adjustments"] = adjustments
+                st_data["adjustments"] = adjustments
 
             history_list.insert(0, {
                 "time": now_str,
                 "actor": staff_name,
                 "code": sess_id,
                 "type": "Gửi kết quả kiểm kê",
-                "detail": f"Đã kiểm {len(recs)} mục · Hệ thống: {sys_total} · Thực tế: {act_total} (Chênh lệch: {diff_total:+d})",
-                "result": sess["status"],
+                "detail": f"Đã kiểm {len(recs)} mục ({fmt_chk['counted_slots']}/{fmt_chk['total_slots']} vị trí) · Hệ thống: {sys_total} · Thực tế: {act_total} (Chênh lệch: {diff_total:+d})",
+                "result": "Chờ phê duyệt",
             })
             st_data["history"] = history_list[:100]
             await db_set_json(env, "stocktake_data", st_data)
+
+            # Đồng bộ thông báo sang Quản lý kho
+            try:
+                wh_notices = await db_get_json(env, "warehouse_notifications", [])
+                if not isinstance(wh_notices, list):
+                    wh_notices = []
+                wh_notices.insert(0, {
+                    "id": f"NTF-KK-{sess_id}-{now_dt.strftime('%H%M%S')}",
+                    "type": "STOCKTAKE_SUBMITTED",
+                    "title": f"Kết quả kiểm kê {sess_id} chờ phê duyệt",
+                    "message": f"{staff_name} đã hoàn tất kiểm kê {sess.get('scope') or sess_id} (Chênh lệch: {diff_total:+d} {fmt_chk['unit']}).",
+                    "ref_id": sess_id,
+                    "created_at": now_str,
+                    "read": False,
+                    "link": "/manager/stocktake",
+                })
+                await db_set_json(env, "warehouse_notifications", wh_notices[:60])
+            except Exception:
+                pass
+
             await append_audit_log(
                 env, staff_name, uname or "staff", "Kiểm kê & phê duyệt",
                 f"Nhân viên gửi kết quả kiểm kê {sess_id} (Chênh lệch: {diff_total:+d})",
@@ -25911,7 +26683,7 @@ async def _handle_staff_stock_counts_api(env, request, path: str, method: str):
             return json_response({
                 "success": True,
                 "message": f"Đã gửi kết quả kiểm kê {sess_id} sang Quản lý kho xác minh (tồn kho chưa thay đổi cho tới khi Quản lý phê duyệt).",
-                "session": _format_staff_session(sess),
+                "session": _format_staff_session(sess, include_slots_map=True),
             })
 
         return json_response({"success": False, "error": f"Route Kiểm kê kho không hỗ trợ: {path}"}, 404)
@@ -25945,8 +26717,59 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
             }, 403)
 
         staff_name = str(uobj.get("name") or uname or "Nhân viên kho").strip()
+        staff_code_cur = str(uobj.get("staff_code") or "").strip().upper()
+        role_code_cur = str(uobj.get("role_code") or ROLE_NAME_TO_KEY.get(uobj.get("role", ""), "WAREHOUSE_STAFF")).strip().upper()
         now_dt = datetime.now(timezone.utc) + timedelta(hours=7)
         now_str = now_dt.strftime("%d/%m/%Y %H:%M")
+
+        def _calc_shift(dt_obj: datetime) -> str:
+            h = dt_obj.hour
+            if 6 <= h < 14:
+                return "Ca 1"
+            if 14 <= h < 22:
+                return "Ca 2"
+            return "Ca 3"
+
+        current_shift = _calc_shift(now_dt)
+
+        users_map = await db_get_json(env, "users", {})
+        if not isinstance(users_map, dict):
+            users_map = {}
+
+        def _is_my_tx(*actors) -> bool:
+            """Nhân viên chỉ xem giao dịch do mình thực hiện hoặc được phân công phụ trách."""
+            if role_code_cur in ("WAREHOUSE_MANAGER", "ADMIN"):
+                return True
+            my_tokens = {t for t in (staff_name.lower(), str(uname or "").lower(), staff_code_cur.lower()) if t}
+            generic_tokens = ("all_staff", "nhân viên kho", "nhóm nhân viên kho", "danh sách nhiệm vụ chung", "staff", "")
+            other_real_tokens = set()
+            for uk, uv in users_map.items():
+                if not isinstance(uv, dict) or uk == uname:
+                    continue
+                for t in (uv.get("name"), uk, uv.get("staff_code")):
+                    ts = str(t or "").strip().lower()
+                    if ts:
+                        other_real_tokens.add(ts)
+
+            cleaned_parts = []
+            for a in actors:
+                raw_a = str(a or "").strip().lower()
+                if not raw_a:
+                    continue
+                for p in re.split(r"[,;/]", raw_a):
+                    ps = p.strip()
+                    if ps:
+                        cleaned_parts.append(ps)
+            if not cleaned_parts:
+                return True
+            if any(p in my_tokens for p in cleaned_parts):
+                return True
+            if any(any(g and g in p for g in generic_tokens if g) for p in cleaned_parts):
+                return True
+            # Nếu tất cả người liên quan đều khớp nhân viên thật khác -> không thuộc phạm vi quyền
+            if any(p in other_real_tokens for p in cleaned_parts):
+                return False
+            return True
 
         # Đọc dữ liệu thực tế từ D1 (CHỈ ĐỌC)
         raw_inbounds = await db_get_json(env, "inbound_receipts", [])
@@ -25957,6 +26780,7 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
         raw_packs = await db_get_json(env, "packing_orders", [])
         raw_stocktake = await db_get_json(env, "stocktake_data", {})
         raw_approvals = await db_get_json(env, "approvals_data", {"tickets": []})
+        raw_audits = await db_get_json(env, "audit_logs", [])
 
         approvals_map = {}
         for t in ((raw_approvals or {}).get("tickets") or []):
@@ -25984,11 +26808,28 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
         seen_tx_keys = set()
 
         def _add_tx(item: dict):
-            dedup = (item["type"], item["reference_id"], item.get("box_id") or "")
+            if not _is_my_tx(item.get("performed_by"), item.get("assigned_to")):
+                return
+            dt_val = _parse_dt_any(item.get("occurred_at") or "")
+            if item.get("is_scan_only"):
+                # Chống tạo giao dịch trùng khi quét QR nhiều lần trong cùng phút
+                dedup = ("SCAN", str(item.get("reference_id") or "").upper(), str(item.get("location_snapshot") or "").upper(), dt_val.strftime("%Y%m%d%H%M"))
+            else:
+                dedup = (item["type"], item["reference_id"], item.get("box_id") or "")
             if dedup in seen_tx_keys:
                 return
             seen_tx_keys.add(dedup)
-            item["_dt"] = _parse_dt_any(item.get("occurred_at") or "")
+            item["_dt"] = dt_val
+            item.setdefault("shift", _calc_shift(dt_val))
+            item.setdefault("warehouse_id", "KHO-RT" if "RT" in str(item.get("location_snapshot") or "").upper() else "KHO-01")
+            item.setdefault("assigned_by", item.get("approved_by") or "Quản lý kho")
+            item.setdefault("assigned_to", item.get("performed_by") or staff_name)
+            item.setdefault("affects_stock", (not bool(item.get("is_scan_only"))) and item.get("type") != "STOCKTAKE")
+            item.setdefault("is_outbound_shipment", item.get("type") == "HANDOVER")
+            item.setdefault("display_qty", f"{item.get('operation_qty', 0)} {item.get('quantity_unit', 'PCS')}")
+            item.setdefault("timeline", [
+                {"time": dt_val.strftime("%H:%M"), "label": f"{item.get('event_type') or item.get('type_label')} ({item.get('performed_by') or staff_name})"}
+            ])
             tx_items.append(item)
 
         # 1. Nhập kho & lưu trữ
@@ -26001,38 +26842,63 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
                 st = "Chờ xác nhận"
             tot_pcs = int(r.get("actual_pcs") or r.get("expected_pcs") or 0)
             tot_box = len(r.get("boxes") or []) or int(r.get("actual_boxes") or 0)
+            slot_inb = r.get("suggested_slot") or "KHO-01"
+            tl_inb = []
+            if r.get("created_at"):
+                tl_inb.append({"time": str(r.get("created_at"))[-5:], "label": f"Tạo phiếu nhập ({r.get('created_by') or 'Quản lý kho'})"})
+            if r.get("received_at"):
+                tl_inb.append({"time": str(r.get("received_at"))[-5:], "label": f"Tiếp nhận & kiểm đếm ({r.get('assignee') or staff_name})"})
+            if r.get("placed_at"):
+                tl_inb.append({"time": str(r.get("placed_at"))[-5:], "label": f"Đưa {tot_box} Box lên vị trí {slot_inb}"})
+            if r.get("approved_at"):
+                tl_inb.append({"time": str(r.get("approved_at"))[-5:], "label": f"Quản lý kho phê duyệt ({r.get('approved_by') or 'Quản lý kho'})"})
             _add_tx({
                 "transaction_id": f"TX-NK-{rid}",
                 "type": "INBOUND",
                 "type_label": "Nhập kho & lưu trữ",
-                "event_type": "Lưu trữ lên kệ",
+                "event_type": "Tiếp nhận, tạo Box & lưu trữ lên kệ",
                 "is_scan_only": False,
+                "affects_stock": st == "Hoàn thành",
                 "reference_id": rid,
                 "related_order_id": r.get("po_code") or "",
                 "source_transaction_id": "",
                 "source_url": f"/staff/inbound?ticket={rid}",
                 "product_id": r.get("product_name") or r.get("sku") or "—",
                 "box_id": f"{tot_box} Box" if tot_box else "—",
-                "location_snapshot": r.get("suggested_slot") or "KHO-01",
+                "location_snapshot": slot_inb,
+                "warehouse_id": r.get("warehouse_id") or "KHO-01",
                 "qty_before": 0,
                 "operation_qty": tot_pcs,
                 "qty_after": tot_pcs,
                 "quantity_unit": "PCS",
+                "display_qty": f"{tot_pcs} PCS",
                 "quantity_change": tot_pcs if st == "Hoàn thành" else 0,
                 "status": st,
                 "occurred_at": r.get("placed_at") or r.get("created_at") or now_str,
-                "performed_by": r.get("assignee") or staff_name,
+                "assigned_by": r.get("created_by") or "Quản lý kho",
+                "assigned_to": r.get("assignee") or staff_name,
+                "performed_by": r.get("putaway_staff") or r.get("assignee") or staff_name,
                 "approved_by": r.get("approved_by") or "",
                 "note": r.get("discrepancy_reason") or r.get("notes") or "",
+                "flow": {
+                    "from_label": r.get("supplier") or "Khu tiếp nhận nhập kho",
+                    "from_delta": f"Tiếp nhận {tot_box} Box",
+                    "to_label": f"Vị trí {slot_inb}",
+                    "to_delta": f"+{tot_pcs} PCS" if st == "Hoàn thành" else f"Chờ duyệt (+{tot_pcs} PCS)",
+                    "caption": "Nhập kho & lưu trữ lên kệ" if st == "Hoàn thành" else "Chờ Quản lý kho xác nhận nhập tồn",
+                },
+                "timeline": tl_inb or [{"time": str(r.get("placed_at") or r.get("created_at") or now_str)[-5:], "label": "Lưu trữ hàng lên kệ"}],
                 "details": [
                     {
                         "box_id": b.get("box_id"),
                         "sku": b.get("sku") or b.get("product_name"),
-                        "location": b.get("shelf_position_id") or r.get("suggested_slot") or "—",
+                        "name": b.get("product_name") or b.get("sku"),
+                        "location": b.get("shelf_position_id") or slot_inb,
+                        "req_qty": f"{b.get('initial_quantity') or b.get('quantity', 0)} PCS",
                         "op_qty": f"{b.get('quantity', 0)} PCS",
                         "delta_qty": f"+{b.get('quantity', 0)} PCS" if st == "Hoàn thành" else "Chờ duyệt",
                     }
-                    for b in (r.get("boxes") or [])[:10] if isinstance(b, dict)
+                    for b in (r.get("boxes") or [])[:15] if isinstance(b, dict)
                 ],
             })
 
@@ -26045,9 +26911,10 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
             _add_tx({
                 "transaction_id": f"TX-{sc_id}",
                 "type": "SCAN",
-                "type_label": "Quét QR / Barcode",
-                "event_type": f"Tra cứu {sc.get('code_type') or 'Mã'} (Không đổi tồn)",
+                "type_label": "Quét QR/Barcode",
+                "event_type": f"Tra cứu {sc.get('code_type') or 'Mã Box/Vị trí'} (Không đổi tồn)",
                 "is_scan_only": True,
+                "affects_stock": False,
                 "reference_id": sc.get("code") or sc_id,
                 "related_order_id": sc.get("receipt_id") or "",
                 "source_transaction_id": "",
@@ -26059,12 +26926,22 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
                 "operation_qty": 1,
                 "qty_after": 0,
                 "quantity_unit": "lần quét",
+                "display_qty": "1 lần quét",
                 "quantity_change": 0,
                 "status": sc_st,
                 "occurred_at": sc.get("time") or now_str,
+                "assigned_by": "Thao tác tra cứu cá nhân",
+                "assigned_to": sc.get("actor") or staff_name,
                 "performed_by": sc.get("actor") or staff_name,
                 "approved_by": "",
                 "note": sc.get("status_label") or "",
+                "flow": {
+                    "from_label": f"Quét mã {sc.get('code') or '—'}",
+                    "from_delta": "Tra cứu thông tin",
+                    "to_label": f"Vị trí {sc.get('slot') or '—'}",
+                    "to_delta": "Không đổi tồn",
+                    "caption": "Thao tác quét QR tra cứu · Không làm biến động hàng hóa",
+                },
                 "details": [],
             })
 
@@ -26079,35 +26956,62 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
             rem_in_box = int(first_pb.get("remaining_in_box") or 0)
             qty_before = (picked_pcs + rem_in_box) if picked_pcs > 0 else req_pcs
             st = _norm_tx_status(po.get("status"))
+            is_pre_purpose = "PRE" in str(po.get("purpose") or po.get("purpose_label") or "").upper()
+            dest_label = "Khu chờ đóng PRE" if is_pre_purpose else "Khu chờ xuất (OUT)"
+            src_slot_pk = first_pb.get("slot_code") or po.get("target_slot") or "Khu hàng thường"
+            unit_pk = po.get("unit") or "PCS"
+            op_pk = picked_pcs or req_pcs
+            tl_pk = []
+            if po.get("requested_at"):
+                tl_pk.append({"time": str(po.get("requested_at"))[-5:], "label": f"Giao nhiệm vụ ({po.get('assigned_by') or 'Điều phối'})"})
+            if po.get("accepted_at"):
+                tl_pk.append({"time": str(po.get("accepted_at"))[-5:], "label": f"Tiếp nhận ({po.get('assignee') or staff_name})"})
+            if po.get("completed_at"):
+                tl_pk.append({"time": str(po.get("completed_at"))[-5:], "label": f"Xác nhận lấy {op_pk} {unit_pk}"})
             _add_tx({
                 "transaction_id": f"TX-PK-{pid}",
                 "type": "OUT",
                 "type_label": "Lấy hàng",
-                "event_type": "Chuyển hàng sang OUT",
+                "event_type": po.get("purpose_label") or ("Lấy thành phần đóng PRE" if is_pre_purpose else "Lấy hàng khỏi kệ sang OUT"),
                 "is_scan_only": False,
+                "affects_stock": True,
+                "is_outbound_shipment": False,
                 "reference_id": pid,
-                "related_order_id": po.get("order_code") or "",
+                "related_order_id": po.get("order_code") or po.get("prepack_id") or "",
                 "source_transaction_id": "",
                 "source_url": f"/staff/picking-returns?tab=OUT&ticket={pid}",
                 "product_id": po.get("product_name") or po.get("sku") or "—",
                 "box_id": first_pb.get("box_id") or "—",
-                "location_snapshot": first_pb.get("slot_code") or po.get("target_slot") or "—",
+                "location_snapshot": src_slot_pk,
                 "qty_before": qty_before,
-                "operation_qty": picked_pcs or req_pcs,
+                "operation_qty": op_pk,
                 "qty_after": rem_in_box if picked_pcs > 0 else qty_before,
-                "quantity_unit": po.get("unit") or "PCS",
+                "quantity_unit": unit_pk,
+                "display_qty": f"{op_pk} {unit_pk}",
                 "quantity_change": -picked_pcs if picked_pcs > 0 else 0,
                 "status": st,
                 "occurred_at": po.get("completed_at") or po.get("requested_at") or now_str,
+                "assigned_by": po.get("assigned_by") or "Điều phối kho",
+                "assigned_to": po.get("assignee") or staff_name,
                 "performed_by": po.get("completed_by") or po.get("assignee") or staff_name,
                 "approved_by": po.get("assigned_by") or "",
                 "note": po.get("discrepancy_reason") or po.get("coordinator_note") or "",
+                "flow": {
+                    "from_label": f"Vị trí {src_slot_pk}",
+                    "from_delta": f"-{op_pk} {unit_pk} trên kệ",
+                    "to_label": dest_label,
+                    "to_delta": f"+{op_pk} {unit_pk}",
+                    "caption": "Điều chuyển nội bộ · Không xuất kho" if is_pre_purpose else "Chuyển hàng sang khu chờ xuất (OUT)",
+                },
+                "timeline": tl_pk or [{"time": str(po.get("completed_at") or po.get("requested_at") or now_str)[-5:], "label": f"Lấy {op_pk} {unit_pk}"}],
                 "details": [
                     {
                         "box_id": pb.get("box_id"),
                         "sku": pb.get("sku") or po.get("sku"),
+                        "name": pb.get("product_name") or po.get("product_name") or po.get("sku"),
                         "location": pb.get("slot_code") or "—",
-                        "op_qty": f"{pb.get('picked_pcs', 0)} {po.get('unit') or 'PCS'}",
+                        "req_qty": f"{req_pcs} {unit_pk}",
+                        "op_qty": f"{pb.get('picked_pcs', 0)} {unit_pk}",
                         "delta_qty": f"Còn trong Box: {pb.get('remaining_in_box', 0)}",
                     }
                     for pb in (po.get("picked_boxes") or []) if isinstance(pb, dict)
@@ -26121,30 +27025,51 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
             rid = str(ro.get("id") or "")
             act_pcs = int(ro.get("actual_pcs") or ro.get("expected_pcs") or 0)
             st = _norm_tx_status(ro.get("status"))
+            ret_slot = ro.get("target_slot") or "KHO-RT"
             _add_tx({
                 "transaction_id": f"TX-TH-{rid}",
                 "type": "RETURNED",
                 "type_label": "Trả hàng",
                 "event_type": ro.get("return_type_label") or "Trả hàng về kho",
                 "is_scan_only": False,
+                "affects_stock": bool(ro.get("restocked_to_available")),
                 "reference_id": rid,
                 "related_order_id": ro.get("source_ref") or ro.get("source_order_code") or "",
                 "source_transaction_id": ro.get("source_ref") or "",
                 "source_url": f"/staff/picking-returns?tab=RETURN&ticket={rid}",
                 "product_id": ro.get("product_name") or ro.get("sku") or "—",
                 "box_id": ro.get("original_box_id") or ro.get("new_box_id") or "—",
-                "location_snapshot": ro.get("target_slot") or "—",
+                "location_snapshot": ret_slot,
+                "warehouse_id": "KHO-RT" if "RT" in str(ret_slot).upper() else "KHO-01",
                 "qty_before": 0,
                 "operation_qty": act_pcs,
                 "qty_after": act_pcs if ro.get("restocked_to_available") else 0,
                 "quantity_unit": "PCS",
+                "display_qty": f"{act_pcs} PCS",
                 "quantity_change": act_pcs if ro.get("restocked_to_available") else 0,
                 "status": st,
                 "occurred_at": ro.get("completed_at") or ro.get("created_at") or now_str,
+                "assigned_by": ro.get("assigned_by") or "Điều phối / Quản lý kho",
+                "assigned_to": ro.get("assignee") or ro.get("requested_by") or staff_name,
                 "performed_by": ro.get("requested_by") or staff_name,
                 "approved_by": "",
                 "note": ro.get("reason") or "",
-                "details": [],
+                "flow": {
+                    "from_label": ro.get("source_ref") or "Hàng trả về",
+                    "from_delta": f"Kiểm tra {act_pcs} PCS",
+                    "to_label": f"Vị trí {ret_slot}",
+                    "to_delta": f"+{act_pcs} PCS" if ro.get("restocked_to_available") else "Chờ xử lý / Kiểm định",
+                    "caption": "Trả hàng về kệ khả dụng" if ro.get("restocked_to_available") else "Lưu khu RETURNED chờ xác nhận",
+                },
+                "details": [{
+                    "box_id": ro.get("original_box_id") or ro.get("new_box_id") or "—",
+                    "sku": ro.get("sku") or "—",
+                    "name": ro.get("product_name") or ro.get("sku") or "—",
+                    "location": ret_slot,
+                    "req_qty": f"{ro.get('expected_pcs', act_pcs)} PCS",
+                    "op_qty": f"{act_pcs} PCS",
+                    "delta_qty": ro.get("condition_label") or st,
+                }],
             })
 
         # 5. Pre-packing & Combo
@@ -26155,34 +27080,51 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
             comp_pk = int(pp.get("completed_combos") or 0)
             req_pk = int(pp.get("required_combos") or 0)
             st = _norm_tx_status(pp.get("status"))
+            pp_slot = pp.get("stored_slot") or pp.get("target_slot") or "Khu PRE"
+            pp_op = comp_pk or req_pk
+            used_pcs_sum = sum(int(c.get("used_pcs") or 0) for c in (pp.get("components") or []) if isinstance(c, dict))
             _add_tx({
                 "transaction_id": f"TX-PP-{pp_id}",
                 "type": "PREPACKING",
                 "type_label": "Pre-packing",
                 "event_type": f"Đóng & lưu trữ khu PRE ({pp.get('batch_code') or pp.get('combo_code')})",
                 "is_scan_only": False,
+                "affects_stock": True,
+                "is_outbound_shipment": False,
                 "reference_id": pp_id,
                 "related_order_id": pp.get("plan_code") or pp.get("source_pick_id") or "",
                 "source_transaction_id": pp.get("source_pick_id") or "",
                 "source_url": f"/staff/prepacking?ticket={pp_id}",
                 "product_id": pp.get("combo_name") or pp.get("combo_code") or "—",
                 "box_id": pp.get("batch_code") or pp.get("combo_code") or "—",
-                "location_snapshot": pp.get("stored_slot") or pp.get("target_slot") or "Khu PRE",
+                "location_snapshot": pp_slot,
                 "qty_before": 0,
-                "operation_qty": comp_pk or req_pk,
+                "operation_qty": pp_op,
                 "qty_after": int(pp.get("stored_packs") or comp_pk),
                 "quantity_unit": "Pack",
+                "display_qty": f"{pp_op} Pack",
                 "quantity_change": int(pp.get("stored_packs") or 0),
                 "status": st,
                 "occurred_at": pp.get("stored_at") or pp.get("completed_at") or pp.get("requested_at") or now_str,
-                "performed_by": pp.get("assignee") or staff_name,
+                "assigned_by": pp.get("assigned_by") or "Quản lý / Điều phối",
+                "assigned_to": pp.get("assignee") or staff_name,
+                "performed_by": pp.get("completed_by") or pp.get("assignee") or staff_name,
                 "approved_by": pp.get("assigned_by") or "",
                 "note": pp.get("shortage_note") or pp.get("notes") or "",
+                "flow": {
+                    "from_label": "Thành phần lẻ tiêu hao",
+                    "from_delta": f"-{used_pcs_sum} PCS" if used_pcs_sum else "Thành phần Combo",
+                    "to_label": f"Khu PRE ({pp_slot})",
+                    "to_delta": f"+{pp_op} Pack",
+                    "caption": "Chuyển đổi thành phần sang Combo PRE · Không tính trùng tồn lẻ",
+                },
                 "details": [
                     {
                         "box_id": c.get("sku"),
-                        "sku": c.get("product_name"),
-                        "location": pp.get("stored_slot") or pp.get("target_slot") or "Khu PRE",
+                        "sku": c.get("sku"),
+                        "name": c.get("product_name") or c.get("sku"),
+                        "location": pp_slot,
+                        "req_qty": f"{c.get('required_pcs') or c.get('used_pcs', 0)} PCS",
                         "op_qty": f"{c.get('used_pcs', 0)} PCS",
                         "delta_qty": f"Dư: {c.get('leftover_pcs', 0)} PCS",
                     }
@@ -26202,34 +27144,49 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
             if is_ho and ap and str(ap.get("status") or "") in ("Chờ duyệt", "Chờ phê duyệt"):
                 st = "Chờ xác nhận"
             pkgs = pk.get("packages") or []
+            pkg_cnt = len(pkgs) or int(pk.get("package_count") or 1)
             _add_tx({
                 "transaction_id": f"TX-DG-{dg_id}",
                 "type": "HANDOVER" if is_ho else "PACKING",
                 "type_label": "Bàn giao" if is_ho else "Đóng gói",
-                "event_type": f"Bàn giao {len(pkgs) or pk.get('package_count', 1)} kiện ({pk.get('carrier') or 'ĐVVC'})" if is_ho else "Đóng kiện & in tem",
+                "event_type": f"Bàn giao {pkg_cnt} kiện ({pk.get('carrier') or 'ĐVVC'})" if is_ho else "Đóng kiện & in tem vận đơn",
                 "is_scan_only": False,
+                "affects_stock": is_ho,
+                "is_outbound_shipment": is_ho,
                 "reference_id": dg_id,
                 "related_order_id": pk.get("order_code") or pk.get("source_ref") or "",
                 "source_transaction_id": pk.get("source_ref") or "",
                 "source_url": f"/staff/packing-handover?ticket={dg_id}",
                 "product_id": pk.get("product_title") or "Đơn hàng",
-                "box_id": ", ".join(p.get("package_id") for p in pkgs[:3] if isinstance(p, dict)) or f"{pk.get('package_count', 1)} kiện",
+                "box_id": ", ".join(p.get("package_id") for p in pkgs[:3] if isinstance(p, dict)) or f"{pkg_cnt} kiện",
                 "location_snapshot": pk.get("tracking_code") or pk.get("carrier") or "Khu đóng gói",
                 "qty_before": int(pk.get("total_req_pcs") or 0),
-                "operation_qty": len(pkgs) or int(pk.get("package_count") or 1),
+                "operation_qty": pkg_cnt,
                 "qty_after": 0 if is_ho else int(pk.get("total_req_pcs") or 0),
                 "quantity_unit": "kiện",
+                "display_qty": f"{pkg_cnt} kiện",
                 "quantity_change": -int(pk.get("total_req_pcs") or 0) if is_ho else 0,
                 "status": st,
                 "occurred_at": pk.get("handover_at") or pk.get("packed_at") or pk.get("received_at") or now_str,
-                "performed_by": pk.get("assignee") or staff_name,
+                "assigned_by": pk.get("assigned_by") or "Điều phối kho",
+                "assigned_to": pk.get("assignee") or staff_name,
+                "performed_by": pk.get("handover_by") or pk.get("assignee") or staff_name,
                 "approved_by": (ap or {}).get("approved_by") or "",
                 "note": pk.get("discrepancy_reason") or pk.get("notes") or "",
+                "flow": {
+                    "from_label": "Khu đóng gói",
+                    "from_delta": f"{pkg_cnt} kiện ({pk.get('total_req_pcs') or 0} PCS)",
+                    "to_label": pk.get("carrier") or "Đơn vị vận chuyển",
+                    "to_delta": "Đã bàn giao xuất kho" if is_ho else "Chờ bàn giao ĐVVC",
+                    "caption": f"Vận đơn: {pk.get('tracking_code') or '—'} · Người nhận: {pk.get('carrier') or 'ĐVVC'}",
+                },
                 "details": [
                     {
                         "box_id": p.get("package_id"),
                         "sku": pk.get("order_code"),
+                        "name": pk.get("product_title") or pk.get("order_code"),
                         "location": pk.get("tracking_code") or pk.get("carrier") or "—",
+                        "req_qty": f"{p.get('weight_kg', 1)} kg",
                         "op_qty": f"{p.get('weight_kg', 1)} kg",
                         "delta_qty": "Đã bàn giao" if is_ho else "Chờ bàn giao",
                     }
@@ -26237,82 +27194,165 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
                 ],
             })
 
-        # 7. Kiểm kê kho
+        # 7. Kiểm kê kho (đồng bộ từ stocktake_data + phiếu điều chỉnh liên kết)
+        adj_by_sid_tx = {}
+        for a_tx in ((raw_stocktake or {}).get("adjustments") or []):
+            if isinstance(a_tx, dict) and a_tx.get("session_id"):
+                adj_by_sid_tx.setdefault(str(a_tx["session_id"]), []).append(a_tx)
+
         for ss in ((raw_stocktake or {}).get("sessions") or []):
             if not isinstance(ss, dict):
                 continue
             sid = str(ss.get("id") or "")
-            recs = ss.get("staff_counts") or ss.get("results") or []
-            if not recs and str(ss.get("status") or "") in ("Chưa bắt đầu", "Chờ thực hiện"):
+            recs = [r for r in (ss.get("staff_counts") or ss.get("results") or []) if isinstance(r, dict)]
+            if not recs:
+                for a_tx in adj_by_sid_tx.get(sid, []):
+                    for it in (a_tx.get("items") or a_tx.get("lines") or []):
+                        if isinstance(it, dict):
+                            recs.append({
+                                "box_id": it.get("box_code") or it.get("box_id") or "—",
+                                "sku": it.get("sku") or it.get("name") or "—",
+                                "slot_code": it.get("location") or it.get("slot_code") or "—",
+                                "counted_pcs": int(it.get("counted_pcs") or it.get("counted_qty") or 0),
+                                "system_pcs": int(it.get("system_pcs") or it.get("system_qty") or 0),
+                                "diff": int(it.get("counted_pcs") or it.get("counted_qty") or 0) - int(it.get("system_pcs") or it.get("system_qty") or 0),
+                                "unit": a_tx.get("unit") or ss.get("unit") or "PCS",
+                            })
+            raw_ss_st = str(ss.get("status") or "").strip()
+            if not recs and raw_ss_st in ("Chưa bắt đầu", "Chờ thực hiện", "Chờ kiểm kê"):
                 continue
-            st = _norm_tx_status(ss.get("status"))
-            if str(ss.get("status") or "") in ("Chờ phê duyệt", "Chờ duyệt"):
+            st = _norm_tx_status(raw_ss_st)
+            if raw_ss_st in ("Chờ phê duyệt", "Chờ duyệt"):
                 st = "Chờ xác nhận"
-            elif any(int(r.get("diff") or r.get("diff_pcs") or 0) != 0 for r in recs if isinstance(r, dict)):
+            elif raw_ss_st == "Yêu cầu kiểm lại":
+                st = "Có sai lệch"
+            elif any(int(r.get("diff") or r.get("diff_pcs") or 0) != 0 for r in recs):
                 if st != "Hoàn thành":
                     st = "Có sai lệch"
+            cnt_sl_tx = int(ss.get("counted_slots") or 0)
+            tot_sl_tx = max(1, int(ss.get("total_slots") or 1))
+            note_tx = ss.get("recount_reason") or ss.get("submit_note") or ss.get("note") or ""
             _add_tx({
                 "transaction_id": f"TX-KK-{sid}",
                 "type": "STOCKTAKE",
                 "type_label": "Kiểm kê",
-                "event_type": f"Kiểm đếm {len(recs)} mục ({ss.get('scope') or 'KHO-01'})",
+                "event_type": f"Kiểm kê {cnt_sl_tx}/{tot_sl_tx} vị trí ({ss.get('scope') or 'KHO-01'})",
                 "is_scan_only": False,
+                "affects_stock": False,
+                "is_outbound_shipment": False,
                 "reference_id": sid,
                 "related_order_id": "",
                 "source_transaction_id": "",
                 "source_url": f"/staff/stocktake?ticket={sid}",
                 "product_id": ss.get("scope") or "Kiểm kê kho",
-                "box_id": f"{len(recs)} Box/mục",
+                "box_id": f"{len(recs)} Box/mục" if recs else f"{cnt_sl_tx}/{tot_sl_tx} vị trí",
                 "location_snapshot": ss.get("scope") or "KHO-01",
-                "qty_before": int(ss.get("system_pcs") or 0),
-                "operation_qty": int(ss.get("counted_pcs") or len(recs)),
-                "qty_after": int(ss.get("counted_pcs") or 0),
-                "quantity_unit": ss.get("unit") or "Box",
+                "warehouse_id": ss.get("warehouse_id") or "KHO-01",
+                "qty_before": int(ss.get("system_pcs") or sum(int(r.get("system_pcs") or 0) for r in recs)),
+                "operation_qty": int(ss.get("counted_pcs") or sum(int(r.get("counted_pcs") or 0) for r in recs) or len(recs)),
+                "qty_after": int(ss.get("counted_pcs") or sum(int(r.get("counted_pcs") or 0) for r in recs)),
+                "quantity_unit": ss.get("unit") or "PCS",
+                "display_qty": f"{cnt_sl_tx}/{tot_sl_tx} vị trí",
                 "quantity_change": int(ss.get("diff_pcs") or 0) if st == "Hoàn thành" else 0,
                 "status": st,
-                "occurred_at": ss.get("submitted_at") or ss.get("snapshot_at") or now_str,
-                "performed_by": ss.get("submitted_by") or ss.get("started_by") or staff_name,
+                "occurred_at": ss.get("submitted_at") or ss.get("snapshot_at") or ss.get("snapshot_time") or now_str,
+                "assigned_by": ss.get("assigned_by") or ss.get("created_by") or "Quản lý kho",
+                "assigned_to": ss.get("assignee") or staff_name,
+                "performed_by": ss.get("submitted_by") or ss.get("started_by") or ss.get("assignee") or staff_name,
                 "approved_by": ss.get("approved_by") or "",
-                "note": ss.get("submit_note") or ss.get("note") or "",
+                "note": note_tx,
+                "flow": {
+                    "from_label": f"Tồn mốc: {int(ss.get('system_pcs') or sum(int(r.get('system_pcs') or 0) for r in recs))} {ss.get('unit') or 'PCS'}",
+                    "from_delta": f"{cnt_sl_tx}/{tot_sl_tx} vị trí",
+                    "to_label": f"Thực đếm: {int(ss.get('counted_pcs') or sum(int(r.get('counted_pcs') or 0) for r in recs))} {ss.get('unit') or 'PCS'}",
+                    "to_delta": "Đã duyệt" if st == "Hoàn thành" else "Chờ Quản lý duyệt",
+                    "caption": "Nghiệp vụ kiểm kê · Không tính là xuất kho",
+                },
                 "details": [
                     {
                         "box_id": r.get("box_id"),
                         "sku": r.get("sku") or r.get("product_name"),
+                        "name": r.get("product_name") or r.get("sku"),
                         "location": r.get("slot_code") or r.get("location") or "—",
+                        "req_qty": f"{r.get('system_pcs', 0)} {r.get('unit', 'PCS')}",
                         "op_qty": f"{r.get('counted_pcs', 0)} {r.get('unit', 'PCS')}",
                         "delta_qty": f"Chênh lệch: {int(r.get('diff') or r.get('diff_pcs') or 0):+d}",
                     }
-                    for r in recs[:15] if isinstance(r, dict)
+                    for r in recs[:15]
                 ],
+            })
+
+        # 8. Điều chuyển nội bộ (nếu có ghi nhận trong audit_logs)
+        for lg in (raw_audits if isinstance(raw_audits, list) else []):
+            if not isinstance(lg, dict):
+                continue
+            act_l = str(lg.get("action") or "").lower()
+            if "điều chuyển" not in act_l and "chuyển vị trí" not in act_l:
+                continue
+            lg_ref = str(lg.get("target") or lg.get("id") or "").strip() or f"DC-{len(tx_items) + 1}"
+            _add_tx({
+                "transaction_id": f"TX-TR-{lg_ref}",
+                "type": "TRANSFER",
+                "type_label": "Điều chuyển",
+                "event_type": lg.get("action") or "Điều chuyển vị trí kho",
+                "is_scan_only": False,
+                "affects_stock": True,
+                "is_outbound_shipment": False,
+                "reference_id": lg_ref,
+                "related_order_id": "",
+                "source_transaction_id": "",
+                "source_url": "/staff/scan",
+                "product_id": lg.get("action") or "Điều chuyển vị trí",
+                "box_id": lg_ref,
+                "location_snapshot": lg.get("reason") or "KHO-01",
+                "qty_before": 0,
+                "operation_qty": 1,
+                "qty_after": 0,
+                "quantity_unit": "Box",
+                "display_qty": "1 Box",
+                "quantity_change": 0,
+                "status": _norm_tx_status(lg.get("result") or "Hoàn thành"),
+                "occurred_at": lg.get("time") or now_str,
+                "assigned_by": "Quản lý kho",
+                "assigned_to": lg.get("actor") or staff_name,
+                "performed_by": lg.get("actor") or staff_name,
+                "approved_by": "",
+                "note": lg.get("reason") or "",
+                "flow": {
+                    "from_label": "Vị trí nguồn",
+                    "from_delta": "Rời vị trí cũ",
+                    "to_label": "Vị trí đích",
+                    "to_delta": "Lưu vị trí mới",
+                    "caption": "Điều chuyển nội bộ giữa các vị trí kho",
+                },
+                "details": [],
             })
 
         tx_items.sort(key=lambda x: x["_dt"], reverse=True)
 
-        # 1. GET /api/staff/transactions/summary
-        if path == "/api/staff/transactions/summary" and method == "GET":
-            today_d = now_dt.date()
-            return json_response({
-                "success": True,
-                "total": len(tx_items),
-                "today": sum(1 for x in tx_items if x["_dt"].date() == today_d),
-                "completed": sum(1 for x in tx_items if x["status"] == "Hoàn thành"),
-                "waiting": sum(1 for x in tx_items if x["status"] == "Chờ xác nhận"),
-                "issues": sum(1 for x in tx_items if x["status"] == "Có sai lệch"),
-            })
-
-        # 2. GET /api/staff/transactions
-        if path == "/api/staff/transactions" and method == "GET":
+        def _apply_tx_filters(items_in: list) -> list:
             q = (qs.get("q", [""])[0] or "").strip().lower()
             tx_type = (qs.get("type", ["ALL"])[0] or "ALL").strip().upper()
             st_f = (qs.get("status", ["ALL"])[0] or "ALL").strip()
             loc_f = (qs.get("location", [""])[0] or "").strip().lower()
+            wh_f = (qs.get("warehouse", [""])[0] or "").strip().upper()
+            shift_f = (qs.get("shift", [""])[0] or "").strip()
+            mov_f = (qs.get("movement", ["ALL"])[0] or "ALL").strip().upper()
             rng = (qs.get("range", ["ALL"])[0] or "ALL").strip().upper()
             from_s = (qs.get("from", [""])[0] or "").strip()
             to_s = (qs.get("to", [""])[0] or "").strip()
 
-            filtered = []
-            for x in tx_items:
+            out_f = []
+            for x in items_in:
                 if tx_type != "ALL" and x["type"] != tx_type:
+                    continue
+                if mov_f == "STOCK_CHANGE" and x.get("is_scan_only"):
+                    continue
+                if mov_f == "SCAN_ONLY" and not x.get("is_scan_only"):
+                    continue
+                if wh_f and str(x.get("warehouse_id") or "KHO-01").upper() != wh_f:
+                    continue
+                if shift_f and str(x.get("shift") or "") != shift_f:
                     continue
                 if st_f != "ALL":
                     if st_f in ("Có vấn đề", "Có sai lệch") and x["status"] != "Có sai lệch":
@@ -26327,29 +27367,88 @@ async def _handle_staff_transactions_api(env, request, path: str, method: str, q
                     continue
                 elif rng == "30D" and (now_dt.date() - x["_dt"].date()).days > 30:
                     continue
-                elif rng == "CUSTOM" and from_s and to_s:
+                elif rng == "CUSTOM" and (from_s or to_s):
                     try:
-                        d1 = datetime.strptime(from_s, "%Y-%m-%d").date()
-                        d2 = datetime.strptime(to_s, "%Y-%m-%d").date()
-                        if not (d1 <= x["_dt"].date() <= d2):
+                        if from_s and x["_dt"].date() < datetime.strptime(from_s, "%Y-%m-%d").date():
+                            continue
+                        if to_s and x["_dt"].date() > datetime.strptime(to_s, "%Y-%m-%d").date():
                             continue
                     except Exception:
                         pass
                 if q:
-                    hay = f"{x['transaction_id']} {x['reference_id']} {x['related_order_id']} {x['product_id']} {x['box_id']} {x['location_snapshot']}".lower()
+                    det_txt = " ".join(f"{d.get('box_id','')} {d.get('sku','')} {d.get('name','')}" for d in (x.get("details") or []))
+                    hay = f"{x['transaction_id']} {x['reference_id']} {x['related_order_id']} {x['product_id']} {x['box_id']} {x['location_snapshot']} {det_txt}".lower()
                     if q not in hay:
                         continue
-                xc = {k: v for k, v in x.items() if k != "_dt"}
-                filtered.append(xc)
+                out_f.append({k: v for k, v in x.items() if k != "_dt"})
+            return out_f
 
+        # 1. GET /api/staff/transactions/summary
+        if path == "/api/staff/transactions/summary" and method == "GET":
+            today_d = now_dt.date()
             return json_response({
                 "success": True,
-                "items": filtered[:120],
+                "total": len(tx_items),
+                "today": sum(1 for x in tx_items if x["_dt"].date() == today_d),
+                "completed": sum(1 for x in tx_items if x["status"] == "Hoàn thành"),
+                "waiting": sum(1 for x in tx_items if x["status"] == "Chờ xác nhận"),
+                "issues": sum(1 for x in tx_items if x["status"] == "Có sai lệch"),
+            })
+
+        # 1B. GET /api/staff/transactions/export — Xuất Excel/CSV chỉ trong phạm vi quyền của nhân viên đang đăng nhập
+        if path == "/api/staff/transactions/export" and method == "GET":
+            filtered_exp = _apply_tx_filters(tx_items)
+            buf = io.StringIO()
+            buf.write("\ufeff")
+            w = csv.writer(buf)
+            w.writerow([
+                "Mã giao dịch", "Thời gian", "Ca làm", "Kho", "Mã phiếu", "Nghiệp vụ",
+                "Loại thao tác", "Đối tượng / Sản phẩm", "Mã Box / Kiện", "Vị trí",
+                "Trước biến động", "Số lượng thao tác", "Sau biến động", "Đơn vị",
+                "Người giao", "Người phụ trách", "Người thực hiện", "Trạng thái", "Ghi chú"
+            ])
+            for x in filtered_exp:
+                w.writerow([
+                    x.get("transaction_id"), x.get("occurred_at"), x.get("shift"), x.get("warehouse_id"),
+                    x.get("reference_id"), x.get("type_label"),
+                    "Tra cứu QR" if x.get("is_scan_only") else ("Kiểm kê" if x.get("type") == "STOCKTAKE" else "Biến động hàng hóa"),
+                    x.get("product_id"), x.get("box_id"), x.get("location_snapshot"),
+                    x.get("qty_before"), x.get("display_qty"), x.get("qty_after"), x.get("quantity_unit"),
+                    x.get("assigned_by"), x.get("assigned_to"), x.get("performed_by"), x.get("status"), x.get("note")
+                ])
+            fname = f"SANOVA_LichSuGiaoDich_{staff_code_cur or uname}_{now_dt.strftime('%Y%m%d_%H%M')}.csv"
+            return Response(
+                buf.getvalue(),
+                status=200,
+                headers={
+                    "Content-Type": "text/csv; charset=utf-8",
+                    "Content-Disposition": f'attachment; filename="{fname}"',
+                },
+            )
+
+        # 2. GET /api/staff/transactions
+        if path == "/api/staff/transactions" and method == "GET":
+            filtered = _apply_tx_filters(tx_items)
+            return json_response({
+                "success": True,
+                "items": filtered[:200],
                 "summary": {
                     "total": len(filtered),
                     "completed": sum(1 for x in filtered if x["status"] == "Hoàn thành"),
                     "waiting": sum(1 for x in filtered if x["status"] == "Chờ xác nhận"),
                     "issues": sum(1 for x in filtered if x["status"] == "Có sai lệch"),
+                    "stock_changes": sum(1 for x in filtered if not x.get("is_scan_only")),
+                    "scan_lookups": sum(1 for x in filtered if x.get("is_scan_only")),
+                },
+                "staff": {
+                    "username": uname,
+                    "name": staff_name,
+                    "staff_code": staff_code_cur or "NV",
+                    "role": uobj.get("role") or "Nhân viên kho",
+                    "current_shift": current_shift,
+                },
+                "filters_meta": {
+                    "warehouses": sorted({str(x.get("warehouse_id") or "KHO-01") for x in tx_items} | {"KHO-01", "KHO-RT"}),
                 },
             })
 

@@ -755,9 +755,11 @@
 
         function sessionStatusPill(s) {
             const ds = s.display_status || s.status || 'Đang kiểm kê';
+            if (ds === 'Yêu cầu kiểm lại' || s.status === 'Yêu cầu kiểm lại') return `<span class="pill p-red">Yêu cầu kiểm lại</span>`;
             if (ds === 'Quá hạn' || s.is_overdue) return `<span class="pill p-red">Quá hạn</span>`;
-            if (ds === 'Hoàn tất') return `<span class="pill p-green">Hoàn tất</span>`;
-            if (ds === 'Chờ xử lý sai lệch') return `<span class="pill p-amber">Chờ xử lý sai lệch</span>`;
+            if (ds === 'Hoàn tất' || ds === 'Hoàn thành') return `<span class="pill p-green">Hoàn thành</span>`;
+            if (ds === 'Chờ xử lý sai lệch' || ds === 'Chờ phê duyệt') return `<span class="pill p-amber">${escHtml(ds)}</span>`;
+            if (ds === 'Chờ kiểm kê' || ds === 'Chờ thực hiện') return `<span class="pill p-amber">Chờ kiểm kê</span>`;
             return `<span class="pill p-blue">${escHtml(ds)}</span>`;
         }
 
@@ -767,9 +769,9 @@
             const list = state.allSessions.filter(s => {
                 if (st !== 'ALL') {
                     if (st === 'Quá hạn' && !s.is_overdue) return false;
-                    if (st === 'Đang kiểm kê' && !['Đang kiểm kê', 'Đang thực hiện'].includes(s.status)) return false;
-                    if (st === 'Chờ xử lý sai lệch' && s.display_status !== 'Chờ xử lý sai lệch') return false;
-                    if (st === 'Hoàn tất' && !['Hoàn tất', 'Đã hoàn tất'].includes(s.status)) return false;
+                    if (st === 'Đang kiểm kê' && !['Đang kiểm kê', 'Đang thực hiện', 'Chờ kiểm kê', 'Yêu cầu kiểm lại'].includes(s.status)) return false;
+                    if (st === 'Chờ xử lý sai lệch' && s.display_status !== 'Chờ xử lý sai lệch' && s.status !== 'Chờ phê duyệt') return false;
+                    if (st === 'Hoàn tất' && !['Hoàn tất', 'Đã hoàn tất', 'Hoàn thành'].includes(s.status)) return false;
                 }
                 if (q) {
                     const resText = (s.results || []).map(r => `${r.sku} ${r.product_name} ${r.location}`).join(' ');
