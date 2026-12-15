@@ -214,15 +214,23 @@
         .modal-close { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-weight: 700; }
 
         .sanova-toast-wrap {
-            position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 2500;
-            display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 560px; width: calc(100% - 32px);
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2500;
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            pointer-events: none; max-width: 680px; width: calc(100% - 32px);
         }
         .sanova-toast {
-            pointer-events: auto; background: #fff; border: 1.5px solid #10b981; border-radius: 14px;
-            padding: 13px 16px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
-            display: flex; align-items: flex-start; gap: 11px; font-size: 13px; font-weight: 600; color: #0f172a;
+            pointer-events: auto; background: #fff; border: 2px solid #10b981; border-radius: 18px;
+            padding: 24px 30px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+            display: flex; align-items: center; gap: 16px; width: 100%;
+            font-size: 17px; font-weight: 700; color: #0f172a;
+            animation: sanovaToastPop 0.22s ease-out;
         }
         .sanova-toast.err { border-color: #ef4444; background: #fef2f2; color: #991b1b; }
+        .sanova-toast-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
+        @keyframes sanovaToastPop {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
 
         @media (max-width: 1280px) { .kpi-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         @media (max-width: 1024px) { .split-2col { grid-template-columns: 1fr; } }
@@ -488,7 +496,7 @@
             const wrap = document.getElementById('sanovaToastWrap');
             const el = document.createElement('div');
             el.className = 'sanova-toast' + (type === 'err' ? ' err' : '');
-            el.innerHTML = `<span>${type === 'err' ? '⛔' : '✅'}</span><div style="flex:1;line-height:1.45;">${escHtml(msg)}</div>`;
+            el.innerHTML = `<span class="sanova-toast-icon">${type === 'err' ? '⛔' : '✅'}</span><div style="flex:1;line-height:1.5;">${escHtml(msg)}</div>`;
             wrap.appendChild(el);
             setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 4200);
         }
