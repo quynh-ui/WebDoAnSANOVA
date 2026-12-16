@@ -369,45 +369,53 @@
         .slot-bar-fill { height: 100%; border-radius: 999px; background: #0f9d76; transition: width 0.2s ease; }
         .slot-card-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; }
 
-        /* STEP 3 FULL LABEL PREVIEW (MẪU 4) */
+        /* STEP 3 FULL LABEL PREVIEW */
         .label-preview-box {
-            border: 1.5px dashed #10b981; border-radius: 14px; padding: 14px; background: #ffffff; margin-bottom: 10px;
+            border: 1.5px dashed #10b981; border-radius: 14px; padding: 14px 16px 12px; background: #ffffff; margin-bottom: 10px;
         }
-        .lbl-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 9px; border-bottom: 1px solid #e2ebe7; margin-bottom: 11px; }
-        .lbl-brand { font-size: 13px; font-weight: 800; color: #066e56; letter-spacing: 0.4px; }
-        .lbl-type { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
-        .lbl-main { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 11px; }
+        .lbl-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #e2ebe7; margin-bottom: 12px; }
+        .lbl-brand { font-size: 14px; font-weight: 800; color: #066e56; letter-spacing: 0.4px; }
+        .lbl-type { font-size: 11px; font-weight: 700; color: #475569; letter-spacing: 0.4px; }
+        .lbl-main { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
         .lbl-qr-col {
-            width: 118px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 10px;
-            padding: 6px; text-align: center; background: #ffffff;
+            width: 108px; flex-shrink: 0; text-align: center; background: #ffffff;
         }
-        .lbl-qr-col svg { width: 104px; height: 104px; display: block; margin: 0 auto 3px; }
-        .lbl-qr-col span { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+        .lbl-qr-col svg { width: 106px; height: 106px; display: block; margin: 0 auto; }
         .lbl-info-col { flex: 1; min-width: 0; }
-        .lbl-sku { font-size: 16px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-        .lbl-box-id { font-size: 11.5px; font-weight: 800; color: #066e56; margin-top: 2px; }
-        .lbl-qty { font-size: 12.5px; font-weight: 800; color: #0f172a; margin-top: 4px; }
-        .lbl-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .lbl-sku { font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+        .lbl-box-id { font-size: 14.5px; font-weight: 800; color: #066e56; margin-top: 3px; word-break: break-word; }
+        .lbl-qty { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+        .lbl-date { font-size: 12.5px; font-weight: 600; color: #64748b; margin-top: 3px; }
         .lbl-barcode-wrap {
-            margin-top: 7px; width: 100%; overflow: hidden; background: #ffffff;
-            border: 1px solid #eef2f1; border-radius: 6px; padding: 3px 2px;
+            margin-top: 6px; width: 100%; overflow: hidden; background: #ffffff;
         }
-        .lbl-barcode-wrap svg { width: 100%; height: 48px; display: block; }
-        .lbl-slot-box {
-            background: #e3f4ec; border-radius: 10px; padding: 10px 12px; text-align: center;
+        .lbl-barcode-wrap svg { width: 100%; height: 56px; display: block; }
+        .step3-slot-card {
+            background: #eefaf4; border: 1px solid #a7e3c9; border-radius: 12px;
+            padding: 12px 14px; margin-bottom: 10px;
         }
-        .lbl-slot-box .ls-cap { font-size: 10px; font-weight: 700; color: #475569; letter-spacing: 0.5px; }
-        .lbl-slot-box .ls-code { font-size: 19px; font-weight: 800; color: #066e56; margin: 2px 0; }
-        .lbl-slot-box .ls-sub { font-size: 11px; font-weight: 600; color: #047857; }
-        .lbl-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 11.5px; color: var(--muted); }
-        .lbl-pager { display: inline-flex; align-items: center; gap: 6px; }
+        .step3-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .step3-slot-title { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #0f172a; }
+        .step3-slot-code { font-size: 16px; font-weight: 800; color: #066e56; margin-left: 2px; }
+        .step3-slot-pill {
+            padding: 3px 10px; border-radius: 999px; background: #d1f4e4; color: #066e56;
+            font-size: 11px; font-weight: 800; white-space: nowrap;
+        }
+        .step3-slot-meta { font-size: 12px; font-weight: 600; color: #334155; margin-top: 5px; }
+        .step3-slot-est { font-size: 11.5px; font-weight: 500; color: #64748b; margin-top: 3px; }
+        .step3-note-banner {
+            background: #e6f6ee; border: 1px solid #ccebd9; border-radius: 10px;
+            padding: 10px 12px; font-size: 11.5px; line-height: 1.5; color: #334155; font-weight: 500; margin-bottom: 12px;
+        }
+        .lbl-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-size: 12px; color: var(--muted); font-weight: 600; }
+        .lbl-pager { display: inline-flex; align-items: center; gap: 8px; }
         .lbl-pager button {
-            width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
-            background: #ffffff; color: #0f172a; font-weight: 800; cursor: pointer;
+            width: 30px; height: 28px; border-radius: 8px; border: 1px solid #cbd5e1;
+            background: #ffffff; color: #0f172a; font-weight: 800; cursor: pointer; font-size: 14px;
         }
         .lbl-pager button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
         .lbl-pager button:disabled { opacity: 0.4; cursor: not-allowed; }
-        .lbl-pill { padding: 3px 9px; border-radius: 999px; background: #f1f5f9; color: #0f172a; font-weight: 800; font-size: 11.5px; }
+        .lbl-pill { padding: 3px 6px; color: #0f172a; font-weight: 800; font-size: 12.5px; }
 
         /* STEP 4 CONFIRM STORAGE (MẪU 5) */
         .locked-slot-card {
@@ -803,6 +811,23 @@
             <div style="display:flex;justify-content:flex-end;gap:8px;">
                 <button class="btn-soft" type="button" onclick="closeCreateModal()">Hủy</button>
                 <button class="btn-continue" type="button" onclick="submitCreateReceipt()">✓ Tạo phiếu nhập kho</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HỘP THOẠI THÔNG BÁO GIỮA MÀN HÌNH KHI THIẾU / LỖI THÔNG TIN TẠO PHIẾU NHẬP -->
+    <div class="modal-backdrop" id="createAlertModal" style="z-index:3000;" onclick="if(event.target.id==='createAlertModal') closeCreateAlertModal()">
+        <div class="modal-box" style="max-width:440px;padding:22px 22px 18px;border:1.5px solid #fecaca;box-shadow:0 24px 60px rgba(15,23,42,0.34);">
+            <div style="display:flex;align-items:center;gap:11px;margin-bottom:10px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:#fef2f2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0;">!</div>
+                <div>
+                    <div id="createAlertTitle" style="font-size:15.5px;font-weight:800;color:#991b1b;">Thiếu thông tin tạo phiếu nhập kho</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;">Vui lòng kiểm tra các mục bên dưới trước khi tiếp tục.</div>
+                </div>
+            </div>
+            <div id="createAlertBody" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.6;margin-bottom:14px;"></div>
+            <div style="display:flex;justify-content:flex-end;">
+                <button class="btn-continue" type="button" id="btnCloseCreateAlert" onclick="closeCreateAlertModal()" style="padding:0 18px;">Đã hiểu, quay lại bổ sung</button>
             </div>
         </div>
     </div>
@@ -1681,11 +1706,13 @@
             if (appState.activeStep === 3) {
                 const boxes = rec.boxes || [];
                 const printedCnt = boxes.filter(b => b.printed).length;
+                const totalPcsAll = boxes.reduce((acc, b) => acc + Number(b.quantity || 0), 0);
                 const targetSlot = rec.suggested_slot || boxes[0]?.suggested_slot || '—';
                 if (appState.step3LabelIdx >= boxes.length) appState.step3LabelIdx = Math.max(0, boxes.length - 1);
                 const curBox = boxes[appState.step3LabelIdx] || null;
                 const slotMeta = findSlotMeta(targetSlot, curBox);
                 const dateOnly = String(rec.created_at || '').split(' ')[0] || '—';
+                const activeSlotCode = curBox?.suggested_slot || targetSlot;
 
                 body.innerHTML = `
                     <div class="step-card-head">
@@ -1697,7 +1724,7 @@
                     </div>
 
                     <div class="stat-grid-3">
-                        <div class="stat-mini mint">
+                        <div class="stat-mini">
                             <div class="sm-lbl">Số tem cần in</div>
                             <div class="sm-val">${fmtInt(boxes.length)}</div>
                         </div>
@@ -1707,13 +1734,12 @@
                         </div>
                         <div class="stat-mini">
                             <div class="sm-lbl">Vị trí đích</div>
-                            <div class="sm-val" style="font-size:14.5px;">${esc(targetSlot)}</div>
+                            <div class="sm-val" style="font-size:15px;">${esc(targetSlot)}</div>
                         </div>
                     </div>
 
                     <div class="fb-note" style="margin-top:0;margin-bottom:10px;">
-                        <span>✓</span>
-                        <span>Điều kiện: tất cả mã Box phải duy nhất trên toàn bộ hệ thống.</span>
+                        <span>Mỗi Box có một mã định danh duy nhất.</span>
                     </div>
 
                     ${curBox ? `
@@ -1728,17 +1754,12 @@
                                 </div>
                                 <div class="lbl-info-col">
                                     <div class="lbl-sku">${esc((curBox.product_name || curBox.sku || '').toUpperCase())}</div>
-                                    <div class="lbl-box-id">${esc(curBox.box_id)} ${curBox.printed ? '· ✓ Đã in' : ''}</div>
+                                    <div class="lbl-box-id">${esc(curBox.box_id)}${curBox.printed ? ' · ✓ Đã in' : ''}</div>
                                     <div class="lbl-qty">${fmtInt(curBox.quantity)} PCS · Box ${pad2(appState.step3LabelIdx + 1)}/${pad2(boxes.length)}</div>
                                     <div class="lbl-date">Ngày nhập: ${esc(dateOnly)}</div>
-                                    <div class="lbl-barcode-wrap">${buildRealBarcodeSvg(curBox.barcode || curBox.box_id, { height: 38, quietModules: 10, showText: true })}</div>
                                 </div>
                             </div>
-                            <div class="lbl-slot-box">
-                                <div class="ls-cap">VỊ TRÍ LƯU TRỮ ĐÍCH</div>
-                                <div class="ls-code">${esc(curBox.suggested_slot || targetSlot)}</div>
-                                <div class="ls-sub">${esc(slotMeta.warehouse_name)} · Kệ ${esc(slotMeta.rack_id)} · Tầng ${pad2(slotMeta.floor_no)}</div>
-                            </div>
+                            <div class="lbl-barcode-wrap">${buildRealBarcodeSvg(curBox.barcode || curBox.box_id, { height: 42, quietModules: 6, showText: true })}</div>
                         </div>
 
                         <div class="lbl-nav-row">
@@ -1747,19 +1768,35 @@
                                 <span class="lbl-pill">Tem ${pad2(appState.step3LabelIdx + 1)}/${pad2(boxes.length)}</span>
                                 <button type="button" onclick="step3SwitchLabel(1)" ${appState.step3LabelIdx >= boxes.length - 1 ? 'disabled' : ''}>›</button>
                             </div>
-                            <span>QR chuẩn ISO &amp; Barcode Code-128B</span>
+                            <span>QR / Code 128</span>
+                        </div>
+
+                        <div class="step3-slot-card">
+                            <div class="step3-slot-top">
+                                <div class="step3-slot-title">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#066e56" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                                    <span>Vị trí lưu trữ đích</span>
+                                    <span class="step3-slot-code">${esc(activeSlotCode)}</span>
+                                </div>
+                                <span class="step3-slot-pill">Đã phân bổ</span>
+                            </div>
+                            <div class="step3-slot-meta">${esc(slotMeta.warehouse_name)} · ${esc(slotMeta.zone_name)} · Kệ ${esc(slotMeta.rack_id)} · Tầng ${pad2(slotMeta.floor_no)}</div>
+                            <div class="step3-slot-est">Dự kiến lưu trữ: ${fmtInt(boxes.length)} Box / ${fmtInt(totalPcsAll)} PCS</div>
                         </div>
                     ` : `<div class="empty-state" style="padding:18px;">Chưa sinh tem Box. Vui lòng hoàn tất Bước 2 trước.</div>`}
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                        <button type="button" class="btn-soft" style="height:38px;justify-content:center;" onclick="printQrLabels(false)" ${!curBox ? 'disabled' : ''}>🖨 In tem hiện tại</button>
-                        <button type="button" class="btn-soft" style="height:38px;justify-content:center;" onclick="printQrLabels(true)" ${!boxes.length ? 'disabled' : ''}>🖨 In tất cả tem</button>
+                    <div class="step3-note-banner">
+                        Kiểm tra vị trí đích, in đủ tem và dán đúng mã cho từng Box. Quét QR/Barcode để tra cứu Box. In lại tem không tạo Box mới hoặc thay đổi tồn kho.
                     </div>
-                    <div style="font-size:11px;color:#047857;font-weight:600;margin-bottom:10px;">✓ Quét trực tiếp bằng camera điện thoại hoặc máy quét kho đều đọc đúng mã Box, sản phẩm, số PCS và vị trí lưu trữ. In lại tem không tạo Box mới.</div>
 
-                    <div style="display:flex;gap:8px;">
-                        <button type="button" class="btn-soft" style="height:42px;" onclick="setActiveStep(2)">Đổi vị trí</button>
-                        <button type="button" class="btn-primary-full" style="flex:1;" onclick="setActiveStep(4)" ${!boxes.length ? 'disabled' : ''}>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                        <button type="button" class="btn-soft" style="height:40px;justify-content:center;" onclick="printQrLabels(false)" ${!curBox ? 'disabled' : ''}>🖨 In tem hiện tại</button>
+                        <button type="button" class="btn-soft" style="height:40px;justify-content:center;" onclick="printQrLabels(true)" ${!boxes.length ? 'disabled' : ''}>🖨 In tất cả tem</button>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <button type="button" class="btn-soft" style="height:42px;justify-content:center;" onclick="setActiveStep(2)">Đổi vị trí</button>
+                        <button type="button" class="btn-primary-full" style="height:42px;" onclick="setActiveStep(4)" ${!boxes.length ? 'disabled' : ''}>
                             <span>Sang kiểm tra &amp; lên kệ →</span>
                         </button>
                     </div>
@@ -2274,6 +2311,10 @@
         let draftReceiptRows = [];
         let draftIdemKey = '';
         function openCreateModal() {
+            const supEl = document.getElementById('newSupplier');
+            const docEl = document.getElementById('newDocRef');
+            if (supEl) supEl.style.borderColor = '';
+            if (docEl) docEl.style.borderColor = '';
             const whEl = document.getElementById('newWarehouse');
             if (whEl) whEl.value = appState.warehouseName || 'Kho chính SANOVA';
             const srch = document.getElementById('draftProductSearch');
@@ -2344,13 +2385,39 @@
             document.getElementById('draftSumPcs').textContent = fmtInt(sumPcs);
         }
 
+        let _pendingFocusId = '';
+        function showCreateValidationModal(title, checklistHtml, focusInputId = '') {
+            _pendingFocusId = focusInputId || '';
+            const tEl = document.getElementById('createAlertTitle');
+            const bEl = document.getElementById('createAlertBody');
+            const mEl = document.getElementById('createAlertModal');
+            if (tEl) tEl.textContent = title || 'Thiếu thông tin tạo phiếu nhập kho';
+            if (bEl) bEl.innerHTML = checklistHtml || '';
+            if (mEl) mEl.classList.add('open');
+        }
+        function closeCreateAlertModal() {
+            const mEl = document.getElementById('createAlertModal');
+            if (mEl) mEl.classList.remove('open');
+            if (_pendingFocusId) {
+                const inp = document.getElementById(_pendingFocusId);
+                if (inp) {
+                    inp.focus();
+                    inp.select && inp.select();
+                }
+                _pendingFocusId = '';
+            }
+        }
+
         async function submitCreateReceipt() {
             if (appState.isBusy) return;
-            const supplier = document.getElementById('newSupplier').value.trim();
-            const docRef = document.getElementById('newDocRef').value.trim();
-            if (!supplier || !docRef) {
-                return showToast('Vui lòng nhập đầy đủ Nhà cung cấp (*) và Mã chứng từ PO (*).', true);
-            }
+            const supInp = document.getElementById('newSupplier');
+            const docInp = document.getElementById('newDocRef');
+            const supplier = (supInp ? supInp.value : '').trim();
+            const docRef = (docInp ? docInp.value : '').trim();
+
+            if (supInp) supInp.style.borderColor = supplier ? '' : '#dc2626';
+            if (docInp) docInp.style.borderColor = docRef ? '' : '#dc2626';
+
             const groups = appState.productGroups;
             const items = draftReceiptRows.map(row => {
                 const prod = groups.find(p => p.group_key === row.group_key) || { sku: 'GENTLEMENT', name: 'Gentlement', pcs_per_box: 50, sku_list: ['GENTLEMENT'], group_key: 'GENTLEMENT__50' };
@@ -2371,8 +2438,28 @@
                     note: ''
                 };
             });
-            if (items.some(i => i.expected_boxes <= 0 || i.expected_pcs <= 0)) {
-                return showToast('Số lượng Box phải là số nguyên dương lớn hơn 0 (TC17).', true);
+
+            const missingLines = [];
+            const checkRow = (ok, label, detail) =>
+                `<div style="display:flex;align-items:flex-start;gap:7px;margin-bottom:5px;color:${ok ? '#065f46' : '#b91c1c'};font-weight:${ok ? '600' : '700'};">` +
+                `<span>${ok ? '✓' : '✕'}</span><span>${label}: ${detail}</span></div>`;
+
+            const invalidBoxRows = items
+                .map((it, idx) => (it.expected_boxes <= 0 || it.expected_pcs <= 0) ? (idx + 1) : null)
+                .filter(Boolean);
+
+            if (!supplier || !docRef || !items.length || invalidBoxRows.length) {
+                missingLines.push(checkRow(Boolean(supplier), 'Nhà cung cấp (*)', supplier ? esc(supplier) : 'Chưa nhập'));
+                missingLines.push(checkRow(Boolean(docRef), 'Mã chứng từ (PO) (*)', docRef ? esc(docRef) : 'Chưa nhập'));
+                missingLines.push(checkRow(
+                    items.length > 0 && invalidBoxRows.length === 0,
+                    'Danh sách sản phẩm & số Box',
+                    !items.length
+                        ? 'Chưa có sản phẩm nào'
+                        : (invalidBoxRows.length ? `Dòng ${invalidBoxRows.join(', ')} có số Box chưa hợp lệ (phải > 0)` : `Đã đủ ${items.length} dòng hàng`)
+                ));
+                const firstFocus = !supplier ? 'newSupplier' : (!docRef ? 'newDocRef' : '');
+                return showCreateValidationModal('Thiếu thông tin tạo phiếu nhập kho', missingLines.join(''), firstFocus);
             }
             appState.isBusy = true;
             try {
@@ -2393,13 +2480,21 @@
                     })
                 });
                 const data = await res.json().catch(() => ({}));
-                if (!res.ok) return showToast(data.error || 'Không thể tạo phiếu nhập', true);
+                if (!res.ok) {
+                    return showCreateValidationModal(
+                        'Không thể tạo phiếu nhập kho',
+                        `<div style="color:#b91c1c;font-weight:700;">✕ ${esc(data.error || 'Dữ liệu phiếu nhập không hợp lệ. Vui lòng kiểm tra lại.')}</div>`
+                    );
+                }
                 closeCreateModal();
                 const warnPart = data.warning ? ` (${data.warning})` : '';
                 showToast(`Đã tạo phiếu nhập ${data.receipt.id} — Bắt đầu Bước 1: Tiếp nhận & kiểm đếm.${warnPart}`);
                 await loadInboundData(data.receipt.id, 1);
             } catch (_) {
-                showToast('Mất kết nối mạng khi tạo phiếu nhập. Vui lòng thử lại.', true);
+                showCreateValidationModal(
+                    'Mất kết nối máy chủ',
+                    '<div style="color:#b91c1c;font-weight:700;">✕ Mất kết nối mạng khi tạo phiếu nhập. Vui lòng kiểm tra Internet và thử lại.</div>'
+                );
             } finally {
                 appState.isBusy = false;
             }

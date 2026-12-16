@@ -1,5 +1,155 @@
 [
   {
+    "id": "NK-20261216-001",
+    "is_demo_seed": false,
+    "warehouse_id": "KHO-01",
+    "warehouse_name": "Kho chính (KHO-01)",
+    "vehicle_code": "add",
+    "supplier": "fd",
+    "doc_ref": "dsgf",
+    "created_at": "16/12/2026 23:30",
+    "assignee": "Nguyên Văn C",
+    "status": "Chờ lưu trữ",
+    "notes": "",
+    "discrepancy_reason": "",
+    "slot_qr_verified": false,
+    "items": [
+      {
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "group_key": "GENTLEMENT__50",
+        "pcs_per_box": 50,
+        "expected_boxes": 5,
+        "expected_pcs": 250,
+        "received_boxes": 5,
+        "received_pcs": 250,
+        "damaged_boxes": 0,
+        "damaged_pcs": 0,
+        "passed_pcs": 250,
+        "diff_pcs": 0,
+        "note": ""
+      }
+    ],
+    "boxes": [
+      {
+        "box_id": "BOX-20261216-001-01",
+        "internal_qr": "QR-SANOVA-20261216-001-01-B010",
+        "barcode": "BOX-20261216-001-01",
+        "qr_payload": "SANOVA WMS\nBOX: BOX-20261216-001-01\nSP: Gentlement (GENTLEMENT)\nSL: 50 PCS\nVI TRI: A1-027 (Ke A1 - Tang 03)\nPHIEU: NK-20261216-001",
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "quantity": 50,
+        "dimensions": "50x40x40",
+        "weight": 10.0,
+        "receipt_id": "NK-20261216-001",
+        "box_status": "Chờ xếp kệ",
+        "suggested_slot": "A1-027",
+        "slot_meta": {
+          "warehouse_name": "Kho chính (KHO-01)",
+          "zone_name": "Mỹ phẩm",
+          "rack_id": "A1",
+          "floor_no": "03"
+        },
+        "shelf_position_id": "",
+        "printed": false,
+        "print_count": 0
+      },
+      {
+        "box_id": "BOX-20261216-001-02",
+        "internal_qr": "QR-SANOVA-20261216-001-02-C449",
+        "barcode": "BOX-20261216-001-02",
+        "qr_payload": "SANOVA WMS\nBOX: BOX-20261216-001-02\nSP: Gentlement (GENTLEMENT)\nSL: 50 PCS\nVI TRI: A1-027 (Ke A1 - Tang 03)\nPHIEU: NK-20261216-001",
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "quantity": 50,
+        "dimensions": "50x40x40",
+        "weight": 10.0,
+        "receipt_id": "NK-20261216-001",
+        "box_status": "Chờ xếp kệ",
+        "suggested_slot": "A1-027",
+        "slot_meta": {
+          "warehouse_name": "Kho chính (KHO-01)",
+          "zone_name": "Mỹ phẩm",
+          "rack_id": "A1",
+          "floor_no": "03"
+        },
+        "shelf_position_id": "",
+        "printed": false,
+        "print_count": 0
+      },
+      {
+        "box_id": "BOX-20261216-001-03",
+        "internal_qr": "QR-SANOVA-20261216-001-03-D3F7",
+        "barcode": "BOX-20261216-001-03",
+        "qr_payload": "SANOVA WMS\nBOX: BOX-20261216-001-03\nSP: Gentlement (GENTLEMENT)\nSL: 50 PCS\nVI TRI: A1-027 (Ke A1 - Tang 03)\nPHIEU: NK-20261216-001",
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "quantity": 50,
+        "dimensions": "50x40x40",
+        "weight": 10.0,
+        "receipt_id": "NK-20261216-001",
+        "box_status": "Chờ xếp kệ",
+        "suggested_slot": "A1-027",
+        "slot_meta": {
+          "warehouse_name": "Kho chính (KHO-01)",
+          "zone_name": "Mỹ phẩm",
+          "rack_id": "A1",
+          "floor_no": "03"
+        },
+        "shelf_position_id": "",
+        "printed": false,
+        "print_count": 0
+      },
+      {
+        "box_id": "BOX-20261216-001-04",
+        "internal_qr": "QR-SANOVA-20261216-001-04-A0CB",
+        "barcode": "BOX-20261216-001-04",
+        "qr_payload": "SANOVA WMS\nBOX: BOX-20261216-001-04\nSP: Gentlement (GENTLEMENT)\nSL: 50 PCS\nVI TRI: A1-027 (Ke A1 - Tang 03)\nPHIEU: NK-20261216-001",
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "quantity": 50,
+        "dimensions": "50x40x40",
+        "weight": 10.0,
+        "receipt_id": "NK-20261216-001",
+        "box_status": "Chờ xếp kệ",
+        "suggested_slot": "A1-027",
+        "slot_meta": {
+          "warehouse_name": "Kho chính (KHO-01)",
+          "zone_name": "Mỹ phẩm",
+          "rack_id": "A1",
+          "floor_no": "03"
+        },
+        "shelf_position_id": "",
+        "printed": false,
+        "print_count": 0
+      },
+      {
+        "box_id": "BOX-20261216-001-05",
+        "internal_qr": "QR-SANOVA-20261216-001-05-7A8A",
+        "barcode": "BOX-20261216-001-05",
+        "qr_payload": "SANOVA WMS\nBOX: BOX-20261216-001-05\nSP: Gentlement (GENTLEMENT)\nSL: 50 PCS\nVI TRI: A1-027 (Ke A1 - Tang 03)\nPHIEU: NK-20261216-001",
+        "sku": "GENTLEMENT",
+        "product_name": "Gentlement",
+        "quantity": 50,
+        "dimensions": "50x40x40",
+        "weight": 10.0,
+        "receipt_id": "NK-20261216-001",
+        "box_status": "Chờ xếp kệ",
+        "suggested_slot": "A1-027",
+        "slot_meta": {
+          "warehouse_name": "Kho chính (KHO-01)",
+          "zone_name": "Mỹ phẩm",
+          "rack_id": "A1",
+          "floor_no": "03"
+        },
+        "shelf_position_id": "",
+        "printed": false,
+        "print_count": 0
+      }
+    ],
+    "suggested_slot": "A1-027"
+  },
+  {
     "id": "NK-20261209-004",
     "is_demo_seed": false,
     "warehouse_id": "KHO-01",
@@ -49,8 +199,8 @@
         },
         "shelf_position_id": "",
         "printed": true,
-        "print_count": 1,
-        "printed_at": "09/12/2026 22:14"
+        "print_count": 2,
+        "printed_at": "16/12/2026 22:54"
       },
       {
         "box_id": "BOX-20261209-004-02",
@@ -72,8 +222,9 @@
           "floor_no": "01"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 1,
+        "printed_at": "16/12/2026 22:54"
       },
       {
         "box_id": "BOX-20261209-004-03",
@@ -95,8 +246,9 @@
           "floor_no": "01"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 1,
+        "printed_at": "16/12/2026 22:54"
       },
       {
         "box_id": "BOX-20261209-004-04",
@@ -118,8 +270,9 @@
           "floor_no": "01"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 1,
+        "printed_at": "16/12/2026 22:54"
       },
       {
         "box_id": "BOX-20261209-004-05",
@@ -141,8 +294,9 @@
           "floor_no": "01"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 1,
+        "printed_at": "16/12/2026 22:54"
       },
       {
         "box_id": "BOX-20261209-004-06",
@@ -164,8 +318,9 @@
           "floor_no": "01"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 1,
+        "printed_at": "16/12/2026 22:54"
       }
     ],
     "suggested_slot": "A1-003",
