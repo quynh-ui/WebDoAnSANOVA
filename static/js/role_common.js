@@ -1016,6 +1016,17 @@
         loadStaffBell();
     }
 
+    // Tự động nạp module Quét QR/Barcode bằng điện thoại dùng chung cho toàn bộ phân hệ Nhân viên kho
+    (function initSharedStaffPhoneScanner() {
+        const p = (global.location && global.location.pathname) || "";
+        if (!p.startsWith("/staff/") || p.startsWith("/staff/mobile-scanner")) return;
+        if (document.querySelector('script[src*="/js/staff_phone_scanner.js"]')) return;
+        const sc = document.createElement("script");
+        sc.src = "/js/staff_phone_scanner.js";
+        sc.defer = true;
+        document.head.appendChild(sc);
+    })();
+
     global.SanovaRoleCommon = {
         ensureRoleAuth,
         handleLogout,

@@ -112,6 +112,57 @@
         .mode-tab:hover { color: #0f172a; }
         .mode-tab.active { background: #ffffff; color: var(--brand); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.07); }
 
+        /* 3 PHƯƠNG THỨC QUÉT (CAMERA MÁY TÍNH / ĐIỆN THOẠI / MÁY QUÉT CHUYÊN DỤNG) */
+        .method-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+        }
+        .method-card {
+            border: 1.5px solid var(--border); background: #ffffff; border-radius: 12px;
+            padding: 10px 9px; cursor: pointer; text-align: left; transition: all 0.15s ease;
+            display: flex; flex-direction: column; gap: 5px;
+        }
+        .method-card:hover { border-color: #99d6c0; background: #f8fcfa; }
+        .method-card.active {
+            border-color: var(--brand); background: #f1fbf7;
+            box-shadow: 0 3px 10px rgba(6, 110, 86, 0.1);
+        }
+        .method-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+        .method-ic {
+            width: 30px; height: 30px; border-radius: 8px; background: var(--brand-soft); color: var(--brand);
+            display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .method-name { font-size: 12px; font-weight: 800; color: #052e22; line-height: 1.25; }
+        .method-desc { font-size: 10.5px; color: var(--muted); font-weight: 500; line-height: 1.3; }
+        .method-badge {
+            font-size: 9.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+            background: #dcfce7; color: #066e56; white-space: nowrap;
+        }
+        .phone-inline-box {
+            display: none; background: #f8faf9; border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px; margin-bottom: 12px;
+        }
+        .phone-inline-box.open { display: block; }
+        .phone-pair-row {
+            display: grid; grid-template-columns: 152px 1fr; gap: 14px; align-items: center;
+        }
+        .phone-qr-frame {
+            width: 152px; height: 152px; background: #ffffff; border: 1px solid #d5e6df;
+            border-radius: 12px; padding: 8px; display: flex; align-items: center; justify-content: center;
+        }
+        .phone-qr-frame svg { width: 100%; height: 100%; display: block; }
+        .phone-code-val { font-size: 27px; font-weight: 800; letter-spacing: 3px; color: #033d2e; margin: 2px 0; }
+        .phone-conn-bar {
+            margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+        }
+        .phone-conn-bar.waiting { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+        .phone-conn-bar.connected { background: #dcfce7; border: 1px solid #86efac; color: #065f46; }
+        .phone-conn-bar.expired { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+        @media (max-width: 640px) {
+            .method-grid { grid-template-columns: 1fr; }
+            .phone-pair-row { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+        }
+
         /* VIEWPORT */
         .scanner-viewport {
             position: relative; width: 100%; min-height: 224px; border-radius: 14px; overflow: hidden;
@@ -409,6 +460,45 @@
                     </div>
                 </div>
 
+                <!-- CHỌN 3 PHƯƠNG THỨC QUÉT QR / BARCODE -->
+                <div class="method-grid" id="scanMethodGrid">
+                    <button type="button" class="method-card active" data-method="camera" onclick="selectScanMethod('camera')">
+                        <div class="method-top">
+                            <span class="method-ic">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                            </span>
+                        </div>
+                        <div class="method-name">Camera máy tính</div>
+                        <div class="method-desc">Webcam có sẵn hoặc USB</div>
+                    </button>
+                    <button type="button" class="method-card" data-method="phone" onclick="selectScanMethod('phone')">
+                        <div class="method-top">
+                            <span class="method-ic">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                            </span>
+                            <span class="method-badge" id="phoneMethodBadge">Không dây</span>
+                        </div>
+                        <div class="method-name">Quét bằng điện thoại</div>
+                        <div class="method-desc">Kết nối iPhone / Android</div>
+                    </button>
+                    <button type="button" class="method-card" data-method="manual" onclick="selectScanMethod('manual')">
+                        <div class="method-top">
+                            <span class="method-ic" style="background:#f1f5f9;color:#334155;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v14"></path></svg>
+                            </span>
+                        </div>
+                        <div class="method-name">Máy quét / Nhập mã</div>
+                        <div class="method-desc">USB, Bluetooth, thủ công</div>
+                    </button>
+                </div>
+
+                <!-- KHUNG KẾT NỐI ĐIỆN THOẠI TRỰC TIẾP (HIỆN KHI CHỌN PHƯƠNG THỨC ĐIỆN THOẠI) -->
+                <div class="phone-inline-box" id="phoneInlineBox">
+                    <div id="phoneInlineBody" style="font-size:12.5px;color:var(--muted);text-align:center;padding:12px 6px;">
+                        Đang khởi tạo mã QR kết nối điện thoại...
+                    </div>
+                </div>
+
                 <!-- CHẾ ĐỘ NHẬN DIỆN: TỰ ĐỘNG / BOX / VỊ TRÍ -->
                 <div class="mode-tabs" id="modeTabs">
                     <button type="button" class="mode-tab active" data-mode="AUTO" onclick="setScanMode('AUTO')">
@@ -426,7 +516,7 @@
                 </div>
 
                 <!-- CAMERA / SCANNER VIEWPORT -->
-                <div class="scanner-viewport">
+                <div class="scanner-viewport" id="scannerViewportBox">
                     <div id="cameraReader"></div>
                     <div class="scanner-idle-overlay" id="scannerIdleView">
                         <div class="reticle-frame">
@@ -591,6 +681,119 @@
             };
             const hint = document.getElementById('idleModeHint');
             if (hint) hint.textContent = labels[mode] || labels.AUTO;
+            if (window.SanovaPhoneScanner) {
+                window.SanovaPhoneScanner.syncContext({ scan_mode: mode });
+            }
+        }
+
+        function selectScanMethod(method) {
+            scanState.scanMethod = method;
+            document.querySelectorAll('#scanMethodGrid .method-card').forEach(c => {
+                c.classList.toggle('active', c.dataset.method === method);
+            });
+            const phoneBox = document.getElementById('phoneInlineBox');
+            const vpBox = document.getElementById('scannerViewportBox');
+            if (method === 'phone') {
+                stopCameraScanner();
+                if (phoneBox) phoneBox.classList.add('open');
+                if (vpBox) vpBox.style.display = 'none';
+                ensureInlinePhoneSession();
+            } else {
+                if (phoneBox) phoneBox.classList.remove('open');
+                if (vpBox) vpBox.style.display = 'flex';
+                if (method === 'manual') {
+                    stopCameraScanner();
+                    focusManualInput();
+                }
+            }
+        }
+
+        async function ensureInlinePhoneSession() {
+            if (!window.SanovaPhoneScanner) {
+                setTimeout(ensureInlinePhoneSession, 250);
+                return;
+            }
+            const st = window.SanovaPhoneScanner.getState();
+            if (!st.session || st.session.status === 'disconnected' || st.session.status === 'expired') {
+                await window.SanovaPhoneScanner.createSession({
+                    business_module: 'scan',
+                    business_label: 'Quét QR / Barcode',
+                    scan_mode: scanState.mode,
+                    ticket_id: (document.getElementById('ctxTicketId')?.value || '').trim().toUpperCase(),
+                    expected_slot: (document.getElementById('ctxSlotCode')?.value || '').trim().toUpperCase()
+                });
+            } else {
+                renderInlinePhonePanel(st);
+            }
+        }
+
+        function renderInlinePhonePanel(snapshot) {
+            const s = snapshot && snapshot.session;
+            const badge = document.getElementById('phoneMethodBadge');
+            if (badge) {
+                if (s && s.status === 'connected') {
+                    badge.textContent = '● Đã kết nối';
+                    badge.style.background = '#066e56';
+                    badge.style.color = '#ffffff';
+                } else {
+                    badge.textContent = 'Không dây';
+                    badge.style.background = '#dcfce7';
+                    badge.style.color = '#066e56';
+                }
+            }
+            const body = document.getElementById('phoneInlineBody');
+            if (!body) return;
+            if (!s) {
+                body.innerHTML = `
+                    <div style="padding:10px 6px;text-align:center;">
+                        <div style="font-size:13px;font-weight:700;color:#334155;margin-bottom:8px;">Chưa có phiên kết nối điện thoại</div>
+                        <button type="button" class="btn-primary" style="height:36px;padding:0 16px;" onclick="ensureInlinePhoneSession()">Tạo mã QR kết nối điện thoại</button>
+                    </div>`;
+                return;
+            }
+            const isConn = s.status === 'connected';
+            const isExp = s.status === 'expired' || (s.status === 'waiting' && Number(s.pair_remaining_seconds || 0) <= 0);
+            const stCls = isConn ? 'connected' : (isExp ? 'expired' : 'waiting');
+            const qrSvg = (window.SanovaCodes && typeof window.SanovaCodes.renderQrSvg === 'function')
+                ? window.SanovaCodes.renderQrSvg(s.pair_url, { quietModules: 2 })
+                : '<span style="font-size:11px;color:#64748b;">Đang sinh QR...</span>';
+
+            if (isConn) {
+                body.innerHTML = `
+                    <div class="phone-conn-bar connected" style="margin-top:0;">
+                        <span>● Điện thoại đã kết nối (${esc(s.device_label || 'Mobile')})</span>
+                        <span>Đã quét: <strong>${Number(s.scanned_count || 0)}</strong> mã</span>
+                    </div>
+                    <div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.45;">
+                        Quét QR/Barcode trên điện thoại — kết quả nhận diện sẽ tự động hiển thị ở khung bên phải và cập nhật vào lịch sử quét.
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:10px;">
+                        <button type="button" class="btn-danger" style="height:34px;padding:0 12px;font-size:12px;" onclick="window.SanovaPhoneScanner.disconnect()">Ngắt kết nối</button>
+                    </div>`;
+            } else {
+                body.innerHTML = `
+                    <div class="phone-pair-row">
+                        <div class="phone-qr-frame">${qrSvg}</div>
+                        <div>
+                            <div style="font-size:11.5px;color:#64748b;font-weight:600;">Mã kết nối (dùng 1 lần)</div>
+                            <div class="phone-code-val">${esc(s.pair_code_formatted || s.pair_code)}</div>
+                            <div id="phoneInlineCountdown" style="font-size:12px;font-weight:700;color:${isExp ? '#dc2626' : '#066e56'};">
+                                ${isExp ? 'Đã hết hạn (5 phút)' : ('Hết hạn sau ' + window.SanovaPhoneScanner.formatMMSS(s.pair_remaining_seconds))}
+                            </div>
+                            <div style="font-size:11px;color:#64748b;margin-top:6px;line-height:1.4;">
+                                Dùng camera iPhone/Android quét mã QR, hoặc mở <strong>/mobile-scanner</strong> nhập mã 6 số.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="phone-conn-bar ${stCls}">
+                        <span>${isExp ? '✕ Mã kết nối đã hết hạn' : '● Đang chờ điện thoại quét mã kết nối...'}</span>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="btn-soft" style="height:28px;padding:0 9px;font-size:11.5px;" onclick="window.SanovaPhoneScanner.createSession({force_new:true})">↻ Tạo mới</button>
+                            <button type="button" class="btn-soft" style="height:28px;padding:0 9px;font-size:11.5px;" onclick="window.SanovaPhoneScanner.copyPairUrl()">📋 Copy link</button>
+                            <a href="${esc(s.pair_url)}" target="_blank" rel="noopener" class="btn-soft" style="height:28px;padding:0 9px;font-size:11.5px;">↗ Mở thử</a>
+                        </div>
+                    </div>`;
+            }
         }
 
         function focusManualInput() {
@@ -696,10 +899,12 @@
                     renderHistory();
                 }
                 renderResultPanel(data);
+                return data;
             } catch (err) {
                 setDbStatus(false);
                 renderDbOfflineState();
                 showToast('Mất kết nối cơ sở dữ liệu — không xác nhận giao dịch khi chưa kiểm chứng.', true);
+                return null;
             }
         }
 
@@ -1107,6 +1312,42 @@
                 document.getElementById('contextBox').classList.add('open');
             }
             await loadScanHistory();
+            // Nhận kết quả quét trực tiếp từ điện thoại & dùng chung API /api/staff/scan/lookup
+            window.onSanovaPhoneScan = async function (ev) {
+                const raw = ev.raw_code || ev.parsed_code || '';
+                const inp = document.getElementById('scanCodeInput');
+                if (inp) inp.value = raw;
+                const data = await performLookup(raw);
+                if (!data) {
+                    return { ok: false, level: 'error', message: 'Máy tính mất kết nối CSDL khi kiểm tra mã.' };
+                }
+                const hasWarn = Array.isArray(data.warnings) && data.warnings.length > 0;
+                return {
+                    ok: Boolean(data.success),
+                    level: !data.success ? 'error' : (hasWarn ? 'warn' : 'ok'),
+                    message: data.message || (data.success ? 'Máy tính đã tra cứu thành công.' : 'Mã không hợp lệ trên máy tính.')
+                };
+            };
+            const bindPhoneSub = () => {
+                if (window.SanovaPhoneScanner) {
+                    window.SanovaPhoneScanner.subscribe(renderInlinePhonePanel);
+                    renderInlinePhonePanel(window.SanovaPhoneScanner.getState());
+                } else {
+                    setTimeout(bindPhoneSub, 200);
+                }
+            };
+            bindPhoneSub();
+            ['ctxTicketId', 'ctxSlotCode'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('change', () => {
+                    if (window.SanovaPhoneScanner) {
+                        window.SanovaPhoneScanner.syncContext({
+                            ticket_id: (document.getElementById('ctxTicketId')?.value || '').trim().toUpperCase(),
+                            expected_slot: (document.getElementById('ctxSlotCode')?.value || '').trim().toUpperCase()
+                        });
+                    }
+                });
+            });
             if (qs.get('code')) {
                 document.getElementById('scanCodeInput').value = qs.get('code');
                 await performLookup(qs.get('code'));

@@ -15,6 +15,7 @@ import json
 import mimetypes
 import os
 import re
+import sqlite3
 import sys
 import tempfile
 import threading
@@ -43,6 +44,26 @@ IGNORED_JSON_FILES = {
 # đồng thời không bị mất phiên khi Flask tự reload sau khi sửa code.
 SESSIONS_CACHE_FILE = Path(tempfile.gettempdir()) / "sanova_local_sessions.json"
 SESSIONS_CACHE_DIR = Path(tempfile.gettempdir()) / "sanova_local_sessions"
+SCANNER_SQLITE_FILE = Path(tempfile.gettempdir()) / "sanova_local_scanner.db"
+_SCANNER_SQLITE_LOCK = threading.Lock()
+
+
+def _scanner_sqlite_exec(sql: str, params=(), mode: str = "run"):
+    with _SCANNER_SQLITE_LOCK:
+        conn = sqlite3.connect(str(SCANNER_SQLITE_FILE))
+        conn.row_factory = sqlite3.Row
+        try:
+            cur = conn.execute(sql, tuple(params or ()))
+            if mode == "first":
+                r = cur.fetchone()
+                return _D1Row(dict(r)) if r is not None else None
+            if mode == "all":
+                rows = [dict(r) for r in cur.fetchall()]
+                return _D1AllResult(rows)
+            conn.commit()
+            return {"success": True}
+        finally:
+            conn.close()
 
 
 # ==============================================================================
@@ -156,7 +177,13 @@ class _LocalD1Statement:
             return
         self._db.write_payload(key, json.dumps(rows, ensure_ascii=False))
 
+    def _is_scanner_sql(self) -> bool:
+        s = self._sql.upper()
+        return ("SCANNER_SESSIONS" in s) or ("SCANNER_EVENTS" in s)
+
     async def first(self):
+        if self._is_scanner_sql():
+            return _scanner_sqlite_exec(self._sql, self._params, mode="first")
         sql_up = self._sql.upper()
         if sql_up.startswith("SELECT 1"):
             return _D1Row({"ok": 1})
@@ -197,6 +224,8 @@ class _LocalD1Statement:
         return None
 
     async def all(self):
+        if self._is_scanner_sql():
+            return _scanner_sqlite_exec(self._sql, self._params, mode="all")
         sql_up = self._sql.upper()
         if "FROM SQLITE_MASTER" in sql_up:
             return _D1AllResult([
@@ -205,6 +234,8 @@ class _LocalD1Statement:
                 {"name": "incident_comments"},
                 {"name": "incident_attachments"},
                 {"name": "incident_history"},
+                {"name": "scanner_sessions"},
+                {"name": "scanner_events"},
             ])
         if "FROM INCIDENTS" in sql_up:
             rows = [r for r in self._read_table("INCIDENTS") if isinstance(r, dict)]
@@ -249,6 +280,8 @@ class _LocalD1Statement:
         return _D1AllResult([])
 
     async def run(self):
+        if self._is_scanner_sql():
+            return _scanner_sqlite_exec(self._sql, self._params, mode="run")
         sql_up = self._sql.upper()
         if sql_up.startswith("INSERT INTO JSON_STORE") and len(self._params) >= 2:
             key = str(self._params[0])

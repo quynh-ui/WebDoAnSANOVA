@@ -577,6 +577,58 @@ async def ensure_db_ready(env):
         )
         """
     ).run()
+    # 2 bảng độc lập cho chức năng Quét QR/Barcode bằng điện thoại (không ảnh hưởng json_store)
+    await env.DATABASE.prepare(
+        """
+        CREATE TABLE IF NOT EXISTS scanner_sessions (
+            id TEXT PRIMARY KEY,
+            pair_code TEXT NOT NULL,
+            pair_token TEXT NOT NULL UNIQUE,
+            device_token TEXT,
+            staff_username TEXT NOT NULL,
+            staff_name TEXT NOT NULL,
+            staff_role TEXT,
+            business_module TEXT NOT NULL,
+            business_label TEXT,
+            ticket_id TEXT,
+            expected_slot TEXT,
+            scan_mode TEXT DEFAULT 'AUTO',
+            total_expected INTEGER DEFAULT 0,
+            scanned_count INTEGER DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'waiting',
+            pair_used INTEGER DEFAULT 0,
+            device_label TEXT,
+            device_ua TEXT,
+            pair_expires_at TEXT NOT NULL,
+            session_expires_at TEXT NOT NULL,
+            connected_at TEXT,
+            last_seen_at TEXT,
+            closed_at TEXT,
+            created_at TEXT NOT NULL
+        )
+        """
+    ).run()
+    await env.DATABASE.prepare(
+        """
+        CREATE TABLE IF NOT EXISTS scanner_events (
+            id TEXT PRIMARY KEY,
+            session_id TEXT NOT NULL,
+            client_scan_id TEXT,
+            raw_code TEXT NOT NULL,
+            parsed_code TEXT,
+            code_category TEXT NOT NULL,
+            scan_source TEXT DEFAULT 'phone_camera',
+            status TEXT NOT NULL DEFAULT 'pending',
+            result_level TEXT DEFAULT 'info',
+            result_message TEXT,
+            entity_json TEXT,
+            dedup_key TEXT,
+            acknowledged_by_pc INTEGER DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    ).run()
     for _col_def in (
         "proposed_priority TEXT",
         "environment TEXT",
@@ -3234,6 +3286,8 @@ PAGE_ASSET_MAP = {
     "/staff/stocktake": "/staff/staff_stocktake.html",
     "/staff/history": "/staff/staff_history.html",
     "/staff/profile": "/staff/staff_profile.html",
+    "/mobile-scanner": "/staff/mobile_scanner.html",
+    "/staff/mobile-scanner": "/staff/mobile_scanner.html",
     # Dispatcher (7 trang)
     "/dispatcher": "/dispatcher/dispatcher_dashboard.html",
     "/dispatcher/picking-requests": "/dispatcher/dispatcher_picking_requests.html",
@@ -5848,6 +5902,11 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 if tok_out:
                     await _db_delete_session(self.env, tok_out)
                 if u_out and u_obj_out:
+                    try:
+                        import sanova_phone_scanner_api
+                        await sanova_phone_scanner_api.revoke_user_scanner_sessions(self.env, u_out)
+                    except Exception:
+                        pass
                     await append_audit_log(
                         self.env,
                         u_obj_out.get("name", u_out),
@@ -6127,6 +6186,11 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             if token:
                 await _db_delete_session(self.env, token)
             if username and user:
+                try:
+                    import sanova_phone_scanner_api
+                    await sanova_phone_scanner_api.revoke_user_scanner_sessions(self.env, username)
+                except Exception:
+                    pass
                 await append_audit_log(
                     self.env,
                     user.get("name", username),
@@ -6144,6 +6208,22 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             return json_response(
                 {"success": True},
                 extra_headers={"Set-Cookie": f"sanova_session=; {clear_flags}"},
+            )
+
+        # 1B. API Quét QR / Barcode bằng điện thoại (Cloudflare D1: scanner_sessions & scanner_events)
+        if path == "/api/scanner" or path.startswith("/api/scanner/"):
+            import sanova_phone_scanner_api
+            return await sanova_phone_scanner_api.handle_scanner_api(
+                self.env,
+                request,
+                path,
+                method,
+                qs or {},
+                get_authenticated_user=get_authenticated_user,
+                db_get_json=db_get_json,
+                read_json_body=read_json_body,
+                json_response=json_response,
+                append_audit_log=append_audit_log,
             )
 
         # 2A. Health Check chuyên biệt cho Admin (kiểm tra kết nối thực tế)

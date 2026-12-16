@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#032e22" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>SANOVA · Thiết bị quét di động</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Thư viện @zxing/browser nhận diện QR & Barcode 1D/2D (không phụ thuộc BarcodeDetector) -->
+    <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js';"></script>
+    <style>
+        :root {
+            --brand-dark: #033d2e;
+            --brand: #066e56;
+            --brand-hover: #045441;
+            --brand-soft: #e6f5ef;
+            --brand-mint: #10b981;
+            --bg: #f2f6f4;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2ece8;
+            --ok-bg: #e7f8ef;
+            --ok-text: #066e56;
+            --warn-bg: #fffbeb;
+            --warn-text: #b45309;
+            --err-bg: #fef2f2;
+            --err-text: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; }
+        html, body {
+            min-height: 100%;
+            background: var(--bg);
+            color: var(--text);
+        }
+        .app-shell {
+            max-width: 460px;
+            margin: 0 auto;
+            min-height: 100dvh;
+            padding: max(14px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* HEADER */
+        .top-banner {
+            background: linear-gradient(135deg, #033f30 0%, #065f46 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 15px 16px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(3, 63, 48, 0.18);
+        }
+        .top-brand {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            line-height: 1.15;
+        }
+        .top-sub {
+            font-size: 12.5px;
+            color: #bbf7d0;
+            font-weight: 500;
+            margin-top: 3px;
+        }
+
+        /* STATUS PILL & OFFLINE BAR */
+        .status-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .conn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: #dcfce7;
+            color: #066e56;
+        }
+        .conn-pill.warn { background: #fef3c7; color: #b45309; }
+        .conn-pill.err { background: #fee2e2; color: #dc2626; }
+        .conn-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+        }
+        .offline-banner {
+            display: none;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #b91c1c;
+            border-radius: 12px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: center;
+        }
+        .offline-banner.show { display: block; }
+
+        /* CARDS */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px 16px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+        }
+        .info-stack { display: flex; flex-direction: column; gap: 8px; }
+        .info-item-lbl { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+        .info-item-val { font-size: 14.5px; color: var(--text); font-weight: 800; margin-top: 1px; word-break: break-word; }
+        .info-divider { height: 1px; background: #eef4f1; margin: 2px 0; }
+
+        /* CAMERA VIEWPORT */
+        .cam-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3.4;
+            min-height: 250px;
+            background: #0d2b23;
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #scannerVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .cam-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, transparent 42%, rgba(3, 28, 22, 0.52) 100%);
+        }
+        .reticle {
+            position: relative;
+            width: 72%;
+            max-width: 260px;
+            height: 168px;
+        }
+        .rc {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-color: #34d399;
+            border-style: solid;
+        }
+        .rc.tl { top: 0; left: 0; border-width: 4px 0 0 4px; border-radius: 8px 0 0 0; }
+        .rc.tr { top: 0; right: 0; border-width: 4px 4px 0 0; border-radius: 0 8px 0 0; }
+        .rc.bl { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 8px; }
+        .rc.br { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-radius: 0 0 8px 0; }
+        .laser {
+            position: absolute;
+            left: 8px; right: 8px;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #34d399 20%, #a7f3d0 50%, #34d399 80%, transparent);
+            box-shadow: 0 0 12px #34d399;
+            animation: laserMove 2.2s ease-in-out infinite;
+        }
+        @keyframes laserMove { 0%, 100% { top: 18%; } 50% { top: 80%; } }
+        .cam-hint {
+            position: absolute;
+            bottom: 12px;
+            left: 12px; right: 12px;
+            text-align: center;
+            color: #ecfdf5;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+        }
+        .cam-error-box {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 36, 28, 0.94);
+            color: #e2e8f0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            gap: 10px;
+        }
+        .cam-error-box.show { display: flex; }
+
+        /* CAMERA CONTROLS */
+        .cam-tools {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 4px 4px 0;
+        }
+        .tool-btn {
+            border: 1px solid var(--border);
+            background: #ffffff;
+            color: #334155;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .tool-btn.active { background: #ecfdf5; border-color: var(--brand); color: var(--brand); }
+        .tool-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+        .waiting-foot {
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--brand);
+            padding: 10px 6px 4px;
+            border-top: 1px solid #e2ece8;
+            margin-top: 4px;
+        }
+
+        /* MANUAL FALLBACK */
+        .manual-wrap {
+            display: none;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        .manual-wrap.show { display: flex; }
+        .inp {
+            flex: 1;
+            height: 44px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 0 13px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            background: #ffffff;
+            outline: none;
+        }
+        .inp:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(6, 110, 86, 0.14); }
+
+        /* RESULT SCREEN */
+        .res-banner {
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .res-banner.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid #bbf7d0; }
+        .res-banner.warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fde68a; }
+        .res-banner.err { background: var(--err-bg); color: var(--err-text); border: 1px solid #fecaca; }
+        .res-icon {
+            width: 40px; height: 40px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            background: currentColor; color: #ffffff; margin-bottom: 2px;
+        }
+        .res-title { font-size: 17px; font-weight: 800; }
+        .res-sub { font-size: 13px; font-weight: 600; opacity: 0.9; line-height: 1.4; }
+
+        .progress-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .progress-track {
+            width: 100%; height: 7px; border-radius: 999px; background: #e2ece8; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: var(--brand); border-radius: 999px; transition: width 0.25s ease;
+        }
+
+        /* BUTTONS */
+        .btn-main {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 13px;
+            background: var(--brand);
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 6px 16px rgba(6, 110, 86, 0.22);
+        }
+        .btn-main:active { transform: scale(0.99); background: var(--brand-hover); }
+        .btn-main:disabled { background: #94a3b8; box-shadow: none; cursor: not-allowed; }
+        .btn-link {
+            border: none;
+            background: transparent;
+            color: #475569;
+            font-size: 13.5px;
+            font-weight: 700;
+            padding: 8px 12px;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+        }
+        .btn-link.danger { color: #dc2626; }
+
+        /* PAIR SCREEN */
+        .pair-code-inp {
+            width: 100%;
+            height: 56px;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            text-align: center;
+            color: #033d2e;
+            outline: none;
+        }
+        .pair-code-inp:focus { border-color: var(--brand); }
+
+        .view { display: none; flex-direction: column; gap: 12px; flex: 1; }
+        .view.active { display: flex; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="top-banner">
+            <div class="top-brand">SANOVA</div>
+            <div class="top-sub" id="headerSub">Thiết bị quét di động</div>
+        </header>
+
+        <div class="offline-banner" id="offlineBanner">
+            ⚠ Mất kết nối Internet. Không thể gửi mã về máy tính cho đến khi có mạng trở lại.
+        </div>
+
+        <!-- VIEW 1: KẾT NỐI PHIÊN (NẾU MỞ TRỰC TIẾP HOẶC NHẬP MÃ 6 SỐ) -->
+        <section class="view" id="viewPair">
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <div style="font-size:16px;font-weight:800;color:#033d2e;">Kết nối với máy tính SANOVA</div>
+                <div style="font-size:13px;color:var(--muted);line-height:1.5;">
+                    Quét mã QR hiển thị trên màn hình máy tính, hoặc nhập <strong>mã kết nối 6 chữ số</strong> (có hiệu lực 5 phút, sử dụng 1 lần):
+                </div>
+                <input id="pairCodeInput" class="pair-code-inp" type="tel" inputmode="numeric" maxlength="7" placeholder="000 000" autocomplete="one-time-code" />
+                <div id="pairErrorMsg" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px 12px;font-size:12.5px;font-weight:700;"></div>
+                <button type="button" class="btn-main" id="btnPairSubmit" onclick="pairByCode()">Kết nối phiên làm việc</button>
+            </div>
+            <div style="font-size:12px;color:var(--muted);text-align:center;line-height:1.5;padding:0 6px;">
+                Không cần cài ứng dụng riêng. Quét mã trên điện thoại không tự thay đổi tồn kho — dữ liệu sẽ đồng bộ về máy tính để nhân viên xác nhận nghiệp vụ.
+            </div>
+        </section>
+
+        <!-- VIEW 2: MÀN HÌNH QUÉT CAMERA DI ĐỘNG -->
+        <section class="view" id="viewScanner">
+            <div class="status-row">
+                <span class="conn-pill" id="connPillScan"><span class="conn-dot"></span><span>Đã kết nối máy tính</span></span>
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);" id="scannedBadgeScan">0 mã</span>
+            </div>
+
+            <div class="card">
+                <div class="info-stack">
+                    <div>
+                        <div class="info-item-lbl">Nhân viên</div>
+                        <div class="info-item-val" id="sStaffName">—</div>
+                    </div>
+                    <div>
+                        <div class="info-item-lbl">Nghiệp vụ</div>
+                        <div class="info-item-val" id="sModuleLabel">—</div>
+                    </div>
+                    <div id="sTicketRow">
+                        <div class="info-item-lbl">Phiếu / Chứng từ</div>
+                        <div class="info-item-val" id="sTicketId">Tra cứu tự do</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cam-box">
+                <video id="scannerVideo" autoplay playsinline muted></video>
+                <div class="cam-overlay">
+                    <div class="reticle">
+                        <span class="rc tl"></span>
+                        <span class="rc tr"></span>
+                        <span class="rc bl"></span>
+                        <span class="rc br"></span>
+                        <div class="laser"></div>
+                    </div>
+                    <div class="cam-hint" id="camHintText">Đưa mã vào khung quét</div>
+                </div>
+                <div class="cam-error-box" id="camErrorBox">
+                    <div style="font-size:15px;font-weight:800;color:#fecaca;" id="camErrorTitle">Không thể mở camera</div>
+                    <div style="font-size:12.5px;line-height:1.5;color:#cbd5e1;" id="camErrorDesc">
+                        Trình duyệt yêu cầu kết nối HTTPS và quyền truy cập camera sau.
+                    </div>
+                    <button type="button" class="tool-btn" onclick="startCamera()" style="margin-top:4px;">↻ Thử mở lại camera</button>
+                </div>
+            </div>
+
+            <div class="cam-tools">
+                <button type="button" class="tool-btn" id="btnTorch" onclick="toggleTorch()" disabled>🔦 Đèn pin</button>
+                <button type="button" class="tool-btn" id="btnSwitchCam" onclick="switchCamera()" disabled>🔄 Đổi camera</button>
+                <button type="button" class="tool-btn" onclick="toggleManualBox()">⌨ Nhập mã</button>
+            </div>
+
+            <div class="manual-wrap" id="manualWrap">
+                <input id="manualCodeInput" class="inp" type="text" placeholder="Nhập mã Box / Vị trí / SKU..." onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualCode();}" />
+                <button type="button" class="btn-main" style="width:auto;padding:0 18px;height:44px;font-size:13.5px;" onclick="submitManualCode()">Gửi</button>
+            </div>
+
+            <div class="waiting-foot" id="waitingStatusText">Đang chờ quét mã...</div>
+            <button type="button" class="btn-link danger" onclick="disconnectPhone()">Ngắt kết nối</button>
+        </section>
+
+        <!-- VIEW 3: MÀN HÌNH KẾT QUẢ QUÉT -->
+        <section class="view" id="viewResult">
+            <div class="status-row">
+                <span class="conn-pill" id="connPillRes"><span class="conn-dot"></span><span>Đã kết nối máy tính</span></span>
+                <span style="font-size:11.5px;font-weight:700;color:var(--muted);" id="pcAckState">Chờ máy tính phản hồi...</span>
+            </div>
+
+            <div class="res-banner ok" id="resBanner">
+                <div class="res-icon" id="resIcon">✓</div>
+                <div class="res-title" id="resTitle">Quét thành công</div>
+                <div class="res-sub" id="resSub">Đã gửi mã về máy tính</div>
+            </div>
+
+            <div class="card">
+                <div class="info-stack">
+                    <div>
+                        <div class="info-item-lbl" id="rCodeLabel">Mã Box</div>
+                        <div class="info-item-val" style="font-size:17px;color:#033d2e;" id="rCodeVal">—</div>
+                    </div>
+                    <div class="info-divider"></div>
+                    <div>
+                        <div class="info-item-lbl">Sản phẩm / Đối tượng</div>
+                        <div class="info-item-val" id="rProdVal">—</div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div>
+                            <div class="info-item-lbl">Mã SKU</div>
+                            <div class="info-item-val" id="rSkuVal">—</div>
+                        </div>
+                        <div>
+                            <div class="info-item-lbl">Số lượng</div>
+                            <div class="info-item-val" id="rQtyVal">—</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-item-lbl">Vị trí lưu trữ dự kiến</div>
+                        <div class="info-item-val" id="rSlotVal">—</div>
+                    </div>
+                    <div class="info-divider"></div>
+                    <div>
+                        <div class="progress-row">
+                            <span style="color:var(--muted);font-weight:600;">Số mã đã quét</span>
+                            <span style="color:var(--brand);font-weight:800;" id="rProgressText">0</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" id="rProgressFill" style="width:0%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-main" onclick="resumeScanning()">
+                <span>⛶ Tiếp tục quét</span>
+            </button>
+            <button type="button" class="btn-link" onclick="disconnectPhone()">Ngắt kết nối</button>
+        </section>
+
+        <!-- VIEW 4: ĐÃ NGẮT KẾT NỐI / HẾT HẠN -->
+        <section class="view" id="viewDisconnected">
+            <div class="card" style="text-align:center;padding:26px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                <div style="width:52px;height:52px;border-radius:50%;background:#fee2e2;color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">!</div>
+                <div style="font-size:17px;font-weight:800;color:#0f172a;" id="discTitle">Phiên kết nối đã đóng</div>
+                <div style="font-size:13px;color:var(--muted);line-height:1.5;" id="discMsg">
+                    Máy tính đã ngắt kết nối hoặc nhân viên đã đăng xuất khỏi hệ thống SANOVA.
+                </div>
+                <button type="button" class="btn-main" style="margin-top:8px;" onclick="showPairScreen()">Kết nối phiên mới</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const STORAGE_KEY_TOKEN = 'sanova_mobile_scanner_device_token';
+
+        const mState = {
+            deviceToken: '',
+            session: null,
+            devices: [],
+            deviceIndex: 0,
+            stream: null,
+            zxingReader: null,
+            zxingControls: null,
+            torchOn: false,
+            scanningActive: false,
+            sendingLock: false,
+            lastScannedRaw: '',
+            lastScannedAt: 0,
+            heartbeatTimer: null,
+            ackPollTimer: null,
+            currentEventId: ''
+        };
+
+        function setView(viewId) {
+            ['viewPair', 'viewScanner', 'viewResult', 'viewDisconnected'].forEach(id => {
+                document.getElementById(id).classList.toggle('active', id === viewId);
+            });
+            const sub = document.getElementById('headerSub');
+            if (viewId === 'viewResult') sub.textContent = 'Kết quả quét';
+            else if (viewId === 'viewPair') sub.textContent = 'Kết nối thiết bị quét';
+            else sub.textContent = 'Thiết bị quét di động';
+        }
+
+        function playBeep(isError = false) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = isError ? 'sawtooth' : 'sine';
+                osc.frequency.value = isError ? 280 : 1280;
+                gain.gain.value = 0.08;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + (isError ? 0.22 : 0.1));
+            } catch (_) {}
+            try {
+                if (navigator.vibrate) navigator.vibrate(isError ? [120, 60, 120] : 55);
+            } catch (_) {}
+        }
+
+        function updateOnlineBanner() {
+            const offline = !navigator.onLine;
+            document.getElementById('offlineBanner').classList.toggle('show', offline);
+            ['connPillScan', 'connPillRes'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = 'conn-pill' + (offline ? ' err' : '');
+                el.innerHTML = offline
+                    ? '<span class="conn-dot"></span><span>Mất kết nối Internet</span>'
+                    : '<span class="conn-dot"></span><span>Đã kết nối máy tính</span>';
+            });
+        }
+        window.addEventListener('online', updateOnlineBanner);
+        window.addEventListener('offline', updateOnlineBanner);
+
+        function renderSessionContext() {
+            const s = mState.session;
+            if (!s) return;
+            document.getElementById('sStaffName').textContent = s.staff_name || s.staff_username || 'Nhân viên kho';
+            document.getElementById('sModuleLabel').textContent = s.business_label || 'Quét QR / Barcode';
+            document.getElementById('sTicketId').textContent = s.ticket_id ? s.ticket_id : (s.expected_slot ? ('Vị trí ' + s.expected_slot) : 'Tra cứu tự do');
+            const total = Number(s.total_expected || 0);
+            const cnt = Number(s.scanned_count || 0);
+            document.getElementById('scannedBadgeScan').textContent = total > 0 ? `${cnt}/${total} mã` : `${cnt} mã`;
+        }
+
+        function showPairError(msg) {
+            const el = document.getElementById('pairErrorMsg');
+            if (!msg) { el.style.display = 'none'; return; }
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+
+        function showPairScreen() {
+            stopCamera();
+            stopHeartbeat();
+            mState.deviceToken = '';
+            mState.session = null;
+            localStorage.removeItem(STORAGE_KEY_TOKEN);
+            showPairError('');
+            setView('viewPair');
+        }
+
+        function showDisconnectedScreen(title, msg) {
+            stopCamera();
+            stopHeartbeat();
+            mState.deviceToken = '';
+            localStorage.removeItem(STORAGE_KEY_TOKEN);
+            document.getElementById('discTitle').textContent = title || 'Phiên kết nối đã đóng';
+            document.getElementById('discMsg').textContent = msg || 'Vui lòng tạo mã QR mới trên máy tính để tiếp tục.';
+            setView('viewDisconnected');
+        }
+
+        async function pairRequest(payload) {
+            if (!navigator.onLine) {
+                showPairError('Thiết bị đang mất kết nối Internet.');
+                return false;
+            }
+            const btn = document.getElementById('btnPairSubmit');
+            if (btn) { btn.disabled = true; btn.textContent = 'Đang kết nối...'; }
+            showPairError('');
+            try {
+                const res = await fetch('/api/scanner/pair', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    showPairError(data.error || 'Không thể kết nối phiên làm việc.');
+                    setView('viewPair');
+                    return false;
+                }
+                mState.deviceToken = data.device_token;
+                mState.session = data.session;
+                localStorage.setItem(STORAGE_KEY_TOKEN, data.device_token);
+                // Xóa token trên URL để tránh refresh bị lỗi dùng lại mã 1 lần
+                try { window.history.replaceState({}, '', '/mobile-scanner'); } catch (_) {}
+                renderSessionContext();
+                setView('viewScanner');
+                startHeartbeat();
+                await startCamera();
+                return true;
+            } catch (err) {
+                showPairError('Không thể kết nối máy chủ SANOVA. Vui lòng kiểm tra mạng.');
+                setView('viewPair');
+                return false;
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Kết nối phiên làm việc'; }
+            }
+        }
+
+        async function pairByCode() {
+            const raw = (document.getElementById('pairCodeInput').value || '').replace(/\D/g, '');
+            if (raw.length !== 6) {
+                showPairError('Vui lòng nhập đủ 6 chữ số mã kết nối hiển thị trên máy tính.');
+                return;
+            }
+            await pairRequest({ pair_code: raw });
+        }
+
+        async function checkExistingSession() {
+            const saved = localStorage.getItem(STORAGE_KEY_TOKEN) || '';
+            if (!saved) {
+                setView('viewPair');
+                return;
+            }
+            mState.deviceToken = saved;
+            try {
+                const res = await fetch('/api/scanner/mobile/status', {
+                    headers: { 'X-Scanner-Device-Token': saved }
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.session) {
+                    mState.session = data.session;
+                    renderSessionContext();
+                    setView('viewScanner');
+                    startHeartbeat();
+                    await startCamera();
+                    return;
+                }
+            } catch (_) {}
+            localStorage.removeItem(STORAGE_KEY_TOKEN);
+            mState.deviceToken = '';
+            setView('viewPair');
+        }
+
+        function startHeartbeat() {
+            stopHeartbeat();
+            mState.heartbeatTimer = setInterval(async () => {
+                if (!mState.deviceToken || !navigator.onLine) return;
+                try {
+                    const res = await fetch('/api/scanner/mobile/status', {
+                        headers: { 'X-Scanner-Device-Token': mState.deviceToken }
+                    });
+                    const data = await res.json();
+                    if (res.status === 410 || res.status === 401 || data.disconnected) {
+                        showDisconnectedScreen('Đã ngắt kết nối', data.error || 'Phiên làm việc trên máy tính đã kết thúc.');
+                        return;
+                    }
+                    if (res.ok && data.session) {
+                        mState.session = data.session;
+                        renderSessionContext();
+                    }
+                } catch (_) {}
+            }, 3000);
+        }
+
+        function stopHeartbeat() {
+            if (mState.heartbeatTimer) {
+                clearInterval(mState.heartbeatTimer);
+                mState.heartbeatTimer = null;
+            }
+            if (mState.ackPollTimer) {
+                clearInterval(mState.ackPollTimer);
+                mState.ackPollTimer = null;
+            }
+        }
+
+        // =====================================================================
+        // CAMERA: getUserMedia() + @zxing/browser (ưu tiên camera sau)
+        // =====================================================================
+        function showCameraError(title, desc) {
+            document.getElementById('camErrorTitle').textContent = title;
+            document.getElementById('camErrorDesc').textContent = desc;
+            document.getElementById('camErrorBox').classList.add('show');
+            document.getElementById('manualWrap').classList.add('show');
+        }
+
+        function hideCameraError() {
+            document.getElementById('camErrorBox').classList.remove('show');
+        }
+
+        async function stopCamera() {
+            mState.scanningActive = false;
+            mState.torchOn = false;
+            const btnTorch = document.getElementById('btnTorch');
+            if (btnTorch) { btnTorch.classList.remove('active'); btnTorch.disabled = true; }
+            if (mState.zxingControls) {
+                try { mState.zxingControls.stop(); } catch (_) {}
+                mState.zxingControls = null;
+            }
+            if (mState.stream) {
+                try { mState.stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+                mState.stream = null;
+            }
+            const video = document.getElementById('scannerVideo');
+            if (video) video.srcObject = null;
+        }
+
+        async function startCamera(preferredDeviceId = null) {
+            await stopCamera();
+            hideCameraError();
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showCameraError(
+                    'Trình duyệt chưa hỗ trợ truy cập camera',
+                    'Hãy mở trang qua kết nối HTTPS trên Safari (iPhone) hoặc Chrome (Android), hoặc dùng nút Nhập mã bên dưới.'
+                );
+                return;
+            }
+
+            const videoEl = document.getElementById('scannerVideo');
+            const constraints = preferredDeviceId
+                ? { video: { deviceId: { exact: preferredDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false }
+                : { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false };
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                mState.stream = stream;
+                videoEl.srcObject = stream;
+                await videoEl.play();
+
+                // Liệt kê camera để hỗ trợ nút Đổi camera
+                try {
+                    const allDevs = await navigator.mediaDevices.enumerateDevices();
+                    mState.devices = allDevs.filter(d => d.kind === 'videoinput');
+                    document.getElementById('btnSwitchCam').disabled = mState.devices.length < 2;
+                    const activeTrack = stream.getVideoTracks()[0];
+                    const activeId = activeTrack && activeTrack.getSettings ? activeTrack.getSettings().deviceId : '';
+                    const foundIdx = mState.devices.findIndex(d => d.deviceId === activeId);
+                    if (foundIdx >= 0) mState.deviceIndex = foundIdx;
+                    // Kiểm tra hỗ trợ đèn pin (Torch)
+                    const caps = activeTrack && activeTrack.getCapabilities ? activeTrack.getCapabilities() : {};
+                    document.getElementById('btnTorch').disabled = !caps.torch;
+                } catch (_) {}
+
+                // Khởi chạy bộ giải mã @zxing/browser từ chính video stream đã mở bằng getUserMedia()
+                const zxingLib = window.ZXingBrowser;
+                if (!zxingLib || !zxingLib.BrowserMultiFormatReader) {
+                    showCameraError(
+                        'Chưa tải được thư viện giải mã @zxing/browser',
+                        'Kiểm tra kết nối Internet hoặc tải lại trang. Bạn vẫn có thể dùng nút Nhập mã thủ công.'
+                    );
+                    return;
+                }
+                mState.zxingReader = new zxingLib.BrowserMultiFormatReader();
+                mState.scanningActive = true;
+                document.getElementById('waitingStatusText').textContent = 'Đang chờ quét mã...';
+
+                mState.zxingControls = await mState.zxingReader.decodeFromStream(stream, videoEl, (result, err) => {
+                    if (!mState.scanningActive || mState.sendingLock) return;
+                    if (result && typeof result.getText === 'function') {
+                        const txt = (result.getText() || '').trim();
+                        if (!txt) return;
+                        const nowMs = Date.now();
+                        if (txt === mState.lastScannedRaw && (nowMs - mState.lastScannedAt) < 2500) return;
+                        mState.lastScannedRaw = txt;
+                        mState.lastScannedAt = nowMs;
+                        handleScannedCode(txt, 'phone_camera');
+                    }
+                });
+            } catch (err) {
+                const msg = (err && err.name === 'NotAllowedError')
+                    ? 'Bạn chưa cấp quyền Camera cho trình duyệt. Hãy bật quyền Camera trong cài đặt Safari/Chrome rồi bấm Thử mở lại.'
+                    : ((err && err.message) || 'Không thể mở camera sau. Hãy đảm bảo đang truy cập qua HTTPS.');
+                showCameraError('Không thể mở camera', msg);
+            }
+        }
+
+        async function toggleTorch() {
+            if (!mState.stream) return;
+            const track = mState.stream.getVideoTracks()[0];
+            if (!track) return;
+            try {
+                mState.torchOn = !mState.torchOn;
+                await track.applyConstraints({ advanced: [{ torch: mState.torchOn }] });
+                document.getElementById('btnTorch').classList.toggle('active', mState.torchOn);
+            } catch (_) {
+                mState.torchOn = false;
+                document.getElementById('btnTorch').classList.remove('active');
+            }
+        }
+
+        async function switchCamera() {
+            if (mState.devices.length < 2) return;
+            mState.deviceIndex = (mState.deviceIndex + 1) % mState.devices.length;
+            await startCamera(mState.devices[mState.deviceIndex].deviceId);
+        }
+
+        function toggleManualBox() {
+            const box = document.getElementById('manualWrap');
+            box.classList.toggle('show');
+            if (box.classList.contains('show')) {
+                document.getElementById('manualCodeInput').focus();
+            }
+        }
+
+        function submitManualCode() {
+            const inp = document.getElementById('manualCodeInput');
+            const val = (inp.value || '').trim();
+            if (!val) return;
+            inp.value = '';
+            handleScannedCode(val, 'phone_manual');
+        }
+
+        // =====================================================================
+        // GỬI MÃ QUÉT LÊN SERVER & HIỂN THỊ KẾT QUẢ ĐỒNG BỘ HAI CHIỀU
+        // =====================================================================
+        async function handleScannedCode(rawCode, source) {
+            if (mState.sendingLock) return;
+            if (!navigator.onLine) {
+                playBeep(true);
+                renderScanResult({
+                    level: 'err',
+                    title: 'Mất kết nối Internet',
+                    subtitle: 'Máy chủ chưa xác nhận mã này. Vui lòng kiểm tra mạng và quét lại.',
+                    code: rawCode,
+                    entity: { kind_label: 'Chưa gửi được' }
+                });
+                return;
+            }
+
+            mState.sendingLock = true;
+            mState.scanningActive = false;
+            document.getElementById('waitingStatusText').textContent = 'Đang gửi mã lên máy chủ xác thực...';
+
+            const clientScanId = 'cs_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            try {
+                const res = await fetch('/api/scanner/mobile/scan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Scanner-Device-Token': mState.deviceToken
+                    },
+                    body: JSON.stringify({
+                        raw_code: rawCode,
+                        scan_source: source,
+                        client_scan_id: clientScanId
+                    })
+                });
+                const data = await res.json();
+
+                if (res.status === 410 || res.status === 401 || data.disconnected) {
+                    playBeep(true);
+                    showDisconnectedScreen('Phiên kết nối đã đóng', data.error || 'Vui lòng kết nối lại từ máy tính.');
+                    return;
+                }
+
+                if (data.session) {
+                    mState.session = data.session;
+                    renderSessionContext();
+                }
+
+                const ev = data.event || {};
+                mState.currentEventId = ev.id || '';
+
+                if (!res.ok || !data.success) {
+                    playBeep(true);
+                    renderScanResult({
+                        level: data.duplicate ? 'warn' : 'err',
+                        title: data.duplicate ? 'Cảnh báo quét trùng' : 'Mã không hợp lệ',
+                        subtitle: data.error || ev.result_message || 'Vui lòng kiểm tra lại tem QR/Barcode.',
+                        code: ev.parsed_code || rawCode,
+                        entity: ev.entity || {},
+                        ackLabel: 'Đã chặn trên máy chủ'
+                    });
+                    return;
+                }
+
+                const isWarn = ev.result_level === 'warn';
+                playBeep(false);
+                renderScanResult({
+                    level: isWarn ? 'warn' : 'ok',
+                    title: isWarn ? 'Quét có cảnh báo' : 'Quét thành công',
+                    subtitle: ev.result_message || 'Đã gửi mã về máy tính',
+                    code: ev.parsed_code || rawCode,
+                    entity: ev.entity || {},
+                    ackLabel: 'Đang đồng bộ về máy tính...'
+                });
+
+                // Theo dõi phản hồi xử lý từ máy tính trong 12 giây
+                if (ev.id) startEventAckWatch(ev.id);
+            } catch (err) {
+                playBeep(true);
+                renderScanResult({
+                    level: 'err',
+                    title: 'Lỗi kết nối máy chủ',
+                    subtitle: 'Không thể xác nhận mã quét với máy chủ SANOVA. Vui lòng thử lại.',
+                    code: rawCode,
+                    entity: { kind_label: 'Lỗi mạng' },
+                    ackLabel: 'Chưa xác nhận'
+                });
+            } finally {
+                mState.sendingLock = false;
+            }
+        }
+
+        function renderScanResult({ level, title, subtitle, code, entity, ackLabel }) {
+            stopCamera();
+            const banner = document.getElementById('resBanner');
+            banner.className = 'res-banner ' + (level === 'ok' ? 'ok' : (level === 'warn' ? 'warn' : 'err'));
+            document.getElementById('resIcon').textContent = level === 'ok' ? '✓' : (level === 'warn' ? '!' : '✕');
+            document.getElementById('resTitle').textContent = title;
+            document.getElementById('resSub').textContent = subtitle;
+            document.getElementById('pcAckState').textContent = ackLabel || '';
+
+            const ent = entity || {};
+            document.getElementById('rCodeLabel').textContent = ent.kind_label || 'Mã vừa quét';
+            document.getElementById('rCodeVal').textContent = ent.code || code || '—';
+            document.getElementById('rProdVal').textContent = ent.product_name || '—';
+            document.getElementById('rSkuVal').textContent = ent.sku || '—';
+            document.getElementById('rQtyVal').textContent = ent.quantity || '—';
+            document.getElementById('rSlotVal').textContent = ent.slot || '—';
+
+            const s = mState.session || {};
+            const total = Number(s.total_expected || 0);
+            const cnt = Number(s.scanned_count || 0);
+            document.getElementById('rProgressText').textContent = total > 0 ? `${cnt}/${total}` : `${cnt} mã`;
+            const pct = total > 0 ? Math.min(100, Math.round((cnt / total) * 100)) : (cnt > 0 ? 100 : 0);
+            document.getElementById('rProgressFill').style.width = pct + '%';
+
+            setView('viewResult');
+        }
+
+        function startEventAckWatch(eventId) {
+            if (mState.ackPollTimer) clearInterval(mState.ackPollTimer);
+            let tries = 0;
+            mState.ackPollTimer = setInterval(async () => {
+                tries++;
+                if (tries > 10 || !mState.deviceToken || mState.currentEventId !== eventId) {
+                    clearInterval(mState.ackPollTimer);
+                    mState.ackPollTimer = null;
+                    return;
+                }
+                try {
+                    const res = await fetch('/api/scanner/mobile/event/' + encodeURIComponent(eventId), {
+                        headers: { 'X-Scanner-Device-Token': mState.deviceToken }
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.event) return;
+                    const ev = data.event;
+                    if (ev.acknowledged_by_pc) {
+                        clearInterval(mState.ackPollTimer);
+                        mState.ackPollTimer = null;
+                        const banner = document.getElementById('resBanner');
+                        if (ev.status === 'rejected' || ev.result_level === 'error') {
+                            playBeep(true);
+                            banner.className = 'res-banner err';
+                            document.getElementById('resIcon').textContent = '✕';
+                            document.getElementById('resTitle').textContent = 'Máy tính báo lỗi mã';
+                            document.getElementById('resSub').textContent = ev.result_message || 'Mã không khớp với nghiệp vụ trên máy tính.';
+                            document.getElementById('pcAckState').textContent = 'Máy tính từ chối';
+                        } else if (ev.result_level === 'warn') {
+                            banner.className = 'res-banner warn';
+                            document.getElementById('resIcon').textContent = '!';
+                            document.getElementById('resTitle').textContent = 'Cảnh báo từ máy tính';
+                            document.getElementById('resSub').textContent = ev.result_message || 'Vui lòng kiểm tra thông báo trên máy tính.';
+                            document.getElementById('pcAckState').textContent = 'Máy tính cảnh báo';
+                        } else {
+                            banner.className = 'res-banner ok';
+                            document.getElementById('resIcon').textContent = '✓';
+                            document.getElementById('resTitle').textContent = 'Quét thành công';
+                            document.getElementById('resSub').textContent = ev.result_message || 'Máy tính đã tiếp nhận mã hợp lệ.';
+                            document.getElementById('pcAckState').textContent = '✓ Máy tính đã xác nhận';
+                        }
+                    } else if (ev.status === 'delivered') {
+                        document.getElementById('pcAckState').textContent = 'Máy tính đang xử lý...';
+                    }
+                } catch (_) {}
+            }, 1200);
+        }
+
+        async function resumeScanning() {
+            if (mState.ackPollTimer) { clearInterval(mState.ackPollTimer); mState.ackPollTimer = null; }
+            mState.currentEventId = '';
+            setView('viewScanner');
+            renderSessionContext();
+            await startCamera();
+        }
+
+        async function disconnectPhone() {
+            const tok = mState.deviceToken;
+            if (tok) {
+                try {
+                    await fetch('/api/scanner/mobile/disconnect', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Scanner-Device-Token': tok },
+                        body: JSON.stringify({ device_token: tok })
+                    });
+                } catch (_) {}
+            }
+            showDisconnectedScreen('Đã ngắt kết nối', 'Điện thoại đã ngắt kết nối khỏi máy tính SANOVA.');
+        }
+
+        // Format 6-digit input: 628419 -> 628 419
+        document.getElementById('pairCodeInput').addEventListener('input', function () {
+            const digits = this.value.replace(/\D/g, '').slice(0, 6);
+            this.value = digits.length > 3 ? (digits.slice(0, 3) + ' ' + digits.slice(3)) : digits;
+        });
+
+        // Boot
+        (async function initMobileScanner() {
+            updateOnlineBanner();
+            const params = new URLSearchParams(window.location.search);
+            const tok = (params.get('token') || '').trim();
+            const code = (params.get('code') || '').replace(/\D/g, '');
+            if (tok) {
+                await pairRequest({ pair_token: tok });
+            } else if (code.length === 6) {
+                await pairRequest({ pair_code: code });
+            } else {
+                await checkExistingSession();
+            }
+        })();
+    </script>
+</body>
+</html>

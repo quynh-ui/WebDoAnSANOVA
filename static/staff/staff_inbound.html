@@ -1823,8 +1823,11 @@
                     </div>
                 </div>
 
-                <div class="sec-lbl">Tiến độ kiểm tra Box</div>
-                <div class="slot-bar-track" style="margin:4px 0 8px;"><div class="slot-bar-fill" style="width:${pctDone}%;"></div></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:2px;">
+                    <div class="sec-lbl" style="margin:0;">Tiến độ kiểm tra Box</div>
+                    ${(!slotVerified || !allPlaced) ? `<button type="button" class="sps-inline-trigger" style="height:30px;padding:0 10px;font-size:12px;" onclick="window.SanovaPhoneScanner && window.SanovaPhoneScanner.openModal({business_module:'inbound',business_label:'Nhập kho & lưu trữ (Bước 4)',ticket_id:'${esc(rec.id || '')}',expected_slot:'${esc(targetSlot || '')}',total_expected:${boxes.length}})">📱 Quét bằng ĐT</button>` : ''}
+                </div>
+                <div class="slot-bar-track" style="margin:6px 0 8px;"><div class="slot-bar-fill" style="width:${pctDone}%;"></div></div>
 
                 ${!slotVerified ? `
                     <div class="scan-quick-row" style="margin-bottom:6px;">
