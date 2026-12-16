@@ -560,6 +560,23 @@ async def ensure_db_ready(env):
         )
         """
     ).run()
+    await env.DATABASE.prepare(
+        """
+        CREATE TABLE IF NOT EXISTS evidence_files (
+            id TEXT PRIMARY KEY,
+            entity_type TEXT NOT NULL,
+            entity_id TEXT NOT NULL,
+            file_name TEXT NOT NULL,
+            content_type TEXT NOT NULL,
+            r2_key TEXT NOT NULL UNIQUE,
+            size_bytes INTEGER DEFAULT 0,
+            storage_backend TEXT DEFAULT 'r2',
+            uploaded_by TEXT,
+            note TEXT,
+            created_at TEXT NOT NULL
+        )
+        """
+    ).run()
     for _col_def in (
         "proposed_priority TEXT",
         "environment TEXT",
@@ -653,12 +670,37 @@ R2_ALLOWED_PREFIXES = (
     "private/products/",
     "private/inbound/",
     "private/boxes/",
+    "private/returns/",
+    "private/packing/",
     "private/stocktake/",
     "private/exports/",
     "private/documents/",
     "private/incidents/",
     "backups/",
 )
+
+
+def _sanitize_r2_filename(filename: str) -> str:
+    base = str(filename or "evidence.bin").replace("\\", "/").split("/")[-1].strip()
+    clean = re.sub(r"[^A-Za-z0-9._-]+", "_", base).strip("._")
+    return clean or "evidence.bin"
+
+
+def _decode_evidence_payload(data_url_or_b64: str, default_ct: str = "application/octet-stream"):
+    """Giải mã data URL (data:image/png;base64,...) hoặc chuỗi base64 thuần thành (raw_bytes, content_type)."""
+    raw = str(data_url_or_b64 or "").strip()
+    if not raw:
+        return b"", default_ct
+    ct = default_ct
+    b64_part = raw
+    if raw.startswith("data:") and "," in raw:
+        header, b64_part = raw.split(",", 1)
+        m_ct = re.match(r"^data:([^;]+)", header, re.IGNORECASE)
+        if m_ct:
+            ct = m_ct.group(1).strip()
+        if ";base64" not in header.lower():
+            return unquote(b64_part).encode("utf-8"), ct
+    return base64.b64decode(b64_part), ct
 
 
 async def r2_put_file(env, r2_key: str, raw_bytes: bytes, content_type: str = "application/octet-stream"):
@@ -2358,24 +2400,29 @@ async def create_or_group_incident(
         now_fmt,
     ).run()
 
-    # Lưu tệp đính kèm riêng tư (R2 + metadata D1)
+    # Lưu tệp đính kèm riêng tư (R2 + chỉ lưu mã tham chiếu r2_key trên D1 khi R2 ghi thành công)
     if attachment and attachment.get("file_name"):
         att_id = f"ATT-{secrets.token_hex(4).upper()}"
-        r2_key = f"private/incidents/{inc_id}/{att_id}_{attachment['file_name']}"
-        if hasattr(env, "STORAGE") and attachment.get("data_url"):
+        safe_fname = _sanitize_r2_filename(attachment["file_name"])
+        r2_key = f"private/incidents/{inc_id}/{att_id}_{safe_fname}"
+        r2_stored = False
+        raw_data_url = str(attachment.get("data_url") or "")
+        if hasattr(env, "STORAGE") and getattr(env, "STORAGE", None) is not None and raw_data_url:
             try:
-                await env.STORAGE.put(r2_key, attachment["data_url"])
+                await env.STORAGE.put(r2_key, raw_data_url)
+                r2_stored = True
             except Exception:
-                pass
+                r2_stored = False
+        d1_fallback_data = "" if r2_stored else raw_data_url
         await env.DATABASE.prepare(
             """
             INSERT INTO incident_attachments (id, incident_id, file_name, content_type, r2_key, data_url, uploaded_by, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """
         ).bind(
-            att_id, inc_id, attachment["file_name"],
+            att_id, inc_id, safe_fname,
             attachment.get("content_type", "image/png"),
-            r2_key, attachment.get("data_url", ""),
+            r2_key, d1_fallback_data,
             reporter_username, now_fmt
         ).run()
 
@@ -4180,6 +4227,8 @@ async def dispatch_legacy_api(env, request, path, method, qs=None):
         return await _handle_staff_stock_counts_api(env, request, path, method)
     if path == "/api/staff/transactions" or path.startswith("/api/staff/transactions/"):
         return await _handle_staff_transactions_api(env, request, path, method, qs or {})
+    if path == "/api/evidence" or path.startswith("/api/evidence/"):
+        return await _handle_evidence_api(env, request, path, method, qs or {})
     if path == "/api/dispatcher/dashboard" and method == "GET":
         return await _handle_dispatcher_dashboard_api(env, request, qs or {})
     if path in ("/api/coordinator/notifications", "/api/coordinator/notifications/read"):
@@ -10295,7 +10344,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 "SELECT * FROM incident_comments WHERE incident_id = ? ORDER BY rowid ASC"
             ).bind(inc_id).all()
             att_res = await self.env.DATABASE.prepare(
-                "SELECT id, file_name, content_type, uploaded_by, created_at FROM incident_attachments WHERE incident_id = ?"
+                "SELECT id, file_name, content_type, r2_key, uploaded_by, created_at FROM incident_attachments WHERE incident_id = ?"
             ).bind(inc_id).all()
 
             return json_response(
@@ -10350,6 +10399,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                     "success": True,
                     "file_name": att_d.get("file_name"),
                     "content_type": att_d.get("content_type", "application/octet-stream"),
+                    "r2_key": att_d.get("r2_key") or "",
                     "data_url": data_url,
                 }
             )
@@ -10648,21 +10698,26 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
 
             if attachment and attachment.get("file_name"):
                 att_id = f"ATT-{secrets.token_hex(4).upper()}"
-                r2_key = f"private/incidents/{inc_id}/{att_id}_{attachment['file_name']}"
-                if hasattr(self.env, "STORAGE") and attachment.get("data_url"):
+                safe_fname = _sanitize_r2_filename(attachment["file_name"])
+                r2_key = f"private/incidents/{inc_id}/{att_id}_{safe_fname}"
+                r2_stored = False
+                raw_data_url = str(attachment.get("data_url") or "")
+                if hasattr(self.env, "STORAGE") and getattr(self.env, "STORAGE", None) is not None and raw_data_url:
                     try:
-                        await self.env.STORAGE.put(r2_key, attachment["data_url"])
+                        await self.env.STORAGE.put(r2_key, raw_data_url)
+                        r2_stored = True
                     except Exception:
-                        pass
+                        r2_stored = False
+                d1_fallback_data = "" if r2_stored else raw_data_url
                 await self.env.DATABASE.prepare(
                     """
                     INSERT INTO incident_attachments (id, incident_id, file_name, content_type, r2_key, data_url, uploaded_by, created_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """
                 ).bind(
-                    att_id, inc_id, attachment["file_name"],
+                    att_id, inc_id, safe_fname,
                     attachment.get("content_type", "image/png"),
-                    r2_key, attachment.get("data_url", ""),
+                    r2_key, d1_fallback_data,
                     actor_uname, now_fmt
                 ).run()
                 await self.env.DATABASE.prepare(
@@ -10672,7 +10727,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                     inc_id,
                     actor_display,
                     "Đính kèm minh chứng",
-                    f"Đã tải lên tệp {attachment['file_name']} lên lưu trữ R2.",
+                    f"Đã tải lên tệp {safe_fname} lên lưu trữ R2 (tham chiếu D1: {r2_key}).",
                     now_fmt,
                 ).run()
 
@@ -21100,15 +21155,22 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                 await db_set_json(env, "inbound_receipts", receipts)
                 return json_response({"success": True, "created_count": len(unplaced_existing), "reused_ids": True, "boxes": unplaced_existing, "receipt": target})
 
+            wh_data = await db_get_json(env, "warehouse_data", {})
+            box_registry = await _load_box_id_registry(env)
+            # Thu thập toàn bộ mã Box & QR đã từng tồn tại (kể cả Box chưa xếp kệ sắp bị thay thế và sổ đăng ký vĩnh viễn trên D1)
+            # TRƯỚC khi loại bỏ unplaced để tuyệt đối không cấp lại mã Box cũ cho Box mới.
+            replaced_box_ids = [str(b.get("box_id")).strip().upper() for b in unplaced_existing if b.get("box_id")] if replace_unplaced else []
+            replaced_qrs = [str(b.get("internal_qr")).strip().upper() for b in unplaced_existing if b.get("internal_qr")] if replace_unplaced else []
+            used_box_ids, used_qrs = _collect_all_existing_box_ids(receipts, wh_data, registry=box_registry)
+
             if replace_unplaced:
                 boxes = list(placed_existing)
                 target["boxes"] = boxes
 
-            wh_data = await db_get_json(env, "warehouse_data", {})
-            used_box_ids, used_qrs = _collect_all_existing_box_ids(receipts, wh_data)
-
             seq_num = len(boxes)
             created = []
+            new_box_ids = list(replaced_box_ids)
+            new_qrs = list(replaced_qrs)
             rid_slug = rid.replace("NK-", "")
             for sp in item_specs:
                 rem_pcs = sp["total_passed_pcs"]
@@ -21119,11 +21181,13 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                         seq_num += 1
                         bid = f"BOX-{rid_slug}-{str(seq_num).zfill(2)}"
                     used_box_ids.add(bid.upper())
+                    new_box_ids.append(bid.upper())
 
                     qr = f"QR-SANOVA-{rid_slug}-{str(seq_num).zfill(2)}-{secrets.token_hex(2).upper()}"
                     while qr.upper() in used_qrs:
                         qr = f"QR-SANOVA-{rid_slug}-{str(seq_num).zfill(2)}-{secrets.token_hex(2).upper()}"
                     used_qrs.add(qr.upper())
+                    new_qrs.append(qr.upper())
 
                     qty_this = sp["pcs_per_box"] if i < sp["box_count"] - 1 else max(1, min(sp["pcs_per_box"], rem_pcs))
                     rem_pcs = max(0, rem_pcs - qty_this)
@@ -21151,6 +21215,8 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
             target["suggested_slot"] = suggested_slot
             target["slot_qr_verified"] = False
             target["status"] = "Chờ lưu trữ"
+            if not target.get("is_demo_seed"):
+                await _register_box_identities(env, box_registry, new_box_ids, new_qrs)
             await db_set_json(env, "inbound_receipts", receipts)
             return json_response({"success": True, "created_count": len(created), "boxes": created, "receipt": target})
 
@@ -21508,25 +21574,229 @@ def _parse_sanova_scan_input(raw_text: str):
     return txt.strip().upper(), slot_hint
 
 
-def _collect_all_existing_box_ids(receipts: list, wh_data: dict):
-    """Thu thập toàn bộ mã Box đang tồn tại trong hệ thống (inbound_receipts + warehouse_data) để chống sinh mã trùng (TC04)."""
-    used = set()
-    by_id = {}
+async def _load_box_id_registry(env) -> dict:
+    """Đọc sổ đăng ký vĩnh viễn mọi mã Box và mã QR đã từng cấp trên D1 (không bao giờ xóa để chống cấp lại mã cũ)."""
+    raw = await db_get_json(env, "box_id_registry", None)
+    if not isinstance(raw, dict):
+        return {"box_ids": [], "qr_codes": []}
+    box_ids = raw.get("box_ids") if isinstance(raw.get("box_ids"), list) else []
+    qr_codes = raw.get("qr_codes") if isinstance(raw.get("qr_codes"), list) else []
+    return {"box_ids": box_ids, "qr_codes": qr_codes}
+
+
+async def _register_box_identities(env, registry: dict, new_box_ids=None, new_qrs=None) -> dict:
+    """Ghi bổ sung (append-only) các mã Box và mã QR vừa cấp vào sổ đăng ký vĩnh viễn trên D1."""
+    reg = registry if isinstance(registry, dict) else {"box_ids": [], "qr_codes": []}
+    existing_ids = {str(x).strip().upper() for x in (reg.get("box_ids") or []) if str(x or "").strip()}
+    existing_qrs = {str(x).strip().upper() for x in (reg.get("qr_codes") or []) if str(x or "").strip()}
+    changed = False
+    for bid in (new_box_ids or []):
+        b_up = str(bid or "").strip().upper()
+        if b_up and b_up not in existing_ids:
+            existing_ids.add(b_up)
+            changed = True
+    for qr in (new_qrs or []):
+        q_up = str(qr or "").strip().upper()
+        if q_up and q_up not in existing_qrs:
+            existing_qrs.add(q_up)
+            changed = True
+    if changed:
+        reg = {
+            "box_ids": sorted(existing_ids),
+            "qr_codes": sorted(existing_qrs),
+            "updated_at": (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%d/%m/%Y %H:%M:%S"),
+        }
+        await db_set_json(env, "box_id_registry", reg)
+    return reg
+
+
+def _collect_all_existing_box_ids(receipts: list, wh_data: dict, registry: dict = None, return_orders: list = None):
+    """Thu thập toàn bộ mã Box và mã QR đã từng tồn tại (inbound_receipts + warehouse_data + return_orders + sổ đăng ký vĩnh viễn D1) để chống sinh mã trùng và chống cấp lại mã Box cũ."""
+    used_box_ids = set()
+    used_qrs = set()
+
+    def _add_box_dict(b: dict):
+        if not isinstance(b, dict):
+            return
+        if b.get("box_id"):
+            used_box_ids.add(str(b.get("box_id")).strip().upper())
+        for qr_key in ("internal_qr", "qr_code"):
+            if b.get(qr_key):
+                used_qrs.add(str(b.get(qr_key)).strip().upper())
+
     for r in (receipts or []):
         if not isinstance(r, dict):
             continue
         for b in (r.get("boxes") or []):
-            if isinstance(b, dict) and b.get("box_id"):
-                bid = str(b.get("box_id")).strip().upper()
-                used.add(bid)
-                by_id[bid] = b
+            _add_box_dict(b)
+
     if isinstance(wh_data, dict):
         for b in (wh_data.get("boxes") or []):
-            if isinstance(b, dict) and b.get("box_id"):
-                bid = str(b.get("box_id")).strip().upper()
-                used.add(bid)
-                by_id.setdefault(bid, b)
-    return used, by_id
+            _add_box_dict(b)
+
+    for ro in (return_orders or []):
+        if not isinstance(ro, dict):
+            continue
+        if ro.get("new_box_id"):
+            used_box_ids.add(str(ro.get("new_box_id")).strip().upper())
+        if ro.get("new_box_qr"):
+            used_qrs.add(str(ro.get("new_box_qr")).strip().upper())
+
+    if isinstance(registry, dict):
+        for bid in (registry.get("box_ids") or []):
+            if str(bid or "").strip():
+                used_box_ids.add(str(bid).strip().upper())
+        for qr in (registry.get("qr_codes") or []):
+            if str(qr or "").strip():
+                used_qrs.add(str(qr).strip().upper())
+
+    return used_box_ids, used_qrs
+
+
+EVIDENCE_ENTITY_PREFIX = {
+    "INBOUND": "private/inbound",
+    "BOX": "private/boxes",
+    "RETURN": "private/returns",
+    "PACKING": "private/packing",
+    "STOCKTAKE": "private/stocktake",
+    "INCIDENT": "private/incidents",
+    "DOCUMENT": "private/documents",
+}
+
+
+async def _handle_evidence_api(env, request, path: str, method: str, qs: dict):
+    """
+    API chuẩn lưu ảnh/tệp minh chứng lên Cloudflare R2 và lưu mã tham chiếu `r2_key` vào bảng D1 `evidence_files`:
+      - POST /api/evidence/upload                        : Tải ảnh minh chứng lên R2 + ghi tham chiếu r2_key vào D1
+      - GET  /api/evidence?entity_type=...&entity_id=... : Liệt kê danh sách minh chứng (metadata + r2_key) từ D1
+      - GET  /api/evidence/<ev_id>                       : Đọc tệp từ R2 theo r2_key lưu trong D1 (kiểm tra đăng nhập)
+    """
+    try:
+        uname, uobj = await get_authenticated_user(env, request)
+        if not uobj:
+            return json_response({"success": False, "error": "Chưa đăng nhập."}, 401)
+        actor_name = str(uobj.get("name") or uname or "Người dùng").strip()
+        now_str = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%d/%m/%Y %H:%M:%S")
+
+        if path == "/api/evidence/upload" and method == "POST":
+            body = await read_json_body(request)
+            entity_type = str(body.get("entity_type") or "DOCUMENT").strip().upper()
+            if entity_type not in EVIDENCE_ENTITY_PREFIX:
+                return json_response(
+                    {"success": False, "error": f"Loại đối tượng minh chứng không hợp lệ ({entity_type})."},
+                    400,
+                )
+            entity_id = re.sub(r"[^A-Za-z0-9._-]+", "_", str(body.get("entity_id") or "").strip()).strip("._")
+            if not entity_id:
+                return json_response({"success": False, "error": "Thiếu mã đối tượng (entity_id) gắn với ảnh minh chứng."}, 400)
+            file_name = _sanitize_r2_filename(body.get("file_name") or "evidence.png")
+            raw_payload = body.get("data_url") or body.get("content_base64") or ""
+            raw_bytes, detected_ct = _decode_evidence_payload(
+                raw_payload, default_ct=str(body.get("content_type") or "image/png").strip()
+            )
+            if not raw_bytes:
+                return json_response({"success": False, "error": "Tệp minh chứng trống hoặc sai định dạng base64."}, 400)
+            if len(raw_bytes) > 5 * 1024 * 1024:
+                return json_response({"success": False, "error": "Dung lượng ảnh minh chứng vượt quá giới hạn 5MB."}, 413)
+
+            ev_id = f"EV-{secrets.token_hex(4).upper()}"
+            r2_key = f"{EVIDENCE_ENTITY_PREFIX[entity_type]}/{entity_id}/{ev_id}_{file_name}"
+            put_res = await r2_put_file(env, r2_key, raw_bytes, content_type=detected_ct)
+            storage_backend = put_res.get("storage", "r2")
+            note = str(body.get("note") or "").strip()
+
+            await env.DATABASE.prepare(
+                """
+                INSERT INTO evidence_files
+                    (id, entity_type, entity_id, file_name, content_type, r2_key, size_bytes, storage_backend, uploaded_by, note, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """
+            ).bind(
+                ev_id, entity_type, entity_id, file_name, detected_ct,
+                r2_key, len(raw_bytes), storage_backend, uname or actor_name, note, now_str,
+            ).run()
+
+            await append_audit_log(
+                env, actor_name, uname or "user", "Minh chứng R2",
+                f"Lưu ảnh minh chứng {file_name} cho {entity_type} {entity_id}",
+                entity_id, reason=f"r2_key={r2_key} ({len(raw_bytes)} bytes)", request=request,
+            )
+            return json_response({
+                "success": True,
+                "evidence": {
+                    "id": ev_id,
+                    "entity_type": entity_type,
+                    "entity_id": entity_id,
+                    "file_name": file_name,
+                    "content_type": detected_ct,
+                    "r2_key": r2_key,
+                    "size_bytes": len(raw_bytes),
+                    "storage_backend": storage_backend,
+                    "uploaded_by": uname or actor_name,
+                    "note": note,
+                    "created_at": now_str,
+                    "download_url": f"/api/evidence/{ev_id}",
+                },
+            }, 201)
+
+        if path == "/api/evidence" and method == "GET":
+            entity_type = str((qs.get("entity_type") or [""])[0] if isinstance(qs.get("entity_type"), list) else (qs.get("entity_type") or "")).strip().upper()
+            entity_id = str((qs.get("entity_id") or [""])[0] if isinstance(qs.get("entity_id"), list) else (qs.get("entity_id") or "")).strip()
+            if entity_type and entity_id:
+                res = await env.DATABASE.prepare(
+                    "SELECT id, entity_type, entity_id, file_name, content_type, r2_key, size_bytes, storage_backend, uploaded_by, note, created_at FROM evidence_files WHERE entity_type = ? AND entity_id = ? ORDER BY rowid DESC"
+                ).bind(entity_type, entity_id).all()
+            elif entity_id:
+                res = await env.DATABASE.prepare(
+                    "SELECT id, entity_type, entity_id, file_name, content_type, r2_key, size_bytes, storage_backend, uploaded_by, note, created_at FROM evidence_files WHERE entity_id = ? ORDER BY rowid DESC"
+                ).bind(entity_id).all()
+            else:
+                res = await env.DATABASE.prepare(
+                    "SELECT id, entity_type, entity_id, file_name, content_type, r2_key, size_bytes, storage_backend, uploaded_by, note, created_at FROM evidence_files ORDER BY rowid DESC LIMIT 100"
+                ).all()
+            rows = _d1_rows_to_list(res)
+            for row in rows:
+                row["download_url"] = f"/api/evidence/{row.get('id')}"
+            return json_response({"success": True, "items": rows})
+
+        if path.startswith("/api/evidence/") and method == "GET":
+            ev_id = unquote(path[len("/api/evidence/"):]).strip().split("/")[0]
+            row = await env.DATABASE.prepare(
+                "SELECT * FROM evidence_files WHERE id = ? LIMIT 1"
+            ).bind(ev_id).first()
+            if not row:
+                return json_response({"success": False, "error": "Không tìm thấy mã tham chiếu minh chứng trên D1."}, 404)
+            ev = row.to_py() if hasattr(row, "to_py") else dict(row)
+            raw_bytes, ct = await r2_get_file(env, ev["r2_key"])
+            if raw_bytes is None:
+                return json_response({"success": False, "error": "Không tìm thấy tệp tương ứng trên R2."}, 404)
+            fmt = str((qs.get("format") or [""])[0] if isinstance(qs.get("format"), list) else (qs.get("format") or "")).strip().lower()
+            use_ct = ev.get("content_type") or ct or "application/octet-stream"
+            if fmt == "json":
+                b64 = base64.b64encode(raw_bytes).decode("ascii")
+                return json_response({
+                    "success": True,
+                    "id": ev["id"],
+                    "entity_type": ev["entity_type"],
+                    "entity_id": ev["entity_id"],
+                    "file_name": ev["file_name"],
+                    "content_type": use_ct,
+                    "r2_key": ev["r2_key"],
+                    "data_url": f"data:{use_ct};base64,{b64}",
+                })
+            return Response(
+                raw_bytes,
+                status=200,
+                headers={
+                    "Content-Type": use_ct,
+                    "Content-Disposition": f'inline; filename="{ev.get("file_name") or ev_id}"',
+                    "Cache-Control": "private, max-age=300",
+                },
+            )
+
+        return json_response({"success": False, "error": f"Route minh chứng không hỗ trợ: {path}"}, 404)
+    except Exception as exc:
+        return json_response({"success": False, "error": f"Lỗi xử lý minh chứng R2/D1: {str(exc)}"}, 500)
 
 
 async def _handle_staff_scan_api(env, request, path: str, method: str):
@@ -23280,19 +23550,36 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                     ro["original_box_id"] = existing_bx["box_id"]
                     ro["use_existing_box"] = True
                     ro["new_box_id"] = ""
+                    ro["new_box_qr"] = ""
                     if existing_bx.get("shelf_position_id") and cond in ("INTACT", "OPENED_BOX") and ro.get("return_type") == "INTERNAL":
                         ro["target_slot"] = existing_bx["shelf_position_id"]
                 else:
-                    # Đóng thành Box mới -> sinh mã duy nhất và lưu quan hệ truy xuất parent_box_id
-                    used_ids, _ = _collect_all_existing_box_ids(receipts, wh_data)
-                    cand_new = f"BOX-{rid_ret}-01"
-                    idx_n = 1
-                    while cand_new.upper() in used_ids:
-                        idx_n += 1
-                        cand_new = f"BOX-{rid_ret}-{str(idx_n).zfill(2)}"
+                    # Đóng thành Box mới -> sinh mã Box + QR duy nhất, lưu quan hệ truy xuất parent_box_id và đăng ký vĩnh viễn vào D1
+                    cand_new = str(ro.get("new_box_id") or "").strip().upper()
+                    cand_qr = str(ro.get("new_box_qr") or "").strip().upper()
+                    if not cand_new or not cand_qr:
+                        box_registry = await _load_box_id_registry(env)
+                        used_ids, used_qrs = _collect_all_existing_box_ids(
+                            receipts, wh_data, registry=box_registry, return_orders=returns
+                        )
+                        idx_n = 1
+                        if not cand_new:
+                            cand_new = f"BOX-{rid_ret}-01"
+                            while cand_new.upper() in used_ids:
+                                idx_n += 1
+                                cand_new = f"BOX-{rid_ret}-{str(idx_n).zfill(2)}"
+                        used_ids.add(cand_new.upper())
+                        if not cand_qr:
+                            cand_qr = f"QR-SANOVA-{rid_ret}-{str(idx_n).zfill(2)}-{secrets.token_hex(2).upper()}"
+                            while cand_qr.upper() in used_qrs:
+                                cand_qr = f"QR-SANOVA-{rid_ret}-{str(idx_n).zfill(2)}-{secrets.token_hex(2).upper()}"
+                        used_qrs.add(cand_qr.upper())
+                        if not ro.get("is_demo_seed"):
+                            await _register_box_identities(env, box_registry, [cand_new], [cand_qr])
                     ro["use_existing_box"] = False
                     ro["parent_box_id"] = parsed_bx or ro.get("original_box_id") or ""
                     ro["new_box_id"] = cand_new
+                    ro["new_box_qr"] = cand_qr
 
                 ro["condition"] = cond
                 ro["condition_label"] = cond_labels[cond]
@@ -23348,7 +23635,31 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                 cond = str(ro.get("condition") or "INTACT").upper()
                 can_restock = cond in ("INTACT", "OPENED_BOX") and ro.get("return_type") == "INTERNAL"
                 actual_pcs = int(ro.get("actual_pcs") or 0)
-                final_box_id = ro.get("original_box_id") if ro.get("use_existing_box") else (ro.get("new_box_id") or f"BOX-{rid_ret}-01")
+                if ro.get("use_existing_box"):
+                    final_box_id = ro.get("original_box_id")
+                    final_box_qr = ""
+                else:
+                    final_box_id = str(ro.get("new_box_id") or "").strip().upper()
+                    final_box_qr = str(ro.get("new_box_qr") or "").strip().upper()
+                    if not final_box_id or not final_box_qr:
+                        box_registry = await _load_box_id_registry(env)
+                        used_ids, used_qrs = _collect_all_existing_box_ids(
+                            receipts, wh_data, registry=box_registry, return_orders=returns
+                        )
+                        idx_n = 1
+                        if not final_box_id:
+                            final_box_id = f"BOX-{rid_ret}-01"
+                            while final_box_id.upper() in used_ids:
+                                idx_n += 1
+                                final_box_id = f"BOX-{rid_ret}-{str(idx_n).zfill(2)}"
+                        if not final_box_qr:
+                            final_box_qr = f"QR-SANOVA-{rid_ret}-{str(idx_n).zfill(2)}-{secrets.token_hex(2).upper()}"
+                            while final_box_qr.upper() in used_qrs:
+                                final_box_qr = f"QR-SANOVA-{rid_ret}-{str(idx_n).zfill(2)}-{secrets.token_hex(2).upper()}"
+                        ro["new_box_id"] = final_box_id
+                        ro["new_box_qr"] = final_box_qr
+                        if not ro.get("is_demo_seed"):
+                            await _register_box_identities(env, box_registry, [final_box_id], [final_box_qr])
 
                 ro["status"] = "Chờ xác nhận" if not can_restock else "Hoàn thành"
                 ro["completed_at"] = now_str
@@ -23370,8 +23681,20 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                                     b_wh["box_status"] = "Đang lưu trữ"
                             await db_set_json(env, "inbound_receipts", receipts)
                         else:
+                            sl_meta_ret = slot_by_code.get(target_slot) or {}
                             wh_data.setdefault("boxes", []).append({
                                 "box_id": final_box_id,
+                                "internal_qr": final_box_qr,
+                                "barcode": final_box_id,
+                                "qr_payload": _build_box_qr_payload(
+                                    final_box_id,
+                                    ro.get("sku") or "",
+                                    ro.get("product_name") or ro.get("sku") or "",
+                                    actual_pcs,
+                                    target_slot,
+                                    sl_meta_ret,
+                                    rid_ret,
+                                ),
                                 "parent_box_id": ro.get("parent_box_id") or "",
                                 "source_return_id": rid_ret,
                                 "sku": ro.get("sku"),
