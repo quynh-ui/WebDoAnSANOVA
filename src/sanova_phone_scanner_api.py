@@ -1,12 +1,14 @@
 """
-SANOVA Phone Scanner API — Kết nối điện thoại làm thiết bị quét QR/Barcode không dây.
+SANOVA Phone Scanner API — Mô hình Kết nối một lần, dùng xuyên suốt ca làm việc.
 
-Dùng 2 bảng độc lập trên Cloudflare D1 (và giả lập tương ứng trên Local Runner):
-  - scanner_sessions : Quản lý phiên kết nối giữa máy tính và điện thoại.
-  - scanner_events   : Lưu từng sự kiện quét mã, trạng thái tiếp nhận & phản hồi hai chiều.
+Dùng 2 bảng độc lập trên Cloudflare D1 (và SQLite tạm trên Local Runner):
+  - scanner_sessions : Quản lý phiên kết nối, ngữ cảnh bước nghiệp vụ, tab đang active, trạng thái ready/standby.
+  - scanner_events   : Lưu sự kiện quét mã, chống trùng, gắn context_version để không bắn nhầm phiếu cũ.
 
-Không ghi đè bảng `json_store` hay dữ liệu nghiệp vụ hiện có.
-Quét mã KHÔNG tự động thay đổi tồn kho — tồn kho chỉ thay đổi khi nghiệp vụ trên máy tính xác nhận hợp lệ.
+Nguyên tắc:
+  - Điện thoại chỉ đóng vai trò thiết bị quét mã không dây; chi tiết công việc & tồn kho hiển thị trên web máy tính.
+  - Quét mã KHÔNG tự động thay đổi tồn kho — tồn kho chỉ thay đổi khi nghiệp vụ trên máy tính xác nhận hợp lệ.
+  - Không ghi đè bảng `json_store` hay dữ liệu nghiệp vụ hiện có trên D1/R2.
 """
 
 import json
@@ -15,8 +17,8 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from urllib.parse import unquote
 
-PAIR_TTL_SECONDS = 300       # Mã QR / mã 6 số hết hạn sau 5 phút
-SESSION_TTL_HOURS = 8        # Phiên đã kết nối tối đa 8 giờ
+PAIR_TTL_SECONDS = 300       # Mã QR / mã 6 số hết hạn sau 5 phút (dùng 1 lần)
+SESSION_TTL_HOURS = 8        # Phiên làm việc tối đa 8 giờ (1 ca)
 DEDUP_WINDOW_SECONDS = 3     # Chống quét trùng cùng mã trong 3 giây
 
 BUSINESS_MODULE_LABELS = {
@@ -30,6 +32,15 @@ BUSINESS_MODULE_LABELS = {
     "packing-handover": "Đóng gói & bàn giao",
     "stocktake": "Kiểm kê kho",
     "history": "Lịch sử giao dịch",
+}
+
+CATEGORY_LABELS_VI = {
+    "PAIR_CODE": "Mã kết nối điện thoại",
+    "BOX": "QR / Barcode Box",
+    "SLOT": "QR vị trí kệ",
+    "SKU": "Mã sản phẩm (SKU)",
+    "ORDER": "Mã đơn hàng / Kiện / Vận đơn",
+    "UNKNOWN": "Mã chưa xác định",
 }
 
 
@@ -102,7 +113,7 @@ def _detect_device_label(ua: str) -> str:
     u = str(ua or "")
     ul = u.lower()
     if "iphone" in ul:
-        return "iPhone (Safari/Mobile)" if "safari" in ul else "iPhone"
+        return "iPhone (Safari)" if "safari" in ul else "iPhone"
     if "ipad" in ul:
         return "iPad"
     if "android" in ul:
@@ -114,7 +125,7 @@ def _detect_device_label(ua: str) -> str:
         return "Android"
     if "mobile" in ul:
         return "Điện thoại di động"
-    return "Trình duyệt di động"
+    return "Thiết bị di động"
 
 
 def _extract_device_token(request, body=None, qs=None) -> str:
@@ -148,12 +159,10 @@ def _normalize_scan_code(raw: str):
     scanned_slot = ""
     if not text:
         return "", ""
-    # Nếu là URL nội bộ box-info hoặc /q/
     if "/staff/box-info/" in text:
         return unquote(text.split("/staff/box-info/")[-1].strip()).upper(), ""
     if "/q/" in text:
         return unquote(text.split("/q/")[-1].strip()).upper(), ""
-    # Nếu là tem QR đa dòng của SANOVA: "SANOVA WMS\nBOX: BX-...\nVI TRI: A1-008"
     if "BOX:" in text.upper() or "SANOVA WMS" in text.upper():
         m_box = re.search(r"BOX\s*:\s*([A-Za-z0-9._-]+)", text, re.IGNORECASE)
         m_slot = re.search(r"(?:VI\s*TRI|SLOT|POS)\s*:\s*([A-Za-z0-9._-]+)", text, re.IGNORECASE)
@@ -164,30 +173,43 @@ def _normalize_scan_code(raw: str):
     return text.upper(), ""
 
 
-async def _classify_and_lookup_code(env, db_get_json, raw_code: str, session_row: dict):
+def _parse_expected_types(val: str):
+    raw = str(val or "ANY").strip().upper()
+    if not raw or raw == "ANY":
+        return {"ANY"}
+    if raw == "NONE":
+        return {"NONE"}
+    return {x.strip() for x in raw.split(",") if x.strip()}
+
+
+def _describe_expected_types(expected_set):
+    if "ANY" in expected_set:
+        return "QR / Barcode hợp lệ"
+    if "NONE" in expected_set:
+        return "Tạm chờ"
+    labels = [CATEGORY_LABELS_VI.get(k, k) for k in ("SLOT", "BOX", "SKU", "ORDER") if k in expected_set]
+    return " hoặc ".join(labels) if labels else "mã theo bước hiện tại"
+
+
+async def _classify_and_validate_code(env, db_get_json, raw_code: str, session_row: dict):
     """
-    Phân biệt 5 loại mã:
-      - PAIR_CODE (mã kết nối điện thoại -> luôn chặn không cho quét như hàng hóa)
-      - BOX (mã Box thực tế trong kho)
-      - SLOT (mã vị trí kệ)
-      - SKU (mã sản phẩm / barcode sản phẩm)
-      - ORDER (mã phiếu / đơn hàng: NK, PN, PX, PK, RT, PP, DG, KK, DH, ORD)
-      - UNKNOWN
-    Trả về dict mô tả kết quả để hiển thị ngay trên điện thoại (KHÔNG sửa tồn kho).
+    Phân loại mã quét (PAIR_CODE / BOX / SLOT / SKU / ORDER / UNKNOWN)
+    và kiểm soát đúng loại mã theo bước nghiệp vụ đang mở trên máy tính.
+    KHÔNG sửa tồn kho, KHÔNG trả chi tiết tồn kho dài dòng về điện thoại.
     """
     raw_clean = str(raw_code or "").strip()
     if len(raw_clean) < 2 or re.search(r"[\x00-\x08\x0B\x0C\x0E-\x1F]", raw_clean):
         return {
             "valid": False,
+            "error_code": "INVALID_CODE",
             "code_category": "UNKNOWN",
             "parsed_code": raw_clean[:60],
             "level": "error",
-            "message": "Mã QR/Barcode không hợp lệ (quá ngắn hoặc sai định dạng).",
-            "entity": {},
+            "message": "Mã QR/Barcode không hợp lệ. Vui lòng quét lại.",
         }
 
     low = raw_clean.lower()
-    # 1. Phát hiện mã kết nối điện thoại (cấm quét nhầm làm mã hàng)
+    # 1. Chặn quét nhầm mã kết nối điện thoại
     if (
         "/mobile-scanner" in low
         or "sanova-pair" in low
@@ -196,26 +218,27 @@ async def _classify_and_lookup_code(env, db_get_json, raw_code: str, session_row
     ):
         return {
             "valid": False,
+            "error_code": "PAIR_CODE_NOT_ALLOWED",
             "code_category": "PAIR_CODE",
             "parsed_code": raw_clean[:40],
             "level": "error",
-            "message": "Đây là mã kết nối điện thoại, không phải mã hàng hóa / vị trí kho.",
-            "entity": {"kind_label": "Mã kết nối điện thoại"},
+            "message": "Đây là mã kết nối điện thoại, không phải mã hàng hóa hay vị trí.",
         }
 
     parsed_code, qr_slot = _normalize_scan_code(raw_clean)
+    expected_types = _parse_expected_types(session_row.get("expected_code_types") or "ANY")
     scan_mode = str(session_row.get("scan_mode") or "AUTO").upper()
-    expected_slot = str(session_row.get("expected_slot") or "").strip().upper()
-    ticket_id = str(session_row.get("ticket_id") or "").strip().upper()
+    if "ANY" in expected_types and scan_mode in ("BOX", "SLOT"):
+        expected_types = {scan_mode}
 
-    # Tải dữ liệu đọc-only để đối chiếu chính xác
+    # Tải dữ liệu đọc-only để phân loại chính xác mã
     inbound_receipts = await db_get_json(env, "inbound_receipts", [])
     wh_data = await db_get_json(env, "warehouse_data", {})
     wh_cfg = await db_get_json(env, "warehouse_config", {})
     products_cat = await db_get_json(env, "products_catalog", [])
+    combos_cat = await db_get_json(env, "combos_catalog", [])
 
-    # 2. Tìm trong danh sách Vị trí (Slots)
-    slot_map = {}
+    slot_set = set()
     if isinstance(wh_cfg, dict):
         for wh in (wh_cfg.get("warehouses") or []):
             for z in (wh.get("zones") or []):
@@ -223,16 +246,9 @@ async def _classify_and_lookup_code(env, db_get_json, raw_code: str, session_row
                     for s in (r.get("slots") or []):
                         sc = str(s.get("slot_code") or s.get("code") or "").strip().upper()
                         if sc:
-                            slot_map[sc] = {
-                                "slot_code": sc,
-                                "zone_id": z.get("zone_id") or z.get("id") or "",
-                                "zone_name": z.get("zone_name") or z.get("name") or "",
-                                "warehouse_id": wh.get("warehouse_id") or wh.get("id") or "",
-                                "max_boxes": int(s.get("max_boxes") or 10),
-                            }
-    # 3. Tìm trong danh sách Box
-    matched_box = None
-    matched_receipt = None
+                            slot_set.add(sc)
+
+    is_known_box = False
     if isinstance(inbound_receipts, list):
         for rec in inbound_receipts:
             if not isinstance(rec, dict):
@@ -240,177 +256,91 @@ async def _classify_and_lookup_code(env, db_get_json, raw_code: str, session_row
             for b in (rec.get("boxes") or []):
                 if not isinstance(b, dict):
                     continue
-                keys = {
+                if parsed_code in {
                     str(b.get("box_id") or "").strip().upper(),
                     str(b.get("internal_qr") or "").strip().upper(),
                     str(b.get("barcode") or "").strip().upper(),
-                }
-                if parsed_code in keys:
-                    matched_box = b
-                    matched_receipt = rec
+                }:
+                    is_known_box = True
                     break
-            if matched_box:
+            if is_known_box:
                 break
-
-    if not matched_box and isinstance(wh_data, dict):
+    if not is_known_box and isinstance(wh_data, dict):
         for b in (wh_data.get("boxes") or []):
             if not isinstance(b, dict):
                 continue
-            keys = {
+            if parsed_code in {
                 str(b.get("box_id") or "").strip().upper(),
                 str(b.get("internal_qr") or "").strip().upper(),
                 str(b.get("barcode") or "").strip().upper(),
-            }
-            if parsed_code in keys:
-                matched_box = b
+            }:
+                is_known_box = True
                 break
 
-    # 4. Tìm trong danh sách Sản phẩm (SKU / Barcode)
-    matched_prod = None
+    is_known_sku = False
     if isinstance(products_cat, list):
         for p in products_cat:
             if not isinstance(p, dict):
                 continue
-            p_keys = {
+            if parsed_code in {
                 str(p.get("sku") or "").strip().upper(),
                 str(p.get("barcode") or "").strip().upper(),
                 str(p.get("product_code") or "").strip().upper(),
-            }
-            if parsed_code in p_keys:
-                matched_prod = p
+            }:
+                is_known_sku = True
+                break
+    if not is_known_sku and isinstance(combos_cat, list):
+        for c in combos_cat:
+            if not isinstance(c, dict):
+                continue
+            if parsed_code in {
+                str(c.get("combo_code") or "").strip().upper(),
+                str(c.get("sku") or "").strip().upper(),
+                str(c.get("barcode") or "").strip().upper(),
+            }:
+                is_known_sku = True
                 break
 
-    # 5. Kiểm tra định dạng mã vị trí / mã đơn hàng
-    looks_like_slot = (parsed_code in slot_map) or bool(re.fullmatch(r"[A-Z]{1,3}\d{0,2}-\d{2,3}(?:-\d{2})?", parsed_code))
-    looks_like_order = bool(re.match(r"^(NK|PN|PX|PK|RT|PP|DG|KK|DH|ORD|PRE)-", parsed_code))
-    looks_like_box = bool(matched_box) or parsed_code.startswith(("BOX-", "BX-", "QR-SANOVA-"))
+    looks_like_slot = (parsed_code in slot_set) or bool(re.fullmatch(r"(?:PRE-)?[A-Z]{1,3}\d{0,2}-\d{2,3}(?:-\d{2,3})?", parsed_code))
+    looks_like_box = is_known_box or parsed_code.startswith(("BOX-", "BX-", "QR-SANOVA-"))
+    looks_like_order = bool(re.match(r"^(NK|PN|PX|PK|RT|PP|DG|KK|DH|ORD|PKG|VD|SPX|GHN|GHTK|JT)-?", parsed_code))
+    looks_like_sku = is_known_sku or parsed_code.startswith(("SP-", "SKU-", "CMB-", "COMBO-"))
 
-    # Kiểm tra xung đột chế độ quét (BOX vs SLOT)
-    if scan_mode == "BOX" and looks_like_slot and not matched_box:
-        return {
-            "valid": False,
-            "code_category": "SLOT",
-            "parsed_code": parsed_code,
-            "level": "warn",
-            "message": f"Sai loại mã: Đang ở chế độ quét Box nhưng vừa quét mã vị trí ({parsed_code}).",
-            "entity": {"kind_label": "Vị trí kệ", "slot_code": parsed_code},
-        }
-    if scan_mode == "SLOT" and looks_like_box and parsed_code not in slot_map:
-        return {
-            "valid": False,
-            "code_category": "BOX",
-            "parsed_code": parsed_code,
-            "level": "warn",
-            "message": f"Sai loại mã: Đang ở chế độ quét Vị trí nhưng vừa quét mã Box ({parsed_code}).",
-            "entity": {"kind_label": "Mã Box", "box_id": parsed_code},
-        }
+    if looks_like_box:
+        category = "BOX"
+    elif parsed_code in slot_set or (looks_like_slot and not looks_like_order and not looks_like_sku):
+        category = "SLOT"
+    elif looks_like_sku:
+        category = "SKU"
+    elif looks_like_order:
+        category = "ORDER"
+    else:
+        category = "UNKNOWN"
 
-    # Trả kết quả theo phân loại
-    if matched_box:
-        box_slot = str(matched_box.get("shelf_position_id") or matched_box.get("suggested_slot") or qr_slot or "—").strip().upper()
-        box_receipt = str(matched_box.get("receipt_id") or (matched_receipt or {}).get("id") or "—").strip().upper()
-        warnings = []
-        if expected_slot and box_slot not in ("", "—") and box_slot != expected_slot:
-            warnings.append(f"Cảnh báo lệch vị trí: Box thuộc vị trí {box_slot}, khác vị trí đang chọn {expected_slot}.")
-        if ticket_id and box_receipt not in ("", "—") and box_receipt != ticket_id and session_row.get("business_module") == "inbound":
-            warnings.append(f"Lưu ý: Box thuộc phiếu {box_receipt}, khác phiếu đang mở {ticket_id}.")
-        return {
-            "valid": True,
-            "code_category": "BOX",
-            "parsed_code": str(matched_box.get("box_id") or parsed_code),
-            "level": "warn" if warnings else "ok",
-            "message": warnings[0] if warnings else "Đã gửi mã Box về máy tính.",
-            "entity": {
-                "kind_label": "Mã Box",
-                "code": str(matched_box.get("box_id") or parsed_code),
-                "product_name": str(matched_box.get("product_name") or matched_box.get("sku") or "—"),
-                "sku": str(matched_box.get("sku") or "—"),
-                "quantity": f"{int(matched_box.get('quantity') or 0)} PCS",
-                "slot": box_slot,
-                "receipt_id": box_receipt,
-                "box_status": str(matched_box.get("box_status") or "Đang lưu trữ"),
-                "warnings": warnings,
-            },
-        }
-
-    if parsed_code in slot_map:
-        sl = slot_map[parsed_code]
-        return {
-            "valid": True,
-            "code_category": "SLOT",
-            "parsed_code": parsed_code,
-            "level": "ok",
-            "message": f"Đã nhận diện vị trí {parsed_code} và gửi về máy tính.",
-            "entity": {
-                "kind_label": "Vị trí lưu trữ",
-                "code": parsed_code,
-                "product_name": f"Khu {sl.get('zone_id')} – {sl.get('zone_name')}".strip(" –"),
-                "sku": sl.get("warehouse_id") or "KHO-01",
-                "quantity": f"Sức chứa {sl.get('max_boxes', 10)} Box",
-                "slot": parsed_code,
-            },
-        }
-
-    if matched_prod:
-        return {
-            "valid": True,
-            "code_category": "SKU",
-            "parsed_code": str(matched_prod.get("sku") or parsed_code),
-            "level": "ok",
-            "message": f"Đã nhận diện sản phẩm {matched_prod.get('name') or matched_prod.get('sku')} và gửi về máy tính.",
-            "entity": {
-                "kind_label": "Mã sản phẩm (SKU)",
-                "code": str(matched_prod.get("sku") or parsed_code),
-                "product_name": str(matched_prod.get("name") or matched_prod.get("product_name") or "—"),
-                "sku": str(matched_prod.get("sku") or parsed_code),
-                "quantity": f"{int(matched_prod.get('pack_size_pcs') or matched_prod.get('pcs_per_box') or 1)} PCS/Box",
-                "slot": str(matched_prod.get("default_zone") or "—"),
-            },
-        }
-
-    if looks_like_order:
-        return {
-            "valid": True,
-            "code_category": "ORDER",
-            "parsed_code": parsed_code,
-            "level": "ok",
-            "message": f"Đã nhận diện mã phiếu/đơn hàng {parsed_code} và gửi về máy tính.",
-            "entity": {
-                "kind_label": "Mã đơn hàng / Phiếu",
-                "code": parsed_code,
-                "product_name": "Chứng từ nghiệp vụ kho",
-                "sku": "—",
-                "quantity": "—",
-                "slot": "—",
-            },
-        }
-
-    # Nếu chưa khớp dữ liệu chuẩn nhưng vẫn có định dạng mã Box/Vị trí/Barcode hợp lệ -> vẫn chuyển về PC để nghiệp vụ kiểm tra
-    if looks_like_box or looks_like_slot or re.fullmatch(r"[A-Za-z0-9._:/-]{3,80}", parsed_code):
-        cat = "BOX" if looks_like_box else ("SLOT" if looks_like_slot else "UNKNOWN")
-        return {
-            "valid": True,
-            "code_category": cat,
-            "parsed_code": parsed_code,
-            "level": "info",
-            "message": f"Đã gửi mã {parsed_code} về máy tính để kiểm tra nghiệp vụ.",
-            "entity": {
-                "kind_label": "Mã Box" if cat == "BOX" else ("Vị trí kệ" if cat == "SLOT" else "Mã quét"),
-                "code": parsed_code,
-                "product_name": "Đang đối chiếu trên máy tính...",
-                "sku": "—",
-                "quantity": "—",
-                "slot": qr_slot or (parsed_code if cat == "SLOT" else "—"),
-            },
-        }
+    # 2. Kiểm soát chặt loại mã theo bước nghiệp vụ đang mở trên máy tính
+    if "ANY" not in expected_types:
+        # Cho phép mã vận đơn tự do (UNKNOWN) ở bước Bàn giao (ORDER) nếu khớp định dạng mã kiện/vận đơn
+        step_code = str(session_row.get("step_code") or "").upper()
+        allow_unknown_handover = (step_code == "HANDOVER_4" and category == "UNKNOWN" and bool(re.fullmatch(r"[A-Za-z0-9._-]{4,60}", parsed_code)))
+        if category not in expected_types and not allow_unknown_handover:
+            expected_desc = _describe_expected_types(expected_types)
+            actual_desc = CATEGORY_LABELS_VI.get(category, category)
+            return {
+                "valid": False,
+                "error_code": "WRONG_CODE_FOR_STEP",
+                "code_category": category,
+                "parsed_code": parsed_code,
+                "level": "warn",
+                "message": f"Sai loại mã: Bước hiện tại cần quét {expected_desc}, vừa quét {actual_desc} ({parsed_code}).",
+            }
 
     return {
-        "valid": False,
-        "code_category": "UNKNOWN",
-        "parsed_code": parsed_code[:60],
-        "level": "error",
-        "message": "Không nhận diện được mã này. Vui lòng kiểm tra lại tem QR/Barcode.",
-        "entity": {"kind_label": "Không xác định", "code": parsed_code[:60]},
+        "valid": True,
+        "error_code": "",
+        "code_category": category,
+        "parsed_code": parsed_code,
+        "level": "ok",
+        "message": f"Đã gửi mã {parsed_code} về máy tính.",
     }
 
 
@@ -426,7 +356,12 @@ def _session_public_view(row: dict, origin: str = ""):
     elif status == "connected" and sess_exp and now > sess_exp:
         status = "expired"
     pair_remaining = max(0, int((pair_exp - now).total_seconds())) if pair_exp else 0
+    sess_remaining = max(0, int((sess_exp - now).total_seconds())) if sess_exp else 0
     pair_url = f"{origin}/mobile-scanner?token={row.get('pair_token')}" if origin else f"/mobile-scanner?token={row.get('pair_token')}"
+    device_state = str(row.get("device_state") or "ready")
+    expected_types = str(row.get("expected_code_types") or "ANY")
+    if device_state == "standby" or expected_types == "NONE":
+        device_state = "standby"
     return {
         "id": row.get("id"),
         "pair_code": row.get("pair_code"),
@@ -436,11 +371,18 @@ def _session_public_view(row: dict, origin: str = ""):
         "staff_username": row.get("staff_username"),
         "staff_name": row.get("staff_name"),
         "staff_role": row.get("staff_role"),
-        "business_module": row.get("business_module"),
-        "business_label": row.get("business_label") or BUSINESS_MODULE_LABELS.get(row.get("business_module"), "Nghiệp vụ kho"),
+        "business_module": row.get("business_module") or "scan",
+        "business_label": row.get("business_label") or BUSINESS_MODULE_LABELS.get(row.get("business_module"), "Quét QR / Barcode"),
         "ticket_id": row.get("ticket_id") or "",
         "expected_slot": row.get("expected_slot") or "",
         "scan_mode": row.get("scan_mode") or "AUTO",
+        "step_code": row.get("step_code") or "SCAN_LOOKUP",
+        "step_label": row.get("step_label") or "Quét QR / Barcode",
+        "expected_code_types": expected_types,
+        "expected_hint": _describe_expected_types(_parse_expected_types(expected_types)),
+        "device_state": device_state,
+        "active_tab_id": row.get("active_tab_id") or "",
+        "context_version": int(row.get("context_version") or 1),
         "total_expected": int(row.get("total_expected") or 0),
         "scanned_count": int(row.get("scanned_count") or 0),
         "status": status,
@@ -449,6 +391,7 @@ def _session_public_view(row: dict, origin: str = ""):
         "pair_expires_at": row.get("pair_expires_at"),
         "pair_remaining_seconds": pair_remaining,
         "session_expires_at": row.get("session_expires_at"),
+        "session_remaining_seconds": sess_remaining,
         "connected_at": row.get("connected_at"),
         "last_seen_at": row.get("last_seen_at"),
         "created_at": row.get("created_at"),
@@ -458,17 +401,11 @@ def _session_public_view(row: dict, origin: str = ""):
 def _event_public_view(row: dict):
     if not row:
         return None
-    entity = {}
-    raw_ent = row.get("entity_json")
-    if raw_ent:
-        try:
-            entity = json.loads(raw_ent) if isinstance(raw_ent, str) else raw_ent
-        except Exception:
-            entity = {}
     return {
         "id": row.get("id"),
         "session_id": row.get("session_id"),
         "client_scan_id": row.get("client_scan_id") or "",
+        "context_version": int(row.get("context_version") or 1),
         "raw_code": row.get("raw_code"),
         "parsed_code": row.get("parsed_code") or row.get("raw_code"),
         "code_category": row.get("code_category"),
@@ -476,7 +413,6 @@ def _event_public_view(row: dict):
         "status": row.get("status"),
         "result_level": row.get("result_level") or "info",
         "result_message": row.get("result_message") or "",
-        "entity": entity,
         "acknowledged_by_pc": bool(row.get("acknowledged_by_pc")),
         "created_at": row.get("created_at"),
         "updated_at": row.get("updated_at"),
@@ -484,7 +420,7 @@ def _event_public_view(row: dict):
 
 
 async def revoke_user_scanner_sessions(env, username: str):
-    """Tự động ngắt toàn bộ phiên quét điện thoại đang mở khi nhân viên đăng xuất."""
+    """Tự động thu hồi toàn bộ phiên quét điện thoại đang mở khi nhân viên đăng xuất."""
     if not username:
         return
     now_iso = _iso_utc(_utc_now())
@@ -510,24 +446,6 @@ async def handle_scanner_api(
     json_response,
     append_audit_log,
 ):
-    """
-    Bộ API đồng bộ giữa Máy tính (PC) và Điện thoại (Mobile Scanner):
-
-    Phía Máy tính (yêu cầu đăng nhập nhân viên):
-      - POST   /api/scanner/sessions              : Tạo phiên kết nối mới (sinh QR + mã 6 số, hạn 5 phút)
-      - GET    /api/scanner/sessions/active       : Lấy phiên đang hoạt động gần nhất của nhân viên
-      - PATCH  /api/scanner/sessions/<id>         : Cập nhật ngữ cảnh nghiệp vụ (module, ticket_id, expected_slot, scan_mode, total_expected)
-      - DELETE /api/scanner/sessions/<id>         : Ngắt kết nối / đóng phiên
-      - GET    /api/scanner/sessions/<id>/poll    : Polling trạng thái kết nối & các mã quét mới từ điện thoại (1–2s/lần)
-      - POST   /api/scanner/sessions/<id>/ack     : Máy tính phản hồi kết quả xử lý nghiệp vụ về điện thoại
-
-    Phía Điện thoại (xác thực bằng pair_token / pair_code 1 lần hoặc device_token):
-      - POST   /api/scanner/pair                  : Kết nối điện thoại vào phiên bằng pair_token hoặc mã 6 số
-      - GET    /api/scanner/mobile/status         : Kiểm tra phiên còn sống + thông tin nhân viên/nghiệp vụ/phiếu
-      - POST   /api/scanner/mobile/scan           : Gửi mã QR/Barcode vừa quét lên server (chống trùng, phân loại mã)
-      - GET    /api/scanner/mobile/event/<ev_id>  : Kiểm tra phản hồi mới nhất từ máy tính cho sự kiện vừa quét
-      - POST   /api/scanner/mobile/disconnect     : Điện thoại chủ động ngắt kết nối
-    """
     try:
         url_str = str(getattr(request, "url", "") or "")
         origin = ""
@@ -536,7 +454,7 @@ async def handle_scanner_api(
             origin = m_orig.group(1)
 
         # ==================================================================
-        # A. ENDPOINTS PHÍA ĐIỆN THOẠI (không dùng cookie PC, dùng pair/device token)
+        # A. ENDPOINTS PHÍA ĐIỆN THOẠI (dùng pair_token / pair_code 1 lần hoặc device_token)
         # ==================================================================
         if path == "/api/scanner/pair" and method == "POST":
             body = await read_json_body(request)
@@ -579,7 +497,7 @@ async def handle_scanner_api(
                 )
             if int(row.get("pair_used") or 0) == 1 or row.get("status") == "connected":
                 return json_response(
-                    {"success": False, "error_code": "PAIR_ALREADY_USED", "error": "Mã kết nối chỉ được sử dụng một lần. Vui lòng tạo mã mới trên máy tính."},
+                    {"success": False, "error_code": "PAIR_ALREADY_USED", "error": "Mã kết nối chỉ được sử dụng một lần. Vui lòng tạo mã mới tại trang Quét QR/Barcode."},
                     409,
                 )
             if pair_exp and now > pair_exp:
@@ -595,24 +513,32 @@ async def handle_scanner_api(
             dev_label = str(body.get("device_label") or "").strip() or _detect_device_label(ua)
             device_token = f"sdev_{secrets.token_urlsafe(32)}"
 
+            # Đóng mọi thiết bị cũ khác của nhân viên này (đảm bảo mỗi ca 1 điện thoại đang hoạt động)
+            await env.DATABASE.prepare(
+                "UPDATE scanner_sessions SET status = 'disconnected', closed_at = ? "
+                "WHERE staff_username = ? AND status = 'connected' AND id != ?"
+            ).bind(now_iso, row.get("staff_username"), row["id"]).run()
+
             await env.DATABASE.prepare(
                 "UPDATE scanner_sessions SET status = 'connected', pair_used = 1, device_token = ?, "
                 "device_label = ?, device_ua = ?, connected_at = ?, last_seen_at = ? WHERE id = ?"
             ).bind(device_token, dev_label[:80], ua[:240], now_iso, now_iso, row["id"]).run()
 
-            row["status"] = "connected"
-            row["pair_used"] = 1
-            row["device_token"] = device_token
-            row["device_label"] = dev_label[:80]
-            row["connected_at"] = now_iso
-            row["last_seen_at"] = now_iso
+            row.update({
+                "status": "connected",
+                "pair_used": 1,
+                "device_token": device_token,
+                "device_label": dev_label[:80],
+                "connected_at": now_iso,
+                "last_seen_at": now_iso,
+            })
 
             await append_audit_log(
                 env,
                 row.get("staff_name") or row.get("staff_username"),
                 row.get("staff_username") or "staff",
                 "Thiết bị quét",
-                f"Kết nối điện thoại quét mã ({dev_label[:40]})",
+                f"Kết nối điện thoại dùng chung cho ca làm việc ({dev_label[:40]})",
                 row["id"],
                 result="Thành công",
                 request=request,
@@ -645,7 +571,7 @@ async def handle_scanner_api(
                     "success": False,
                     "disconnected": True,
                     "error_code": "SESSION_DISCONNECTED",
-                    "error": "Phiên làm việc trên máy tính đã ngắt kết nối hoặc đăng xuất.",
+                    "error": "Phiên kết nối đã bị ngắt, thay thế bởi thiết bị mới hoặc nhân viên đã đăng xuất.",
                     "session": _session_public_view(row, origin),
                 }, 410)
             if sess_exp and now > sess_exp:
@@ -656,7 +582,7 @@ async def handle_scanner_api(
                     "success": False,
                     "disconnected": True,
                     "error_code": "SESSION_EXPIRED",
-                    "error": "Phiên kết nối đã hết thời hạn.",
+                    "error": "Phiên làm việc đã hết hạn. Vui lòng gia hạn hoặc kết nối lại trên máy tính.",
                 }, 410)
 
             await env.DATABASE.prepare(
@@ -683,7 +609,7 @@ async def handle_scanner_api(
                 return json_response({
                     "success": False,
                     "disconnected": True,
-                    "error": "Phiên kết nối đã đóng hoặc hết hạn. Vui lòng kết nối lại từ máy tính.",
+                    "error": "Phiên kết nối đã đóng hoặc hết hạn. Vui lòng kết nối lại tại trang Quét QR/Barcode.",
                 }, 410)
 
             now = _utc_now()
@@ -693,7 +619,17 @@ async def handle_scanner_api(
                 await env.DATABASE.prepare(
                     "UPDATE scanner_sessions SET status = 'expired', closed_at = ? WHERE id = ?"
                 ).bind(now_iso, row["id"]).run()
-                return json_response({"success": False, "disconnected": True, "error": "Phiên kết nối đã hết hạn."}, 410)
+                return json_response({"success": False, "disconnected": True, "error": "Phiên làm việc đã hết hạn."}, 410)
+
+            # Nếu máy tính đang ở bước không cần quét (Tạm chờ) -> từ chối nhẹ, không nhận mã nhầm
+            if str(row.get("device_state") or "ready") == "standby" or str(row.get("expected_code_types") or "ANY").upper() == "NONE":
+                return json_response({
+                    "success": False,
+                    "standby": True,
+                    "error_code": "STANDBY_MODE",
+                    "error": "Máy tính đang ở bước không cần quét (Tạm chờ). Hãy mở bước cần quét QR trên máy tính.",
+                    "session": _session_public_view(row, origin),
+                }, 409)
 
             raw_code = str(body.get("raw_code") or body.get("code") or "").strip()
             scan_source = str(body.get("scan_source") or "phone_camera").strip()
@@ -716,12 +652,13 @@ async def handle_scanner_api(
                         "session": _session_public_view(row, origin),
                     })
 
-            # 2. Phân loại & kiểm tra sơ bộ (read-only, KHÔNG đổi tồn kho)
-            checked = await _classify_and_lookup_code(env, db_get_json, raw_code, row)
+            # 2. Phân loại & kiểm soát đúng loại mã theo bước hiện tại
+            checked = await _classify_and_validate_code(env, db_get_json, raw_code, row)
             parsed_code = checked.get("parsed_code") or raw_code
-            dedup_key = f"{row['id']}:{parsed_code.upper()}"
+            ctx_ver = int(row.get("context_version") or 1)
+            dedup_key = f"{row['id']}:{ctx_ver}:{parsed_code.upper()}"
 
-            # 3. Chống quét trùng trong cửa sổ DEDUP_WINDOW_SECONDS
+            # 3. Chống quét trùng trong cửa sổ DEDUP_WINDOW_SECONDS (cùng ngữ cảnh)
             recent_events = _rows_to_list(
                 await env.DATABASE.prepare(
                     "SELECT * FROM scanner_events WHERE session_id = ? AND dedup_key = ? ORDER BY created_at DESC LIMIT 1"
@@ -735,24 +672,24 @@ async def handle_scanner_api(
                         "success": False,
                         "duplicate": True,
                         "error_code": "DUPLICATE_SCAN",
-                        "error": f"Mã {parsed_code} vừa được quét xong. Chống quét trùng đã chặn ghi nhận lần 2.",
+                        "error": f"Mã {parsed_code} vừa được quét xong (chống ghi nhận trùng).",
                         "event": _event_public_view(last_ev),
                         "session": _session_public_view(row, origin),
                     }, 409)
 
             ev_id = f"SEV-{secrets.token_hex(5).upper()}"
             ev_status = "pending" if checked.get("valid") else "rejected"
-            entity_json = json.dumps(checked.get("entity") or {}, ensure_ascii=False)
 
             await env.DATABASE.prepare(
                 "INSERT INTO scanner_events "
-                "(id, session_id, client_scan_id, raw_code, parsed_code, code_category, scan_source, "
+                "(id, session_id, client_scan_id, context_version, raw_code, parsed_code, code_category, scan_source, "
                 "status, result_level, result_message, entity_json, dedup_key, acknowledged_by_pc, created_at, updated_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             ).bind(
                 ev_id,
                 row["id"],
                 client_scan_id,
+                ctx_ver,
                 raw_code[:300],
                 parsed_code[:120],
                 checked.get("code_category") or "UNKNOWN",
@@ -760,7 +697,7 @@ async def handle_scanner_api(
                 ev_status,
                 checked.get("level") or "info",
                 checked.get("message") or "",
-                entity_json,
+                "{}",
                 dedup_key,
                 0,
                 now_iso,
@@ -778,6 +715,7 @@ async def handle_scanner_api(
                 "id": ev_id,
                 "session_id": row["id"],
                 "client_scan_id": client_scan_id,
+                "context_version": ctx_ver,
                 "raw_code": raw_code[:300],
                 "parsed_code": parsed_code[:120],
                 "code_category": checked.get("code_category") or "UNKNOWN",
@@ -785,7 +723,6 @@ async def handle_scanner_api(
                 "status": ev_status,
                 "result_level": checked.get("level") or "info",
                 "result_message": checked.get("message") or "",
-                "entity": checked.get("entity") or {},
                 "acknowledged_by_pc": False,
                 "created_at": now_iso,
                 "updated_at": now_iso,
@@ -793,6 +730,7 @@ async def handle_scanner_api(
 
             return json_response({
                 "success": bool(checked.get("valid")),
+                "error_code": checked.get("error_code") or "",
                 "error": "" if checked.get("valid") else checked.get("message"),
                 "event": ev_obj,
                 "session": _session_public_view(row, origin),
@@ -847,9 +785,26 @@ async def handle_scanner_api(
         staff_name = str(uobj.get("name") or uname or "Nhân viên kho").strip()
         staff_role = str(uobj.get("role") or "Nhân viên kho").strip()
 
-        # 1. POST /api/scanner/sessions — Tạo phiên kết nối điện thoại mới
+        # 1. POST /api/scanner/sessions — Tạo phiên kết nối mới (yêu cầu xác nhận nếu đã có thiết bị đang kết nối)
         if path == "/api/scanner/sessions" and method == "POST":
             body = await read_json_body(request)
+            confirm_replace = bool(body.get("confirm_replace") or body.get("force_new"))
+
+            existing_conn = _row_to_dict(
+                await env.DATABASE.prepare(
+                    "SELECT * FROM scanner_sessions WHERE staff_username = ? AND status = 'connected' ORDER BY connected_at DESC LIMIT 1"
+                ).bind(uname).first()
+            )
+            if existing_conn:
+                view_old = _session_public_view(existing_conn, origin)
+                if view_old and view_old["status"] == "connected" and not confirm_replace:
+                    return json_response({
+                        "success": False,
+                        "error_code": "ACTIVE_DEVICE_EXISTS",
+                        "error": f"Đang có điện thoại kết nối ({view_old.get('device_label') or 'Mobile'}). Bạn có chắc muốn thay thế bằng thiết bị mới không?",
+                        "existing_session": view_old,
+                    }, 409)
+
             business_module = str(body.get("business_module") or "scan").strip().lower()
             business_label = str(body.get("business_label") or BUSINESS_MODULE_LABELS.get(business_module) or "Quét QR / Barcode").strip()
             ticket_id = str(body.get("ticket_id") or "").strip().upper()[:60]
@@ -857,6 +812,13 @@ async def handle_scanner_api(
             scan_mode = str(body.get("scan_mode") or "AUTO").strip().upper()
             if scan_mode not in ("AUTO", "BOX", "SLOT"):
                 scan_mode = "AUTO"
+            active_tab_id = str(body.get("active_tab_id") or "").strip()[:64]
+            step_code = str(body.get("step_code") or "SCAN_LOOKUP").strip().upper()[:40]
+            step_label = str(body.get("step_label") or "Tra cứu QR / Barcode").strip()[:80]
+            expected_code_types = str(body.get("expected_code_types") or "ANY").strip().upper()[:60]
+            device_state = str(body.get("device_state") or "ready").strip().lower()
+            if device_state not in ("ready", "standby"):
+                device_state = "ready"
             total_expected = max(0, int(body.get("total_expected") or 0))
 
             now = _utc_now()
@@ -864,14 +826,14 @@ async def handle_scanner_api(
             pair_exp_iso = _iso_utc(now + timedelta(seconds=PAIR_TTL_SECONDS))
             sess_exp_iso = _iso_utc(now + timedelta(hours=SESSION_TTL_HOURS))
 
-            # Đóng các phiên chờ cũ của chính nhân viên này để tránh nhầm mã
+            # Đóng các phiên chờ cũ của chính nhân viên này
             await env.DATABASE.prepare(
                 "UPDATE scanner_sessions SET status = 'disconnected', closed_at = ? "
                 "WHERE staff_username = ? AND status = 'waiting'"
             ).bind(now_iso, uname).run()
 
-            # Nếu yêu cầu force_new, đóng cả phiên đang connected cũ của nhân viên này
-            if body.get("force_new"):
+            # Nếu nhân viên đã xác nhận thay thế thiết bị cũ -> ngắt phiên cũ ngay
+            if confirm_replace and existing_conn:
                 await env.DATABASE.prepare(
                     "UPDATE scanner_sessions SET status = 'disconnected', closed_at = ? "
                     "WHERE staff_username = ? AND status = 'connected'"
@@ -885,13 +847,15 @@ async def handle_scanner_api(
                 "INSERT INTO scanner_sessions "
                 "(id, pair_code, pair_token, device_token, staff_username, staff_name, staff_role, "
                 "business_module, business_label, ticket_id, expected_slot, scan_mode, total_expected, "
-                "scanned_count, status, pair_used, device_label, device_ua, pair_expires_at, "
+                "scanned_count, status, pair_used, device_label, device_ua, active_tab_id, context_version, "
+                "step_code, step_label, expected_code_types, device_state, pair_expires_at, "
                 "session_expires_at, connected_at, last_seen_at, closed_at, created_at) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             ).bind(
                 sess_id, pair_code, pair_token, "", uname, staff_name, staff_role,
                 business_module, business_label, ticket_id, expected_slot, scan_mode, total_expected,
-                0, "waiting", 0, "", "", pair_exp_iso,
+                0, "waiting", 0, "", "", active_tab_id, 1,
+                step_code, step_label, expected_code_types, device_state, pair_exp_iso,
                 sess_exp_iso, "", now_iso, "", now_iso,
             ).run()
 
@@ -907,6 +871,12 @@ async def handle_scanner_api(
                 "ticket_id": ticket_id,
                 "expected_slot": expected_slot,
                 "scan_mode": scan_mode,
+                "active_tab_id": active_tab_id,
+                "context_version": 1,
+                "step_code": step_code,
+                "step_label": step_label,
+                "expected_code_types": expected_code_types,
+                "device_state": device_state,
                 "total_expected": total_expected,
                 "scanned_count": 0,
                 "status": "waiting",
@@ -923,7 +893,7 @@ async def handle_scanner_api(
                 "session": _session_public_view(new_row, origin),
             })
 
-        # 2. GET /api/scanner/sessions/active — Lấy phiên đang kết nối (nếu có) khi chuyển trang nghiệp vụ
+        # 2. GET /api/scanner/sessions/active — Lấy phiên đang hoạt động xuyên suốt ca làm việc
         if path == "/api/scanner/sessions/active" and method == "GET":
             row = _row_to_dict(
                 await env.DATABASE.prepare(
@@ -934,10 +904,10 @@ async def handle_scanner_api(
                 return json_response({"success": True, "session": None})
             view = _session_public_view(row, origin)
             if view["status"] != "connected":
-                return json_response({"success": True, "session": None})
+                return json_response({"success": True, "session": None, "expired": True})
             return json_response({"success": True, "session": view})
 
-        # 3. Các endpoint theo session_id: /api/scanner/sessions/<id>[/poll|/ack]
+        # 3. Các endpoint theo session_id: /api/scanner/sessions/<id>[/poll|/ack|/extend]
         if path.startswith("/api/scanner/sessions/"):
             rest = path[len("/api/scanner/sessions/"):].strip("/")
             parts = rest.split("/")
@@ -951,7 +921,6 @@ async def handle_scanner_api(
             )
             if not row:
                 return json_response({"success": False, "error": "Không tìm thấy phiên kết nối điện thoại."}, 404)
-            # Bảo mật: Không cho phép xem/thao tác phiên của nhân viên khác
             if str(row.get("staff_username") or "") != str(uname):
                 return json_response({"success": False, "error": "Bạn không có quyền truy cập phiên quét của nhân viên khác."}, 403)
 
@@ -967,11 +936,39 @@ async def handle_scanner_api(
                 smode = str(body.get("scan_mode") or row.get("scan_mode") or "AUTO").strip().upper()
                 if smode not in ("AUTO", "BOX", "SLOT"):
                     smode = "AUTO"
+                tab_id = str(body.get("active_tab_id") or row.get("active_tab_id") or "").strip()[:64]
+                step_code = str(body.get("step_code") or row.get("step_code") or "STANDBY").strip().upper()[:40]
+                step_label = str(body.get("step_label") or row.get("step_label") or "Tạm chờ").strip()[:80]
+                exp_types = str(body.get("expected_code_types") or row.get("expected_code_types") or "ANY").strip().upper()[:60]
+                dev_state = str(body.get("device_state") or row.get("device_state") or "ready").strip().lower()
+                if dev_state not in ("ready", "standby"):
+                    dev_state = "ready"
                 texp = int(body.get("total_expected")) if "total_expected" in body else int(row.get("total_expected") or 0)
+
+                old_tid = str(row.get("ticket_id") or "").strip().upper()
+                old_step = str(row.get("step_code") or "").strip().upper()
+                old_mod = str(row.get("business_module") or "").strip().lower()
+                ctx_ver = int(row.get("context_version") or 1)
+                context_changed = (tid != old_tid) or (step_code != old_step) or (bmod != old_mod)
+                if context_changed:
+                    ctx_ver += 1
+                    # Vô hiệu hóa mã đang chờ của phiếu/bước cũ để không bắn nhầm vào phiếu mới
+                    now_iso = _iso_utc(_utc_now())
+                    await env.DATABASE.prepare(
+                        "UPDATE scanner_events SET status = 'stale', updated_at = ? "
+                        "WHERE session_id = ? AND status = 'pending'"
+                    ).bind(now_iso, sess_id).run()
+
                 await env.DATABASE.prepare(
                     "UPDATE scanner_sessions SET business_module = ?, business_label = ?, ticket_id = ?, "
-                    "expected_slot = ?, scan_mode = ?, total_expected = ? WHERE id = ?"
-                ).bind(bmod, blbl, tid, eslot, smode, max(0, texp), sess_id).run()
+                    "expected_slot = ?, scan_mode = ?, total_expected = ?, active_tab_id = ?, "
+                    "context_version = ?, step_code = ?, step_label = ?, expected_code_types = ?, device_state = ? "
+                    "WHERE id = ?"
+                ).bind(
+                    bmod, blbl, tid, eslot, smode, max(0, texp), tab_id,
+                    ctx_ver, step_code, step_label, exp_types, dev_state, sess_id,
+                ).run()
+
                 row.update({
                     "business_module": bmod,
                     "business_label": blbl,
@@ -979,7 +976,28 @@ async def handle_scanner_api(
                     "expected_slot": eslot,
                     "scan_mode": smode,
                     "total_expected": max(0, texp),
+                    "active_tab_id": tab_id,
+                    "context_version": ctx_ver,
+                    "step_code": step_code,
+                    "step_label": step_label,
+                    "expected_code_types": exp_types,
+                    "device_state": dev_state,
                 })
+                return json_response({
+                    "success": True,
+                    "context_changed": context_changed,
+                    "session": _session_public_view(row, origin),
+                })
+
+            if sub == "extend" and method == "POST":
+                view_cur = _session_public_view(row, origin)
+                if not view_cur or view_cur["status"] != "connected":
+                    return json_response({"success": False, "error": "Phiên đã hết hạn hoặc ngắt kết nối. Vui lòng ghép nối lại."}, 410)
+                new_exp_iso = _iso_utc(_utc_now() + timedelta(hours=SESSION_TTL_HOURS))
+                await env.DATABASE.prepare(
+                    "UPDATE scanner_sessions SET session_expires_at = ? WHERE id = ?"
+                ).bind(new_exp_iso, sess_id).run()
+                row["session_expires_at"] = new_exp_iso
                 return json_response({"success": True, "session": _session_public_view(row, origin)})
 
             if sub == "" and method == "DELETE":
@@ -990,23 +1008,46 @@ async def handle_scanner_api(
                 return json_response({"success": True, "message": "Đã ngắt kết nối điện thoại."})
 
             if sub == "poll" and method == "GET":
-                # Lấy các sự kiện chưa được PC xác nhận (pending)
+                tab_q = qs.get("tab_id")
+                req_tab_id = str(tab_q[0] if isinstance(tab_q, list) and tab_q else (tab_q or "")).strip()
+                active_tab = str(row.get("active_tab_id") or "").strip()
+
+                # Kiểm soát nhiều tab: chỉ tab đang giữ active_tab_id mới được nhận sự kiện quét
+                is_active_tab = (not active_tab) or (not req_tab_id) or (req_tab_id == active_tab)
+                if not is_active_tab:
+                    return json_response({
+                        "success": True,
+                        "is_active_tab": False,
+                        "session": _session_public_view(row, origin),
+                        "events": [],
+                    })
+
+                ctx_ver = int(row.get("context_version") or 1)
                 pending_rows = _rows_to_list(
                     await env.DATABASE.prepare(
                         "SELECT * FROM scanner_events WHERE session_id = ? AND status = 'pending' ORDER BY created_at ASC LIMIT 20"
                     ).bind(sess_id).all()
                 )
                 now_iso = _iso_utc(_utc_now())
+                valid_events = []
                 for ev in pending_rows:
+                    ev_ctx = int(ev.get("context_version") or ctx_ver)
+                    if ev_ctx != ctx_ver:
+                        await env.DATABASE.prepare(
+                            "UPDATE scanner_events SET status = 'stale', updated_at = ? WHERE id = ?"
+                        ).bind(now_iso, ev["id"]).run()
+                        continue
                     await env.DATABASE.prepare(
                         "UPDATE scanner_events SET status = 'delivered', updated_at = ? WHERE id = ?"
                     ).bind(now_iso, ev["id"]).run()
                     ev["status"] = "delivered"
+                    valid_events.append(ev)
 
                 return json_response({
                     "success": True,
+                    "is_active_tab": True,
                     "session": _session_public_view(row, origin),
-                    "events": [_event_public_view(e) for e in pending_rows],
+                    "events": [_event_public_view(e) for e in valid_events],
                 })
 
             if sub == "ack" and method == "POST":
@@ -1016,7 +1057,7 @@ async def handle_scanner_api(
                 level = str(body.get("level") or ("ok" if ok else "error")).strip().lower()
                 if level not in ("ok", "warn", "error", "info"):
                     level = "ok" if ok else "error"
-                msg = str(body.get("message") or ("Máy tính đã tiếp nhận mã." if ok else "Mã không khớp nghiệp vụ trên máy tính.")).strip()[:300]
+                msg = str(body.get("message") or ("Máy tính đã tiếp nhận mã." if ok else "Mã không khớp nghiệp vụ trên máy tính.")).strip()[:240]
                 now_iso = _iso_utc(_utc_now())
                 new_status = "accepted" if ok else "rejected"
                 if ev_id:

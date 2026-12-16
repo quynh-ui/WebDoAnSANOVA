@@ -502,7 +502,6 @@
                 <div class="scan-bar">
                     <input type="text" class="form-input" id="unifiedScanInput" placeholder="Quét QR vị trí hoặc Box (VD: A1-004, BX-0401)..." onkeydown="if(event.key==='Enter'){ onUnifiedScan(); }">
                     <button type="button" class="btn btn-outline" title="Quét bằng Camera" onclick="openCameraScanner()">📷 Camera</button>
-                    <button type="button" class="sps-inline-trigger" style="height:42px;" title="Kết nối điện thoại quét QR" onclick="window.SanovaPhoneScanner && window.SanovaPhoneScanner.openModal({business_module:'stocktake',business_label:'Kiểm kê kho'})">📱 Quét bằng ĐT</button>
                     <button type="button" class="btn btn-primary" onclick="onUnifiedScan()">Quét QR</button>
                 </div>
 

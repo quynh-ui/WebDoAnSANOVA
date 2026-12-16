@@ -198,7 +198,7 @@
             border: 1.5px dashed #7cc4ad; border-radius: 14px; background: #f7fcfa; padding: 14px;
             text-align: center; margin-bottom: 12px;
         }
-        .scan-row { display: grid; grid-template-columns: 1fr 90px auto auto auto; gap: 8px; margin-top: 10px; }
+        .scan-row { display: grid; grid-template-columns: 1fr 90px auto auto; gap: 8px; margin-top: 10px; }
         .scan-row input { height: 40px; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 0 12px; font-size: 13px; font-weight: 600; outline: none; }
         .scan-row input:focus { border-color: var(--brand); }
         #inlineCamBox {
@@ -729,7 +729,6 @@
                             <input id="inpItemScan" type="text" value="${esc(pkState.scanInput)}" placeholder="Quét mã Combo (CMB-...), mã Box hoặc SKU..." oninput="pkState.scanInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanItem();}" />
                             <input id="inpItemQty" type="number" min="1" value="${pkState.scanQty}" oninput="pkState.scanQty=Math.max(1,Number(this.value||1))" />
                             <button type="button" class="btn-soft" onclick="toggleCam('ITEM')">📷 Camera</button>
-                            <button type="button" class="sps-inline-trigger" style="height:40px;" onclick="window.SanovaPhoneScanner && window.SanovaPhoneScanner.openModal({business_module:'packing-handover',business_label:'Đóng gói – Đối chiếu (Bước 2)',ticket_id:'${esc(ord.id || '')}'})">📱 Quét bằng ĐT</button>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanItem()" ${isDone ? 'disabled' : ''}>✓ Đối chiếu</button>
                         </div>
                         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center;"><span style="font-size:11px;color:#64748b;font-weight:700;">Mã cần đối chiếu:</span>${chips}</div>
@@ -869,10 +868,9 @@
                 ${!isDone ? `
                     <div class="scan-drop" style="padding:12px;">
                         <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Quét mã kiện (PKG-...) hoặc mã vận đơn để đối chiếu bàn giao</div>
-                        <div class="scan-row" style="grid-template-columns:1fr auto auto auto;">
+                        <div class="scan-row" style="grid-template-columns:1fr auto auto;">
                             <input id="inpHandoverScan" type="text" value="${esc(pkState.handoverScan)}" placeholder="Quét mã kiện hoặc mã vận đơn..." oninput="pkState.handoverScan=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanHandover();}" />
                             <button type="button" class="btn-soft" onclick="toggleCam('HANDOVER')">📷 Camera</button>
-                            <button type="button" class="sps-inline-trigger" style="height:40px;" onclick="window.SanovaPhoneScanner && window.SanovaPhoneScanner.openModal({business_module:'packing-handover',business_label:'Bàn giao – Quét kiện (Bước 4)',ticket_id:'${esc(ord.id || '')}'})">📱 Quét bằng ĐT</button>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanHandover()">✓ Quét kiện</button>
                         </div>
                         <div id="inlineCamBox"></div>

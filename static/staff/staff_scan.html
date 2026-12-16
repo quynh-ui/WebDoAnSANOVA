@@ -759,15 +759,19 @@
                 : '<span style="font-size:11px;color:#64748b;">Đang sinh QR...</span>';
 
             if (isConn) {
+                const remMin = Math.max(0, Math.floor(Number(s.session_remaining_seconds || 0) / 60));
+                const remTxt = remMin >= 60 ? `${Math.floor(remMin / 60)}h ${remMin % 60}p` : `${remMin} phút`;
                 body.innerHTML = `
                     <div class="phone-conn-bar connected" style="margin-top:0;">
-                        <span>● Điện thoại đã kết nối (${esc(s.device_label || 'Mobile')})</span>
+                        <span>● Đã kết nối (${esc(s.device_label || 'Mobile')}) · Còn ${remTxt}</span>
                         <span>Đã quét: <strong>${Number(s.scanned_count || 0)}</strong> mã</span>
                     </div>
-                    <div style="font-size:12px;color:#475569;margin-top:8px;line-height:1.45;">
-                        Quét QR/Barcode trên điện thoại — kết quả nhận diện sẽ tự động hiển thị ở khung bên phải và cập nhật vào lịch sử quét.
+                    <div style="font-size:12px;color:#334155;margin-top:8px;line-height:1.5;">
+                        <strong>Dùng chung xuyên suốt 6 chức năng:</strong> Nhập kho, Lấy &amp; Trả hàng, Pre-packing, Đóng gói &amp; Bàn giao, Kiểm kê kho và Quét QR/Barcode. Khi chuyển trang hoặc chuyển bước, hệ thống tự động nhận diện loại mã cần quét.
                     </div>
-                    <div style="display:flex;gap:8px;margin-top:10px;">
+                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn-soft" style="height:34px;padding:0 12px;font-size:12px;" onclick="window.SanovaPhoneScanner.extendSession()">⏱ Gia hạn phiên (+8h)</button>
+                        <button type="button" class="btn-soft" style="height:34px;padding:0 12px;font-size:12px;" onclick="window.SanovaPhoneScanner.createSession({})">🔄 Đổi điện thoại khác</button>
                         <button type="button" class="btn-danger" style="height:34px;padding:0 12px;font-size:12px;" onclick="window.SanovaPhoneScanner.disconnect()">Ngắt kết nối</button>
                     </div>`;
             } else {
@@ -1330,8 +1334,17 @@
             };
             const bindPhoneSub = () => {
                 if (window.SanovaPhoneScanner) {
-                    window.SanovaPhoneScanner.subscribe(renderInlinePhonePanel);
-                    renderInlinePhonePanel(window.SanovaPhoneScanner.getState());
+                    window.SanovaPhoneScanner.subscribe((snap) => {
+                        renderInlinePhonePanel(snap);
+                        if (snap && snap.session && snap.session.status === 'connected' && scanState.scanMethod !== 'phone') {
+                            selectScanMethod('phone');
+                        }
+                    });
+                    const cur = window.SanovaPhoneScanner.getState();
+                    renderInlinePhonePanel(cur);
+                    if (cur && cur.session && cur.session.status === 'connected') {
+                        selectScanMethod('phone');
+                    }
                 } else {
                     setTimeout(bindPhoneSub, 200);
                 }

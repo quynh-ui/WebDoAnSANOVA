@@ -1350,10 +1350,7 @@
                         <div class="info-mini"><span>Quy cách đóng gói</span><strong>${fmtInt(ord.pcs_per_box)} PCS/Box</strong></div>
                     </div>
 
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-                        <div style="font-size:12px;font-weight:700;color:#334155;">Quét QR / Barcode của Box</div>
-                        <button type="button" class="sps-inline-trigger" style="height:30px;padding:0 10px;font-size:12px;" onclick="window.SanovaPhoneScanner && window.SanovaPhoneScanner.openModal({business_module:'picking',business_label:'Lấy hàng (Bước 3)',ticket_id:'${esc(ord.id || '')}',expected_slot:'${esc(ord.target_slot || '')}',scan_mode:'BOX'})">📱 Quét bằng ĐT</button>
-                    </div>
+                    <div style="font-size:12px;font-weight:700;color:#334155;margin-bottom:5px;">Quét QR / Barcode của Box</div>
                     <div class="scan-box-wrap">
                         <input id="inpPickScan" type="text" value="${esc(prState.scanInputVal)}" placeholder="Quét QR / Barcode của Box..." oninput="prState.scanInputVal=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanPick();}" />
                         <button type="button" class="scan-cam-btn" title="Bật/tắt camera quét Box" onclick="toggleInlineCamera('inpPickScan')">

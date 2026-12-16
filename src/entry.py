@@ -599,6 +599,12 @@ async def ensure_db_ready(env):
             pair_used INTEGER DEFAULT 0,
             device_label TEXT,
             device_ua TEXT,
+            active_tab_id TEXT,
+            context_version INTEGER DEFAULT 1,
+            step_code TEXT DEFAULT 'STANDBY',
+            step_label TEXT DEFAULT 'Tạm chờ',
+            expected_code_types TEXT DEFAULT 'ANY',
+            device_state TEXT DEFAULT 'ready',
             pair_expires_at TEXT NOT NULL,
             session_expires_at TEXT NOT NULL,
             connected_at TEXT,
@@ -614,6 +620,7 @@ async def ensure_db_ready(env):
             id TEXT PRIMARY KEY,
             session_id TEXT NOT NULL,
             client_scan_id TEXT,
+            context_version INTEGER DEFAULT 1,
             raw_code TEXT NOT NULL,
             parsed_code TEXT,
             code_category TEXT NOT NULL,
@@ -629,6 +636,22 @@ async def ensure_db_ready(env):
         )
         """
     ).run()
+    for _sc_col in (
+        "active_tab_id TEXT",
+        "context_version INTEGER DEFAULT 1",
+        "step_code TEXT DEFAULT 'STANDBY'",
+        "step_label TEXT DEFAULT 'Tạm chờ'",
+        "expected_code_types TEXT DEFAULT 'ANY'",
+        "device_state TEXT DEFAULT 'ready'",
+    ):
+        try:
+            await env.DATABASE.prepare(f"ALTER TABLE scanner_sessions ADD COLUMN {_sc_col}").run()
+        except Exception:
+            pass
+    try:
+        await env.DATABASE.prepare("ALTER TABLE scanner_events ADD COLUMN context_version INTEGER DEFAULT 1").run()
+    except Exception:
+        pass
     for _col_def in (
         "proposed_priority TEXT",
         "environment TEXT",

@@ -1,64 +1,44 @@
 /**
- * SANOVA WMS — Shared Phone Scanner Connector (PC side)
- * Dùng chung cho toàn bộ phân hệ Nhân viên kho (/staff/*).
+ * SANOVA WMS — Session-Wide Phone Scanner Coordinator (PC side)
  *
- * - Tạo phiên kết nối QR + mã 6 số (1 lần, hạn 5 phút)
- * - API Polling mỗi 1.5 giây nhận trạng thái kết nối & mã quét từ điện thoại
- * - Tự động đồng bộ ngữ cảnh nghiệp vụ & điền mã vào đúng ô quét của trang hiện tại
- * - Phản hồi 2 chiều (ack) về điện thoại nếu quét sai mã / trùng mã / hợp lệ
+ * Mô hình: Kết nối MỘT LẦN tại trang Quét QR / Barcode (/staff/scan),
+ * sử dụng xuyên suốt ca làm việc qua toàn bộ 6 chức năng nghiệp vụ kho.
+ *
+ * - Tự động khôi phục kết nối khi chuyển trang / tải lại trang / có mạng lại
+ * - Tự động nhận diện bước nghiệp vụ & loại mã đang chờ (4a -> 4b, Lấy hàng 3, Đóng gói 2, ...)
+ * - Tự động chuyển sang trạng thái "Đã kết nối – Tạm chờ" ở các bước không cần quét
+ * - Kiểm soát nhiều tab: chỉ tab đang hiển thị/thao tác mới nhận mã
+ * - Chuyển phiếu khác: backend tự vô hiệu hóa mã đang chờ của phiếu cũ
  */
 (function (global) {
     'use strict';
 
     if (global.SanovaPhoneScanner) return;
 
-    const MODULE_META = [
-        { match: '/staff/inbound', module: 'inbound', label: 'Nhập kho & lưu trữ' },
-        { match: '/staff/scan', module: 'scan', label: 'Quét QR / Barcode' },
-        { match: '/staff/picking-returns', module: 'picking-returns', label: 'Lấy hàng & Trả hàng' },
-        { match: '/staff/prepacking', module: 'prepacking', label: 'Pre-packing & Combo' },
-        { match: '/staff/packing', module: 'packing-handover', label: 'Đóng gói & bàn giao' },
-        { match: '/staff/stocktake', module: 'stocktake', label: 'Kiểm kê kho' },
-        { match: '/staff/history', module: 'history', label: 'Lịch sử giao dịch' },
-        { match: '/staff/dashboard', module: 'scan', label: 'Tổng quan công việc' }
-    ];
-
-    function getCurrentModule() {
-        const p = (global.location && global.location.pathname) || '';
-        for (let i = 0; i < MODULE_META.length; i++) {
-            if (p.startsWith(MODULE_META[i].match)) return MODULE_META[i];
+    function getOrCreateTabId() {
+        try {
+            let tid = sessionStorage.getItem('sanova_scanner_tab_id');
+            if (!tid) {
+                tid = 'tab_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                sessionStorage.setItem('sanova_scanner_tab_id', tid);
+            }
+            return tid;
+        } catch (_) {
+            return 'tab_' + Math.random().toString(36).slice(2, 10);
         }
-        return { module: 'scan', label: 'Quét QR / Barcode' };
     }
 
-    function detectPageContext() {
-        const meta = getCurrentModule();
-        const params = new URLSearchParams(global.location.search || '');
-        let ticketId = (params.get('ticket') || '').trim().toUpperCase();
-        let expectedSlot = (params.get('slot') || '').trim().toUpperCase();
-
-        // Đọc thêm từ ô context của staff_scan nếu có
-        const ctxTicketEl = document.getElementById('ctxTicketId');
-        const ctxSlotEl = document.getElementById('ctxSlotCode');
-        if (ctxTicketEl && ctxTicketEl.value.trim()) ticketId = ctxTicketEl.value.trim().toUpperCase();
-        if (ctxSlotEl && ctxSlotEl.value.trim()) expectedSlot = ctxSlotEl.value.trim().toUpperCase();
-
-        return {
-            business_module: meta.module,
-            business_label: meta.label,
-            ticket_id: ticketId,
-            expected_slot: expectedSlot
-        };
-    }
+    const TAB_ID = getOrCreateTabId();
 
     const state = {
         session: null,
         pollTimer: null,
         countdownTimer: null,
+        lastSyncSig: '',
         recentEvents: [],
         listeners: [],
-        modalOpen: false,
-        handledEventIds: new Set()
+        handledEventIds: new Set(),
+        isActiveTab: true
     };
 
     function esc(s) {
@@ -67,106 +47,318 @@
         });
     }
 
-    function notifyListeners() {
-        const snapshot = {
-            session: state.session,
-            recentEvents: state.recentEvents.slice(0, 8)
+    function isVisible(el) {
+        if (!el) return false;
+        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
+    }
+
+    function fmtMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return m + ':' + (r < 10 ? '0' : '') + r;
+    }
+
+    // =========================================================================
+    // TỰ ĐỘNG NHẬN DIỆN CHỨC NĂNG, PHIẾU, BƯỚC NGHIỆP VỤ & LOẠI MÃ CẦN QUÉT
+    // =========================================================================
+    function extractActiveTicketId() {
+        const params = new URLSearchParams(global.location.search || '');
+        let tid = (params.get('ticket') || '').trim().toUpperCase();
+        const ctxTicketEl = document.getElementById('ctxTicketId');
+        if (ctxTicketEl && ctxTicketEl.value.trim()) return ctxTicketEl.value.trim().toUpperCase();
+
+        // Đọc mã phiếu đang chọn từ text trang (nếu có)
+        const textCandidates = document.querySelectorAll('.detail-title, .ticket-code, .active-ticket-id, [data-active-ticket]');
+        for (let i = 0; i < textCandidates.length; i++) {
+            const m = (textCandidates[i].textContent || '').match(/\b(NK|PN|PX|PK|RT|PP|DG|KK|DH)-\d{6,10}-\d{2,4}\b/i);
+            if (m) return m[0].toUpperCase();
+        }
+        return tid;
+    }
+
+    function detectActiveStepContext() {
+        const p = (global.location && global.location.pathname) || '';
+        const params = new URLSearchParams(global.location.search || '');
+        const ticketId = extractActiveTicketId();
+        let expectedSlot = (params.get('slot') || '').trim().toUpperCase();
+        const ctxSlotEl = document.getElementById('ctxSlotCode');
+        if (ctxSlotEl && ctxSlotEl.value.trim()) expectedSlot = ctxSlotEl.value.trim().toUpperCase();
+
+        // 1. Trang trung tâm Quét QR / Barcode
+        if (p.startsWith('/staff/scan')) {
+            const activeModeBtn = document.querySelector('#modeTabs .mode-tab.active');
+            const mode = (activeModeBtn && activeModeBtn.dataset && activeModeBtn.dataset.mode) || 'AUTO';
+            const expMap = { AUTO: 'ANY', BOX: 'BOX', SLOT: 'SLOT' };
+            const lblMap = { AUTO: 'Tra cứu QR / Barcode', BOX: 'Tra cứu Mã Box', SLOT: 'Tra cứu QR vị trí' };
+            return {
+                business_module: 'scan',
+                business_label: 'Quét QR / Barcode',
+                ticket_id: ticketId,
+                expected_slot: expectedSlot,
+                scan_mode: mode,
+                step_code: 'SCAN_LOOKUP_' + mode,
+                step_label: lblMap[mode] || 'Tra cứu QR / Barcode',
+                expected_code_types: expMap[mode] || 'ANY',
+                device_state: 'ready',
+                active_tab_id: TAB_ID
+            };
+        }
+
+        // 2. Nhập kho & lưu trữ: tự phân biệt Bước 4a (QR vị trí) vs Bước 4b (QR Box) vs Tạm chờ
+        if (p.startsWith('/staff/inbound')) {
+            const inpSlot = document.getElementById('inpQuickScanSlot');
+            const inpBox = document.getElementById('inpQuickScanBox');
+            if (isVisible(inpSlot)) {
+                return {
+                    business_module: 'inbound',
+                    business_label: 'Nhập kho & lưu trữ',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'SLOT',
+                    step_code: 'INBOUND_4A',
+                    step_label: 'Bước 4a – Quét QR vị trí đích',
+                    expected_code_types: 'SLOT',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            if (isVisible(inpBox)) {
+                return {
+                    business_module: 'inbound',
+                    business_label: 'Nhập kho & lưu trữ',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'BOX',
+                    step_code: 'INBOUND_4B',
+                    step_label: 'Bước 4b – Quét QR / Barcode Box',
+                    expected_code_types: 'BOX',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            return {
+                business_module: 'inbound',
+                business_label: 'Nhập kho & lưu trữ',
+                ticket_id: ticketId,
+                expected_slot: expectedSlot,
+                scan_mode: 'AUTO',
+                step_code: 'STANDBY',
+                step_label: 'Đã kết nối – Tạm chờ',
+                expected_code_types: 'NONE',
+                device_state: 'standby',
+                active_tab_id: TAB_ID
+            };
+        }
+
+        // 3. Lấy hàng & Trả hàng: Bước 3 quét QR Box
+        if (p.startsWith('/staff/picking-returns')) {
+            const inpPick = document.getElementById('inpPickScan');
+            if (isVisible(inpPick)) {
+                return {
+                    business_module: 'picking-returns',
+                    business_label: 'Lấy hàng & Trả hàng',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'BOX',
+                    step_code: 'PICKING_3',
+                    step_label: 'Bước 3 – Quét QR Box lấy hàng',
+                    expected_code_types: 'BOX',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            return {
+                business_module: 'picking-returns',
+                business_label: 'Lấy hàng & Trả hàng',
+                ticket_id: ticketId,
+                expected_slot: expectedSlot,
+                scan_mode: 'AUTO',
+                step_code: 'STANDBY',
+                step_label: 'Đã kết nối – Tạm chờ',
+                expected_code_types: 'NONE',
+                device_state: 'standby',
+                active_tab_id: TAB_ID
+            };
+        }
+
+        // 4. Pre-packing & Combo: Bước 2 (Box/SKU) & Bước 4 (Combo/Vị trí PRE)
+        if (p.startsWith('/staff/prepacking')) {
+            const inpComp = document.getElementById('inpCompScan');
+            const inpStep4 = document.getElementById('inpStep4Scan');
+            if (isVisible(inpStep4)) {
+                return {
+                    business_module: 'prepacking',
+                    business_label: 'Pre-packing & Combo',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'AUTO',
+                    step_code: 'PREPACK_4',
+                    step_label: 'Bước 4 – Quét mã Combo / vị trí PRE',
+                    expected_code_types: 'BOX,SKU,SLOT,ORDER',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            if (isVisible(inpComp)) {
+                return {
+                    business_module: 'prepacking',
+                    business_label: 'Pre-packing & Combo',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'AUTO',
+                    step_code: 'PREPACK_2',
+                    step_label: 'Bước 2 – Quét mã Box hoặc SKU thành phần',
+                    expected_code_types: 'BOX,SKU',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            return {
+                business_module: 'prepacking',
+                business_label: 'Pre-packing & Combo',
+                ticket_id: ticketId,
+                expected_slot: expectedSlot,
+                scan_mode: 'AUTO',
+                step_code: 'STANDBY',
+                step_label: 'Đã kết nối – Tạm chờ',
+                expected_code_types: 'NONE',
+                device_state: 'standby',
+                active_tab_id: TAB_ID
+            };
+        }
+
+        // 5. Đóng gói & Bàn giao: Bước 2 (Box/SKU/Combo) & Bước 4 (Kiện/Vận đơn)
+        if (p.startsWith('/staff/packing')) {
+            const inpItem = document.getElementById('inpItemScan');
+            const inpHo = document.getElementById('inpHandoverScan');
+            if (isVisible(inpItem)) {
+                return {
+                    business_module: 'packing-handover',
+                    business_label: 'Đóng gói & bàn giao',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'AUTO',
+                    step_code: 'PACKING_2',
+                    step_label: 'Bước 2 – Đối chiếu Box / SKU / Combo',
+                    expected_code_types: 'BOX,SKU,ORDER',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            if (isVisible(inpHo)) {
+                return {
+                    business_module: 'packing-handover',
+                    business_label: 'Đóng gói & bàn giao',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'AUTO',
+                    step_code: 'HANDOVER_4',
+                    step_label: 'Bước 4 – Quét mã kiện / vận đơn',
+                    expected_code_types: 'ORDER,BOX',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            return {
+                business_module: 'packing-handover',
+                business_label: 'Đóng gói & bàn giao',
+                ticket_id: ticketId,
+                expected_slot: expectedSlot,
+                scan_mode: 'AUTO',
+                step_code: 'STANDBY',
+                step_label: 'Đã kết nối – Tạm chờ',
+                expected_code_types: 'NONE',
+                device_state: 'standby',
+                active_tab_id: TAB_ID
+            };
+        }
+
+        // 6. Kiểm kê kho: Vị trí hoặc Box kiểm đếm
+        if (p.startsWith('/staff/stocktake')) {
+            const inpSt = document.getElementById('unifiedScanInput');
+            const activeSlotBox = document.getElementById('activeSlotBox');
+            if (isVisible(inpSt)) {
+                const inBoxCount = isVisible(activeSlotBox);
+                return {
+                    business_module: 'stocktake',
+                    business_label: 'Kiểm kê kho',
+                    ticket_id: ticketId,
+                    expected_slot: expectedSlot,
+                    scan_mode: 'AUTO',
+                    step_code: inBoxCount ? 'STOCKTAKE_BOX' : 'STOCKTAKE_SLOT',
+                    step_label: inBoxCount ? 'Kiểm đếm Box tại vị trí' : 'Xác nhận QR vị trí / Box kiểm kê',
+                    expected_code_types: 'SLOT,BOX',
+                    device_state: 'ready',
+                    active_tab_id: TAB_ID
+                };
+            }
+            return {
+                business_module: 'stocktake',
+                business_label: 'Kiểm kê kho',
+                ticket_id: ticketId,
+                expected_slot: expectedSlot,
+                scan_mode: 'AUTO',
+                step_code: 'STANDBY',
+                step_label: 'Đã kết nối – Tạm chờ',
+                expected_code_types: 'NONE',
+                device_state: 'standby',
+                active_tab_id: TAB_ID
+            };
+        }
+
+        // Các trang khác (Tổng quan, Lịch sử, Hồ sơ): giữ kết nối ở chế độ Tạm chờ
+        return {
+            business_module: 'standby',
+            business_label: 'Tạm chờ',
+            ticket_id: '',
+            expected_slot: '',
+            scan_mode: 'AUTO',
+            step_code: 'STANDBY',
+            step_label: 'Đã kết nối – Tạm chờ',
+            expected_code_types: 'NONE',
+            device_state: 'standby',
+            active_tab_id: TAB_ID
         };
-        state.listeners.forEach(function (fn) {
-            try { fn(snapshot); } catch (_) {}
-        });
-        updateHeaderButton();
-        renderModalContent();
     }
 
-    function ensureQrLibrary(cb) {
-        if (global.SanovaCodes && typeof global.SanovaCodes.renderQrSvg === 'function') {
-            cb();
-            return;
-        }
-        let s = document.querySelector('script[src*="/js/sanova_codes.js"]');
-        if (!s) {
-            s = document.createElement('script');
-            s.src = '/js/sanova_codes.js';
-            s.onload = cb;
-            document.head.appendChild(s);
-        } else {
-            setTimeout(cb, 200);
-        }
-    }
-
+    // =========================================================================
+    // THANH TRẠNG THÁI GỌN GÓC DƯỚI PHẢI (CHỈ HIỆN KHI ĐANG KẾT NỐI ĐIỆN THOẠI)
+    // =========================================================================
     function injectStyles() {
         if (document.getElementById('sanovaPhoneScannerStyle')) return;
         const st = document.createElement('style');
         st.id = 'sanovaPhoneScannerStyle';
         st.textContent = `
-            .sps-inline-trigger {
-                display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-                height: 36px; padding: 0 12px; border-radius: 10px;
-                border: 1px solid #b7e4d3; background: #f2fbf7; color: #066e56;
-                font-size: 12.5px; font-weight: 700; cursor: pointer;
-                transition: all 0.15s ease; white-space: nowrap;
+            .sps-dock {
+                position: fixed; right: 18px; bottom: 18px; z-index: 2400;
+                display: none; align-items: center; gap: 10px;
+                padding: 9px 14px; border-radius: 999px;
+                background: #032e22; color: #ffffff;
+                box-shadow: 0 10px 26px rgba(3, 46, 34, 0.28);
+                font-family: 'Be Vietnam Pro', -apple-system, sans-serif;
+                font-size: 12px; font-weight: 700; max-width: calc(100vw - 32px);
             }
-            .sps-inline-trigger:hover { background: #e1f6ed; border-color: #066e56; }
-            .sps-inline-trigger.connected {
-                background: #066e56; color: #ffffff; border-color: #066e56;
-                box-shadow: 0 3px 10px rgba(6, 110, 86, 0.22);
+            .sps-dock.show { display: inline-flex; }
+            .sps-dock.standby { background: #334155; }
+            .sps-dock.inactive-tab { background: #64748b; }
+            .sps-dock-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; flex-shrink: 0; }
+            .sps-dock.standby .sps-dock-dot { background: #fbbf24; }
+            .sps-dock.inactive-tab .sps-dock-dot { background: #cbd5e1; }
+            .sps-dock-link {
+                color: #a7f3d0; text-decoration: none; font-weight: 800;
+                border-left: 1px solid rgba(255,255,255,0.22); padding-left: 9px; white-space: nowrap;
             }
-            .sps-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; display: inline-block; flex-shrink: 0; }
-            .sps-inline-trigger.connected .sps-dot { background: #86efac; box-shadow: 0 0 0 3px rgba(134,239,172,0.28); }
-
-            .sps-backdrop {
-                display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
-                z-index: 2500; align-items: center; justify-content: center; padding: 16px;
-            }
-            .sps-backdrop.open { display: flex; }
-            .sps-modal {
-                width: 100%; max-width: 520px; background: #ffffff; border-radius: 18px;
-                border: 1px solid #e2ece8; box-shadow: 0 24px 56px rgba(15, 23, 42, 0.26);
-                overflow: hidden; font-family: 'Be Vietnam Pro', -apple-system, sans-serif;
-            }
-            .sps-m-head {
-                background: #032e22; color: #ffffff; padding: 16px 20px;
-                display: flex; align-items: center; justify-content: space-between; gap: 10px;
-            }
-            .sps-m-body { padding: 18px 20px 20px; }
-            .sps-pair-grid {
-                display: grid; grid-template-columns: 176px 1fr; gap: 16px; align-items: center;
-                background: #f8faf9; border: 1px solid #e2ece8; border-radius: 14px; padding: 14px;
-            }
-            .sps-qr-box {
-                width: 168px; height: 168px; background: #ffffff; border: 1px solid #dce7e2;
-                border-radius: 12px; padding: 8px; display: flex; align-items: center; justify-content: center;
-            }
-            .sps-qr-box svg { width: 100%; height: 100%; display: block; }
-            .sps-code-big {
-                font-size: 30px; font-weight: 800; letter-spacing: 3px; color: #033d2e; line-height: 1.15; margin: 4px 0;
-            }
-            .sps-status-bar {
-                margin-top: 12px; padding: 10px 14px; border-radius: 11px;
-                font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-            }
-            .sps-status-bar.waiting { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
-            .sps-status-bar.connected { background: #dcfce7; border: 1px solid #86efac; color: #065f46; }
-            .sps-status-bar.expired { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
-
-            .sps-ev-list { margin-top: 12px; max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-            .sps-ev-item {
-                display: flex; align-items: center; justify-content: space-between; gap: 8px;
-                padding: 8px 11px; border-radius: 10px; border: 1px solid #e5ecea; background: #ffffff; font-size: 12px;
-            }
+            .sps-dock-link:hover { color: #ffffff; text-decoration: underline; }
             .sps-toast {
-                position: fixed; right: 20px; bottom: 20px; z-index: 2600;
-                background: #032e22; color: #ffffff; border-radius: 12px; padding: 11px 16px;
-                font-size: 13px; font-weight: 700; box-shadow: 0 12px 28px rgba(3, 46, 34, 0.3);
-                display: none; align-items: center; gap: 9px; max-width: 380px;
+                position: fixed; right: 18px; bottom: 66px; z-index: 2600;
+                background: #065f46; color: #ffffff; border-radius: 11px; padding: 10px 15px;
+                font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 24px rgba(3, 46, 34, 0.28);
+                display: none; align-items: center; gap: 8px; max-width: 380px;
             }
             .sps-toast.show { display: flex; }
             .sps-toast.err { background: #b91c1c; }
             .sps-toast.warn { background: #b45309; }
-            @media (max-width: 560px) {
-                .sps-pair-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-            }
         `;
         document.head.appendChild(st);
     }
@@ -183,155 +375,76 @@
         el.className = 'sps-toast show' + (level === 'error' ? ' err' : (level === 'warn' ? ' warn' : ''));
         el.textContent = msg;
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3600);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3500);
     }
 
-    function ensureModalDom() {
-        if (document.getElementById('spsModalBackdrop')) return;
-        const wrap = document.createElement('div');
-        wrap.id = 'spsModalBackdrop';
-        wrap.className = 'sps-backdrop';
-        wrap.innerHTML = `
-            <div class="sps-modal" role="dialog" aria-modal="true">
-                <div class="sps-m-head">
-                    <div>
-                        <div style="font-size:15.5px;font-weight:800;">Kết nối điện thoại quét QR / Barcode</div>
-                        <div style="font-size:11.5px;color:#a7f3d0;margin-top:2px;" id="spsModalSub">Hỗ trợ camera sau trên iPhone &amp; Android · Không cần cài app</div>
-                    </div>
-                    <button type="button" onclick="window.SanovaPhoneScanner.closeModal()" style="border:none;background:none;color:#d1fae5;font-size:20px;cursor:pointer;line-height:1;">✕</button>
-                </div>
-                <div class="sps-m-body" id="spsModalBody"></div>
-            </div>
-        `;
-        wrap.addEventListener('click', function (e) {
-            if (e.target === wrap) closeModal();
-        });
-        document.body.appendChild(wrap);
-    }
-
-    function updateHeaderButton() {
-        const btns = document.querySelectorAll('.sps-inline-trigger');
-        if (!btns.length) return;
-        const s = state.session;
-        let nextKey = 'idle';
-        let nextHtml = '<span>📱 Quét bằng ĐT</span>';
-        let isConn = false;
-        if (s && s.status === 'connected') {
-            nextKey = 'connected';
-            nextHtml = '<span class="sps-dot"></span><span>ĐT đã kết nối</span>';
-            isConn = true;
-        } else if (s && s.status === 'waiting') {
-            const codeTxt = s.pair_code_formatted || s.pair_code || '';
-            nextKey = 'waiting:' + codeTxt;
-            nextHtml = '<span>📱 Chờ ĐT (' + esc(codeTxt) + ')</span>';
-        }
-        btns.forEach(function (btn) {
-            if (btn.getAttribute('data-sps-key') === nextKey) return;
-            btn.setAttribute('data-sps-key', nextKey);
-            btn.classList.toggle('connected', isConn);
-            btn.innerHTML = nextHtml;
-        });
-    }
-
-    function fmtMMSS(sec) {
-        const s = Math.max(0, Math.floor(sec || 0));
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return m + ':' + (r < 10 ? '0' : '') + r;
-    }
-
-    function renderModalContent() {
-        const body = document.getElementById('spsModalBody');
-        if (!body || !state.modalOpen) return;
-        const s = state.session;
-        if (!s) {
-            body.innerHTML = '<div style="text-align:center;padding:28px 12px;color:#64748b;font-size:13px;">Đang khởi tạo phiên kết nối điện thoại...</div>';
+    function updateStatusDock() {
+        const p = (global.location && global.location.pathname) || '';
+        // Trên /staff/scan đã có bảng điều khiển trung tâm đầy đủ -> không cần dock nổi
+        if (p.startsWith('/staff/scan')) {
+            const old = document.getElementById('spsStatusDock');
+            if (old) old.classList.remove('show');
             return;
         }
-        const qrSvg = (global.SanovaCodes && typeof global.SanovaCodes.renderQrSvg === 'function')
-            ? global.SanovaCodes.renderQrSvg(s.pair_url, { quietModules: 2 })
-            : '<div style="font-size:11px;color:#64748b;text-align:center;">Đang tạo QR...</div>';
-
-        const isConn = s.status === 'connected';
-        const isExp = s.status === 'expired' || (s.status === 'waiting' && Number(s.pair_remaining_seconds || 0) <= 0);
-        const statusClass = isConn ? 'connected' : (isExp ? 'expired' : 'waiting');
-        const statusText = isConn
-            ? ('● Điện thoại đã kết nối' + (s.device_label ? (' · ' + s.device_label) : ''))
-            : (isExp ? '✕ Mã kết nối đã hết hạn (5 phút). Vui lòng tạo mã mới.' : ('● Đang chờ điện thoại quét mã QR hoặc nhập mã 6 số...'));
-
-        let evHtml = '';
-        if (state.recentEvents.length) {
-            evHtml = '<div style="margin-top:14px;font-size:12px;font-weight:800;color:#334155;">Mã vừa nhận từ điện thoại</div><div class="sps-ev-list">' +
-                state.recentEvents.slice(0, 6).map(function (ev) {
-                    const col = ev.result_level === 'error' ? '#dc2626' : (ev.result_level === 'warn' ? '#b45309' : '#066e56');
-                    return '<div class="sps-ev-item">' +
-                        '<div><strong>' + esc(ev.parsed_code || ev.raw_code) + '</strong> <span style="color:#64748b;">(' + esc(ev.code_category) + ')</span></div>' +
-                        '<span style="font-weight:700;color:' + col + ';">' + esc(ev.result_message || 'Đã nhận') + '</span>' +
-                        '</div>';
-                }).join('') + '</div>';
+        let dock = document.getElementById('spsStatusDock');
+        const s = state.session;
+        if (!s || s.status !== 'connected') {
+            if (dock) dock.classList.remove('show');
+            return;
         }
+        if (!dock) {
+            dock = document.createElement('div');
+            dock.id = 'spsStatusDock';
+            dock.className = 'sps-dock';
+            document.body.appendChild(dock);
+        }
+        const isStandby = s.device_state === 'standby' || s.expected_code_types === 'NONE';
+        let cls = 'sps-dock show';
+        let label = '';
+        if (!state.isActiveTab) {
+            cls += ' inactive-tab';
+            label = 'Điện thoại đang hoạt động ở tab khác (nhấn vào đây để tiếp nhận)';
+            dock.onclick = function () { syncContextNow(true); };
+            dock.style.cursor = 'pointer';
+        } else if (isStandby) {
+            cls += ' standby';
+            label = 'Điện thoại đã kết nối – Tạm chờ';
+            dock.onclick = null;
+            dock.style.cursor = 'default';
+        } else {
+            label = 'Điện thoại sẵn sàng · ' + (s.step_label || ('Chờ: ' + (s.expected_hint || 'QR')));
+            dock.onclick = null;
+            dock.style.cursor = 'default';
+        }
+        const key = cls + '|' + label;
+        if (dock.getAttribute('data-sps-dock') === key) return;
+        dock.setAttribute('data-sps-dock', key);
+        dock.className = cls;
+        dock.innerHTML = '<span class="sps-dock-dot"></span><span>' + esc(label) + '</span>' +
+            '<a class="sps-dock-link" href="/staff/scan" title="Mở trung tâm quản lý thiết bị quét">Thiết bị</a>';
+    }
 
-        body.innerHTML = `
-            <div style="font-size:12.5px;color:#475569;margin-bottom:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                <span>Nghiệp vụ: <strong style="color:#033d2e;">${esc(s.business_label || 'Quét QR / Barcode')}</strong></span>
-                ${s.ticket_id ? '<span>Phiếu: <strong style="color:#066e56;">' + esc(s.ticket_id) + '</strong></span>' : ''}
-            </div>
-            ${isConn ? `
-                <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:14px;padding:16px;text-align:center;">
-                    <div style="font-size:15px;font-weight:800;color:#065f46;">✓ Điện thoại đang sẵn sàng quét mã</div>
-                    <div style="font-size:12.5px;color:#334155;margin-top:5px;">
-                        Mọi mã QR/Barcode quét trên điện thoại sẽ tự động chuyển về trang <strong>${esc(s.business_label)}</strong> này.
-                    </div>
-                    <div style="font-size:12px;color:#64748b;margin-top:6px;">Đã quét trong phiên: <strong>${Number(s.scanned_count || 0)}</strong> mã</div>
-                </div>
-            ` : `
-                <div class="sps-pair-grid">
-                    <div class="sps-qr-box">${qrSvg}</div>
-                    <div>
-                        <div style="font-size:12px;color:#64748b;font-weight:600;">Mã kết nối (dùng 1 lần)</div>
-                        <div class="sps-code-big">${esc(s.pair_code_formatted || s.pair_code)}</div>
-                        <div style="font-size:12px;color:${isExp ? '#dc2626' : '#066e56'};font-weight:700;" id="spsCountdownTxt">
-                            ${isExp ? 'Đã hết hạn' : ('Hết hạn sau ' + fmtMMSS(s.pair_remaining_seconds))}
-                        </div>
-                        <div style="font-size:11.5px;color:#64748b;margin-top:8px;line-height:1.45;">
-                            Dùng camera iPhone/Android quét mã QR, hoặc mở <strong>/mobile-scanner</strong> và nhập 6 chữ số trên.
-                        </div>
-                    </div>
-                </div>
-            `}
-            <div class="sps-status-bar ${statusClass}">
-                <span>${esc(statusText)}</span>
-            </div>
-            ${evHtml}
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap;">
-                <div style="display:flex;gap:8px;">
-                    ${!isConn ? '<button type="button" onclick="window.SanovaPhoneScanner.createSession({force_new:true})" style="height:36px;padding:0 13px;border-radius:9px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:12.5px;font-weight:700;cursor:pointer;">↻ Tạo mã mới</button>' : ''}
-                    ${!isConn ? '<button type="button" onclick="window.SanovaPhoneScanner.copyPairUrl()" style="height:36px;padding:0 13px;border-radius:9px;border:1px solid #b7e4d3;background:#e6f5ef;color:#066e56;font-size:12.5px;font-weight:700;cursor:pointer;">📋 Sao chép link</button>' : ''}
-                    ${!isConn ? '<a href="' + esc(s.pair_url) + '" target="_blank" rel="noopener" style="height:36px;padding:0 12px;border-radius:9px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;">↗ Mở thử</a>' : ''}
-                </div>
-                <div style="display:flex;gap:8px;">
-                    ${(isConn || s.status === 'waiting') ? '<button type="button" onclick="window.SanovaPhoneScanner.disconnect()" style="height:36px;padding:0 13px;border-radius:9px;border:1px solid #fecaca;background:#fef2f2;color:#dc2626;font-size:12.5px;font-weight:700;cursor:pointer;">Ngắt kết nối</button>' : ''}
-                    <button type="button" onclick="window.SanovaPhoneScanner.closeModal()" style="height:36px;padding:0 14px;border-radius:9px;border:none;background:#066e56;color:#ffffff;font-size:12.5px;font-weight:700;cursor:pointer;">Đóng</button>
-                </div>
-            </div>
-        `;
+    function notifyListeners() {
+        const snapshot = {
+            session: state.session,
+            isActiveTab: state.isActiveTab,
+            recentEvents: state.recentEvents.slice(0, 8)
+        };
+        state.listeners.forEach(function (fn) {
+            try { fn(snapshot); } catch (_) {}
+        });
+        updateStatusDock();
     }
 
     // =========================================================================
-    // ĐỊNH TUYẾN MÃ QUÉT TỪ ĐIỆN THOẠI VÀO NGHIỆP VỤ TRÊN TRANG HIỆN TẠI
+    // ĐỊNH TUYẾN MÃ QUÉT VÀO ĐÚNG Ô NGHIỆP VỤ CỦA TRANG HIỆN TẠI
     // =========================================================================
-    function isVisible(el) {
-        if (!el) return false;
-        return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
-    }
-
     function triggerInputEnter(inp, value) {
         inp.focus();
         inp.value = value;
         inp.dispatchEvent(new Event('input', { bubbles: true }));
         inp.dispatchEvent(new Event('change', { bubbles: true }));
-        const evDown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true });
-        inp.dispatchEvent(evDown);
+        inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
     }
 
     async function dispatchEventToCurrentPage(ev) {
@@ -341,69 +454,63 @@
         const codeToUse = ev.raw_code || ev.parsed_code || '';
         const displayCode = ev.parsed_code || codeToUse;
 
-        // 1. Ưu tiên callback chuyên biệt của trang (ví dụ staff_scan.html)
         if (typeof global.onSanovaPhoneScan === 'function') {
             try {
                 const res = await global.onSanovaPhoneScan(ev);
                 if (res && typeof res === 'object') {
                     await sendAck(ev.id, res.ok !== false, res.level || (res.ok === false ? 'error' : 'ok'), res.message || '');
-                    ev.result_level = res.level || ev.result_level;
-                    ev.result_message = res.message || ev.result_message;
                 } else {
-                    await sendAck(ev.id, true, 'ok', 'Máy tính đã tiếp nhận và tra cứu mã ' + displayCode);
+                    await sendAck(ev.id, true, 'ok', 'Đã tra cứu mã ' + displayCode);
                 }
             } catch (e) {
-                await sendAck(ev.id, false, 'error', 'Lỗi xử lý trên máy tính: ' + (e && e.message ? e.message : ''));
+                await sendAck(ev.id, false, 'error', 'Lỗi xử lý trên máy tính');
             }
             state.recentEvents.unshift(ev);
             notifyListeners();
             return;
         }
 
-        // 2. Tự động điền vào ô quét của trang nghiệp vụ hiện tại
         const p = (global.location && global.location.pathname) || '';
         let targetInp = null;
-        let targetName = '';
+        let stepDesc = '';
 
         if (p.startsWith('/staff/inbound')) {
-            if (ev.code_category === 'SLOT' && isVisible(document.getElementById('inpQuickScanSlot'))) {
-                targetInp = document.getElementById('inpQuickScanSlot');
-                targetName = 'ô quét vị trí nhập kho';
-            } else if (isVisible(document.getElementById('inpQuickScanBox'))) {
-                targetInp = document.getElementById('inpQuickScanBox');
-                targetName = 'ô quét Box nhập kho';
-            } else if (isVisible(document.getElementById('inpQuickScanSlot'))) {
-                targetInp = document.getElementById('inpQuickScanSlot');
-                targetName = 'ô quét vị trí nhập kho';
+            const slotInp = document.getElementById('inpQuickScanSlot');
+            const boxInp = document.getElementById('inpQuickScanBox');
+            if (isVisible(slotInp)) {
+                targetInp = slotInp;
+                stepDesc = 'Bước 4a (vị trí đích)';
+            } else if (isVisible(boxInp)) {
+                targetInp = boxInp;
+                stepDesc = 'Bước 4b (quét Box)';
             }
         } else if (p.startsWith('/staff/picking-returns')) {
-            targetInp = document.getElementById('inpPickScan');
-            targetName = 'ô quét lấy/trả hàng';
+            const pickInp = document.getElementById('inpPickScan');
+            if (isVisible(pickInp)) { targetInp = pickInp; stepDesc = 'Bước 3 (lấy hàng)'; }
         } else if (p.startsWith('/staff/prepacking')) {
             const s4 = document.getElementById('inpStep4Scan');
-            const comp = document.getElementById('inpCompScan');
-            targetInp = isVisible(s4) ? s4 : (isVisible(comp) ? comp : (s4 || comp));
-            targetName = 'ô quét Pre-packing';
+            const c2 = document.getElementById('inpCompScan');
+            if (isVisible(s4)) { targetInp = s4; stepDesc = 'Bước 4 (Pre-packing)'; }
+            else if (isVisible(c2)) { targetInp = c2; stepDesc = 'Bước 2 (nguyên liệu)'; }
         } else if (p.startsWith('/staff/packing')) {
-            const ho = document.getElementById('inpHandoverScan');
             const it = document.getElementById('inpItemScan');
-            targetInp = isVisible(ho) ? ho : (isVisible(it) ? it : (ho || it));
-            targetName = 'ô quét Đóng gói & Bàn giao';
+            const ho = document.getElementById('inpHandoverScan');
+            if (isVisible(it)) { targetInp = it; stepDesc = 'Bước 2 (đối chiếu)'; }
+            else if (isVisible(ho)) { targetInp = ho; stepDesc = 'Bước 4 (bàn giao)'; }
         } else if (p.startsWith('/staff/stocktake')) {
-            targetInp = document.getElementById('unifiedScanInput');
-            targetName = 'ô quét kiểm kê kho';
-        } else if (p.startsWith('/staff/history')) {
-            targetInp = document.querySelector('input[type="search"], input[id*="search" i], input[placeholder*="Tìm" i]');
-            targetName = 'ô tra cứu lịch sử';
+            const st = document.getElementById('unifiedScanInput');
+            if (isVisible(st)) { targetInp = st; stepDesc = 'Kiểm kê kho'; }
         }
 
-        if (targetInp && isVisible(targetInp)) {
+        if (targetInp) {
             triggerInputEnter(targetInp, displayCode);
-            showFloatingToast('📱 Điện thoại đã quét: ' + displayCode, ev.result_level === 'warn' ? 'warn' : 'ok');
-            await sendAck(ev.id, true, ev.result_level === 'warn' ? 'warn' : 'ok', 'Đã chuyển mã ' + displayCode + ' vào ' + targetName + '.');
+            showFloatingToast('📱 Điện thoại đã quét: ' + displayCode, 'ok');
+            await sendAck(ev.id, true, 'ok', 'Đã nhập mã ' + displayCode + ' vào ' + stepDesc + '.');
+            // Sau khi quét 4a xong có thể tự chuyển sang 4b -> đồng bộ lại ngữ cảnh sau 500ms
+            setTimeout(function () { syncContextNow(false); }, 550);
         } else {
-            showFloatingToast('📱 Đã nhận mã ' + displayCode + ' (hãy mở phiếu cần xử lý trên máy tính)', 'warn');
-            await sendAck(ev.id, true, 'warn', 'Đã nhận mã ' + displayCode + ', hãy chọn phiếu đang xử lý trên máy tính.');
+            showFloatingToast('📱 Máy tính đang ở bước Tạm chờ (chưa mở ô quét).', 'warn');
+            await sendAck(ev.id, false, 'warn', 'Máy tính đang ở bước không cần quét.');
         }
 
         state.recentEvents.unshift(ev);
@@ -426,6 +533,31 @@
         if (state.countdownTimer) { clearInterval(state.countdownTimer); state.countdownTimer = null; }
     }
 
+    async function syncContextNow(forceClaim) {
+        if (!state.session || !state.session.id || state.session.status !== 'connected') return;
+        if (!forceClaim && document.visibilityState !== 'visible') return;
+        const ctx = detectActiveStepContext();
+        const sig = [
+            ctx.business_module, ctx.ticket_id, ctx.expected_slot,
+            ctx.step_code, ctx.expected_code_types, ctx.device_state, ctx.active_tab_id
+        ].join('|');
+        if (!forceClaim && sig === state.lastSyncSig) return;
+        state.lastSyncSig = sig;
+        try {
+            const res = await global.fetch('/api/scanner/sessions/' + encodeURIComponent(state.session.id), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(ctx)
+            });
+            const data = await res.json();
+            if (res.ok && data.session) {
+                state.session = data.session;
+                state.isActiveTab = true;
+                notifyListeners();
+            }
+        } catch (_) {}
+    }
+
     function startPolling() {
         stopTimers();
         if (!state.session || !state.session.id) return;
@@ -434,8 +566,6 @@
             if (!state.session || state.session.status !== 'waiting') return;
             if (state.session.pair_remaining_seconds > 0) {
                 state.session.pair_remaining_seconds -= 1;
-                const el = document.getElementById('spsCountdownTxt');
-                if (el) el.textContent = 'Hết hạn sau ' + fmtMMSS(state.session.pair_remaining_seconds);
                 const inlineCd = document.getElementById('phoneInlineCountdown');
                 if (inlineCd) inlineCd.textContent = 'Hết hạn sau ' + fmtMMSS(state.session.pair_remaining_seconds);
             } else {
@@ -450,8 +580,12 @@
                 stopTimers();
                 return;
             }
+            // Tab đang ẩn thì không poll lấy sự kiện để tiết kiệm và tránh tranh chấp
+            if (document.visibilityState !== 'visible' && state.session.status === 'connected') return;
+
             try {
-                const res = await global.fetch('/api/scanner/sessions/' + encodeURIComponent(state.session.id) + '/poll');
+                const url = '/api/scanner/sessions/' + encodeURIComponent(state.session.id) + '/poll?tab_id=' + encodeURIComponent(TAB_ID);
+                const res = await global.fetch(url);
                 if (res.status === 401 || res.status === 404) {
                     stopTimers();
                     return;
@@ -461,10 +595,13 @@
 
                 const prevStatus = state.session.status;
                 state.session = data.session;
+                state.isActiveTab = data.is_active_tab !== false;
+
                 if (prevStatus === 'waiting' && state.session && state.session.status === 'connected') {
-                    showFloatingToast('📱 Điện thoại đã kết nối (' + (state.session.device_label || 'Mobile') + ')', 'ok');
+                    showFloatingToast('📱 Điện thoại đã kết nối (' + (state.session.device_label || 'Mobile') + ') — sẵn sàng dùng cho cả 6 chức năng!', 'ok');
+                    await syncContextNow(true);
                 } else if (prevStatus === 'connected' && state.session && state.session.status !== 'connected') {
-                    showFloatingToast('📱 Điện thoại đã ngắt kết nối.', 'warn');
+                    showFloatingToast('📱 Điện thoại đã ngắt kết nối hoặc hết hạn phiên.', 'warn');
                     stopTimers();
                 }
 
@@ -480,39 +617,47 @@
 
     async function createSession(opts) {
         const o = opts || {};
-        const ctx = Object.assign(detectPageContext(), o);
+        const ctx = Object.assign(detectActiveStepContext(), o);
         const res = await global.fetch('/api/scanner/sessions', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(ctx)
         });
         const data = await res.json();
+        if (res.status === 409 && data.error_code === 'ACTIVE_DEVICE_EXISTS') {
+            const devName = (data.existing_session && data.existing_session.device_label) || 'thiết bị hiện tại';
+            const okReplace = global.confirm(
+                'Đang có điện thoại kết nối (' + devName + ').\nBạn có chắc muốn ngắt thiết bị cũ và kết nối điện thoại mới không?'
+            );
+            if (!okReplace) return state.session;
+            return await createSession(Object.assign({}, o, { confirm_replace: true }));
+        }
         if (!res.ok || !data.success) {
             showFloatingToast(data.error || 'Không thể tạo phiên kết nối điện thoại.', 'error');
             return null;
         }
         state.session = data.session;
+        state.lastSyncSig = '';
         state.recentEvents = [];
         notifyListeners();
         startPolling();
         return state.session;
     }
 
-    async function syncContext(partialCtx) {
-        if (!state.session || !state.session.id || state.session.status !== 'connected') return;
-        const payload = Object.assign(detectPageContext(), partialCtx || {});
-        try {
-            const res = await global.fetch('/api/scanner/sessions/' + encodeURIComponent(state.session.id), {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-            const data = await res.json();
-            if (res.ok && data.session) {
-                state.session = data.session;
-                notifyListeners();
-            }
-        } catch (_) {}
+    async function extendSession() {
+        if (!state.session || !state.session.id) return false;
+        const res = await global.fetch('/api/scanner/sessions/' + encodeURIComponent(state.session.id) + '/extend', {
+            method: 'POST'
+        });
+        const data = await res.json();
+        if (res.ok && data.session) {
+            state.session = data.session;
+            showFloatingToast('Đã gia hạn phiên kết nối điện thoại thêm 8 giờ.', 'ok');
+            notifyListeners();
+            return true;
+        }
+        showFloatingToast(data.error || 'Không thể gia hạn phiên, vui lòng ghép nối lại.', 'error');
+        return false;
     }
 
     async function checkActiveSession() {
@@ -522,10 +667,12 @@
             const data = await res.json();
             if (data.success && data.session && data.session.status === 'connected') {
                 state.session = data.session;
+                state.lastSyncSig = '';
                 notifyListeners();
                 startPolling();
-                // Cập nhật tên nghiệp vụ theo trang nhân viên vừa mở
-                await syncContext();
+                if (document.visibilityState === 'visible') {
+                    await syncContextNow(true);
+                }
                 return state.session;
             }
         } catch (_) {}
@@ -541,33 +688,10 @@
             } catch (_) {}
         }
         state.session = null;
+        state.lastSyncSig = '';
         state.recentEvents = [];
         notifyListeners();
-        showFloatingToast('Đã ngắt kết nối điện thoại.', 'warn');
-    }
-
-    async function openModal(ctxOverride) {
-        injectStyles();
-        ensureModalDom();
-        state.modalOpen = true;
-        document.getElementById('spsModalBackdrop').classList.add('open');
-        ensureQrLibrary(async function () {
-            if (!state.session || state.session.status === 'disconnected' || state.session.status === 'expired') {
-                renderModalContent();
-                await createSession(ctxOverride || {});
-            } else {
-                if (ctxOverride && typeof ctxOverride === 'object') {
-                    await syncContext(ctxOverride);
-                }
-                renderModalContent();
-            }
-        });
-    }
-
-    function closeModal() {
-        state.modalOpen = false;
-        const bd = document.getElementById('spsModalBackdrop');
-        if (bd) bd.classList.remove('open');
+        showFloatingToast('Đã ngắt kết nối thiết bị quét điện thoại.', 'warn');
     }
 
     function copyPairUrl() {
@@ -585,17 +709,20 @@
     }
 
     global.SanovaPhoneScanner = {
-        getState: function () { return { session: state.session, recentEvents: state.recentEvents.slice(0, 8) }; },
+        getState: function () {
+            return { session: state.session, isActiveTab: state.isActiveTab, recentEvents: state.recentEvents.slice(0, 8) };
+        },
         createSession: createSession,
+        extendSession: extendSession,
         checkActiveSession: checkActiveSession,
-        syncContext: syncContext,
+        syncContext: function () { return syncContextNow(false); },
+        claimActiveTab: function () { return syncContextNow(true); },
         disconnect: disconnect,
-        openModal: openModal,
-        closeModal: closeModal,
         copyPairUrl: copyPairUrl,
         sendAck: sendAck,
         subscribe: subscribe,
-        formatMMSS: fmtMMSS
+        formatMMSS: fmtMMSS,
+        tabId: TAB_ID
     };
 
     function boot() {
@@ -603,14 +730,34 @@
         if (!p.startsWith('/staff/') || p.startsWith('/staff/mobile-scanner')) return;
         injectStyles();
         checkActiveSession();
-        // Đồng bộ trạng thái nút .sps-inline-trigger sau khi trang render động (có debounce + chống lặp)
-        let obsTimer = null;
+
+        // Khi người dùng quay lại tab này hoặc có mạng trở lại -> khôi phục & nhận quyền tab active
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') {
+                if (state.session && state.session.status === 'connected') {
+                    syncContextNow(true);
+                } else {
+                    checkActiveSession();
+                }
+            }
+        });
+        global.addEventListener('focus', function () {
+            if (state.session && state.session.status === 'connected') syncContextNow(true);
+        });
+        global.addEventListener('online', function () {
+            if (state.session && state.session.status === 'connected') syncContextNow(true);
+            else checkActiveSession();
+        });
+
+        // Tự động phát hiện khi nhân viên chuyển bước / chuyển phiếu trong trang (debounce 250ms, chống lặp)
+        let ctxTimer = null;
         const obs = new MutationObserver(function () {
-            if (obsTimer) return;
-            obsTimer = setTimeout(function () {
-                obsTimer = null;
-                updateHeaderButton();
-            }, 120);
+            if (!state.session || state.session.status !== 'connected') return;
+            if (ctxTimer) return;
+            ctxTimer = setTimeout(function () {
+                ctxTimer = null;
+                syncContextNow(false);
+            }, 250);
         });
         if (document.body) {
             obs.observe(document.body, { childList: true, subtree: true });
