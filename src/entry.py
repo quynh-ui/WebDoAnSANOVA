@@ -21601,9 +21601,10 @@ def _classify_box_lifecycle_status(box: dict, rec: dict, slot_obj: dict, picking
 
     # Chờ lưu trữ (chưa xác nhận lên kệ)
     if not box.get("shelf_position_id") or b_st in ("Chờ xếp kệ", "Chờ lưu trữ"):
+        has_assigned_slot = bool(str(box.get("suggested_slot") or (rec or {}).get("suggested_slot") or "").strip())
         return {
             "status_key": "PENDING_PUTAWAY",
-            "status_label": "Chờ lưu trữ",
+            "status_label": "Đã có vị trí · Chưa xếp kệ" if has_assigned_slot else "Chưa có vị trí · Chưa xếp kệ",
             "lock_reason": "",
             "allow_pick": False,
             "actions": [
@@ -22168,12 +22169,22 @@ async def _handle_staff_scan_api(env, request, path: str, method: str):
                     scan_status_lbl = "Sai phiếu xử lý"
                     scan_status_type = "error"
 
-                # Case 6: Box chưa được quản lý duyệt -> không cho lấy hàng
-                if lifecycle["status_key"] in ("PENDING_PUTAWAY", "PENDING_APPROVAL"):
+                # Case 6: Phân biệt rõ Box chưa xếp lên kệ vs Box đã xếp kệ nhưng chờ duyệt
+                if lifecycle["status_key"] == "PENDING_PUTAWAY":
+                    if actual_slot:
+                        msg_putaway = f"Box {bid} đã có vị trí dự kiến ({actual_slot}) nhưng CHƯA được xếp lên kệ (chưa xác nhận Bước 4 Nhập kho) — chưa thể lấy hàng."
+                    else:
+                        msg_putaway = f"Box {bid} chưa được phân bổ vị trí và CHƯA xếp lên kệ — vui lòng hoàn tất quy trình Nhập kho."
+                    warnings.append({
+                        "code": "PENDING_PUTAWAY_BOX",
+                        "level": "warn",
+                        "message": msg_putaway,
+                    })
+                elif lifecycle["status_key"] == "PENDING_APPROVAL":
                     warnings.append({
                         "code": "UNAPPROVED_BOX",
                         "level": "warn",
-                        "message": "Box chưa được Quản lý kho phê duyệt — hệ thống khóa chức năng Lấy hàng cho đến khi hoàn tất duyệt.",
+                        "message": f"Box {bid} đã được xếp lên kệ ({actual_slot or '—'}) và đang chờ Quản lý kho phê duyệt — hệ thống khóa chức năng Lấy hàng cho đến khi duyệt.",
                     })
 
                 # Case 7: Box nằm sai vị trí (lệch giữa QR/vị trí quét và vị trí lưu trong D1)
@@ -22234,6 +22245,37 @@ async def _handle_staff_scan_api(env, request, path: str, method: str):
                     scan_status_lbl,
                     scan_status_type,
                 )
+                pos_label = (
+                    "Vị trí dự kiến"
+                    if lifecycle["status_key"] == "PENDING_PUTAWAY"
+                    else ("Vị trí đã xếp kệ" if lifecycle["status_key"] == "PENDING_APPROVAL" else "Vị trí đang lưu trữ")
+                )
+                pos_display = (
+                    f"{actual_slot} (Chưa xếp lên kệ)"
+                    if (lifecycle["status_key"] == "PENDING_PUTAWAY" and actual_slot)
+                    else (
+                        "Chưa phân bổ vị trí"
+                        if lifecycle["status_key"] == "PENDING_PUTAWAY"
+                        else (f"{actual_slot} (Đã xếp kệ, chờ duyệt)" if (lifecycle["status_key"] == "PENDING_APPROVAL" and actual_slot) else (actual_slot or "Chưa xếp kệ"))
+                    )
+                )
+                avail_label = (
+                    f"Đã phân bổ vị trí {actual_slot} · Chưa xếp lên kệ"
+                    if (lifecycle["status_key"] == "PENDING_PUTAWAY" and actual_slot)
+                    else (
+                        "Chưa phân bổ vị trí · Chưa xếp lên kệ"
+                        if lifecycle["status_key"] == "PENDING_PUTAWAY"
+                        else (
+                            "Đã xếp lên kệ · Chờ Quản lý kho duyệt"
+                            if lifecycle["status_key"] == "PENDING_APPROVAL"
+                            else (
+                                "Đã xếp lên kệ · Sẵn sàng xuất hàng"
+                                if lifecycle["status_key"] == "STORED"
+                                else lifecycle["status_label"]
+                            )
+                        )
+                    )
+                )
                 return json_response({
                     "success": True,
                     "entity_type": "BOX",
@@ -22245,12 +22287,16 @@ async def _handle_staff_scan_api(env, request, path: str, method: str):
                         "product_name": box.get("product_name") or sku_u,
                         "quantity": qty,
                         "pcs_per_box": ppb,
+                        "warehouse_name": wh_name,
                         "slot_code": actual_slot or "Chưa xếp kệ",
+                        "position_label": pos_label,
+                        "position_short": pos_display,
                         "location_text": f"{wh_name} / {zone_label} / Kệ {rack_id} / Tầng {str(floor_no).zfill(2)}",
                         "receipt_id": rid,
                         "created_at": (rec or {}).get("created_at") or box.get("created_at") or "—",
                         "status_key": lifecycle["status_key"],
                         "status_label": lifecycle["status_label"],
+                        "availability_label": avail_label,
                         "lock_reason": lifecycle["lock_reason"],
                         "allow_pick": lifecycle["allow_pick"],
                         "timeline": box_timeline[:12],

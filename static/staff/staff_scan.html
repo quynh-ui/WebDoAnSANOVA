@@ -1040,7 +1040,7 @@
                         <div class="kv-row"><span class="kv-row-k">Quy cách</span><span class="kv-row-v">${fmtInt(b.pcs_per_box)} PCS/Box</span></div>
                         <div class="kv-row"><span class="kv-row-k">Số lượng hiện tại</span><span class="kv-row-v" style="color:${b.quantity <= 0 ? '#dc2626' : '#0f172a'};">${fmtInt(b.quantity)} PCS</span></div>
                         <div class="kv-row"><span class="kv-row-k">Kho lưu trữ</span><span class="kv-row-v">${esc(b.warehouse_name || 'Kho chính SANOVA')}</span></div>
-                        <div class="kv-row"><span class="kv-row-k">Vị trí</span><span class="kv-row-v">${esc(b.position_short || b.slot_code)}</span></div>
+                        <div class="kv-row"><span class="kv-row-k">${esc(b.position_label || 'Vị trí')}</span><span class="kv-row-v" style="color:${b.status_key === 'PENDING_PUTAWAY' ? '#0369a1' : '#0f172a'};">${esc(b.position_short || b.slot_code)}</span></div>
                         <div class="kv-row"><span class="kv-row-k">Phiếu nhập</span><span class="kv-row-v" style="color:var(--brand);">${esc(b.receipt_id)}</span></div>
                         <div class="kv-row"><span class="kv-row-k">Trạng thái</span><span class="kv-row-v" style="color:${b.allow_pick ? '#066e56' : '#b45309'};">${esc(b.availability_label || b.status_label)}</span></div>
                     </div>
