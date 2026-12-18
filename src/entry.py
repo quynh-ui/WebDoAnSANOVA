@@ -22398,6 +22398,128 @@ async def _handle_staff_scan_api(env, request, path: str, method: str):
                     "history": scan_history[:30],
                 })
 
+            # NHÁNH C: NHẬN DIỆN TEM COMBO PRE-PACKING (CMB-...) HOẶC TEM KIỆN HÀNG ĐÓNG GÓI (PKG-...)
+            prepack_orders_scan = await db_get_json(env, "prepacking_orders", [])
+            if isinstance(prepack_orders_scan, list):
+                for po in prepack_orders_scan:
+                    if not isinstance(po, dict):
+                        continue
+                    hit_lb = next(
+                        (
+                            lb for lb in (po.get("combo_labels") or [])
+                            if isinstance(lb, dict)
+                            and (
+                                str(lb.get("combo_id") or "").strip().upper() in (parsed_code, raw_up)
+                                or str(lb.get("barcode") or "").strip().upper() in (parsed_code, raw_up)
+                            )
+                        ),
+                        None,
+                    )
+                    if hit_lb:
+                        cid_u = str(hit_lb.get("combo_id") or parsed_code).strip().upper()
+                        slot_pre = str(po.get("stored_slot") or po.get("target_slot") or "Chưa lưu Khu PRE").strip().upper()
+                        st_pre = str(po.get("combo_lifecycle_status") or po.get("status") or "Đang đóng")
+                        he = await _record_scan(
+                            cid_u, "Tem Combo PRE",
+                            po.get("combo_name") or po.get("combo_code") or "Combo",
+                            f"1 Pack ({int(po.get('pcs_per_pack') or 3)} PCS)",
+                            slot_pre,
+                            po.get("id") or "—",
+                            "Hợp lệ", "ok",
+                        )
+                        return json_response({
+                            "success": True,
+                            "entity_type": "BOX",
+                            "message": f"Đã nhận diện Tem Combo {cid_u}.",
+                            "warnings": [],
+                            "box": {
+                                "box_id": cid_u,
+                                "sku": po.get("combo_code") or "COMBO",
+                                "product_name": f"{po.get('combo_name') or po.get('combo_code')} ({po.get('formula_text') or ''})".strip(),
+                                "quantity": int(po.get("pcs_per_pack") or 3),
+                                "pcs_per_box": int(po.get("pcs_per_pack") or 3),
+                                "warehouse_name": "Kho chính SANOVA · Khu PRE",
+                                "slot_code": slot_pre,
+                                "position_label": "Vị trí Khu PRE",
+                                "position_short": slot_pre,
+                                "receipt_id": f"{po.get('id') or '—'} · KH/Đơn: {po.get('plan_code') or '—'}",
+                                "status_key": "PRE",
+                                "status_label": st_pre,
+                                "availability_label": f"{st_pre} · Tiến độ phiếu {int(po.get('completed_combos') or 0)}/{int(po.get('required_combos') or 0)} Pack",
+                                "allow_pick": st_pre == "Đã lưu trữ",
+                                "timeline": [
+                                    {"time": hit_lb.get("created_at") or po.get("created_at") or "—", "action": f"Cấp tem Combo {cid_u} (phiếu {po.get('id')})", "actor": po.get("assignee") or "Nhân viên kho", "detail": po.get("formula_text") or ""},
+                                ],
+                            },
+                            "actions": [
+                                {"id": "open_prepack", "label": "Mở phiếu Pre-packing", "kind": "primary", "type": "link", "url": f"/staff/prepacking?ticket={po.get('id')}"},
+                                {"id": "view_history", "label": "Xem lịch sử tem", "kind": "secondary", "type": "modal_history"},
+                            ],
+                            "history_entry": he,
+                            "history": scan_history[:30],
+                        })
+
+            packing_orders_scan = await db_get_json(env, "packing_orders", [])
+            if isinstance(packing_orders_scan, list):
+                for pk_ord in packing_orders_scan:
+                    if not isinstance(pk_ord, dict):
+                        continue
+                    hit_pkg = next(
+                        (
+                            pk for pk in (pk_ord.get("packages") or [])
+                            if isinstance(pk, dict)
+                            and (
+                                str(pk.get("package_id") or "").strip().upper() in (parsed_code, raw_up)
+                                or str(pk.get("barcode") or "").strip().upper() in (parsed_code, raw_up)
+                            )
+                        ),
+                        None,
+                    )
+                    if hit_pkg:
+                        pid_u = str(hit_pkg.get("package_id") or parsed_code).strip().upper()
+                        carrier_str = str(pk_ord.get("carrier") or "ĐVVC")
+                        track_str = str(pk_ord.get("tracking_code") or "Chờ đồng bộ vận đơn")
+                        st_pk = str(pk_ord.get("status") or "Đã đóng gói")
+                        he = await _record_scan(
+                            pid_u, "Tem Kiện hàng",
+                            pk_ord.get("product_title") or pk_ord.get("order_code") or "Kiện hàng",
+                            f"{hit_pkg.get('weight_kg', 0)} kg",
+                            carrier_str,
+                            pk_ord.get("order_code") or pk_ord.get("id") or "—",
+                            "Hợp lệ", "ok",
+                        )
+                        return json_response({
+                            "success": True,
+                            "entity_type": "BOX",
+                            "message": f"Đã nhận diện Tem Kiện hàng {pid_u}.",
+                            "warnings": [],
+                            "box": {
+                                "box_id": pid_u,
+                                "sku": pk_ord.get("order_code") or pk_ord.get("id") or "PKG",
+                                "product_name": f"{pk_ord.get('product_title') or 'Kiện hàng'} ({pk_ord.get('qty_summary') or ''})".strip(),
+                                "quantity": int(pk_ord.get("total_req_pcs") or 1),
+                                "pcs_per_box": int(pk_ord.get("total_req_pcs") or 1),
+                                "warehouse_name": f"ĐVVC: {carrier_str}",
+                                "slot_code": track_str,
+                                "position_label": "Mã vận đơn / ĐVVC",
+                                "position_short": f"{track_str} · {hit_pkg.get('weight_kg', 0)} kg",
+                                "receipt_id": f"{pk_ord.get('id') or '—'} · Đơn: {pk_ord.get('order_code') or '—'}",
+                                "status_key": "STORED" if st_pk in ("Đã bàn giao", "Hoàn thành") else "PICKING",
+                                "status_label": st_pk,
+                                "availability_label": f"{st_pk} · Khối lượng kiện {hit_pkg.get('weight_kg', 0)} kg",
+                                "allow_pick": False,
+                                "timeline": [
+                                    {"time": pk_ord.get("packed_at") or pk_ord.get("created_at") or "—", "action": f"Đóng gói kiện {pid_u} (đơn {pk_ord.get('order_code')})", "actor": pk_ord.get("assignee") or "Nhân viên kho", "detail": f"ĐVVC: {carrier_str} · {hit_pkg.get('weight_kg', 0)} kg"},
+                                ],
+                            },
+                            "actions": [
+                                {"id": "open_packing", "label": "Mở Đóng gói & Bàn giao", "kind": "primary", "type": "link", "url": f"/staff/packing-handover?ticket={pk_ord.get('id')}"},
+                                {"id": "view_history", "label": "Xem lịch sử kiện", "kind": "secondary", "type": "modal_history"},
+                            ],
+                            "history_entry": he,
+                            "history": scan_history[:30],
+                        })
+
             # Case 1: QR / mã không tồn tại trong hệ thống
             err_kind = "Vị trí" if looks_like_slot else ("Mã Box" if looks_like_box else "Không xác định")
             he = await _record_scan(parsed_code or raw_up, err_kind, "—", "—", "—", "—", "Không tồn tại", "error")
@@ -24527,16 +24649,77 @@ async def _handle_staff_prepacking_api(env, request, path: str, method: str):
 
         # 1. GET /api/staff/prepacking
         if path == "/api/staff/prepacking" and method == "GET":
-            norm_orders = [_normalize_prepack_order(o) for o in orders]
+            norm_orders = []
+            for o in orders:
+                no = _normalize_prepack_order(o)
+                req_c = int(no.get("required_combos") or 0)
+                comp_c = int(no.get("completed_combos") or 0)
+                stored_c = int(no.get("stored_packs") or (comp_c if no.get("stored_to_pre") else 0))
+                no["stored_packs"] = stored_c
+                no["is_fully_completed"] = bool(req_c > 0 and comp_c >= req_c and stored_c >= req_c)
+                no["is_partial_incomplete"] = bool(req_c > 0 and comp_c < req_c and (stored_c > 0 or no.get("status") in ("Hoàn thành", "Hoàn tất", "Chưa đủ (cần bổ sung)")))
+                # Nếu dữ liệu cũ từng đánh dấu Hoàn thành khi chưa đủ số Pack yêu cầu -> tự chuẩn hóa về trạng thái báo động
+                if no["is_partial_incomplete"] and no.get("status") in ("Hoàn thành", "Hoàn tất", "Đã lưu trữ"):
+                    no["status"] = "Chưa đủ (cần bổ sung)"
+                    no["stored_to_pre"] = False
+
+                # Tính cảnh báo quá hạn / sắp đến hạn so với thời gian hiện tại (UTC+7)
+                ov_days = 0
+                ov_label = ""
+                ov_level = ""
+                dl_raw = str(no.get("deadline") or "").strip()
+                if dl_raw and not no["is_fully_completed"]:
+                    dl_dt = None
+                    for fmt in ("%d/%m/%Y %H:%M", "%d/%m/%Y", "%Y-%m-%d %H:%M", "%Y-%m-%d"):
+                        try:
+                            dl_dt = datetime.strptime(dl_raw, fmt).replace(tzinfo=timezone(timedelta(hours=7)))
+                            break
+                        except Exception:
+                            continue
+                    if dl_dt is not None:
+                        diff_sec = (now_dt - dl_dt).total_seconds()
+                        if diff_sec > 0:
+                            ov_days = max(1, int(math.ceil(diff_sec / 86400.0)))
+                            ov_label = f"Muộn {ov_days} ngày" if ov_days == 1 else f"Quá hạn {ov_days} ngày"
+                            ov_level = "danger"
+                        elif abs(diff_sec) <= 86400:
+                            ov_label = "Sắp đến hạn (< 24h)"
+                            ov_level = "warn"
+                no["is_overdue"] = ov_days > 0
+                no["overdue_days"] = ov_days
+                no["overdue_label"] = ov_label
+                no["overdue_level"] = ov_level
+                norm_orders.append(no)
+
+            # Đồng bộ chính xác tổng Pack đang lưu trữ tại khu PRE (hàng tồn sẵn có + hàng mới đóng xong đã xác nhận lưu trữ)
+            pre_slots_only = [s for s in slots_k1 if s.get("is_pre_zone")]
+            pre_existing_packs = sum(
+                int(s.get("current_packs") if s.get("current_packs") is not None else (int(s.get("opening_packs") or 0) + int(s.get("today_added_packs") or 0)))
+                for s in pre_slots_only
+            )
+            pre_orders_stored_unsynced = sum(
+                int(o.get("stored_packs") or 0)
+                for o in norm_orders
+                if int(o.get("stored_packs") or 0) > 0 and not o.get("pre_cfg_packs_synced")
+            )
+            total_pre_stored_packs = pre_existing_packs + pre_orders_stored_unsynced
+            total_pre_waiting_packs = sum(
+                max(0, int(o.get("completed_combos") or 0) - int(o.get("stored_packs") or 0))
+                for o in norm_orders
+            )
+
             kpi = {
                 "pending_count": sum(1 for o in norm_orders if o.get("status") in ("Chờ tiếp nhận", "Chờ xử lý", "Chờ chuẩn bị")),
                 "active_count": sum(1 for o in norm_orders if o.get("status") in ("Đang kiểm tra", "Đang đóng", "Đang tạo Combo", "Đang thực hiện", "Chờ lưu trữ", "Chờ đối soát")),
-                "issue_count": sum(1 for o in norm_orders if o.get("status") in ("Thiếu thành phần", "Có ngoại lệ")),
-                "done_count": sum(1 for o in norm_orders if o.get("status") in ("Hoàn thành", "Hoàn tất", "Đã lưu trữ")),
+                "issue_count": sum(1 for o in norm_orders if o.get("status") in ("Thiếu thành phần", "Có ngoại lệ", "Chưa đủ (cần bổ sung)") or o.get("is_overdue")),
+                "done_count": sum(1 for o in norm_orders if o.get("is_fully_completed")),
+                "overdue_count": sum(1 for o in norm_orders if o.get("is_overdue")),
                 "total_req_packs": sum(int(o.get("required_combos") or 0) for o in norm_orders),
                 "total_done_packs": sum(int(o.get("completed_combos") or 0) for o in norm_orders),
                 "total_used_pcs": sum(int(o.get("total_used_pcs") or 0) for o in norm_orders),
                 "total_leftover_pcs": sum(int(o.get("total_leftover_pcs") or 0) for o in norm_orders),
+                "pre_stored_packs": total_pre_stored_packs,
+                "pre_waiting_packs": total_pre_waiting_packs,
             }
             return json_response({
                 "success": True,
@@ -24914,7 +25097,8 @@ async def _handle_staff_prepacking_api(env, request, path: str, method: str):
 
                 po["completed_combos"] = new_comp
                 po["failed_combos"] = new_fail
-                po["status"] = "Đang đóng"
+                po["stored_to_pre"] = False  # Cho phép lưu trữ đợt bổ sung mới đóng thêm
+                po["status"] = "Đang đóng" if new_comp >= int(po.get("required_combos") or 0) else "Chưa đủ (cần bổ sung)"
                 po["combo_lifecycle_status"] = "Đang đóng"
                 po["coordinator_status"] = f"Đang đóng ({new_comp}/{po['required_combos']} Pack)"
                 orders[idx_o] = po
@@ -25025,20 +25209,22 @@ async def _handle_staff_prepacking_api(env, request, path: str, method: str):
                     "order": _normalize_prepack_order(po),
                 })
 
-            # BƯỚC 4B: ĐỐI SOÁT & LƯU TRỮ THÀNH PHẨM VÀO KHU PRE (MẶC ĐỊNH KHO CHÍNH · KHÔNG TỰ ĐỘNG XUẤT SANG ĐÓNG GÓI · CHỐNG CỘNG TRÙNG!)
+            # BƯỚC 4B: ĐỐI SOÁT & LƯU TRỮ THÀNH PHẨM VÀO KHU PRE (HỖ TRỢ LƯU TỪNG ĐỢT + CỘNG DELTA CHỐNG TRÙNG!)
             if action == "complete":
                 comp_valid = int(po.get("completed_combos") or 0)
+                req_target = int(po.get("required_combos") or 0)
+                prev_stored = int(po.get("stored_packs") or 0)
                 if comp_valid <= 0:
                     return json_response({"success": False, "error": "Số Combo hoàn thành phải lớn hơn 0."}, 400)
                 if int(po.get("labels_issued_count") or 0) < comp_valid:
-                    return json_response({"success": False, "error": "Vui lòng cấp đủ tem QR / Barcode cho số Combo hoàn thành trước khi lưu trữ."}, 400)
+                    return json_response({"success": False, "error": "Vui lòng cấp đủ tem QR / Barcode cho số Combo đã đóng trước khi lưu trữ."}, 400)
 
-                # Chống cộng trùng tuyệt đối: nếu đã lưu trữ rồi thì không cộng thêm lần 2
-                if po.get("stored_to_pre") or po.get("combo_lifecycle_status") == "Đã lưu trữ":
+                delta_store = max(0, comp_valid - prev_stored)
+                if delta_store <= 0 and comp_valid >= req_target and po.get("stored_to_pre"):
                     return json_response({
                         "success": True,
                         "already_stored": True,
-                        "message": f"Phiếu {pp_id} đã ở trạng thái Đã lưu trữ tại {po.get('stored_slot') or po.get('target_slot')} — không tạo thêm tồn lần thứ 2.",
+                        "message": f"Phiếu {pp_id} đã lưu trữ đủ {comp_valid}/{req_target} Pack tại {po.get('stored_slot') or po.get('target_slot')} — không cộng trùng.",
                         "order": _normalize_prepack_order(po),
                     })
 
@@ -25052,7 +25238,7 @@ async def _handle_staff_prepacking_api(env, request, path: str, method: str):
                 if existing_cc_on_slot and existing_cc_on_slot != str(po.get("combo_code") or "").strip().upper():
                     return json_response({"success": False, "error": f"Vị trí {target_slot} đang lưu Combo {existing_cc_on_slot} — vui lòng chọn vị trí cùng mã {po['combo_code']} hoặc vị trí trống."}, 400)
 
-                # Cập nhật vị trí Khu PRE trong warehouse_config (gán mã Combo nếu vị trí đang trống — không cộng trùng nhờ _enrich_warehouse_config_for_manager đọc 1 lần theo phiếu)
+                # Cộng chính xác phần delta mới đóng thêm vào tồn thực tế Khu PRE trong warehouse_config (hàng tồn + hàng mới đóng)
                 slot_updated_in_cfg = False
                 for wh in (wh_cfg.get("warehouses") or []):
                     for z in (wh.get("zones") or []):
@@ -25065,27 +25251,38 @@ async def _handle_staff_prepacking_api(env, request, path: str, method: str):
                                             sl["combo_name"] = po["combo_name"]
                                             sl["storage_unit"] = "Pack"
                                             sl["is_pre_zone"] = True
+                                            if delta_store > 0:
+                                                sl["today_added_packs"] = int(sl.get("today_added_packs") or 0) + delta_store
+                                                base_cur = int(sl.get("current_packs") if sl.get("current_packs") is not None else int(sl.get("opening_packs") or 0))
+                                                sl["current_packs"] = base_cur + delta_store
                                             slot_updated_in_cfg = True
                                             break
                 if slot_updated_in_cfg:
                     await db_set_json(env, "warehouse_config", wh_cfg)
 
-                # Chuyển trạng thái thành phẩm từ Chờ lưu trữ -> Đã lưu trữ (KHÔNG tự động chuyển toàn bộ sang Đóng gói & Bàn giao!)
+                is_full_now = (req_target > 0 and comp_valid >= req_target)
                 po["target_slot"] = target_slot
                 po["stored_slot"] = target_slot
-                po["stored_to_pre"] = True
+                po["stored_to_pre"] = is_full_now
+                po["pre_cfg_packs_synced"] = True
                 po["stored_at"] = now_str
                 po["stored_packs"] = comp_valid
-                po["exported_shipping_packs"] = 0
+                po["exported_shipping_packs"] = int(po.get("exported_shipping_packs") or 0)
                 po["verify_combo_scanned"] = True
                 po["verify_slot_scanned"] = True
                 po["handover_target"] = "PRE_STORAGE"
                 po["handover_label"] = f"Khu PRE – Pre-packing ({target_slot})"
-                po["status"] = "Hoàn thành"
-                po["combo_lifecycle_status"] = "Đã lưu trữ"
-                po["completed_at"] = now_str
-                po["current_step"] = 4
-                po["coordinator_status"] = f"Đã lưu trữ Khu PRE ({target_slot}) · Sẵn sàng phân bổ"
+                if is_full_now:
+                    po["status"] = "Hoàn thành"
+                    po["combo_lifecycle_status"] = "Đã lưu trữ"
+                    po["completed_at"] = now_str
+                    po["current_step"] = 4
+                    po["coordinator_status"] = f"Đã lưu trữ đủ {comp_valid}/{req_target} Pack tại {target_slot}"
+                else:
+                    po["status"] = "Chưa đủ (cần bổ sung)"
+                    po["combo_lifecycle_status"] = "Đã lưu trữ một phần"
+                    po["current_step"] = 3
+                    po["coordinator_status"] = f"Đã lưu {comp_valid}/{req_target} Pack tại {target_slot} — Chờ bổ sung {req_target - comp_valid} Pack"
                 orders[idx_o] = po
                 await db_set_json(env, "prepacking_orders", orders)
 

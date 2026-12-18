@@ -557,12 +557,15 @@
 
         function bucketStatus(st) {
             if (st === 'Chờ tiếp nhận' || st === 'Chờ xử lý' || st === 'Chờ chuẩn bị') return 'WAIT';
-            if (st === 'Thiếu thành phần' || st === 'Có ngoại lệ') return 'ISSUE';
+            if (st === 'Thiếu thành phần' || st === 'Có ngoại lệ' || st === 'Chưa đủ (cần bổ sung)') return 'ISSUE';
             if (st === 'Hoàn thành' || st === 'Hoàn tất' || st === 'Đã lưu trữ' || st === 'Đã bàn giao') return 'DONE';
             return 'ACTIVE';
         }
-        function renderStatusBadge(st) {
+        function renderStatusBadge(st, ordObj) {
             const b = bucketStatus(st);
+            if (st === 'Chưa đủ (cần bổ sung)' && ordObj) {
+                return `<span class="st-pill st-err">⚠ Chưa đủ (${fmtInt(ordObj.completed_combos)}/${fmtInt(ordObj.required_combos)})</span>`;
+            }
             if (b === 'WAIT') return `<span class="st-pill st-wait">${esc(st)}</span>`;
             if (b === 'ISSUE') return `<span class="st-pill st-err">⚠ ${esc(st)}</span>`;
             if (b === 'DONE') return `<span class="st-pill st-done">✓ ${esc(st)}</span>`;
@@ -622,8 +625,8 @@
             document.getElementById('kpiDoneSub').textContent = `${fmtInt(k.total_used_pcs)} PCS đã đóng`;
             const wpEl = document.getElementById('kpiWaitPreVal');
             const spEl = document.getElementById('kpiStoredPreVal');
-            if (wpEl) wpEl.textContent = `${fmtInt(k.pending_storage_packs)} Pack`;
-            if (spEl) spEl.textContent = `${fmtInt(k.stored_pre_packs)} Pack`;
+            if (wpEl) wpEl.textContent = `${fmtInt(k.pre_waiting_packs ?? k.pending_storage_packs ?? 0)} Pack`;
+            if (spEl) spEl.textContent = `${fmtInt(k.pre_stored_packs ?? k.stored_pre_packs ?? 0)} Pack`;
             const mb = document.getElementById('modeBadge');
             mb.textContent = ppState.isDemo ? 'Dữ liệu minh họa · Sẵn sàng dữ liệu thật' : 'Dữ liệu vận hành thực tế D1';
             mb.style.background = ppState.isDemo ? '#d1fae5' : '#dbeafe';
@@ -650,7 +653,10 @@
             }
             tbody.innerHTML = rows.map(o => {
                 const b = bucketStatus(o.status);
-                const actTxt = b === 'WAIT' ? 'Tiếp nhận' : (b === 'DONE' ? 'Xem kết quả' : 'Tiếp tục');
+                const actTxt = b === 'WAIT' ? 'Tiếp nhận' : (o.status === 'Chưa đủ (cần bổ sung)' ? 'Bổ sung tiếp' : (b === 'DONE' ? 'Xem kết quả' : 'Tiếp tục'));
+                const ovHtml = o.overdue_label
+                    ? `<div style="margin-top:3px;"><span class="st-pill ${o.overdue_level === 'danger' ? 'st-err' : 'st-warn'}" style="font-size:10.5px;padding:2px 7px;">⚠ ${esc(o.overdue_label)}</span></div>`
+                    : '';
                 return `
                     <tr class="pp-row ${o.id === ppState.activeId ? 'selected' : ''}" onclick="selectOrder('${esc(o.id)}')">
                         <td>
@@ -664,11 +670,15 @@
                         <td><strong>${fmtInt(o.required_combos)} Pack</strong><div style="font-size:11px;color:#64748b;">${fmtInt(o.required_combos * o.pcs_per_pack)} PCS</div></td>
                         <td>
                             <strong>${fmtInt(o.completed_combos)} / ${fmtInt(o.required_combos)} Pack</strong>
-                            <div class="prog-track"><div class="prog-fill" style="width:${o.progress_pct}%;"></div></div>
+                            <div class="prog-track"><div class="prog-fill" style="width:${o.progress_pct}%;${o.completed_combos < o.required_combos && o.stored_packs > 0 ? 'background:#dc2626;' : ''}"></div></div>
+                            ${o.stored_packs > 0 && o.stored_packs < o.required_combos ? `<div style="font-size:10.5px;color:#b45309;font-weight:700;margin-top:2px;">Đã lưu kho: ${fmtInt(o.stored_packs)} Pack · Thiếu ${fmtInt(o.required_combos - o.completed_combos)} Pack</div>` : ''}
                         </td>
-                        <td><strong>${esc(o.deadline || '—')}</strong></td>
+                        <td>
+                            <strong style="color:${o.is_overdue ? '#dc2626' : '#0f172a'};">${esc(o.deadline || '—')}</strong>
+                            ${ovHtml}
+                        </td>
                         <td>${renderPriorityBadge(o.priority, o.priority_label)}</td>
-                        <td>${renderStatusBadge(o.status)}</td>
+                        <td>${renderStatusBadge(o.status, o)}</td>
                         <td style="text-align:right;"><button type="button" class="btn-act-sm" onclick="event.stopPropagation();selectOrder('${esc(o.id)}')">${actTxt}</button></td>
                     </tr>
                 `;
@@ -690,7 +700,7 @@
                 return;
             }
 
-            const isDone = bucketStatus(ord.status) === 'DONE';
+            const isDone = Boolean(ord.is_fully_completed) || (bucketStatus(ord.status) === 'DONE' && Number(ord.completed_combos || 0) >= Number(ord.required_combos || 0));
             const progStep = isDone ? 5 : Number(ord.current_step || 1);
             document.getElementById('wsTitle').textContent = `Xử lý phiếu ${ord.id} — ${ord.combo_name}`;
             document.getElementById('wsStepBadge').textContent = `Bước ${ppState.activeStep}/4`;
@@ -930,11 +940,18 @@
                                         <input type="number" id="inpFailPacks" min="0" value="${ppState.batchFailPacks}" oninput="ppState.batchFailPacks=Math.max(0,Number(this.value||0))" />
                                     </div>
                                 </div>
+                                ${ord.remaining_combos > 0 && ord.completed_combos > 0 ? `
+                                    <div style="font-size:12px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-weight:700;">
+                                        ⚠ Chưa đủ số lượng yêu cầu (đã đóng ${fmtInt(ord.completed_combos)}/${fmtInt(ord.required_combos)} Pack · còn thiếu ${fmtInt(ord.remaining_combos)} Pack). Phiếu ở trạng thái báo động cho đến khi đóng bổ sung đủ 100%.
+                                    </div>
+                                ` : ''}
                                 <div style="font-size:12px;color:#065f46;background:#ecfdf5;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-weight:700;">
                                     ✓ Định mức hợp lệ · ${ord.pcs_per_pack} PCS/Pack · Tổng tiêu hao dự kiến sau lưu: ${fmtInt((ord.completed_combos + ppState.batchAddPacks) * ord.pcs_per_pack)} PCS
                                 </div>
-                                <button type="button" class="btn-soft" style="width:100%;border-color:#066e56;color:#065f46;" onclick="saveProduceProgress()" ${isDone ? 'disabled' : ''}>
-                                    💾 Lưu tiến độ đóng Combo (tự lưu D1, có thể tạm dừng &amp; tiếp tục)
+                                <button type="button" class="btn-soft" style="width:100%;border-color:#066e56;color:#065f46;background:${ord.completed_combos > 0 && ord.remaining_combos > 0 ? '#ecfdf5' : '#fff'};" onclick="saveProduceProgress()" ${(isDone || ord.remaining_combos <= 0) ? 'disabled' : ''}>
+                                    ${ord.completed_combos > 0 && ord.remaining_combos > 0
+                                        ? `+ Bổ sung đóng tiếp (+${fmtInt(ppState.batchAddPacks)} Pack · còn thiếu ${fmtInt(ord.remaining_combos)} Pack)`
+                                        : '💾 Lưu tiến độ đóng Combo (tự lưu D1, có thể tạm dừng & tiếp tục)'}
                                 </button>
                             </div>
                         </div>
@@ -947,7 +964,9 @@
                         <div style="display:flex;gap:10px;">
                             <button type="button" class="btn-soft" onclick="setStep(2)">‹ Quay lại Bước 2</button>
                             <button type="button" class="btn-primary-full" style="flex:1;" onclick="finishStep3()" ${(ord.completed_combos <= 0 || isDone) ? 'disabled' : ''}>
-                                ✓ Xác nhận hoàn thành đóng Combo &amp; sang Bước 4 Lưu trữ →
+                                ${ord.remaining_combos > 0
+                                    ? `✓ Lưu kho đợt đã đóng (${fmtInt(ord.completed_combos)}/${fmtInt(ord.required_combos)} Pack) → Bước 4`
+                                    : '✓ Xác nhận hoàn thành đóng đủ Combo & sang Bước 4 Lưu trữ →'}
                             </button>
                         </div>
                     </div>
@@ -1273,28 +1292,35 @@
             const wrap = document.getElementById('labelCardsWrap');
             wrap.innerHTML = labels.map((lb, idx) => {
                 const codeVal = lb.barcode || lb.combo_id;
+                const shortTitle = `COMBO ${String(ord.combo_code || '').toUpperCase()}`;
+                const dateOnly = String(lb.created_at || '').split(' ')[0] || '—';
+                const totalIssued = Math.max(labels.length, Number(ord.completed_combos || 0));
+                const idxStr = String(idx + 1).padStart(2, '0');
+                const totStr = String(totalIssued).padStart(2, '0');
                 const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(lb.combo_id, { quietZone: 1 }) : '';
-                const barRaw = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(codeVal, { height: 54, quietModules: 2, showText: false }) : '';
-                const barSvg = barRaw.replace('<svg ', '<svg preserveAspectRatio="none" style="width:100%;height:58px;display:block;" ');
+                const barRaw = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(codeVal, { height: 44, quietModules: 2, showText: false }) : '';
+                const barSvg = barRaw.replace('<svg ', '<svg preserveAspectRatio="none" style="width:100%;height:44px;display:block;" ');
                 return `
-                    <div class="label-card" id="lblCard_${idx}" style="border:1.5px dashed #10b981;border-radius:14px;padding:14px 16px;background:#fff;">
-                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:7px;margin-bottom:12px;">
-                            <span style="font-size:14px;font-weight:800;color:#066e56;letter-spacing:0.4px;">SANOVA WMS · PRE-PACKING</span>
-                            <button type="button" class="btn-soft" style="height:28px;padding:0 10px;font-size:11.5px;" onclick="printComboLabels(${idx})">🖨 In tem này</button>
+                    <div class="label-card" id="lblCard_${idx}" style="border:1.5px dashed #10b981;border-radius:4px;padding:10px 14px 9px;background:#fff;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:5px;margin-bottom:8px;">
+                            <span style="font-size:13.5px;font-weight:800;color:#066e56;letter-spacing:0.4px;">SANOVA WMS</span>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <span style="font-size:10px;font-weight:700;color:#475569;">NHÃN COMBO PRE-PACKING</span>
+                                <button type="button" class="btn-soft" style="height:26px;padding:0 9px;font-size:11px;" onclick="printComboLabels(${idx})">🖨 In</button>
+                            </div>
                         </div>
-                        <div style="display:flex;gap:18px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 12px;">
-                            <div style="width:138px;height:138px;flex-shrink:0;background:#fff;">${qrSvg.replace('<svg ', '<svg style="width:138px;height:138px;display:block;" ')}</div>
-                            <div class="label-meta" style="text-align:left;line-height:1.5;">
-                                <div style="font-size:18px;font-weight:800;color:#0f172a;">${esc((ord.combo_name || '').toUpperCase())}</div>
-                                <div style="font-size:15px;font-weight:800;color:#066e56;margin-top:2px;">${esc(lb.combo_id)}</div>
-                                <div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:3px;">${esc(ord.formula_text)}</div>
-                                <div style="font-size:12px;color:#64748b;margin-top:2px;">Phiếu: ${esc(ord.id)} · Ngày: ${esc(lb.created_at || '')}</div>
+                        <div style="display:flex;gap:14px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 8px;">
+                            <div style="width:104px;height:104px;flex-shrink:0;background:#fff;">${qrSvg.replace('<svg ', '<svg style="width:104px;height:104px;display:block;" ')}</div>
+                            <div class="label-meta" style="text-align:left;line-height:1.35;">
+                                <div style="font-size:17px;font-weight:800;color:#0f172a;white-space:nowrap;">${esc(shortTitle)}</div>
+                                <div style="font-size:14px;font-weight:800;color:#066e56;margin-top:3px;white-space:nowrap;">${esc(lb.combo_id)}</div>
+                                <div style="font-size:13px;font-weight:800;color:#0f172a;margin-top:3px;white-space:nowrap;">1 Pack (${ord.pcs_per_pack} PCS) · Tem ${idxStr}/${totStr}</div>
+                                <div style="font-size:12px;font-weight:600;color:#64748b;margin-top:2px;white-space:nowrap;">Ngày đóng: ${esc(dateOnly)}</div>
                             </div>
                         </div>
                         <div style="width:100%;text-align:center;">
                             ${barSvg}
-                            <div style="font-family:monospace;font-size:14px;font-weight:800;letter-spacing:0.8px;color:#0f172a;margin-top:4px;">${esc(codeVal)}</div>
-                            <div style="font-size:11px;color:#64748b;margin-top:2px;font-weight:600;">Lần in: ${lb.printed_count || 1}</div>
+                            <div style="font-family:monospace;font-size:13px;font-weight:800;letter-spacing:0.8px;color:#0f172a;margin-top:3px;">${esc(codeVal)}</div>
                         </div>
                     </div>
                 `;
@@ -1307,21 +1333,26 @@
             const ord = getActiveOrder(); if (!ord) return;
             const labels = ord.combo_labels || [];
             const idxs = targetIdx === 'ALL' ? labels.map((_, i) => i) : [targetIdx];
+            const totalIssued = Math.max(labels.length, Number(ord.completed_combos || 0));
+            const shortTitle = `COMBO ${String(ord.combo_code || '').toUpperCase()}`;
             const blocks = idxs.map(i => {
                 const lb = labels[i];
                 const codeVal = lb.barcode || lb.combo_id;
-                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(lb.combo_id, { quietZone: 1 }).replace('<svg ', '<svg style="width:138px;height:138px;display:block;" ') : '';
-                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(codeVal, { height: 54, quietModules: 2, showText: false }).replace('<svg ', '<svg preserveAspectRatio="none" style="width:100%;height:58px;display:block;" ') : '';
+                const dateOnly = String(lb.created_at || '').split(' ')[0] || '—';
+                const idxStr = String(i + 1).padStart(2, '0');
+                const totStr = String(totalIssued).padStart(2, '0');
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(lb.combo_id, { quietZone: 1 }).replace('<svg ', '<svg style="width:94px;height:94px;display:block;" ') : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(codeVal, { height: 42, quietModules: 2, showText: false }).replace('<svg ', '<svg preserveAspectRatio="none" style="width:100%;height:42px;display:block;" ') : '';
                 return `
                     <div class="lbl">
-                        <div class="top"><span class="tb">SANOVA WMS</span><span class="tt">PRE-PACKING / COMBO</span></div>
+                        <div class="top"><span class="tb">SANOVA WMS</span><span class="tt">NHÃN COMBO PRE-PACKING</span></div>
                         <div class="mid">
                             <div class="qr">${qrSvg}</div>
                             <div class="info">
-                                <div class="sku">${esc((ord.combo_name || '').toUpperCase())}</div>
+                                <div class="sku">${esc(shortTitle)}</div>
                                 <div class="cid">${esc(lb.combo_id)}</div>
-                                <div class="qty">${esc(ord.formula_text)}</div>
-                                <div class="dt">Phiếu: ${esc(ord.id)} · ${esc(lb.created_at || '')}</div>
+                                <div class="qty">1 Pack (${ord.pcs_per_pack} PCS) · Tem ${idxStr}/${totStr}</div>
+                                <div class="dt">Ngày đóng: ${esc(dateOnly)}</div>
                             </div>
                         </div>
                         <div class="bc">
@@ -1334,16 +1365,16 @@
             const w = window.open('', '_blank', 'width=820,height=680');
             if (!w) return showToast('Trình duyệt chặn cửa sổ in tem.', 'err');
             w.document.write(`<!doctype html><html><head><title>In tem Combo ${esc(ord.id)}</title><style>
-                @page{size:A4;margin:10mm;}*{box-sizing:border-box;}
-                body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start;align-content:start;background:#fff;color:#0f172a;}
-                .lbl{border:1.5px dashed #10b981;border-radius:14px;padding:14px 16px;page-break-inside:avoid;break-inside:avoid;background:#fff;}
-                .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:7px;margin-bottom:12px;}
-                .tb{font-size:13.5px;font-weight:800;color:#066e56;}.tt{font-size:10px;font-weight:700;color:#475569;}
-                .mid{display:flex;gap:14px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 12px;}
-                .qr{width:138px;height:138px;flex-shrink:0;}.info{min-width:0;text-align:left;}
-                .sku{font-size:16px;font-weight:800;line-height:1.15;}.cid{font-size:13.5px;font-weight:800;color:#066e56;margin-top:4px;}
-                .qty{font-size:12.5px;font-weight:700;margin-top:4px;}.dt{font-size:11.5px;color:#64748b;margin-top:3px;}
-                .bc{width:100%;text-align:center;}.bc-txt{font-family:monospace;font-size:13px;font-weight:800;letter-spacing:0.8px;margin-top:4px;}
+                @page{size:A4;margin:8mm;}*{box-sizing:border-box;}
+                body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:0;padding:4px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start;align-content:start;background:#fff;color:#0f172a;}
+                .lbl{border:1.5px dashed #10b981;border-radius:4px;padding:9px 12px 8px;page-break-inside:avoid;break-inside:avoid;background:#fff;}
+                .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:5px;margin-bottom:8px;}
+                .tb{font-size:12.5px;font-weight:800;color:#066e56;}.tt{font-size:9.5px;font-weight:700;color:#475569;}
+                .mid{display:flex;gap:11px;align-items:center;justify-content:flex-start;width:100%;margin:0 auto 7px;}
+                .qr{width:94px;height:94px;flex-shrink:0;}.info{flex:1;min-width:0;text-align:left;}
+                .sku{font-size:14.5px;font-weight:800;line-height:1.15;}.cid{font-size:12px;font-weight:800;color:#066e56;margin-top:3px;white-space:nowrap;}
+                .qty{font-size:11.5px;font-weight:700;margin-top:3px;}.dt{font-size:10.5px;color:#64748b;margin-top:2px;}
+                .bc{margin-top:4px;width:100%;text-align:center;}.bc-txt{font-family:monospace;font-size:12px;font-weight:800;letter-spacing:0.8px;margin-top:2px;}
             </style></head><body>${blocks}<script>window.onload=function(){setTimeout(function(){window.print();},150);};<\/script></body></html>`);
             w.document.close();
         }

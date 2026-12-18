@@ -51,8 +51,12 @@
           "floor_no": "03"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 4,
+        "print_confirmed": true,
+        "printed_at": "18/12/2026 15:15",
+        "print_sent": true,
+        "print_sent_at": "18/12/2026 16:22"
       },
       {
         "box_id": "BOX-20261216-001-02",
@@ -74,8 +78,12 @@
           "floor_no": "03"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 4,
+        "print_confirmed": true,
+        "printed_at": "18/12/2026 15:15",
+        "print_sent": true,
+        "print_sent_at": "18/12/2026 16:22"
       },
       {
         "box_id": "BOX-20261216-001-03",
@@ -97,8 +105,12 @@
           "floor_no": "03"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 4,
+        "print_confirmed": true,
+        "printed_at": "18/12/2026 15:15",
+        "print_sent": true,
+        "print_sent_at": "18/12/2026 16:22"
       },
       {
         "box_id": "BOX-20261216-001-04",
@@ -120,8 +132,12 @@
           "floor_no": "03"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 4,
+        "print_confirmed": true,
+        "printed_at": "18/12/2026 15:15",
+        "print_sent": true,
+        "print_sent_at": "18/12/2026 16:22"
       },
       {
         "box_id": "BOX-20261216-001-05",
@@ -143,8 +159,12 @@
           "floor_no": "03"
         },
         "shelf_position_id": "",
-        "printed": false,
-        "print_count": 0
+        "printed": true,
+        "print_count": 4,
+        "print_confirmed": true,
+        "printed_at": "18/12/2026 15:15",
+        "print_sent": true,
+        "print_sent_at": "18/12/2026 16:22"
       }
     ],
     "suggested_slot": "A1-027"

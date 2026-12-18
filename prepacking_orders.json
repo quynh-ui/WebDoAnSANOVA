@@ -15,18 +15,18 @@
     "pcs_per_pack": 3,
     "formula_text": "1 Lavender + 1 Peach + 1 Melon = 1 Pack",
     "required_combos": 20,
-    "completed_combos": 0,
+    "completed_combos": 20,
     "failed_combos": 0,
     "source_pick_id": "",
     "handover_target": "PRE_STORAGE",
     "handover_label": "Khu PRE – Pre-packing (PRE-01-002)",
     "target_zone": "PRE",
     "target_slot": "PRE-01-002",
-    "status": "Chờ tiếp nhận",
+    "status": "Đang tạo Combo",
     "combo_lifecycle_status": "Đang đóng",
     "stored_to_pre": false,
-    "coordinator_status": "Đã giao nhiệm vụ · Chờ nhân viên tiếp nhận",
-    "current_step": 1,
+    "coordinator_status": "Đang thực hiện (20/20 Pack)",
+    "current_step": 3,
     "reserved_components": [
       {
         "sku": "LAVENDER",
@@ -52,8 +52,13 @@
         "color": "#c4b5fd",
         "required_pcs": 20,
         "supplied_pcs": 20,
-        "checked_pcs": 0,
-        "damaged_pcs": 0
+        "checked_pcs": 20,
+        "damaged_pcs": 0,
+        "used_pcs": 20,
+        "leftover_pcs": 0,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
       },
       {
         "sku": "PEACH",
@@ -62,8 +67,13 @@
         "color": "#fda4af",
         "required_pcs": 20,
         "supplied_pcs": 20,
-        "checked_pcs": 0,
-        "damaged_pcs": 0
+        "checked_pcs": 20,
+        "damaged_pcs": 0,
+        "used_pcs": 20,
+        "leftover_pcs": 0,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
       },
       {
         "sku": "MELON",
@@ -72,8 +82,13 @@
         "color": "#86efac",
         "required_pcs": 20,
         "supplied_pcs": 20,
-        "checked_pcs": 0,
-        "damaged_pcs": 0
+        "checked_pcs": 20,
+        "damaged_pcs": 0,
+        "used_pcs": 20,
+        "leftover_pcs": 0,
+        "is_over_checked": false,
+        "is_enough_supplied": true,
+        "is_enough_checked": true
       }
     ],
     "materials": [
@@ -84,7 +99,7 @@
         "unit": "Hộp",
         "required_qty": 20,
         "supplied_qty": 20,
-        "checked_qty": 0
+        "checked_qty": 20
       },
       {
         "code": "VT-SEAL",
@@ -93,14 +108,170 @@
         "unit": "Tem",
         "required_qty": 20,
         "supplied_qty": 20,
-        "checked_qty": 0
+        "checked_qty": 20
       }
     ],
     "scanned_box_ids": [],
-    "combo_labels": [],
-    "labels_issued_count": 0,
+    "combo_labels": [
+      {
+        "combo_id": "CMB-LPM-20261218-0001",
+        "barcode": "CMB-LPM-20261218-0001",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0001\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0002",
+        "barcode": "CMB-LPM-20261218-0002",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0002\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0003",
+        "barcode": "CMB-LPM-20261218-0003",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0003\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0004",
+        "barcode": "CMB-LPM-20261218-0004",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0004\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0005",
+        "barcode": "CMB-LPM-20261218-0005",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0005\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0006",
+        "barcode": "CMB-LPM-20261218-0006",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0006\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0007",
+        "barcode": "CMB-LPM-20261218-0007",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0007\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0008",
+        "barcode": "CMB-LPM-20261218-0008",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0008\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0009",
+        "barcode": "CMB-LPM-20261218-0009",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0009\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0010",
+        "barcode": "CMB-LPM-20261218-0010",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0010\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0011",
+        "barcode": "CMB-LPM-20261218-0011",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0011\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0012",
+        "barcode": "CMB-LPM-20261218-0012",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0012\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0013",
+        "barcode": "CMB-LPM-20261218-0013",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0013\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0014",
+        "barcode": "CMB-LPM-20261218-0014",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0014\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0015",
+        "barcode": "CMB-LPM-20261218-0015",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0015\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0016",
+        "barcode": "CMB-LPM-20261218-0016",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0016\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0017",
+        "barcode": "CMB-LPM-20261218-0017",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0017\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0018",
+        "barcode": "CMB-LPM-20261218-0018",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0018\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0019",
+        "barcode": "CMB-LPM-20261218-0019",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0019\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      },
+      {
+        "combo_id": "CMB-LPM-20261218-0020",
+        "barcode": "CMB-LPM-20261218-0020",
+        "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPM-20261218-0020\nTEN: Combo LPM (Lavender + Peach + Melon)\nPHIEU: PP-20261214-002\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Melon = 1 Pack",
+        "created_at": "18/12/2026 15:39",
+        "printed_count": 4
+      }
+    ],
+    "labels_issued_count": 20,
     "shortage_note": "",
-    "notes": "Bổ sung thành phẩm LPM theo nhu cầu điều phối. Sau khi hoàn thành, xác nhận lưu trữ vào khu PRE."
+    "notes": "Bổ sung thành phẩm LPM theo nhu cầu điều phối. Sau khi hoàn thành, xác nhận lưu trữ vào khu PRE.",
+    "is_eligible": true,
+    "missing_items": [],
+    "all_components_checked": true,
+    "can_produce_combos": 20,
+    "remaining_combos": 0,
+    "total_supplied_pcs": 60,
+    "total_used_pcs": 60,
+    "total_leftover_pcs": 0,
+    "total_damaged_pcs": 0,
+    "progress_pct": 100,
+    "stored_slot": "",
+    "stored_at": "",
+    "verify_combo_scanned": false,
+    "verify_slot_scanned": false,
+    "exported_shipping_packs": 0
   },
   {
     "id": "PP-20261214-001",
@@ -233,140 +404,140 @@
         "barcode": "CMB-LPV-20261218-0001",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0001\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0002",
         "barcode": "CMB-LPV-20261218-0002",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0002\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0003",
         "barcode": "CMB-LPV-20261218-0003",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0003\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0004",
         "barcode": "CMB-LPV-20261218-0004",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0004\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0005",
         "barcode": "CMB-LPV-20261218-0005",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0005\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0006",
         "barcode": "CMB-LPV-20261218-0006",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0006\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0007",
         "barcode": "CMB-LPV-20261218-0007",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0007\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0008",
         "barcode": "CMB-LPV-20261218-0008",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0008\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0009",
         "barcode": "CMB-LPV-20261218-0009",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0009\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0010",
         "barcode": "CMB-LPV-20261218-0010",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0010\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0011",
         "barcode": "CMB-LPV-20261218-0011",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0011\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0012",
         "barcode": "CMB-LPV-20261218-0012",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0012\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0013",
         "barcode": "CMB-LPV-20261218-0013",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0013\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0014",
         "barcode": "CMB-LPV-20261218-0014",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0014\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0015",
         "barcode": "CMB-LPV-20261218-0015",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0015\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0016",
         "barcode": "CMB-LPV-20261218-0016",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0016\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0017",
         "barcode": "CMB-LPV-20261218-0017",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0017\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0018",
         "barcode": "CMB-LPV-20261218-0018",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0018\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0019",
         "barcode": "CMB-LPV-20261218-0019",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0019\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       },
       {
         "combo_id": "CMB-LPV-20261218-0020",
         "barcode": "CMB-LPV-20261218-0020",
         "qr_payload": "SANOVA — PRE-PACKING\nCOMBO: CMB-LPV-20261218-0020\nTEN: Combo LPV (Lavender + Peach + Vanilla)\nPHIEU: PP-20261214-001\nNGAY: 18/12/2026\nQUY CACH: 1 Lavender + 1 Peach + 1 Vanilla = 1 Pack",
         "created_at": "18/12/2026 11:44",
-        "printed_count": 2
+        "printed_count": 4
       }
     ],
     "labels_issued_count": 31

@@ -1,5 +1,45 @@
 [
   {
+    "id": "CN-PP-1797608342-12",
+    "time": "18/12/2026 15:39",
+    "level": "INFO",
+    "ticket_id": "PP-20261214-002",
+    "title": "Cập nhật tiến độ PRE PP-20261214-002: 20/20 Pack LPM",
+    "detail": "Nhân viên Nguyên Văn C đã đóng thêm 5 Pack LPM (tổng 20/20 Pack · tiêu hao 60 PCS).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1797608340-11",
+    "time": "18/12/2026 15:39",
+    "level": "INFO",
+    "ticket_id": "PP-20261214-002",
+    "title": "Cập nhật tiến độ PRE PP-20261214-002: 15/20 Pack LPM",
+    "detail": "Nhân viên Nguyên Văn C đã đóng thêm 10 Pack LPM (tổng 15/20 Pack · tiêu hao 45 PCS).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1797608332-10",
+    "time": "18/12/2026 15:38",
+    "level": "INFO",
+    "ticket_id": "PP-20261214-002",
+    "title": "Cập nhật tiến độ PRE PP-20261214-002: 5/20 Pack LPM",
+    "detail": "Nhân viên Nguyên Văn C đã đóng thêm 5 Pack LPM (tổng 5/20 Pack · tiêu hao 15 PCS).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1797608231-9",
+    "time": "18/12/2026 15:37",
+    "level": "INFO",
+    "ticket_id": "PP-20261214-002",
+    "title": "Tiếp nhận phiếu Pre-packing PP-20261214-002",
+    "detail": "Nguyên Văn C đã tiếp nhận Combo LPM (Lavender + Peach + Melon) (20 Pack).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
     "id": "CN-PP-1797594272-8",
     "time": "18/12/2026 11:44",
     "level": "INFO",

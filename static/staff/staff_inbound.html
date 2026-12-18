@@ -369,31 +369,31 @@
         .slot-bar-fill { height: 100%; border-radius: 999px; background: #0f9d76; transition: width 0.2s ease; }
         .slot-card-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 600; }
 
-        /* STEP 3 FULL LABEL PREVIEW */
+        /* STEP 3 FULL LABEL PREVIEW — HÌNH CHỮ NHẬT CHUẨN TEM KHO */
         .label-preview-box {
-            border: 1.5px dashed #10b981; border-radius: 14px; padding: 14px 18px 14px; background: #ffffff; margin-bottom: 10px;
+            border: 1.5px dashed #10b981; border-radius: 4px; padding: 11px 16px 10px; background: #ffffff; margin-bottom: 10px;
         }
-        .lbl-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #e2ebe7; margin-bottom: 12px; }
-        .lbl-brand { font-size: 14.5px; font-weight: 800; color: #066e56; letter-spacing: 0.4px; }
-        .lbl-type { font-size: 11px; font-weight: 700; color: #475569; letter-spacing: 0.4px; }
-        .lbl-main { display: flex; gap: 20px; align-items: center; justify-content: center; width: fit-content; max-width: 100%; margin: 0 auto 12px; }
+        .lbl-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 6px; border-bottom: 1px solid #e2ebe7; margin-bottom: 9px; }
+        .lbl-brand { font-size: 13.5px; font-weight: 800; color: #066e56; letter-spacing: 0.4px; }
+        .lbl-type { font-size: 10.5px; font-weight: 700; color: #475569; letter-spacing: 0.4px; }
+        .lbl-main { display: flex; gap: 16px; align-items: center; justify-content: center; width: fit-content; max-width: 100%; margin: 0 auto 8px; }
         .lbl-qr-col {
-            width: 136px; flex-shrink: 0; text-align: center; background: #ffffff;
+            width: 106px; flex-shrink: 0; text-align: center; background: #ffffff;
         }
-        .lbl-qr-col svg { width: 136px; height: 136px; display: block; margin: 0 auto; }
+        .lbl-qr-col svg { width: 106px; height: 106px; display: block; margin: 0 auto; }
         .lbl-info-col { flex: 0 1 auto; min-width: 0; text-align: left; }
-        .lbl-sku { font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-        .lbl-box-id { font-size: 16.5px; font-weight: 800; color: #066e56; margin-top: 4px; word-break: break-word; }
-        .lbl-qty { font-size: 15.5px; font-weight: 800; color: #0f172a; margin-top: 5px; }
-        .lbl-date { font-size: 13.5px; font-weight: 600; color: #64748b; margin-top: 4px; }
+        .lbl-sku { font-size: 18px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+        .lbl-box-id { font-size: 15px; font-weight: 800; color: #066e56; margin-top: 3px; white-space: nowrap; }
+        .lbl-qty { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+        .lbl-date { font-size: 12.5px; font-weight: 600; color: #64748b; margin-top: 3px; }
         .lbl-barcode-wrap {
-            margin-top: 8px; width: 100%; overflow: hidden; background: #ffffff; text-align: center;
+            margin-top: 6px; width: 100%; overflow: hidden; background: #ffffff; text-align: center;
         }
-        .lbl-barcode-wrap svg { width: 100%; height: 62px; display: block; }
+        .lbl-barcode-wrap svg { width: 100%; height: 46px; display: block; }
         .lbl-barcode-text {
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 14.5px; font-weight: 800; letter-spacing: 1px; color: #0f172a;
-            text-align: center; margin-top: 4px;
+            font-size: 13.5px; font-weight: 800; letter-spacing: 1px; color: #0f172a;
+            text-align: center; margin-top: 3px;
         }
         .step3-slot-card {
             background: #eefaf4; border: 1px solid #a7e3c9; border-radius: 12px;
@@ -2238,24 +2238,24 @@
             win.document.write(`
                 <html><head><title>Tem Box SANOVA · ${esc(rec.id)}</title>
                 <style>
-                    @page{size:A4;margin:10mm;}
+                    @page{size:A4;margin:8mm;}
                     *{box-sizing:border-box;}
-                    body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start;align-content:start;background:#fff;color:#0f172a;}
-                    .lbl{border:1.5px dashed #10b981;border-radius:14px;padding:14px 16px;page-break-inside:avoid;break-inside:avoid;background:#fff;}
-                    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:7px;margin-bottom:12px;}
-                    .top-brand{font-size:13.5px;font-weight:800;color:#066e56;letter-spacing:0.4px;}
-                    .top-type{font-size:10px;font-weight:700;color:#475569;letter-spacing:0.4px;}
-                    .mid{display:flex;gap:14px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 12px;}
-                    .qr{width:138px;height:138px;flex-shrink:0;background:#fff;}
-                    .qr svg{width:138px;height:138px;display:block;}
-                    .info{min-width:0;text-align:left;}
-                    .info-sku{font-size:17px;font-weight:800;color:#0f172a;line-height:1.15;}
-                    .info-bid{font-size:14px;font-weight:800;color:#066e56;margin-top:4px;word-break:break-word;}
-                    .info-qty{font-size:13.5px;font-weight:800;color:#0f172a;margin-top:4px;}
-                    .info-dt{font-size:12px;font-weight:600;color:#64748b;margin-top:3px;}
-                    .bc{margin-top:6px;width:100%;background:#fff;text-align:center;}
-                    .bc svg{width:100%;height:58px;display:block;}
-                    .bc-txt{font-family:monospace;font-size:13px;font-weight:800;letter-spacing:0.8px;color:#0f172a;margin-top:4px;text-align:center;}
+                    body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:0;padding:4px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start;align-content:start;background:#fff;color:#0f172a;}
+                    .lbl{border:1.5px dashed #10b981;border-radius:4px;padding:9px 12px 8px;page-break-inside:avoid;break-inside:avoid;background:#fff;}
+                    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:5px;margin-bottom:8px;}
+                    .top-brand{font-size:12.5px;font-weight:800;color:#066e56;letter-spacing:0.4px;}
+                    .top-type{font-size:9.5px;font-weight:700;color:#475569;letter-spacing:0.4px;}
+                    .mid{display:flex;gap:11px;align-items:center;justify-content:flex-start;width:100%;margin:0 auto 7px;}
+                    .qr{width:94px;height:94px;flex-shrink:0;background:#fff;}
+                    .qr svg{width:94px;height:94px;display:block;}
+                    .info{flex:1;min-width:0;text-align:left;}
+                    .info-sku{font-size:15px;font-weight:800;color:#0f172a;line-height:1.15;}
+                    .info-bid{font-size:12.5px;font-weight:800;color:#066e56;margin-top:3px;white-space:nowrap;}
+                    .info-qty{font-size:12.5px;font-weight:800;color:#0f172a;margin-top:3px;white-space:nowrap;}
+                    .info-dt{font-size:11px;font-weight:600;color:#64748b;margin-top:2px;white-space:nowrap;}
+                    .bc{margin-top:4px;width:100%;background:#fff;text-align:center;}
+                    .bc svg{width:100%;height:42px;display:block;}
+                    .bc-txt{font-family:monospace;font-size:12px;font-weight:800;letter-spacing:0.8px;color:#0f172a;margin-top:2px;text-align:center;}
                 </style></head><body>
                 ${toPrint.map((b, i) => {
                     const sm = findSlotMeta(b.suggested_slot || rec.suggested_slot, b);
