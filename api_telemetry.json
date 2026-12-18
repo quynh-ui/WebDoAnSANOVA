@@ -1,5 +1,413 @@
 [
   {
+    "ts": "2026-12-18T04:51:26.547159+00:00",
+    "ms": 66,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:50:11.598013+00:00",
+    "ms": 9,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:45:52.754731+00:00",
+    "ms": 8,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:45:52.678258+00:00",
+    "ms": 40,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-18T04:45:52.581892+00:00",
+    "ms": 23,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-18T04:45:52.486993+00:00",
+    "ms": 61,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/picking-returns"
+  },
+  {
+    "ts": "2026-12-18T04:45:07.201590+00:00",
+    "ms": 49,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:45:07.005744+00:00",
+    "ms": 22,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/generate-labels"
+  },
+  {
+    "ts": "2026-12-18T04:44:42.365050+00:00",
+    "ms": 44,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:44:42.206726+00:00",
+    "ms": 21,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/generate-labels"
+  },
+  {
+    "ts": "2026-12-18T04:44:35.418841+00:00",
+    "ms": 15,
+    "status": 400,
+    "outcome": "rejected",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/produce"
+  },
+  {
+    "ts": "2026-12-18T04:44:32.894010+00:00",
+    "ms": 37,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:44:32.783226+00:00",
+    "ms": 66,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/produce"
+  },
+  {
+    "ts": "2026-12-18T04:44:10.183024+00:00",
+    "ms": 38,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:44:10.059697+00:00",
+    "ms": 24,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/confirm-components"
+  },
+  {
+    "ts": "2026-12-18T04:44:07.647343+00:00",
+    "ms": 30,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:44:07.537683+00:00",
+    "ms": 20,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/confirm-materials"
+  },
+  {
+    "ts": "2026-12-18T04:44:05.957636+00:00",
+    "ms": 51,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:44:05.809577+00:00",
+    "ms": 23,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/confirm-materials"
+  },
+  {
+    "ts": "2026-12-18T04:44:02.254694+00:00",
+    "ms": 47,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:44:02.108344+00:00",
+    "ms": 21,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/scan-component"
+  },
+  {
+    "ts": "2026-12-18T04:43:58.376392+00:00",
+    "ms": 45,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:43:58.220062+00:00",
+    "ms": 26,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/scan-component"
+  },
+  {
+    "ts": "2026-12-18T04:43:47.124168+00:00",
+    "ms": 48,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:43:46.967073+00:00",
+    "ms": 22,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/scan-component"
+  },
+  {
+    "ts": "2026-12-18T04:43:32.502630+00:00",
+    "ms": 40,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:43:32.372222+00:00",
+    "ms": 20,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/scan-component"
+  },
+  {
+    "ts": "2026-12-18T04:43:25.424505+00:00",
+    "ms": 35,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:43:25.284478+00:00",
+    "ms": 25,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/scan-component"
+  },
+  {
+    "ts": "2026-12-18T04:43:12.124855+00:00",
+    "ms": 68,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:43:11.963493+00:00",
+    "ms": 80,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/prepacking/PP-20261214-001/accept"
+  },
+  {
+    "ts": "2026-12-18T04:42:42.665154+00:00",
+    "ms": 60,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:41:54.364966+00:00",
+    "ms": 4,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:37:02.674149+00:00",
+    "ms": 11,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:37:02.585847+00:00",
+    "ms": 43,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-18T04:37:02.481134+00:00",
+    "ms": 4,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-18T04:37:02.422834+00:00",
+    "ms": 42,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/prepacking"
+  },
+  {
+    "ts": "2026-12-18T04:36:44.001822+00:00",
+    "ms": 41,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/packing"
+  },
+  {
+    "ts": "2026-12-18T04:36:43.864357+00:00",
+    "ms": 21,
+    "status": 200,
+    "outcome": "success",
+    "method": "POST",
+    "path": "/api/staff/packing/DG-20261214-004/create-packages"
+  },
+  {
+    "ts": "2026-12-18T04:36:33.467604+00:00",
+    "ms": 9,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:36:33.377094+00:00",
+    "ms": 45,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-18T04:36:33.278666+00:00",
+    "ms": 16,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-18T04:36:33.178558+00:00",
+    "ms": 17,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/packing"
+  },
+  {
+    "ts": "2026-12-18T04:36:30.480345+00:00",
+    "ms": 12,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
+    "ts": "2026-12-18T04:36:30.408424+00:00",
+    "ms": 8,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-18T04:36:30.300058+00:00",
+    "ms": 122,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/dashboard"
+  },
+  {
+    "ts": "2026-12-18T04:36:29.980696+00:00",
+    "ms": 87,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/auth/me"
+  },
+  {
+    "ts": "2026-12-18T04:29:16.597200+00:00",
+    "ms": 135,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/staff/picking-returns"
+  },
+  {
+    "ts": "2026-12-18T04:28:59.253284+00:00",
+    "ms": 41,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "GET",
+    "path": "/api/staff/picking-returns"
+  },
+  {
+    "ts": "2026-12-18T04:28:38.088186+00:00",
+    "ms": 37,
+    "status": 401,
+    "outcome": "rejected",
+    "method": "GET",
+    "path": "/api/staff/picking-returns"
+  },
+  {
+    "ts": "2026-12-18T04:18:15.931848+00:00",
+    "ms": 22,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
     "ts": "2026-12-18T03:56:17.547001+00:00",
     "ms": 16,
     "status": 200,
@@ -11590,413 +11998,5 @@
     "outcome": "success",
     "method": "GET",
     "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:53:18.825111+00:00",
-    "ms": 59,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:50:13.429713+00:00",
-    "ms": 4,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:50:13.384121+00:00",
-    "ms": 18,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:50:13.326115+00:00",
-    "ms": 38,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:50:09.537578+00:00",
-    "ms": 16,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:50:09.482085+00:00",
-    "ms": 48,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:50:06.038906+00:00",
-    "ms": 4,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:50:05.993644+00:00",
-    "ms": 18,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:50:05.931134+00:00",
-    "ms": 44,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:50:04.417085+00:00",
-    "ms": 20,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:50:04.354882+00:00",
-    "ms": 530,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/order-tracking"
-  },
-  {
-    "ts": "2026-12-14T00:50:02.149884+00:00",
-    "ms": 4,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:50:02.114399+00:00",
-    "ms": 18,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:50:02.058007+00:00",
-    "ms": 59,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:49:47.517107+00:00",
-    "ms": 17,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:49:47.462517+00:00",
-    "ms": 53,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:45:18.397785+00:00",
-    "ms": 21,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:45:18.330850+00:00",
-    "ms": 98,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:39:13.696305+00:00",
-    "ms": 1,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:39:13.659709+00:00",
-    "ms": 38,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:39:13.591043+00:00",
-    "ms": 23,
-    "status": 201,
-    "outcome": "success",
-    "method": "POST",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:37:06.461117+00:00",
-    "ms": 22,
-    "status": 200,
-    "outcome": "success",
-    "method": "POST",
-    "path": "/api/dispatcher/picking-requests/check-stock"
-  },
-  {
-    "ts": "2026-12-14T00:35:09.759194+00:00",
-    "ms": 1,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:35:09.718293+00:00",
-    "ms": 51,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:35:09.630919+00:00",
-    "ms": 55,
-    "status": 200,
-    "outcome": "success",
-    "method": "POST",
-    "path": "/api/dispatcher/picking-requests/PK-M004/resolve-shortage"
-  },
-  {
-    "ts": "2026-12-14T00:34:03.708095+00:00",
-    "ms": 1,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:34:03.664122+00:00",
-    "ms": 18,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:34:03.599102+00:00",
-    "ms": 84,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:34:02.648780+00:00",
-    "ms": 21,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:34:02.591491+00:00",
-    "ms": 61,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:34:02.410380+00:00",
-    "ms": 20,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:34:02.338124+00:00",
-    "ms": 56,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:34:02.110036+00:00",
-    "ms": 19,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:34:02.004136+00:00",
-    "ms": 63,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:34:01.260150+00:00",
-    "ms": 20,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:34:01.193890+00:00",
-    "ms": 57,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:34:01.025654+00:00",
-    "ms": 23,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:34:00.956778+00:00",
-    "ms": 36,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:33:54.312250+00:00",
-    "ms": 25,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/profile/sessions"
-  },
-  {
-    "ts": "2026-12-14T00:33:50.773628+00:00",
-    "ms": 40,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/profile"
-  },
-  {
-    "ts": "2026-12-14T00:33:50.690886+00:00",
-    "ms": 32,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:33:47.914911+00:00",
-    "ms": 21,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:33:47.852513+00:00",
-    "ms": 38,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:33:38.683572+00:00",
-    "ms": 28,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/profile"
-  },
-  {
-    "ts": "2026-12-14T00:33:38.620089+00:00",
-    "ms": 22,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:32:23.298398+00:00",
-    "ms": 1,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
-  },
-  {
-    "ts": "2026-12-14T00:32:23.253616+00:00",
-    "ms": 23,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:32:23.192209+00:00",
-    "ms": 52,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/picking-requests"
-  },
-  {
-    "ts": "2026-12-14T00:31:47.598378+00:00",
-    "ms": 17,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
-  },
-  {
-    "ts": "2026-12-14T00:31:47.542590+00:00",
-    "ms": 68,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:31:02.398531+00:00",
-    "ms": 1,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/coordinator/notifications"
   }
 ]

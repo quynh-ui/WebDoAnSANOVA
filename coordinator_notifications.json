@@ -1,5 +1,25 @@
 [
   {
+    "id": "CN-PP-1797594272-8",
+    "time": "18/12/2026 11:44",
+    "level": "INFO",
+    "ticket_id": "PP-20261214-001",
+    "title": "Cập nhật tiến độ PRE PP-20261214-001: 31/31 Pack LPV",
+    "detail": "Nhân viên Nguyên Văn C đã đóng thêm 31 Pack LPV (tổng 31/31 Pack · tiêu hao 93 PCS).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
+    "id": "CN-PP-1797594191-7",
+    "time": "18/12/2026 11:43",
+    "level": "INFO",
+    "ticket_id": "PP-20261214-001",
+    "title": "Tiếp nhận phiếu Pre-packing PP-20261214-001",
+    "detail": "Nguyên Văn C đã tiếp nhận Combo LPV (Lavender + Peach + Vanilla) (31 Pack).",
+    "actor": "Nguyên Văn C",
+    "role": "WAREHOUSE_STAFF"
+  },
+  {
     "id": "CN-1797248752-6",
     "time": "14/12/2026 11:45",
     "level": "INFO",

@@ -735,7 +735,15 @@
 
         function syncDraftFromOrder(ord) {
             if (!ord) return;
-            prState.activeStep = Math.max(1, Math.min(4, Number(ord.current_step || 1)));
+            const stText = String(ord.status || '').trim();
+            const reqPcs = Number(ord.required_pcs || 0);
+            const pickedPcs = Number(ord.picked_pcs || 0);
+            const isPickedFull = (
+                stText === 'Đã lấy đủ'
+                || normStatusBucket(stText) === 'Hoàn thành'
+                || (prState.tab === 'OUT' && reqPcs > 0 && pickedPcs >= reqPcs)
+            );
+            prState.activeStep = isPickedFull ? 4 : Math.max(1, Math.min(4, Number(ord.current_step || 1)));
             prState.discrepancyReason = ord.discrepancy_reason || '';
             if (prState.tab === 'OUT') {
                 const rem = Math.max(0, Number(ord.required_pcs || 0) - Number(ord.picked_pcs || 0));
@@ -1213,9 +1221,12 @@
         }
 
         function renderPickingSteps(ord, body) {
-            const isLocked = normStatusBucket(ord.status) === 'Hoàn thành';
-            const enoughStock = Number(ord.available_pcs || 0) >= Number(ord.required_pcs || 0);
+            const stText = String(ord.status || '').trim();
+            const isLocked = normStatusBucket(ord.status) === 'Hoàn thành' || stText === 'Đã lấy đủ';
             const remToPick = Math.max(0, Number(ord.required_pcs || 0) - Number(ord.picked_pcs || 0));
+            const isAlreadyPicked = isLocked || (Number(ord.required_pcs || 0) > 0 && remToPick === 0);
+            const needMorePcs = isAlreadyPicked ? 0 : remToPick;
+            const enoughStock = isAlreadyPicked || (Number(ord.available_pcs || 0) >= needMorePcs);
 
             const coordHeaderHtml = `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#f0fdf9;border:1px solid #bbf7d0;margin-bottom:10px;">
@@ -1268,13 +1279,19 @@
 
                     <div class="fb-banner ${enoughStock ? 'ok' : 'err'}">
                         <span>${enoughStock ? '✓' : '⚠'}</span>
-                        <span>${enoughStock ? `Hệ thống xác nhận đủ hàng (${fmtInt(ord.available_pcs)} ≥ ${fmtInt(ord.required_pcs)} PCS). Tiếp nhận sẽ giữ trước tồn khả dụng & báo Điều phối 'Nhân viên đã nhận phiếu'.` : `Không đủ tồn khả dụng (thiếu ${fmtInt(ord.required_pcs - ord.available_pcs)} PCS). Vui lòng bấm Báo thiếu hàng để phản hồi Điều phối điều chỉnh.`}</span>
+                        <span>${isAlreadyPicked
+                            ? `Phiếu này đã ở trạng thái "${esc(stText || 'Đã lấy đủ')}" (đã lấy đủ ${fmtInt(ord.picked_pcs || ord.required_pcs)}/${fmtInt(ord.required_pcs)} PCS) — không kiểm tra thiếu tồn kho khả dụng lại.`
+                            : (enoughStock
+                                ? `Hệ thống xác nhận đủ hàng (${fmtInt(ord.available_pcs)} ≥ ${fmtInt(needMorePcs)} PCS cần lấy). Tiếp nhận sẽ giữ trước tồn khả dụng & báo Điều phối 'Nhân viên đã nhận phiếu'.`
+                                : `Không đủ tồn khả dụng (thiếu ${fmtInt(Math.max(0, needMorePcs - Number(ord.available_pcs || 0)))} PCS). Vui lòng bấm Báo thiếu hàng để phản hồi Điều phối điều chỉnh.`)}</span>
                     </div>
 
                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                        ${enoughStock
-                            ? `<button type="button" class="btn-primary-full" style="flex:1;" onclick="acceptPickOrder()" ${isLocked ? 'disabled' : ''}>✓ Tiếp nhận nhiệm vụ từ Điều phối →</button>`
-                            : `<button type="button" class="btn-primary-full" style="flex:1;background:#dc2626;" onclick="openFeedbackModal('SHORTAGE')" ${isLocked ? 'disabled' : ''}>⚠ Báo thiếu hàng (Phản hồi Điều phối điều chỉnh)</button>`}
+                        ${isAlreadyPicked
+                            ? `<button type="button" class="btn-primary-full" style="flex:1;" onclick="setStep(4)">✓ Xem kết quả đã lấy đủ (Bước 4) →</button>`
+                            : (enoughStock
+                                ? `<button type="button" class="btn-primary-full" style="flex:1;" onclick="acceptPickOrder()" ${isLocked ? 'disabled' : ''}>✓ Tiếp nhận nhiệm vụ từ Điều phối →</button>`
+                                : `<button type="button" class="btn-primary-full" style="flex:1;background:#dc2626;" onclick="openFeedbackModal('SHORTAGE')" ${isLocked ? 'disabled' : ''}>⚠ Báo thiếu hàng (Phản hồi Điều phối điều chỉnh)</button>`)}
                         <button type="button" class="btn-soft" onclick="openFeedbackModal('SUPPORT')">💬 Yêu cầu hỗ trợ</button>
                     </div>
                     ${feedbackLogHtml}
@@ -1285,9 +1302,28 @@
             // BƯỚC 2: XÁC ĐỊNH VỊ TRÍ LẤY HÀNG (KÈM KẾ HOẠCH DỰ KIẾN TỪNG BOX / THÀNH PHẨM PRE)
             if (prState.activeStep === 2) {
                 const cands = ord.candidate_boxes || [];
-                const plan = ord.pick_plan || [];
                 const routes = ord.route_slots || [];
                 const unitLbl = ord.unit || 'PCS';
+                let plan = Array.isArray(ord.pick_plan) && ord.pick_plan.length ? ord.pick_plan : [];
+                if (!plan.length && cands.length) {
+                    let remNeed = remToPick > 0 ? remToPick : Number(ord.required_pcs || 0);
+                    const built = [];
+                    for (let i = 0; i < cands.length && remNeed > 0; i++) {
+                        const c = cands[i];
+                        const bQty = Number(c.quantity || c.box_qty || 0);
+                        if (bQty <= 0) continue;
+                        const take = Math.min(bQty, remNeed);
+                        remNeed -= take;
+                        built.push({
+                            box_id: c.box_id,
+                            slot_code: c.slot_code || c.shelf_position_id || c.slot || ord.target_slot || routes[0] || '—',
+                            box_qty: bQty,
+                            planned_pick: take,
+                            remaining_after: Math.max(0, bQty - take)
+                        });
+                    }
+                    plan = built;
+                }
                 const totalPlanAvail = plan.reduce((s, x) => s + Number(x.box_qty || 0), 0);
                 const totalPlanTake = plan.reduce((s, x) => s + Number(x.planned_pick || 0), 0);
                 const partialLast = plan.find(x => Number(x.remaining_after || 0) > 0);
