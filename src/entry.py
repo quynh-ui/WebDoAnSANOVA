@@ -2729,6 +2729,25 @@ def _is_log_failed(log_item) -> bool:
     return res in ("thất bại", "lỗi", "bị từ chối", "error", "failed")
 
 
+def _is_log_api_error(log_item) -> bool:
+    """Tiêu chí thống nhất đếm Lỗi API giữa Tổng quan hệ thống, Health Check và Nhật ký hệ thống."""
+    if not isinstance(log_item, dict):
+        return False
+    if log_item.get("is_api_error"):
+        return True
+    grp = str(log_item.get("group_label") or log_item.get("category") or "").strip()
+    if grp == "Lỗi hệ thống":
+        return True
+    http_st = log_item.get("http_status")
+    try:
+        if http_st is not None and int(http_st) in (409, 500, 502, 503, 504):
+            return True
+    except Exception:
+        pass
+    act_low = str(log_item.get("action") or "").lower()
+    return ("lỗi api" in act_low) or ("xung đột" in act_low)
+
+
 def _compute_next_backup_schedule(bk_cfg: dict, now_vn: datetime):
     """Tính trạng thái lập lịch sao lưu thực tế dựa trên Cron Trigger + cấu hình hệ thống."""
     enabled_flag = bool((bk_cfg or {}).get("auto_backup_enabled", True))
@@ -4639,7 +4658,8 @@ async def _ensure_product_groups_synced(env, products: list) -> list:
     return out_groups
 
 
-async def _build_real_manager_products_payload(env):
+async def _build_real_manager_products_payload(env, warehouse_id: str = "ALL"):
+    wh_id = str(warehouse_id or "ALL").strip().upper()
     products = await db_get_json(env, "products_catalog", [])
     if not isinstance(products, list):
         products = []
@@ -4650,6 +4670,18 @@ async def _build_real_manager_products_payload(env):
         import_history = []
     groups = await _ensure_product_groups_synced(env, products)
     combos = await _ensure_combo_catalog_synced(env, products)
+
+    # Đồng bộ 100% số lượng thành phẩm Combo / PRE đang có trong kho từ cùng nguồn sự thật với Tổng quan & Giám sát tồn kho
+    unified_inv = await _build_unified_inventory_dataset(env, wh_id)
+    inv_sum = unified_inv.get("summary") or {}
+    pre_items_live = unified_inv.get("pre_items") or []
+    pre_by_code = {}
+    for pr in pre_items_live:
+        if not isinstance(pr, dict):
+            continue
+        cc_k = str(pr.get("combo_code") or "").strip().upper()
+        if cc_k:
+            pre_by_code[cc_k] = pr
 
     approvals = await db_get_json(env, "approvals_data", {"pending_tickets": []})
     stocktake = await db_get_json(env, "stocktake_data", {"adjustments": []})
@@ -4710,12 +4742,30 @@ async def _build_real_manager_products_payload(env):
             missing_info_skus += 1
         enriched.append(row)
 
-    active_combos = sum(1 for c in combos if isinstance(c, dict) and c.get("status", "Đang sử dụng") == "Đang sử dụng")
-    inactive_combos = len(combos) - active_combos
+    enriched_combos = []
+    for c in combos:
+        if not isinstance(c, dict):
+            continue
+        crow = dict(c)
+        cc_k = str(crow.get("combo_code") or "").strip().upper()
+        pr_live = pre_by_code.get(cc_k) or {}
+        crow["finished_packs"] = int(pr_live.get("total_combos") or 0)
+        crow["available_packs"] = int(pr_live.get("available_combos") or 0)
+        crow["reserved_packs"] = int(pr_live.get("reserved_combos") or 0)
+        crow["opening_packs"] = int(pr_live.get("opening_combos") or 0)
+        crow["packed_today_packs"] = int(pr_live.get("packed_today_combos") or 0)
+        crow["pre_locations"] = list(pr_live.get("locations") or [])
+        enriched_combos.append(crow)
+
+    active_combos = sum(1 for c in enriched_combos if c.get("status", "Đang sử dụng") == "Đang sử dụng")
+    inactive_combos = len(enriched_combos) - active_combos
     missing_combos = sum(
-        1 for c in combos
-        if isinstance(c, dict) and (not c.get("components") or not str(c.get("name") or "").strip())
+        1 for c in enriched_combos
+        if (not c.get("components") or not str(c.get("name") or "").strip())
     )
+    total_combo_finished_packs = int(inv_sum.get("pre_combos_total") or 0)
+    total_combo_available_packs = int(inv_sum.get("pre_combos_avail") or 0)
+    total_combo_reserved_packs = int(inv_sum.get("pre_combos_reserved") or 0)
 
     pending_app = len(approvals.get("pending_tickets", [])) if isinstance(approvals, dict) else 0
     pending_stk = len([
@@ -4725,20 +4775,24 @@ async def _build_real_manager_products_payload(env):
 
     return {
         "success": True,
+        "warehouse_id": wh_id,
         "kpis": {
             "total_groups": len(groups),
             "total_skus": len(enriched),
             "active_skus": active_skus,
             "inactive_skus": inactive_skus,
             "missing_info_skus": missing_info_skus,
-            "total_combos": len(combos),
+            "total_combos": len(enriched_combos),
             "active_combos": active_combos,
             "inactive_combos": inactive_combos,
             "missing_combos": missing_combos,
+            "total_combo_finished_packs": total_combo_finished_packs,
+            "total_combo_available_packs": total_combo_available_packs,
+            "total_combo_reserved_packs": total_combo_reserved_packs,
         },
         "groups": groups,
         "products": enriched,
-        "combos": combos,
+        "combos": enriched_combos,
         "import_history": import_history[:30],
         "sidebar_badges": {
             "approvals": pending_app,
@@ -4775,24 +4829,29 @@ async def _handle_manager_products_catalog_api(env, request, path: str, method: 
 
     # 1. GET /manager/api/products -> Toàn bộ dữ liệu 3 tab + 6 KPI thực từ D1
     if path == "/manager/api/products" and method == "GET":
-        payload = await _build_real_manager_products_payload(env)
+        wh_id = str((qs.get("warehouse_id") or ["ALL"])[0] or "ALL").strip().upper()
+        payload = await _build_real_manager_products_payload(env, wh_id)
         return json_response(payload)
 
     # 2. GET /manager/api/products/export -> Xuất Excel/CSV theo tab SKU hoặc Combo
     if path == "/manager/api/products/export" and method == "GET":
         scope = str((qs.get("scope") or ["skus"])[0] or "skus").strip().lower()
-        payload = await _build_real_manager_products_payload(env)
+        wh_id = str((qs.get("warehouse_id") or ["ALL"])[0] or "ALL").strip().upper()
+        payload = await _build_real_manager_products_payload(env, wh_id)
         out = io.StringIO()
         out.write("\ufeff")
         w = csv.writer(out)
         ts_slug = (datetime.now(timezone.utc) + timedelta(hours=7)).strftime("%Y%m%d_%H%M")
         if scope == "combos":
-            w.writerow(["Mã Combo", "Tên Combo", "Nhóm sản phẩm", "Phiên bản", "Số thành phần", "Định mức (PCS/Combo)", "Chi tiết thành phần", "Trạng thái", "Cập nhật"])
+            w.writerow(["Mã Combo", "Tên Combo", "Nhóm sản phẩm", "Phiên bản", "Số thành phần", "Định mức (PCS/Combo)", "Thành phẩm tồn kho (Pack)", "Khả dụng (Pack)", "Đang giữ (Pack)", "Vị trí PRE", "Chi tiết thành phần", "Trạng thái", "Cập nhật"])
             for c in payload.get("combos", []):
                 comp_str = " + ".join(f"{x.get('qty_pcs')}x {x.get('sku')} ({x.get('name')})" for x in (c.get("components") or []))
                 w.writerow([
                     c.get("combo_code"), c.get("name"), c.get("group_name"), c.get("current_version"),
-                    len(c.get("components") or []), c.get("total_pcs_per_combo"), comp_str, c.get("status"), c.get("updated_at")
+                    len(c.get("components") or []), c.get("total_pcs_per_combo"),
+                    int(c.get("finished_packs") or 0), int(c.get("available_packs") or 0), int(c.get("reserved_packs") or 0),
+                    ", ".join(c.get("pre_locations") or []) or "—",
+                    comp_str, c.get("status"), c.get("updated_at")
                 ])
             fname = f"SANOVA_DanhMucCombo_{ts_slug}.csv"
         else:
@@ -6261,7 +6320,7 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             today_api_errors = 0
             for l in (logs if isinstance(logs, list) else []):
                 dt_vn = _parse_audit_log_dt_vn(l)
-                if dt_vn and dt_vn.date() == today_vn_date and _is_log_failed(l):
+                if dt_vn and dt_vn.date() == today_vn_date and _is_log_api_error(l):
                     today_api_errors += 1
             health = await _run_system_health_check(
                 self.env, request=request, today_api_errors=today_api_errors, sys_cfg=sys_cfg
@@ -6313,9 +6372,9 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
                 today_requests += 1
                 act_low = str(l.get("action") or "").lower()
                 failed_flag = _is_log_failed(l)
-                if failed_flag:
+                if _is_log_api_error(l):
                     today_api_errors += 1
-                elif "đăng nhập" in act_low:
+                if not failed_flag and "đăng nhập" in act_low:
                     today_logins += 1
 
             # Thống kê sự cố thực tế từ D1

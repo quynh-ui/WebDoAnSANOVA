@@ -420,8 +420,8 @@
             </button>
         </section>
 
-        <!-- 3B. 4 THẺ KPI RIÊNG CHO TAB DANH MỤC COMBO / PRE (THEO ẢNH MẪU) -->
-        <section class="kpi-grid-4" id="kpiSectionCombos" style="display:none;">
+        <!-- 3B. 5 THẺ KPI RIÊNG CHO TAB DANH MỤC COMBO / PRE (ĐỒNG BỘ TỒN THÀNH PHẨM KHU PRE & TỔNG QUAN) -->
+        <section class="kpi-grid-4" id="kpiSectionCombos" style="display:none;grid-template-columns:repeat(5,minmax(0,1fr));">
             <button type="button" class="kpi-card" onclick="quickFilterCombo('all')">
                 <div class="kpi-ic" style="background:#f3e8ff;color:#7e22ce;">
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
@@ -429,6 +429,16 @@
                 <div>
                     <div class="kpi-lbl">Tổng Combo</div>
                     <div class="kpi-val" id="kpiComboTotal">0</div>
+                </div>
+            </button>
+            <button type="button" class="kpi-card" onclick="quickFilterCombo('all')" title="Đồng bộ 100% với Tổng quan & Giám sát tồn kho (Khu PRE)">
+                <div class="kpi-ic" style="background:#ecfdf5;color:#059669;">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
+                <div style="min-width:0;">
+                    <div class="kpi-lbl">Thành phẩm kho (PRE)</div>
+                    <div class="kpi-val" id="kpiComboFinishedPacks" style="color:#065f46;font-size:19px;">0 Pack</div>
+                    <div id="kpiComboFinishedSub" style="font-size:10.8px;color:#64748b;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Khả dụng: 0 Pack</div>
                 </div>
             </button>
             <button type="button" class="kpi-card" onclick="quickFilterCombo('active')">
@@ -599,16 +609,17 @@
                             <tr>
                                 <th>Mã Combo</th>
                                 <th>Tên Combo</th>
-                                <th>Nhóm sản phẩm</th>
-                                <th>Số thành phần</th>
-                                <th>Định mức (PCS/Combo)</th>
+                                <th>Nhóm</th>
+                                <th>Thành phần</th>
+                                <th>Định mức</th>
+                                <th>Thành phẩm kho</th>
                                 <th>Trạng thái</th>
                                 <th>Cập nhật</th>
                                 <th style="text-align:right;">Thao tác</th>
                             </tr>
                         </thead>
                         <tbody id="comboTableBody">
-                            <tr><td colspan="8" style="text-align:center;padding:26px;color:#64748b;">Đang tải danh mục Combo...</td></tr>
+                            <tr><td colspan="9" style="text-align:center;padding:26px;color:#64748b;">Đang tải danh mục Combo...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -973,7 +984,9 @@
 
         async function loadCatalog() {
             try {
-                const res = await fetch('/manager/api/products', { credentials: 'include' });
+                const whSel = document.getElementById('topWhSelect');
+                const whId = (whSel && whSel.value) ? whSel.value : 'ALL';
+                const res = await fetch(`/manager/api/products?warehouse_id=${encodeURIComponent(whId)}`, { credentials: 'include' });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
                     showToast(data.error || 'Không thể tải danh mục sản phẩm.', 'err');
@@ -1031,6 +1044,16 @@
             document.getElementById('kpiComboActive').textContent = fmtNum(k.active_combos || 0);
             document.getElementById('kpiComboInactive').textContent = fmtNum(k.inactive_combos || 0);
             document.getElementById('kpiComboMissing').textContent = fmtNum(k.missing_combos || 0);
+            const finEl = document.getElementById('kpiComboFinishedPacks');
+            const finSubEl = document.getElementById('kpiComboFinishedSub');
+            if (finEl) finEl.textContent = `${fmtNum(k.total_combo_finished_packs || 0)} Pack`;
+            if (finSubEl) {
+                const avPk = Number(k.total_combo_available_packs || 0);
+                const resPk = Number(k.total_combo_reserved_packs || 0);
+                finSubEl.textContent = resPk > 0
+                    ? `Khả dụng: ${fmtNum(avPk)} · Giữ: ${fmtNum(resPk)}`
+                    : `Khả dụng: ${fmtNum(avPk)} Pack`;
+            }
         }
 
         function populateFilterDropdowns() {
@@ -1245,19 +1268,29 @@
 
             const tbody = document.getElementById('comboTableBody');
             if (!pageItems.length) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:26px;color:#64748b;">Chưa có Combo / PRE nào phù hợp bộ lọc. Bấm <strong>+ Thêm Combo</strong> để khởi tạo công thức.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:26px;color:#64748b;">Chưa có Combo / PRE nào phù hợp bộ lọc. Bấm <strong>+ Thêm Combo</strong> để khởi tạo công thức.</td></tr>';
             } else {
                 tbody.innerHTML = pageItems.map(c => {
                     const isAct = c.status === 'Đang sử dụng';
                     const isSel = c.combo_code === state.selectedComboCode;
                     const compCnt = (c.components || []).length;
+                    const finPk = Number(c.finished_packs || 0);
+                    const avPk = Number(c.available_packs || 0);
+                    const resPk = Number(c.reserved_packs || 0);
+                    const stockSub = resPk > 0
+                        ? `Khả dụng: ${fmtNum(avPk)} · Giữ: ${fmtNum(resPk)}`
+                        : `Khả dụng: ${fmtNum(avPk)}`;
                     return `
                         <tr class="${isSel ? 'row-selected' : ''}" style="cursor:pointer;" onclick="selectCombo('${escHtml(c.combo_code)}')">
                             <td><span class="sku-code-btn">${escHtml(c.combo_code)}</span></td>
                             <td style="font-weight:700;">${escHtml(c.name)}</td>
                             <td>${escHtml(c.group_name || '—')}</td>
-                            <td style="font-weight:700;">${compCnt} SKU</td>
-                            <td style="font-weight:800;color:#065f46;">${fmtNum(c.total_pcs_per_combo || 0)} PCS</td>
+                            <td style="font-weight:700;white-space:nowrap;">${compCnt} SKU</td>
+                            <td style="font-weight:800;color:#065f46;white-space:nowrap;">${fmtNum(c.total_pcs_per_combo || 0)} PCS</td>
+                            <td style="white-space:nowrap;">
+                                <div style="font-weight:800;color:${finPk > 0 ? '#065f46' : '#64748b'};">${fmtNum(finPk)} Pack</div>
+                                <div style="font-size:10.8px;color:#64748b;">${stockSub}</div>
+                            </td>
                             <td><span class="pill ${isAct ? 'pill-green' : 'pill-slate'}"><span class="pill-dot"></span>${escHtml(c.status)}</span></td>
                             <td style="font-size:11.6px;color:#64748b;white-space:nowrap;">${escHtml(c.updated_at || '—')}</td>
                             <td style="text-align:right;" onclick="event.stopPropagation()">
@@ -1305,11 +1338,36 @@
             const totPcs = previewVersion ? (previewVersion.total_pcs_per_combo || 0) : (combo.total_pcs_per_combo || 0);
             const versions = Array.isArray(combo.versions) ? combo.versions : [];
             const activeVerLabel = previewVersion ? previewVersion.version : (combo.current_version || 'v1.0');
+            const finPk = Number(combo.finished_packs || 0);
+            const avPk = Number(combo.available_packs || 0);
+            const resPk = Number(combo.reserved_packs || 0);
+            const packedToday = Number(combo.packed_today_packs || 0);
+            const locsText = (Array.isArray(combo.pre_locations) && combo.pre_locations.length)
+                ? combo.pre_locations.join(', ')
+                : 'Chưa lưu khu PRE';
 
             box.innerHTML = `
                 <div class="card-head" style="margin-bottom:12px;">
                     <div class="card-title">Chi tiết Combo: ${escHtml(combo.combo_code)}</div>
                     <span class="pill ${isAct ? 'pill-green' : 'pill-slate'}">${escHtml(combo.status)}</span>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px;padding:10px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;">
+                    <div>
+                        <div style="font-size:11px;color:#047857;font-weight:600;">Thành phẩm trong kho</div>
+                        <div style="font-size:17px;font-weight:800;color:#065f46;">${fmtNum(finPk)} Pack</div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px;color:#047857;font-weight:600;">Khả dụng</div>
+                        <div style="font-size:17px;font-weight:800;color:#15803d;">${fmtNum(avPk)} Pack</div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px;color:#047857;font-weight:600;">Đang giữ / Hôm nay</div>
+                        <div style="font-size:13px;font-weight:700;color:#0f172a;margin-top:3px;">Giữ: ${fmtNum(resPk)}${packedToday > 0 ? ` · +${fmtNum(packedToday)}` : ''}</div>
+                    </div>
+                    <div style="grid-column:1 / -1;font-size:11.5px;color:#065f46;border-top:1px dashed #a7f3d0;padding-top:6px;display:flex;justify-content:space-between;gap:8px;">
+                        <span><strong>Vị trí Khu PRE:</strong> ${escHtml(locsText)}</span>
+                        <span style="color:#047857;">Đồng bộ Tổng quan &amp; Kho</span>
+                    </div>
                 </div>
                 <div class="meta-grid">
                     <div class="meta-k">Tên Combo</div><div class="meta-v">${escHtml(combo.name)}</div>
@@ -1735,7 +1793,9 @@
 
         /* ====== XUẤT & NHẬP EXCEL DANH MỤC SKU (QUẢN LÝ DỮ LIỆU) ====== */
         function exportCatalogCsv(scope) {
-            window.location.href = `/manager/api/products/export?scope=${encodeURIComponent(scope)}`;
+            const whSel = document.getElementById('topWhSelect');
+            const whId = (whSel && whSel.value) ? whSel.value : 'ALL';
+            window.location.href = `/manager/api/products/export?scope=${encodeURIComponent(scope)}&warehouse_id=${encodeURIComponent(whId)}`;
         }
 
         function openExcelImportHub(ev) {
