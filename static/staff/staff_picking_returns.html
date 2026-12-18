@@ -1599,33 +1599,130 @@
         }
 
         async function toggleInlineCamera(targetInputId) {
-            if (prState.camRunning) { await stopInlineCamera(); return; }
-            if (typeof Html5Qrcode === 'undefined') return showToast('Trình duyệt chưa tải thư viện camera.', true);
             const el = document.getElementById('inlineCamBox');
             if (!el) return;
+            if (prState.camRunning || prState.camPickerOpen) {
+                await stopInlineCamera();
+                return;
+            }
+            prState.camPickerOpen = true;
+            prState.camTargetInput = targetInputId || 'inpPickScan';
+
+            const phoneSt = window.SanovaPhoneScanner ? window.SanovaPhoneScanner.getState() : { session: null };
+            const sess = phoneSt && phoneSt.session && phoneSt.session.status === 'connected' ? phoneSt.session : null;
+            const devName = sess ? (sess.device_label || 'Điện thoại di động') : '';
+
             el.style.display = 'block';
+            el.innerHTML = `
+                <div style="background:#f8faf9;border:1px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:10px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;">
+                        <strong style="font-size:12.5px;color:#052e22;">Chọn thiết bị quét QR / Barcode</strong>
+                        <button type="button" onclick="stopInlineCamera()" style="border:none;background:none;color:#64748b;font-size:15px;cursor:pointer;font-weight:800;">✕</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                        <button type="button" class="btn-soft" id="btnPickCamPc" style="height:38px;justify-content:center;font-size:12px;" onclick="startPickingPcCamera('${esc(prState.camTargetInput)}')">
+                            📷 Camera máy tính
+                        </button>
+                        <button type="button" class="btn-soft" id="btnPickCamPhone" style="height:38px;justify-content:center;font-size:12px;${sess ? 'border-color:#066e56;background:#ecfdf5;color:#065f46;font-weight:800;' : ''}" onclick="useConnectedPhoneForPicking()">
+                            📱 ${sess ? 'Dùng điện thoại đang kết nối' : 'Quét bằng điện thoại'}
+                        </button>
+                    </div>
+                    <div id="inlineCamStatusArea">
+                        ${sess ? `
+                            <div style="background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:10px 12px;font-size:12px;color:#065f46;line-height:1.5;">
+                                <div style="font-weight:800;">● Đang kết nối với thiết bị: ${esc(devName)}</div>
+                                <div style="margin-top:3px;color:#334155;">Thiết bị đã kết nối từ trước đang sẵn sàng — bạn có thể dùng <strong>${esc(devName)}</strong> quét trực tiếp tem QR/Barcode của Box, hệ thống sẽ tự động điền và đối chiếu ngay tại Bước 3 này.</div>
+                            </div>
+                        ` : `
+                            <div style="font-size:12px;color:#64748b;">Chọn <strong>Camera máy tính</strong> để mở webcam, hoặc chọn <strong>Quét bằng điện thoại</strong> để kiểm tra kết nối điện thoại.</div>
+                        `}
+                    </div>
+                    <div id="inlineCamVideoReader" style="display:none;margin-top:8px;border-radius:10px;overflow:hidden;"></div>
+                </div>
+            `;
+            if (sess && window.SanovaPhoneScanner) {
+                window.SanovaPhoneScanner.claimActiveTab();
+            }
+        }
+
+        function useConnectedPhoneForPicking() {
+            const area = document.getElementById('inlineCamStatusArea');
+            const vid = document.getElementById('inlineCamVideoReader');
+            if (prState.html5Qr && prState.camRunning) {
+                try { prState.html5Qr.stop(); prState.html5Qr.clear(); } catch (_) {}
+                prState.camRunning = false;
+            }
+            if (vid) vid.style.display = 'none';
+
+            const phoneSt = window.SanovaPhoneScanner ? window.SanovaPhoneScanner.getState() : { session: null };
+            const sess = phoneSt && phoneSt.session && phoneSt.session.status === 'connected' ? phoneSt.session : null;
+            if (sess) {
+                const devName = sess.device_label || 'Điện thoại di động';
+                if (window.SanovaPhoneScanner) window.SanovaPhoneScanner.claimActiveTab();
+                if (area) {
+                    area.innerHTML = `
+                        <div style="background:#ecfdf5;border:1px solid #86efac;border-radius:10px;padding:10px 12px;font-size:12px;color:#065f46;line-height:1.5;">
+                            <div style="font-weight:800;">● Đang kết nối với thiết bị: ${esc(devName)}</div>
+                            <div style="margin-top:3px;color:#334155;">Hãy đưa camera <strong>${esc(devName)}</strong> vào tem QR / Barcode của Box cần lấy — kết quả quét sẽ tự động chuyển vào Bước 3.</div>
+                        </div>
+                    `;
+                }
+                showToast(`✓ Đang dùng thiết bị ${devName} để quét mã Box ở Bước 3.`);
+            } else {
+                if (area) {
+                    area.innerHTML = `
+                        <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:12px;color:#92400e;line-height:1.5;">
+                            <div style="font-weight:800;">⚠ Chưa có điện thoại nào được kết nối</div>
+                            <div style="margin-top:3px;">Vui lòng kết nối điện thoại một lần tại trung tâm <strong>Quét QR / Barcode</strong> để sử dụng xuyên suốt cho chức năng Lấy hàng.</div>
+                            <div style="margin-top:8px;">
+                                <a href="/staff/scan" class="btn-soft" style="height:32px;padding:0 12px;font-size:12px;display:inline-flex;align-items:center;text-decoration:none;border-color:#066e56;color:#066e56;background:#fff;">📱 Mở trang Quét QR / Barcode để kết nối →</a>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        async function startPickingPcCamera(targetInputId) {
+            if (typeof Html5Qrcode === 'undefined') return showToast('Trình duyệt chưa tải thư viện camera.', true);
+            const vid = document.getElementById('inlineCamVideoReader');
+            const area = document.getElementById('inlineCamStatusArea');
+            if (!vid) return;
+            if (prState.html5Qr && prState.camRunning) {
+                try { await prState.html5Qr.stop(); await prState.html5Qr.clear(); } catch (_) {}
+                prState.camRunning = false;
+            }
             try {
-                prState.html5Qr = new Html5Qrcode('inlineCamBox');
-                await prState.html5Qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 200, height: 120 } }, (txt) => {
+                const cams = await Html5Qrcode.getCameras();
+                if (!cams || !cams.length) {
+                    if (area) area.innerHTML = `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#b91c1c;font-weight:700;">⚠ Hiện chưa phát hiện Camera nào kết nối với máy tính. Vui lòng kiểm tra webcam hoặc chọn Quét bằng điện thoại.</div>`;
+                    return;
+                }
+                vid.style.display = 'block';
+                if (area) area.innerHTML = `<div style="font-size:12px;color:#065f46;font-weight:700;">● Đang bật Camera máy tính (${esc(cams[0].label || 'Webcam')}) — đưa mã QR/Barcode Box vào khung hình.</div>`;
+                prState.html5Qr = new Html5Qrcode('inlineCamVideoReader');
+                await prState.html5Qr.start(cams[0].id, { fps: 10, qrbox: { width: 220, height: 140 } }, (txt) => {
                     prState.scanInputVal = txt;
-                    const inp = document.getElementById(targetInputId);
+                    const inp = document.getElementById(targetInputId || 'inpPickScan');
                     if (inp) inp.value = txt;
                     stopInlineCamera();
                     submitScanPick();
                 }, () => {});
                 prState.camRunning = true;
             } catch (err) {
-                el.style.display = 'none';
-                showToast('Không mở được camera: ' + (err?.message || 'Chưa cấp quyền'), true);
+                vid.style.display = 'none';
+                if (area) area.innerHTML = `<div style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:12px;color:#b91c1c;font-weight:700;">⚠ Không thể mở Camera máy tính (${esc(err?.message || 'Chưa cấp quyền camera')}). Bạn có thể chuyển sang Quét bằng điện thoại.</div>`;
             }
         }
+
         async function stopInlineCamera() {
             if (prState.html5Qr && prState.camRunning) {
                 try { await prState.html5Qr.stop(); await prState.html5Qr.clear(); } catch (_) {}
             }
             prState.camRunning = false;
+            prState.camPickerOpen = false;
             const el = document.getElementById('inlineCamBox');
-            if (el) el.style.display = 'none';
+            if (el) { el.style.display = 'none'; el.innerHTML = ''; }
         }
 
         // PICKING API CALLS
