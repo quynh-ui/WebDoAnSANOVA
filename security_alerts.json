@@ -1,5 +1,25 @@
 [
   {
+    "id": "SEC-20261218-B943E8",
+    "event_type": "Sử dụng phiên đã bị thu hồi",
+    "severity": "Cao",
+    "username": "staffC",
+    "description": "Phát hiện yêu cầu tới /api/scanner/sessions/active dùng phiên đã thu hồi của staffC",
+    "ip": "127.0.0.1",
+    "device": "Windows · Chrome",
+    "event_count": 4,
+    "created_at": "18/12/2026 10:11",
+    "created_at_iso": "2026-12-18T03:11:54.507236+00:00",
+    "time_short": "10:11",
+    "date": "2026-12-18",
+    "status": "Chưa xử lý",
+    "resolution_note": "",
+    "resolved_by": "",
+    "resolved_at": "",
+    "incident_id": "",
+    "updated_at": "18/12/2026 10:11"
+  },
+  {
     "id": "SEC-20261215-4D1F2D",
     "event_type": "Sử dụng phiên đã bị thu hồi",
     "severity": "Cao",

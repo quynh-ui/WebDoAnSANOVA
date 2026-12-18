@@ -782,15 +782,49 @@
                 ? (t.has_discrepancy ? '✓ Xác nhận nhập thực tế' : '✓ Xác nhận nhập kho')
                 : '✓ Xác nhận bàn giao';
 
+            const hasSurplus = isInbound && Number(t.diff_pcs || 0) > 0;
+            const surplusBoxHtml = hasSurplus ? `
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+                    <div style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px;">⚠ Phiếu nhập có hàng dư (+${fmtNum(t.diff_pcs)} PCS) — Chọn phương án xử lý phần hàng dư:</div>
+                    <select id="mgrSurplusDecision" style="width:100%;height:34px;border:1px solid #f59e0b;border-radius:8px;padding:0 10px;font-size:12.5px;font-weight:700;color:#0f172a;background:#fff;">
+                        <option value="accept_surplus">Chấp nhận phần hàng dư — cộng đủ thực nhận vào tồn khả dụng</option>
+                        <option value="reject_surplus">Không chấp nhận phần dư — chỉ duyệt theo phiếu, tách phần dư chờ trả NCC</option>
+                    </select>
+                </div>
+            ` : '';
+
+            const inboundOptionsHtml = isInbound ? `
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <div>
+                        <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Phương án yêu cầu xử lý lại</label>
+                        <select id="mgrRequestType" style="width:100%;height:33px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;font-size:12px;font-weight:600;background:#fff;">
+                            <option value="recount">Yêu cầu kiểm đếm lại</option>
+                            <option value="verify_discrepancy">Yêu cầu xác minh chênh lệch</option>
+                            <option value="verify_slot">Yêu cầu kiểm tra vị trí lưu trữ</option>
+                            <option value="general">Yêu cầu bổ sung thông tin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;">Phạm vi từ chối (nếu từ chối)</label>
+                        <select id="mgrRejectScope" style="width:100%;height:33px;border:1px solid #cbd5e1;border-radius:8px;padding:0 8px;font-size:12px;font-weight:600;background:#fff;">
+                            <option value="full">Từ chối toàn bộ phiếu</option>
+                            <option value="partial">Từ chối một phần hàng</option>
+                        </select>
+                    </div>
+                </div>
+            ` : '';
+
             const footerHtml = canAct ? `
                 <div class="sub-box" style="background:#fff;">
+                    ${surplusBoxHtml}
+                    ${inboundOptionsHtml}
                     <div class="sub-title">
-                        <span>${t.has_discrepancy ? 'Ghi chú xử lý sai lệch * (bắt buộc)' : 'Ghi chú xử lý / lý do (bắt buộc khi Yêu cầu bổ sung hoặc Từ chối)'}</span>
+                        <span>${t.has_discrepancy ? 'Ghi chú xử lý sai lệch * (bắt buộc)' : 'Ghi chú xử lý / lý do (bắt buộc khi Yêu cầu xử lý lại hoặc Từ chối)'}</span>
                     </div>
-                    <textarea id="mgrActionNote" class="note-area" placeholder="${t.has_discrepancy ? 'Nhập nguyên nhân thiếu/thừa hàng và phương án xử lý...' : 'Nhập ghi chú xác nhận, nội dung yêu cầu nhân viên bổ sung hoặc lý do từ chối...'}" oninput="state.draftNotes['${escHtml(t.id)}']=this.value">${escHtml(draftNote)}</textarea>
+                    <textarea id="mgrActionNote" class="note-area" placeholder="${t.has_discrepancy ? 'Nhập nguyên nhân thiếu/thừa hàng và phương án xử lý...' : 'Nhập ghi chú xác nhận, nội dung yêu cầu nhân viên kiểm tra lại hoặc lý do từ chối...'}" oninput="state.draftNotes['${escHtml(t.id)}']=this.value">${escHtml(draftNote)}</textarea>
                     <div class="action-bar">
-                        <button type="button" class="btn btn-danger-outline" onclick="handleTicketAction('${escHtml(t.id)}', 'reject')">✕ Từ chối</button>
-                        <button type="button" class="btn" onclick="handleTicketAction('${escHtml(t.id)}', 'request-info')">💬 Yêu cầu bổ sung</button>
+                        <button type="button" class="btn btn-danger-outline" onclick="handleTicketAction('${escHtml(t.id)}', 'reject')">✕ Từ chối tiếp nhận</button>
+                        <button type="button" class="btn" onclick="handleTicketAction('${escHtml(t.id)}', 'request-info')">↩ Yêu cầu xử lý lại</button>
                         <button type="button" class="btn btn-primary" onclick="handleTicketAction('${escHtml(t.id)}', 'confirm')">${confirmBtnLabel}</button>
                     </div>
                 </div>
@@ -857,15 +891,27 @@
                 return;
             }
 
+            const surplusDecision = document.getElementById('mgrSurplusDecision')?.value || 'accept_surplus';
+            const requestType = document.getElementById('mgrRequestType')?.value || 'general';
+            const rejectScope = document.getElementById('mgrRejectScope')?.value || 'full';
+            const reqTypeText = {
+                recount: 'Yêu cầu kiểm đếm lại',
+                verify_discrepancy: 'Yêu cầu xác minh chênh lệch',
+                verify_slot: 'Yêu cầu kiểm tra vị trí lưu trữ',
+                general: 'Yêu cầu bổ sung thông tin'
+            }[requestType] || 'Yêu cầu xử lý lại';
+
             let title = 'Xác nhận phiếu';
             let msg = '';
             let okLbl = 'Xác nhận';
             let isDanger = false;
             if (action === 'confirm') {
                 if (t.category === 'INBOUND' && t.has_discrepancy) {
-                    title = `Xác nhận nhập thực tế phiếu ${t.id}`;
-                    msg = `Phiếu đang <strong>${escHtml(t.discrepancy_label)}</strong>.<br><br>Hệ thống sẽ <strong>chỉ tăng tồn kho khả dụng đúng theo thực tế (${escHtml(t.qty_actual_label)})</strong> và ghi nhận phần thiếu để theo dõi, tuyệt đối không xác nhận theo số dự kiến (${escHtml(t.qty_expected_label)}).`;
-                    okLbl = 'Xác nhận nhập thực tế';
+                    title = `Xác nhận nhập kho phiếu ${t.id}`;
+                    msg = surplusDecision === 'reject_surplus'
+                        ? `Phiếu đang <strong>${escHtml(t.discrepancy_label)}</strong>.<br><br>Hệ thống sẽ <strong>chỉ cộng tồn khả dụng đúng theo số lượng phiếu</strong>; các Box dư sẽ bị tách riêng (Tạm khóa chờ trả NCC), hàng hư hỏng không cộng vào tồn khả dụng.`
+                        : `Phiếu đang <strong>${escHtml(t.discrepancy_label)}</strong>.<br><br>Hệ thống sẽ <strong>tăng tồn kho khả dụng theo số lượng hàng đạt thực tế (${escHtml(t.qty_actual_label)})</strong>; hàng hư hỏng (nếu có) được tách riêng không cộng tồn khả dụng.`;
+                    okLbl = 'Xác nhận nhập kho';
                 } else if (t.category === 'INBOUND') {
                     title = `Xác nhận nhập kho ${t.id}`;
                     msg = `Xác nhận chuyển <strong>${escHtml(t.qty_actual_label)}</strong> từ trạng thái <em>Đã lên kệ – Chờ xác nhận</em> sang <strong>tồn kho khả dụng</strong> và gửi thông báo về Nhân viên kho?`;
@@ -874,12 +920,13 @@
                     msg = `Xác nhận bàn giao <strong>${escHtml(t.qty_actual_label)}</strong>? Hệ thống sẽ chuyển trạng thái đơn từ OUT sang <strong>Đã xuất</strong> (không trừ tồn trên kệ lần hai) và đồng bộ cho Điều phối viên.`;
                 }
             } else if (action === 'request-info') {
-                title = `Trả phiếu ${t.id} yêu cầu bổ sung`;
-                msg = `Phiếu sẽ được chuyển sang tab <strong>Yêu cầu bổ sung</strong> và gửi thông báo tới Nhân viên kho kèm nội dung:<br><br><em>"${escHtml(note)}"</em>`;
-                okLbl = 'Gửi yêu cầu bổ sung';
+                title = `${reqTypeText} · ${t.id}`;
+                msg = `Phiếu sẽ được trả về Nhân viên kho với phương án <strong>${escHtml(reqTypeText)}</strong> và giữ nguyên hàng ở trạng thái chưa khả dụng:<br><br><em>"${escHtml(note)}"</em>`;
+                okLbl = 'Gửi yêu cầu';
             } else {
-                title = `Từ chối phiếu ${t.id}`;
-                msg = `Bạn có chắc muốn <strong>từ chối</strong> phiếu <strong>${escHtml(t.id)}</strong> với lý do:<br><br><em>"${escHtml(note)}"</em><br><br>Tồn kho khả dụng sẽ không thay đổi và sức chứa kệ tạm giữ (nếu có) sẽ được hoàn trả.`;
+                const scopeLbl = rejectScope === 'partial' ? 'từ chối một phần hàng' : 'từ chối toàn bộ phiếu';
+                title = `Xác nhận ${scopeLbl} · ${t.id}`;
+                msg = `Bạn có chắc muốn <strong>${scopeLbl}</strong> <strong>${escHtml(t.id)}</strong> với lý do:<br><br><em>"${escHtml(note)}"</em><br><br>Tồn kho khả dụng sẽ <strong>không thay đổi</strong>. Các Box đã nằm trên kệ <strong>không bị xóa hay tự giảm tồn vật lý</strong> mà được chuyển sang trạng thái <em>Tạm khóa (Chờ hạ kệ / trả NCC)</em> và ghi nhận đầy đủ lịch sử.`;
                 okLbl = 'Xác nhận từ chối';
                 isDanger = true;
             }
@@ -892,6 +939,9 @@
                     version: t.version || 1,
                     note,
                     reason: note,
+                    surplus_decision: surplusDecision,
+                    request_type: requestType,
+                    reject_scope: rejectScope,
                     accept_actual_discrepancy: action === 'confirm' && !!t.has_discrepancy,
                     confirm_mode: t.has_discrepancy ? 'ACTUAL_ONLY' : 'STANDARD',
                 };

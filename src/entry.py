@@ -12593,6 +12593,9 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                     return json_response({"success": False, "error": "Phiếu này đã được xác nhận thành công trước đó, không thể duyệt lại."}, 409)
 
                 confirm_note = (body.get("note") or body.get("reason") or "").strip()
+                surplus_decision = str(body.get("surplus_decision") or "accept_surplus").strip().lower()
+                if surplus_decision not in ("accept_surplus", "reject_surplus"):
+                    surplus_decision = "accept_surplus"
                 accept_actual = bool(body.get("accept_actual_discrepancy") or body.get("confirm_mode") == "ACTUAL_ONLY" or not target.get("has_discrepancy"))
 
                 validation_errors = _validate_approval_conditions(
@@ -12610,7 +12613,8 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                 if target.get("has_discrepancy"):
                     target["discrepancy_resolved"] = True
                     target["discrepancy_resolution_note"] = confirm_note
-                    target["approved_mode"] = "ACTUAL_ONLY"
+                    target["surplus_decision"] = surplus_decision
+                    target["approved_mode"] = "EXPECTED_ONLY_SURPLUS_HELD" if surplus_decision == "reject_surplus" else "ACTUAL_ONLY"
                     target["remaining_shortage_pcs"] = max(0, int(target.get("expected_pcs") or 0) - int(target.get("actual_pcs") or 0))
                     target["remaining_shortage_boxes"] = max(0, int(target.get("expected_boxes") or 0) - int(target.get("actual_boxes") or 0))
 
@@ -12624,13 +12628,28 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                         items_list = wh_data.setdefault("items", [])
                         boxes_list = wh_data.setdefault("boxes", [])
 
-                        # QUY TẮC CẬP NHẬT TỒN KHO: Chỉ tăng tồn khả dụng đúng theo SỐ LƯỢNG THỰC TẾ đã nhận (KHÔNG BAO GIỜ dùng số dự kiến!)
+                        # QUY TẮC CẬP NHẬT TỒN KHO:
+                        # - Hàng hư hỏng (damaged_pcs) tách riêng, KHÔNG cộng vào tồn khả dụng.
+                        # - Nếu có hàng dư và Quản lý chọn `reject_surplus`, chỉ cộng tối đa số lượng theo phiếu; phần dư tách riêng chờ trả NCC.
+                        sku_max_approved_boxes = {}
                         for it in target.get("items") or []:
                             sku = str(it.get("sku") or "").strip().upper()
                             if not sku:
                                 continue
-                            add_pcs = max(0, int(it.get("received_pcs") or it.get("passed_pcs") or 0))
-                            add_boxes = max(0, int(it.get("received_boxes") or 0))
+                            rec_pcs = max(0, int(it.get("received_pcs") or it.get("passed_pcs") or 0))
+                            dmg_pcs = max(0, int(it.get("damaged_pcs") or 0))
+                            good_pcs = max(0, rec_pcs - dmg_pcs)
+                            exp_pcs = max(0, int(it.get("expected_pcs") or good_pcs))
+                            rec_boxes = max(0, int(it.get("received_boxes") or 0))
+                            exp_boxes = max(0, int(it.get("expected_boxes") or rec_boxes))
+
+                            if surplus_decision == "reject_surplus" and good_pcs > exp_pcs:
+                                add_pcs = exp_pcs
+                                add_boxes = min(rec_boxes, exp_boxes) if exp_boxes > 0 else rec_boxes
+                            else:
+                                add_pcs = good_pcs
+                                add_boxes = rec_boxes
+                            sku_max_approved_boxes[sku] = sku_max_approved_boxes.get(sku, 0) + add_boxes
                             if add_pcs <= 0 and add_boxes <= 0:
                                 continue
                             p_name = str(it.get("product_name") or sku).strip()
@@ -12671,34 +12690,45 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                                     "total_system": add_pcs,
                                 })
 
-                        # Chuyển trạng thái Box từ "Đã lên kệ – Chờ xác nhận" sang "Đang lưu trữ" (khả dụng); không cộng trùng sức chứa kệ nếu slot_synced đã True!
+                        # Chuyển trạng thái Box đạt sang "Đang lưu trữ" (khả dụng); tách riêng Box hư hỏng & Box dư bị từ chối (nếu có)
                         wh_cfg_sync = False
                         existing_wh_box_ids = {str(x.get("box_id") or "").upper() for x in boxes_list if isinstance(x, dict)}
+                        sku_approved_box_counter = {}
                         for rec in inbound_receipts:
                             if isinstance(rec, dict) and rec.get("id") == ticket_id:
-                                rec["status"] = "Hoàn tất (nhập từng phần)" if target.get("has_discrepancy") else "Hoàn tất"
+                                rec["status"] = "Hoàn tất (tách hàng dư chờ trả NCC)" if surplus_decision == "reject_surplus" else ("Hoàn tất (nhập từng phần)" if target.get("has_discrepancy") else "Hoàn tất")
                                 rec["approved_by"] = actor_name
                                 rec["approved_at"] = now_str
                                 rec["manager_note"] = confirm_note
+                                rec["surplus_decision"] = surplus_decision
                                 for b in rec.get("boxes") or []:
-                                    if isinstance(b, dict) and b.get("box_status") != "Hư hỏng / Cách ly":
-                                        b["box_status"] = "Đang lưu trữ"
-                                        slot_c = str(b.get("shelf_position_id") or b.get("suggested_slot") or "").strip().upper()
-                                        if slot_c and not b.get("slot_synced"):
-                                            for wh in (warehouse_config.get("warehouses") or []):
-                                                for z in (wh.get("zones") or []):
-                                                    for rk in (z.get("racks") or []):
-                                                        for fl in (rk.get("floors") or []):
-                                                            for sl in (fl.get("slots") or []):
-                                                                if str(sl.get("slot_code") or "").strip().upper() == slot_c:
-                                                                    sl["current_boxes"] = int(sl.get("current_boxes") or 0) + 1
-                                                                    sl["current_weight"] = round(float(sl.get("current_weight") or 0) + float(b.get("weight") or 10.0), 1)
-                                                                    b["slot_synced"] = True
-                                                                    wh_cfg_sync = True
-                                        bid_u = str(b.get("box_id") or "").upper()
-                                        if bid_u and bid_u not in existing_wh_box_ids:
-                                            boxes_list.append(deepcopy(b))
-                                            existing_wh_box_ids.add(bid_u)
+                                    if not isinstance(b, dict) or b.get("box_status") == "Hư hỏng / Cách ly":
+                                        continue
+                                    b_sku = str(b.get("sku") or "").strip().upper()
+                                    cur_cnt = sku_approved_box_counter.get(b_sku, 0)
+                                    max_allowed = sku_max_approved_boxes.get(b_sku, 999999)
+                                    if surplus_decision == "reject_surplus" and cur_cnt >= max_allowed:
+                                        b["box_status"] = "Tạm khóa"
+                                        b["lock_reason"] = f"Hàng dư chờ trả NCC (Quản lý kho không duyệt phần dư phiếu {ticket_id})"
+                                        continue
+                                    sku_approved_box_counter[b_sku] = cur_cnt + 1
+                                    b["box_status"] = "Đang lưu trữ"
+                                    slot_c = str(b.get("shelf_position_id") or b.get("suggested_slot") or "").strip().upper()
+                                    if slot_c and not b.get("slot_synced"):
+                                        for wh in (warehouse_config.get("warehouses") or []):
+                                            for z in (wh.get("zones") or []):
+                                                for rk in (z.get("racks") or []):
+                                                    for fl in (rk.get("floors") or []):
+                                                        for sl in (fl.get("slots") or []):
+                                                            if str(sl.get("slot_code") or "").strip().upper() == slot_c:
+                                                                sl["current_boxes"] = int(sl.get("current_boxes") or 0) + 1
+                                                                sl["current_weight"] = round(float(sl.get("current_weight") or 0) + float(b.get("weight") or 10.0), 1)
+                                                                b["slot_synced"] = True
+                                                                wh_cfg_sync = True
+                                    bid_u = str(b.get("box_id") or "").upper()
+                                    if bid_u and bid_u not in existing_wh_box_ids:
+                                        boxes_list.append(deepcopy(b))
+                                        existing_wh_box_ids.add(bid_u)
 
                         wh_data["updated_at"] = now_str
                         await db_set_json(env, "warehouse_data", wh_data)
@@ -12784,15 +12814,25 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                 note = (body.get("reason") or body.get("note") or "").strip()
                 if not note:
                     return json_response({"success": False, "error": "Bắt buộc nhập nội dung yêu cầu bổ sung gửi về nhân viên kho."}, 400)
+                req_type = str(body.get("request_type") or "general").strip().lower()
+                req_type_labels = {
+                    "recount": "Yêu cầu kiểm đếm lại",
+                    "verify_discrepancy": "Yêu cầu xác minh chênh lệch",
+                    "verify_slot": "Yêu cầu kiểm tra vị trí lưu trữ",
+                    "general": "Yêu cầu bổ sung",
+                }
+                req_type_lbl = req_type_labels.get(req_type, "Yêu cầu bổ sung")
 
                 prev_status = target.get("status")
                 target["status"] = APPROVAL_STATUS_NEED_INFO
-                target["need_info_note"] = note
+                target["request_type"] = req_type
+                target["request_type_label"] = req_type_lbl
+                target["need_info_note"] = f"[{req_type_lbl}] {note}"
                 target["version"] = int(target.get("version") or 1) + 1
                 target.setdefault("history", []).insert(0, {
                     "time": now_str,
                     "actor": actor_name,
-                    "action": "Yêu cầu bổ sung",
+                    "action": req_type_lbl,
                     "from_status": prev_status,
                     "to_status": APPROVAL_STATUS_NEED_INFO,
                     "reason": note,
@@ -12802,7 +12842,8 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                     for rec in inbound_receipts:
                         if isinstance(rec, dict) and rec.get("id") == ticket_id:
                             rec["status"] = APPROVAL_STATUS_NEED_INFO
-                            rec["manager_note"] = note
+                            rec["request_type"] = req_type
+                            rec["manager_note"] = f"[{req_type_lbl}] {note}"
                     await db_set_json(env, "inbound_receipts", inbound_receipts)
                 elif target.get("category") == "HANDOVER":
                     for pkg in packing_orders:
@@ -12845,49 +12886,48 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                 reason = (body.get("reason") or body.get("note") or "").strip()
                 if not reason:
                     return json_response({"success": False, "error": "Bắt buộc nhập lý do khi từ chối phiếu."}, 400)
+                reject_scope = str(body.get("reject_scope") or "full").strip().lower()
+                if reject_scope not in ("full", "partial"):
+                    reject_scope = "full"
+                reject_scope_lbl = "Từ chối một phần hàng" if reject_scope == "partial" else "Từ chối toàn bộ phiếu"
 
                 prev_status = target.get("status")
                 target["status"] = APPROVAL_STATUS_REJECTED
                 target["is_overdue"] = False
-                target["reject_reason"] = reason
+                target["reject_scope"] = reject_scope
+                target["reject_reason"] = f"[{reject_scope_lbl}] {reason}"
                 target["processed_at"] = now_str
                 target["processed_by"] = actor_name
                 target["version"] = int(target.get("version") or 1) + 1
                 target.setdefault("history", []).insert(0, {
                     "time": now_str,
                     "actor": actor_name,
-                    "action": "Từ chối phiếu",
+                    "action": reject_scope_lbl,
                     "from_status": prev_status,
                     "to_status": APPROVAL_STATUS_REJECTED,
                     "reason": reason,
                 })
 
                 if target.get("category") == "INBOUND":
-                    wh_cfg_rolled = False
+                    # QUY TẮC 4.5: KHÔNG tự động xóa Box hay giảm tồn vật lý trên kệ chỉ vì phiếu bị từ chối!
+                    # Các Box đã lên kệ được chuyển sang trạng thái Tạm khóa (Chờ hạ kệ / trả NCC) và ghi lịch sử đầy đủ.
+                    locked_on_shelf_cnt = 0
                     for rec in inbound_receipts:
                         if isinstance(rec, dict) and rec.get("id") == ticket_id:
                             rec["status"] = APPROVAL_STATUS_REJECTED
-                            rec["reject_reason"] = reason
-                            if not rec.get("is_demo_seed"):
-                                for b in rec.get("boxes") or []:
-                                    if isinstance(b, dict) and b.get("slot_synced") and b.get("shelf_position_id"):
-                                        slot_c = str(b.get("shelf_position_id")).strip().upper()
-                                        for wh in (warehouse_config.get("warehouses") or []):
-                                            for z in (wh.get("zones") or []):
-                                                for rk in (z.get("racks") or []):
-                                                    for fl in (rk.get("floors") or []):
-                                                        for sl in (fl.get("slots") or []):
-                                                            if str(sl.get("slot_code") or "").strip().upper() == slot_c:
-                                                                sl["current_boxes"] = max(0, int(sl.get("current_boxes") or 0) - 1)
-                                                                sl["current_weight"] = round(max(0.0, float(sl.get("current_weight") or 0) - float(b.get("weight") or 10.0)), 1)
-                                                                b["slot_synced"] = False
-                                                                wh_cfg_rolled = True
+                            rec["reject_scope"] = reject_scope
+                            rec["reject_reason"] = f"[{reject_scope_lbl}] {reason}"
+                            for b in rec.get("boxes") or []:
+                                if isinstance(b, dict) and b.get("shelf_position_id"):
+                                    b["box_status"] = "Tạm khóa"
+                                    b["lock_reason"] = f"{reject_scope_lbl} (phiếu {ticket_id}) — Hàng vẫn trên kệ {b.get('shelf_position_id')}, chờ nghiệp vụ hạ kệ / trả NCC: {reason}"
+                                    locked_on_shelf_cnt += 1
                     await db_set_json(env, "inbound_receipts", inbound_receipts)
-                    if wh_cfg_rolled:
-                        await db_set_json(env, "warehouse_config", warehouse_config)
+                    if locked_on_shelf_cnt > 0:
                         await append_audit_log(
                             env, actor_name, uname or "manager", "VỊ TRÍ KHO",
-                            f"Hoàn trả sức chứa kệ do từ chối phiếu nhập {ticket_id}", ticket_id, reason=reason, request=request
+                            f"Tạm khóa {locked_on_shelf_cnt} Box trên kệ chờ hạ kệ/trả NCC do {reject_scope_lbl.lower()} ({ticket_id}) — giữ nguyên tồn vật lý",
+                            ticket_id, reason=reason, request=request,
                         )
                 elif target.get("category") == "HANDOVER":
                     for pkg in packing_orders:
@@ -20775,25 +20815,8 @@ def _build_grouped_inbound_products(active_products: list, stock_map: dict):
 
 
 def _build_box_qr_payload(box_id: str, sku: str, product_name: str, qty: int, slot_code: str, slot_meta: dict, receipt_id: str) -> str:
-    """Tạo chuỗi QR chuẩn SANOVA WMS để camera điện thoại và máy quét đọc ra đúng thông tin + vị trí lưu trữ."""
-    def _clean(s: str) -> str:
-        t = str(s or "").replace("Đ", "D").replace("đ", "d")
-        t = unicodedata.normalize("NFD", t)
-        t = "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
-        return re.sub(r"\s+", " ", re.sub(r"[^\x20-\x7E]", " ", t)).strip()
-
-    sm = slot_meta if isinstance(slot_meta, dict) else {}
-    rack = _clean(sm.get("rack_id") or "")
-    fl = str(sm.get("floor_no") or "").zfill(2) if sm.get("floor_no") else ""
-    loc_detail = f" (Ke {rack} - Tang {fl})" if (rack and fl) else ""
-    return "\n".join([
-        "SANOVA WMS",
-        f"BOX: {str(box_id or '').strip()}",
-        f"SP: {_clean(product_name or sku)} ({str(sku or '').strip().upper()})",
-        f"SL: {int(qty or 0)} PCS",
-        f"VI TRI: {str(slot_code or 'CHUA XEP KE').strip().upper()}{loc_detail}",
-        f"PHIEU: {str(receipt_id or '').strip()}",
-    ])
+    """Chỉ mã hóa mã định danh duy nhất của Box vào QR (không mã hóa vị trí cố định)."""
+    return str(box_id or "").strip().upper()
 
 
 def _build_staff_inbound_demo_receipts(now_dt: datetime, products: list, slots_flat: list, staff_name: str) -> list:
@@ -21213,21 +21236,55 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
             _, slots_for_this = _flatten_warehouse_slots_for_inbound(
                 wh_cfg, [r for r in receipts if isinstance(r, dict) and str(r.get("id") or "") != rid]
             )
-            slot_info = next((s for s in slots_for_this if str(s.get("slot_code") or "").strip().upper() == suggested_slot), None)
-            if slot_info:
-                if slot_info.get("status") != "Đang sử dụng":
-                    return json_response({"success": False, "error": f"Vị trí {suggested_slot} đang bị khóa hoặc ngừng sử dụng."}, 400)
-                if int(slot_info.get("rem_boxes") or 0) < total_box_count:
-                    return json_response({"success": False, "error": f"Vị trí {suggested_slot} chỉ còn trống {slot_info.get('rem_boxes')} Box khả dụng (đang lưu {slot_info.get('current_boxes')}, giữ chỗ {slot_info.get('reserved_boxes')}), không đủ cho {total_box_count} Box."}, 400)
-                if float(slot_info.get("rem_weight") or 0) < round(total_box_count * weight, 1):
-                    return json_response({"success": False, "error": f"Vị trí {suggested_slot} không đủ tải trọng trống ({slot_info.get('rem_weight')} kg)."}, 400)
+            slots_map_this = {str(s.get("slot_code") or "").strip().upper(): s for s in slots_for_this}
 
-            slot_meta = {
-                "warehouse_name": (slot_info or {}).get("warehouse_name") or warehouse_name,
-                "zone_name": (slot_info or {}).get("zone_name") or "Khu A",
-                "rack_id": (slot_info or {}).get("rack_id") or "",
-                "floor_no": (slot_info or {}).get("floor_no") or "",
-            }
+            # Hỗ trợ phân bổ vào NHIỀU VỊ TRÍ (slot_allocations) hoặc 1 vị trí đơn lẻ (suggested_slot)
+            raw_allocs = body.get("slot_allocations")
+            alloc_list = []
+            if isinstance(raw_allocs, list) and len(raw_allocs) > 0:
+                merged_alloc = {}
+                for a in raw_allocs:
+                    if not isinstance(a, dict):
+                        continue
+                    sc_a = str(a.get("slot_code") or "").strip().upper()
+                    bc_a = int(a.get("box_count") or 0)
+                    if sc_a and bc_a > 0:
+                        merged_alloc[sc_a] = merged_alloc.get(sc_a, 0) + bc_a
+                alloc_list = [{"slot_code": k, "box_count": v} for k, v in merged_alloc.items()]
+                if sum(x["box_count"] for x in alloc_list) != total_box_count:
+                    return json_response(
+                        {"success": False, "error": f"Tổng số Box phân bổ ({sum(x['box_count'] for x in alloc_list)}) phải khớp tổng số Box cần lưu ({total_box_count})."},
+                        400,
+                    )
+            else:
+                alloc_list = [{"slot_code": suggested_slot, "box_count": total_box_count}]
+
+            # Kiểm tra sức chứa trống & trạng thái của từng vị trí trong danh sách phân bổ
+            slot_meta_map = {}
+            for al in alloc_list:
+                sc_a = al["slot_code"]
+                bc_a = al["box_count"]
+                s_inf = slots_map_this.get(sc_a)
+                if s_inf:
+                    if s_inf.get("status") != "Đang sử dụng":
+                        return json_response({"success": False, "error": f"Vị trí {sc_a} đang bị khóa hoặc ngừng sử dụng."}, 400)
+                    if int(s_inf.get("rem_boxes") or 0) < bc_a:
+                        return json_response({"success": False, "error": f"Vị trí {sc_a} chỉ còn trống {s_inf.get('rem_boxes')} Box khả dụng (đang lưu {s_inf.get('current_boxes')}, giữ chỗ {s_inf.get('reserved_boxes')}), không đủ cho {bc_a} Box."}, 400)
+                    if float(s_inf.get("rem_weight") or 0) < round(bc_a * weight, 1):
+                        return json_response({"success": False, "error": f"Vị trí {sc_a} không đủ tải trọng trống ({s_inf.get('rem_weight')} kg)."}, 400)
+                slot_meta_map[sc_a] = {
+                    "warehouse_name": (s_inf or {}).get("warehouse_name") or warehouse_name,
+                    "zone_name": (s_inf or {}).get("zone_name") or "Khu A",
+                    "rack_id": (s_inf or {}).get("rack_id") or "",
+                    "floor_no": (s_inf or {}).get("floor_no") or "",
+                }
+
+            # Tạo danh sách vị trí cho từng Box theo thứ tự phân bổ (VD: Box 01-04 -> A1-003, Box 05-06 -> A1-014)
+            per_box_slots = []
+            for al in alloc_list:
+                per_box_slots.extend([al["slot_code"]] * al["box_count"])
+            primary_slot = alloc_list[0]["slot_code"]
+            slot_meta = slot_meta_map[primary_slot]
 
             boxes = target.setdefault("boxes", [])
             unplaced_existing = [b for b in boxes if isinstance(b, dict) and not b.get("shelf_position_id")]
@@ -21242,17 +21299,21 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                     rem_pcs = sp["total_passed_pcs"]
                     for i in range(sp["box_count"]):
                         b = unplaced_existing[cursor]
+                        slot_for_b = per_box_slots[cursor] if cursor < len(per_box_slots) else primary_slot
+                        sm_for_b = slot_meta_map.get(slot_for_b, slot_meta)
                         cursor += 1
                         qty_this = sp["pcs_per_box"] if i < sp["box_count"] - 1 else max(1, min(sp["pcs_per_box"], rem_pcs))
                         rem_pcs = max(0, rem_pcs - qty_this)
                         b["quantity"] = qty_this
-                        b["suggested_slot"] = suggested_slot
-                        b["slot_meta"] = slot_meta
+                        b["suggested_slot"] = slot_for_b
+                        b["slot_meta"] = sm_for_b
                         b["qr_payload"] = _build_box_qr_payload(
                             b.get("box_id"), b.get("sku"), b.get("product_name"),
-                            qty_this, suggested_slot, slot_meta, rid
+                            qty_this, slot_for_b, sm_for_b, rid
                         )
-                target["suggested_slot"] = suggested_slot
+                target["suggested_slot"] = primary_slot
+                target["allocated_slots"] = alloc_list
+                target["verified_slots"] = []
                 target["slot_qr_verified"] = False
                 target["status"] = "Chờ lưu trữ"
                 await db_set_json(env, "inbound_receipts", receipts)
@@ -21294,11 +21355,13 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
 
                     qty_this = sp["pcs_per_box"] if i < sp["box_count"] - 1 else max(1, min(sp["pcs_per_box"], rem_pcs))
                     rem_pcs = max(0, rem_pcs - qty_this)
+                    slot_for_b = per_box_slots[len(created)] if len(created) < len(per_box_slots) else primary_slot
+                    sm_for_b = slot_meta_map.get(slot_for_b, slot_meta)
                     b_obj = {
                         "box_id": bid,
                         "internal_qr": qr,
                         "barcode": bid,
-                        "qr_payload": _build_box_qr_payload(bid, sp["sku"], sp["product_name"], qty_this, suggested_slot, slot_meta, rid),
+                        "qr_payload": _build_box_qr_payload(bid, sp["sku"], sp["product_name"], qty_this, slot_for_b, sm_for_b, rid),
                         "sku": sp["sku"],
                         "product_name": sp["product_name"],
                         "quantity": qty_this,
@@ -21306,16 +21369,20 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                         "weight": round(weight, 2),
                         "receipt_id": rid,
                         "box_status": "Chờ xếp kệ",
-                        "suggested_slot": suggested_slot,
-                        "slot_meta": slot_meta,
+                        "suggested_slot": slot_for_b,
+                        "slot_meta": sm_for_b,
                         "shelf_position_id": "",
+                        "print_sent": False,
+                        "print_confirmed": False,
                         "printed": False,
                         "print_count": 0,
                     }
                     boxes.append(b_obj)
                     created.append(b_obj)
 
-            target["suggested_slot"] = suggested_slot
+            target["suggested_slot"] = primary_slot
+            target["allocated_slots"] = alloc_list
+            target["verified_slots"] = []
             target["slot_qr_verified"] = False
             target["status"] = "Chờ lưu trữ"
             if not target.get("is_demo_seed"):
@@ -21323,61 +21390,60 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
             await db_set_json(env, "inbound_receipts", receipts)
             return json_response({"success": True, "created_count": len(created), "boxes": created, "receipt": target})
 
-        # 4b. POST /api/staff/inbound/<id>/labels/print — Ghi nhận đã in tem QR/Barcode (KHÔNG tạo Box mới)
+        # 4b. POST /api/staff/inbound/<id>/labels/print — Phân biệt Gửi lệnh in (send_print) & Xác nhận đã in thực tế (confirm_printed)
         if sub == "labels/print" and method == "POST":
             boxes = target.get("boxes") or []
             if not boxes:
                 return json_response({"success": False, "error": "Chưa có Box nào để in tem."}, 400)
             print_all = bool(body.get("all", False))
             box_id_req = str(body.get("box_id") or "").strip()
-            printed_now = 0
+            action = str(body.get("action") or "send_print").strip().lower()
+            updated_now = 0
             for b in boxes:
                 if not isinstance(b, dict):
                     continue
                 if print_all or b.get("box_id") == box_id_req:
-                    b["printed"] = True
-                    b["print_count"] = int(b.get("print_count") or 0) + 1
-                    b["printed_at"] = now_str
-                    printed_now += 1
-            if printed_now == 0:
-                return json_response({"success": False, "error": "Không tìm thấy tem Box cần in."}, 404)
+                    if action == "confirm_printed":
+                        b["print_confirmed"] = True
+                        b["printed"] = True
+                        b["printed_at"] = now_str
+                    elif action == "unconfirm_printed":
+                        b["print_confirmed"] = False
+                        b["printed"] = False
+                    else:
+                        b["print_sent"] = True
+                        b["print_count"] = int(b.get("print_count") or 0) + 1
+                        b["print_sent_at"] = now_str
+                    updated_now += 1
+            if updated_now == 0:
+                return json_response({"success": False, "error": "Không tìm thấy tem Box cần xử lý."}, 404)
             await db_set_json(env, "inbound_receipts", receipts)
-            return json_response({"success": True, "printed_now": printed_now, "receipt": target})
+            return json_response({"success": True, "action": action, "printed_now": updated_now, "receipt": target})
 
-        # 5. POST /api/staff/inbound/<id>/placements — Đối chiếu vị trí đích & xác nhận từng Box lên kệ
+        # 5. POST /api/staff/inbound/<id>/placements — Đối chiếu từng vị trí đích (hỗ trợ đa vị trí) & xác nhận từng Box lên kệ
         if sub == "placements" and method == "POST":
+            verified_slots = [str(x).strip().upper() for x in (target.get("verified_slots") or []) if str(x).strip()]
+            req_ver_slot = str(body.get("verified_slot") or "").strip().upper()
+            if req_ver_slot and req_ver_slot not in verified_slots:
+                verified_slots.append(req_ver_slot)
             if body.get("slot_qr_verified") is True:
                 target["slot_qr_verified"] = True
+                if req_ver_slot and req_ver_slot not in verified_slots:
+                    verified_slots.append(req_ver_slot)
+                elif target.get("suggested_slot") and str(target.get("suggested_slot")).strip().upper() not in verified_slots:
+                    verified_slots.append(str(target.get("suggested_slot")).strip().upper())
+            target["verified_slots"] = verified_slots
+
+            # Nếu chỉ quét xác nhận QR vị trí (Bước 4a) thì lưu và trả về luôn
+            if body.get("verify_slot_only"):
+                await db_set_json(env, "inbound_receipts", receipts)
+                return json_response({"success": True, "verified_slots": verified_slots, "receipt": target})
 
             place_all = bool(body.get("place_all", False))
             raw_box_scan = str(body.get("box_qr") or body.get("box_id") or "").strip()
             box_qr, scanned_slot = _parse_sanova_scan_input(raw_box_scan)
             locked_slot = str(target.get("suggested_slot") or "").strip().upper()
             slot_code = str(body.get("shelf_position_id") or scanned_slot or locked_slot or "").strip().upper()
-            if not slot_code:
-                return json_response({"success": False, "error": "Vui lòng chọn vị trí kệ lưu trữ."}, 400)
-            if scanned_slot and locked_slot and scanned_slot != locked_slot:
-                return json_response(
-                    {"success": False, "error": f"Vị trí trên tem QR ({scanned_slot}) không khớp vị trí đích đã cố định ({locked_slot})."},
-                    400,
-                )
-            if locked_slot and slot_code != locked_slot:
-                return json_response(
-                    {"success": False, "error": f"Vị trí quét ({slot_code}) không khớp vị trí đích đã cố định ({locked_slot})."},
-                    400,
-                )
-
-            # Kiểm soát biến động khi đang kiểm kê: tạm khóa vị trí đang kiểm kê
-            st_locked_map = await _get_active_stocktake_locked_slots(env)
-            if slot_code in st_locked_map:
-                return json_response(
-                    {
-                        "success": False,
-                        "code": "SLOT_LOCKED_BY_STOCKTAKE",
-                        "error": f"Vị trí {slot_code} đang tạm khóa nghiệp vụ để kiểm kê (phiên {st_locked_map[slot_code]}). Không thể đưa hàng lên kệ lúc này.",
-                    },
-                    409,
-                )
 
             boxes = target.get("boxes") or []
             to_place = []
@@ -21405,7 +21471,33 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                     return json_response({"success": False, "error": f"Không tìm thấy Box '{box_qr}' trong phiếu nhập {rid}."}, 404)
                 if box_obj.get("shelf_position_id"):
                     return json_response({"success": True, "already_placed": True, "box": box_obj, "placed_count": 0, "receipt": target})
+
+                box_target_slot = str(box_obj.get("suggested_slot") or locked_slot or "").strip().upper()
+                if slot_code and box_target_slot and slot_code != box_target_slot:
+                    return json_response(
+                        {"success": False, "error": f"Box {box_obj.get('box_id')} được phân bổ cho vị trí {box_target_slot}, không phải vị trí {slot_code}. Vui lòng quét QR vị trí {box_target_slot} trước."},
+                        400,
+                    )
+                if box_target_slot:
+                    slot_code = box_target_slot
                 to_place = [box_obj]
+
+            if not slot_code:
+                return json_response({"success": False, "error": "Vui lòng chọn vị trí kệ lưu trữ."}, 400)
+
+            # Kiểm soát biến động khi đang kiểm kê: tạm khóa vị trí đang kiểm kê
+            st_locked_map = await _get_active_stocktake_locked_slots(env)
+            for b_chk in to_place:
+                b_sl = str(b_chk.get("suggested_slot") or slot_code).strip().upper()
+                if b_sl in st_locked_map:
+                    return json_response(
+                        {
+                            "success": False,
+                            "code": "SLOT_LOCKED_BY_STOCKTAKE",
+                            "error": f"Vị trí {b_sl} đang tạm khóa nghiệp vụ để kiểm kê (phiên {st_locked_map[b_sl]}). Không thể đưa hàng lên kệ lúc này.",
+                        },
+                        409,
+                    )
 
             if not to_place:
                 return json_response({"success": False, "error": "Không còn Box nào chờ xếp kệ."}, 400)
@@ -21418,7 +21510,7 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                             box_obj["quantity"] = aq
                     except Exception:
                         pass
-                use_slot = locked_slot or slot_code or str(box_obj.get("suggested_slot") or "").strip().upper()
+                use_slot = str(box_obj.get("suggested_slot") or slot_code or locked_slot).strip().upper()
                 box_obj["shelf_position_id"] = use_slot
                 box_obj["box_status"] = "Đã xếp kệ, chờ duyệt"
                 box_obj["placed_at"] = now_str

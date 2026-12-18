@@ -532,11 +532,34 @@
                     </div>
                 </div>
 
+                <!-- KHUNG TRẠNG THÁI MÁY QUÉT CHUYÊN DỤNG (HIỆN KHI CHỌN TAB MÁY QUÉT / NHẬP MÃ) -->
+                <div class="phone-inline-box" id="hwScannerBox">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span id="hwStatusDot" style="width:10px;height:10px;border-radius:50%;background:#f59e0b;display:inline-block;"></span>
+                            <strong style="font-size:13px;color:#052e22;" id="hwStatusTitle">Máy quét chuyên dụng (USB / Bluetooth)</strong>
+                        </div>
+                        <span id="hwStatusPill" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#fef3c7;color:#b45309;">Chưa kết nối thiết bị</span>
+                    </div>
+                    <div id="hwStatusDesc" style="font-size:12px;color:#475569;line-height:1.5;margin-bottom:10px;">
+                        Cắm máy quét USB hoặc kết nối máy quét Bluetooth, sau đó bấm <strong>Bật máy quét</strong> để kiểm tra kết nối, hoặc nhập mã trực tiếp vào ô bên dưới.
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-primary" style="height:36px;padding:0 14px;font-size:12.5px;" onclick="activateHardwareScanner()">⚡ Bật máy quét chuyên dụng</button>
+                        <button type="button" class="btn-soft" style="height:36px;padding:0 12px;font-size:12.5px;" onclick="focusManualInput()">⌨ Nhập mã thủ công</button>
+                    </div>
+                </div>
+
+                <!-- BỘ CHỌN WEBCAM MÁY TÍNH (HIỆN KHI CÓ TỪ 2 CAMERA TRỞ LÊN) -->
+                <div id="pcCameraSelectWrap" style="display:none;margin-bottom:8px;">
+                    <select id="pcCameraSelect" style="width:100%;height:34px;border:1px solid #cbd5e1;border-radius:9px;padding:0 10px;font-size:12px;font-weight:600;background:#fff;"></select>
+                </div>
+
                 <!-- 2 NÚT ĐIỀU KHIỂN -->
-                <div class="btn-row-2">
+                <div class="btn-row-2" id="cameraControlRow">
                     <button type="button" class="btn-primary" id="btnToggleCamera" onclick="toggleCameraScanner()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                        <span id="btnCamLabel">Bật camera</span>
+                        <span id="btnCamLabel">Bật camera máy tính</span>
                     </button>
                     <button type="button" class="btn-soft" onclick="focusManualInput()">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"></path></svg>
@@ -692,19 +715,32 @@
                 c.classList.toggle('active', c.dataset.method === method);
             });
             const phoneBox = document.getElementById('phoneInlineBox');
+            const hwBox = document.getElementById('hwScannerBox');
             const vpBox = document.getElementById('scannerViewportBox');
+            const camCtrl = document.getElementById('cameraControlRow');
+            const camSelWrap = document.getElementById('pcCameraSelectWrap');
+
             if (method === 'phone') {
                 stopCameraScanner();
                 if (phoneBox) phoneBox.classList.add('open');
+                if (hwBox) hwBox.classList.remove('open');
                 if (vpBox) vpBox.style.display = 'none';
+                if (camCtrl) camCtrl.style.display = 'none';
+                if (camSelWrap) camSelWrap.style.display = 'none';
                 ensureInlinePhoneSession();
+            } else if (method === 'manual') {
+                stopCameraScanner();
+                if (phoneBox) phoneBox.classList.remove('open');
+                if (hwBox) hwBox.classList.add('open');
+                if (vpBox) vpBox.style.display = 'none';
+                if (camCtrl) camCtrl.style.display = 'none';
+                if (camSelWrap) camSelWrap.style.display = 'none';
+                focusManualInput();
             } else {
                 if (phoneBox) phoneBox.classList.remove('open');
+                if (hwBox) hwBox.classList.remove('open');
                 if (vpBox) vpBox.style.display = 'flex';
-                if (method === 'manual') {
-                    stopCameraScanner();
-                    focusManualInput();
-                }
+                if (camCtrl) camCtrl.style.display = 'grid';
             }
         }
 
@@ -828,17 +864,70 @@
 
         async function startCameraScanner() {
             if (typeof Html5Qrcode === 'undefined') {
-                return showToast('Trình duyệt chưa tải được thư viện camera. Vui lòng dùng máy quét Barcode hoặc nhập mã thủ công.', true);
+                openInfoModal('Chưa tải được thư viện Camera', `
+                    <div class="warn-item danger" style="margin-bottom:12px;">
+                        <span>⚠</span>
+                        <div>Trình duyệt chưa tải được thư viện giải mã Camera. Vui lòng kiểm tra kết nối Internet hoặc chuyển sang Quét bằng điện thoại / Nhập mã thủ công.</div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-primary" style="flex:1;height:36px;" onclick="closeInfoModal();selectScanMethod('phone');">📱 Quét bằng điện thoại</button>
+                        <button type="button" class="btn-soft" style="flex:1;height:36px;" onclick="closeInfoModal();selectScanMethod('manual');">⌨ Nhập mã thủ công</button>
+                    </div>
+                `);
+                return;
             }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                openInfoModal('Trình duyệt không hỗ trợ Camera máy tính', `
+                    <div class="warn-item danger" style="margin-bottom:12px;">
+                        <span>⚠</span>
+                        <div>Trình duyệt hiện tại không cho phép truy cập Camera (yêu cầu HTTPS hoặc localhost). Bạn có thể chuyển sang Quét bằng điện thoại hoặc Nhập mã thủ công.</div>
+                    </div>
+                `);
+                return;
+            }
+
             const readerEl = document.getElementById('cameraReader');
             const idleEl = document.getElementById('scannerIdleView');
-            readerEl.style.display = 'block';
-            idleEl.style.display = 'none';
+            const camSelWrap = document.getElementById('pcCameraSelectWrap');
+            const camSel = document.getElementById('pcCameraSelect');
+
             try {
+                // Tự động dò danh sách webcam của máy tính (hỗ trợ cả webcam tích hợp laptop và webcam USB)
+                const cameras = await Html5Qrcode.getCameras();
+                if (!cameras || !cameras.length) {
+                    openInfoModal('Chưa phát hiện Camera máy tính', `
+                        <div class="warn-item danger" style="margin-bottom:12px;">
+                            <span>⚠</span>
+                            <div>
+                                <strong>Hiện chưa có thiết bị Camera nào được kết nối với máy tính.</strong>
+                                <div style="font-weight:500;margin-top:4px;">Vui lòng kiểm tra lại webcam tích hợp hoặc cáp kết nối webcam USB rồi thử lại, hoặc chọn phương thức quét khác bên dưới.</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn-primary" style="flex:1;height:36px;" onclick="closeInfoModal();selectScanMethod('phone');">📱 Quét bằng điện thoại</button>
+                            <button type="button" class="btn-soft" style="flex:1;height:36px;" onclick="closeInfoModal();startCameraScanner();">↻ Kiểm tra lại</button>
+                        </div>
+                    `);
+                    return;
+                }
+
+                if (camSel && camSelWrap) {
+                    const prevVal = camSel.value;
+                    camSel.innerHTML = cameras.map((c, idx) =>
+                        `<option value="${esc(c.id)}">${esc(c.label || ('Camera máy tính #' + (idx + 1)))}</option>`
+                    ).join('');
+                    if (prevVal && cameras.some(c => c.id === prevVal)) camSel.value = prevVal;
+                    camSelWrap.style.display = cameras.length > 1 ? 'block' : 'none';
+                }
+
+                const chosenId = (camSel && camSel.value) ? camSel.value : cameras[0].id;
+                readerEl.style.display = 'block';
+                idleEl.style.display = 'none';
+
                 scanState.html5Qr = new Html5Qrcode('cameraReader');
                 await scanState.html5Qr.start(
-                    { facingMode: 'environment' },
-                    { fps: 10, qrbox: { width: 220, height: 150 } },
+                    chosenId,
+                    { fps: 10, qrbox: { width: 240, height: 160 } },
                     (decodedText) => {
                         if (!decodedText) return;
                         document.getElementById('scanCodeInput').value = decodedText;
@@ -848,11 +937,30 @@
                     () => {}
                 );
                 scanState.cameraRunning = true;
-                document.getElementById('btnCamLabel').textContent = 'Tắt camera';
+                document.getElementById('btnCamLabel').textContent = 'Tắt camera máy tính';
+                showToast('✓ Đã bật Camera máy tính — đưa mã QR / Barcode vào khung hình.');
             } catch (err) {
                 readerEl.style.display = 'none';
                 idleEl.style.display = 'flex';
-                showToast('Không thể mở camera (' + (err?.message || 'Chưa cấp quyền camera') + '). Bạn vẫn có thể dùng máy quét Barcode hoặc nhập mã thủ công.', true);
+                const errMsg = String(err?.message || err || '');
+                const isPerm = /NotAllowed|Permission|denied/i.test(errMsg);
+                const isNotFound = /NotFound|DevicesNotFound|no camera/i.test(errMsg);
+                openInfoModal(
+                    isNotFound ? 'Chưa phát hiện Camera máy tính' : 'Không thể bật Camera máy tính',
+                    `
+                    <div class="warn-item danger" style="margin-bottom:12px;">
+                        <span>⚠</span>
+                        <div>
+                            <strong>${isNotFound ? 'Hiện chưa có thiết bị Camera nào kết nối với máy tính.' : (isPerm ? 'Trình duyệt đang chặn quyền truy cập Camera.' : 'Không thể khởi động Camera máy tính.')}</strong>
+                            <div style="font-weight:500;margin-top:4px;">${isPerm ? 'Vui lòng bấm vào biểu tượng ổ khóa trên thanh địa chỉ trình duyệt → chọn <strong>Cho phép Camera</strong> rồi bấm Thử lại.' : 'Vui lòng kiểm tra kết nối webcam (hoặc đảm bảo không có ứng dụng khác như Zoom/Meet đang chiếm camera).'}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-primary" style="flex:1;height:36px;" onclick="closeInfoModal();startCameraScanner();">↻ Thử bật lại</button>
+                        <button type="button" class="btn-soft" style="flex:1;height:36px;" onclick="closeInfoModal();selectScanMethod('phone');">📱 Quét bằng điện thoại</button>
+                    </div>
+                    `
+                );
             }
         }
 
@@ -863,8 +971,101 @@
             scanState.cameraRunning = false;
             document.getElementById('cameraReader').style.display = 'none';
             document.getElementById('scannerIdleView').style.display = 'flex';
-            document.getElementById('btnCamLabel').textContent = 'Bật camera';
+            document.getElementById('btnCamLabel').textContent = 'Bật camera máy tính';
         }
+
+        // =====================================================================
+        // KIỂM TRA & TƯƠNG TÁC VỚI MÁY QUÉT CHUYÊN DỤNG (USB / BLUETOOTH)
+        // =====================================================================
+        scanState.hwConnected = false;
+        async function activateHardwareScanner() {
+            let detectedDevices = [];
+            try {
+                if (navigator.hid && typeof navigator.hid.getDevices === 'function') {
+                    const hids = await navigator.hid.getDevices();
+                    detectedDevices = detectedDevices.concat(hids || []);
+                }
+            } catch (_) {}
+            try {
+                if (navigator.usb && typeof navigator.usb.getDevices === 'function') {
+                    const usbs = await navigator.usb.getDevices();
+                    detectedDevices = detectedDevices.concat(usbs || []);
+                }
+            } catch (_) {}
+            try {
+                if (navigator.serial && typeof navigator.serial.getPorts === 'function') {
+                    const ports = await navigator.serial.getPorts();
+                    detectedDevices = detectedDevices.concat(ports || []);
+                }
+            } catch (_) {}
+
+            if (detectedDevices.length > 0 || scanState.hwConnected) {
+                setHardwareScannerConnected(detectedDevices[0]?.productName || 'Máy quét Barcode USB/Bluetooth');
+                focusManualInput();
+                showToast('✓ Máy quét chuyên dụng đã sẵn sàng — bấm cò quét để tra cứu mã.');
+                return;
+            }
+
+            // Không phát hiện thiết bị máy quét chuyên dụng -> thông báo rõ ràng có tương tác
+            const pill = document.getElementById('hwStatusPill');
+            const dot = document.getElementById('hwStatusDot');
+            if (pill) { pill.textContent = 'Chưa có thiết bị kết nối'; pill.style.background = '#fee2e2'; pill.style.color = '#dc2626'; }
+            if (dot) dot.style.background = '#dc2626';
+
+            openInfoModal('Chưa phát hiện thiết bị máy quét kết nối', `
+                <div class="warn-item danger" style="margin-bottom:12px;">
+                    <span>⚠</span>
+                    <div>
+                        <strong>Hiện chưa có thiết bị máy quét QR/Barcode chuyên dụng nào được kết nối với máy tính.</strong>
+                        <div style="font-weight:500;margin-top:5px;">
+                            Vui lòng kiểm tra lại:
+                            <ul style="margin:5px 0 0 18px;">
+                                <li>Dây cáp USB máy quét đã cắm chặt vào máy tính chưa.</li>
+                                <li>Nguồn pin hoặc kết nối Bluetooth của máy quét đã bật chưa.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div style="font-size:12px;color:#475569;margin-bottom:12px;">
+                    Nếu bạn đang dùng máy quét USB giả lập bàn phím, hãy cắm thiết bị và bắn thử 1 mã vào ô nhập bên dưới — hệ thống sẽ tự nhận diện ngay lập tức.
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn-primary" style="flex:1;height:36px;" onclick="closeInfoModal();activateHardwareScanner();">↻ Kiểm tra lại</button>
+                    <button type="button" class="btn-soft" style="flex:1;height:36px;" onclick="closeInfoModal();selectScanMethod('phone');">📱 Quét bằng điện thoại</button>
+                    <button type="button" class="btn-soft" style="flex:1;height:36px;" onclick="closeInfoModal();focusManualInput();">⌨ Nhập mã thủ công</button>
+                </div>
+            `);
+        }
+
+        function setHardwareScannerConnected(deviceName) {
+            scanState.hwConnected = true;
+            const pill = document.getElementById('hwStatusPill');
+            const dot = document.getElementById('hwStatusDot');
+            const desc = document.getElementById('hwStatusDesc');
+            if (pill) { pill.textContent = '● Đã kết nối'; pill.style.background = '#dcfce7'; pill.style.color = '#065f46'; }
+            if (dot) dot.style.background = '#10b981';
+            if (desc) desc.innerHTML = `Đã nhận diện thiết bị <strong>${esc(deviceName || 'Máy quét Barcode')}</strong>. Bạn có thể quét trực tiếp mã QR/Barcode.`;
+        }
+
+        // Tự động nhận diện tín hiệu máy quét USB dạng bàn phím (tốc độ gửi ký tự nhanh < 45ms/ký tự)
+        (function bindHardwareKeystrokeDetector() {
+            let lastKeyTs = 0;
+            let fastCount = 0;
+            document.addEventListener('keydown', (e) => {
+                const now = performance.now();
+                if (e.key && e.key.length === 1) {
+                    if (lastKeyTs && (now - lastKeyTs) < 45) fastCount++;
+                    else fastCount = 0;
+                    lastKeyTs = now;
+                    if (fastCount >= 5 && !scanState.hwConnected) {
+                        setHardwareScannerConnected('Máy quét Barcode USB/Bluetooth');
+                    }
+                } else if (e.key === 'Enter') {
+                    fastCount = 0;
+                    lastKeyTs = 0;
+                }
+            });
+        })();
 
         function quickScanCode(code) {
             document.getElementById('scanCodeInput').value = code;

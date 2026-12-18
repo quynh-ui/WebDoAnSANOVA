@@ -500,27 +500,10 @@
     }
 
     function buildBoxQrPayload(box, receipt, slotMeta) {
+        // Chỉ mã hóa mã định danh duy nhất của Box (không mã hóa vị trí cố định vào QR)
+        // Giúp QR thoáng, dễ quét bằng điện thoại và không bị sai khi đổi vị trí lưu trữ.
         const b = box || {};
-        const r = receipt || {};
-        const sm = slotMeta || b.slot_meta || {};
-        const boxId = String(b.box_id || '').trim();
-        const sku = String(b.sku || '').trim().toUpperCase();
-        const prodName = asciiClean(b.product_name || sku);
-        const qty = Number(b.quantity || 0);
-        const slotCode = String(b.shelf_position_id || b.suggested_slot || r.suggested_slot || 'CHUA XEP KE').trim().toUpperCase();
-        const rack = asciiClean(sm.rack_id || '');
-        const floor = sm.floor_no ? String(sm.floor_no).padStart(2, '0') : '';
-        const locDetail = (rack && floor) ? ` (Ke ${rack} - Tang ${floor})` : '';
-        const recId = String(b.receipt_id || r.id || '').trim();
-
-        return [
-            'SANOVA WMS',
-            `BOX: ${boxId}`,
-            `SP: ${prodName} (${sku})`,
-            `SL: ${qty} PCS`,
-            `VI TRI: ${slotCode}${locDetail}`,
-            `PHIEU: ${recId}`
-        ].join('\n');
+        return String(b.box_id || b.internal_qr || '').trim().toUpperCase() || 'SANOVA';
     }
 
     function parseScannedCode(raw) {

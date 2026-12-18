@@ -371,25 +371,30 @@
 
         /* STEP 3 FULL LABEL PREVIEW */
         .label-preview-box {
-            border: 1.5px dashed #10b981; border-radius: 14px; padding: 14px 16px 12px; background: #ffffff; margin-bottom: 10px;
+            border: 1.5px dashed #10b981; border-radius: 14px; padding: 14px 18px 14px; background: #ffffff; margin-bottom: 10px;
         }
         .lbl-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #e2ebe7; margin-bottom: 12px; }
-        .lbl-brand { font-size: 14px; font-weight: 800; color: #066e56; letter-spacing: 0.4px; }
+        .lbl-brand { font-size: 14.5px; font-weight: 800; color: #066e56; letter-spacing: 0.4px; }
         .lbl-type { font-size: 11px; font-weight: 700; color: #475569; letter-spacing: 0.4px; }
-        .lbl-main { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+        .lbl-main { display: flex; gap: 20px; align-items: center; justify-content: center; width: fit-content; max-width: 100%; margin: 0 auto 12px; }
         .lbl-qr-col {
-            width: 108px; flex-shrink: 0; text-align: center; background: #ffffff;
+            width: 136px; flex-shrink: 0; text-align: center; background: #ffffff;
         }
-        .lbl-qr-col svg { width: 106px; height: 106px; display: block; margin: 0 auto; }
-        .lbl-info-col { flex: 1; min-width: 0; }
-        .lbl-sku { font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.15; }
-        .lbl-box-id { font-size: 14.5px; font-weight: 800; color: #066e56; margin-top: 3px; word-break: break-word; }
-        .lbl-qty { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 4px; }
-        .lbl-date { font-size: 12.5px; font-weight: 600; color: #64748b; margin-top: 3px; }
+        .lbl-qr-col svg { width: 136px; height: 136px; display: block; margin: 0 auto; }
+        .lbl-info-col { flex: 0 1 auto; min-width: 0; text-align: left; }
+        .lbl-sku { font-size: 20px; font-weight: 800; color: #0f172a; line-height: 1.15; }
+        .lbl-box-id { font-size: 16.5px; font-weight: 800; color: #066e56; margin-top: 4px; word-break: break-word; }
+        .lbl-qty { font-size: 15.5px; font-weight: 800; color: #0f172a; margin-top: 5px; }
+        .lbl-date { font-size: 13.5px; font-weight: 600; color: #64748b; margin-top: 4px; }
         .lbl-barcode-wrap {
-            margin-top: 6px; width: 100%; overflow: hidden; background: #ffffff;
+            margin-top: 8px; width: 100%; overflow: hidden; background: #ffffff; text-align: center;
         }
-        .lbl-barcode-wrap svg { width: 100%; height: 56px; display: block; }
+        .lbl-barcode-wrap svg { width: 100%; height: 62px; display: block; }
+        .lbl-barcode-text {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 14.5px; font-weight: 800; letter-spacing: 1px; color: #0f172a;
+            text-align: center; margin-top: 4px;
+        }
         .step3-slot-card {
             background: #eefaf4; border: 1px solid #a7e3c9; border-radius: 12px;
             padding: 12px 14px; margin-bottom: 10px;
@@ -828,6 +833,24 @@
             <div id="createAlertBody" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.6;margin-bottom:14px;"></div>
             <div style="display:flex;justify-content:flex-end;">
                 <button class="btn-continue" type="button" id="btnCloseCreateAlert" onclick="closeCreateAlertModal()" style="padding:0 18px;">Đã hiểu, quay lại bổ sung</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM DANH SÁCH TEM & XÁC NHẬN ĐÃ IN THỰC TẾ (BƯỚC 3) -->
+    <div class="modal-backdrop" id="labelListModal" style="z-index:2900;" onclick="if(event.target.id==='labelListModal') closeLabelListModal()">
+        <div class="modal-box" style="max-width:540px;padding:20px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+                <div>
+                    <div style="font-size:15.5px;font-weight:800;color:#052e22;">Danh sách tem Box &amp; xác nhận đã in</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;">Phân biệt trạng thái đã gửi lệnh in và đã xác nhận in thực tế.</div>
+                </div>
+                <button type="button" onclick="closeLabelListModal()" style="border:none;background:none;font-size:18px;color:#64748b;cursor:pointer;">✕</button>
+            </div>
+            <div id="labelListModalBody" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;margin-bottom:14px;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn-soft" type="button" onclick="confirmPrintedLabels(true)">✓ Xác nhận đã in tất cả tem</button>
+                <button class="btn-continue" type="button" onclick="closeLabelListModal()">Đóng</button>
             </div>
         </div>
     </div>
@@ -1272,15 +1295,17 @@
                 ? window.SanovaCodes.buildBoxQrPayload(box, rec, slotMeta)
                 : String(box?.box_id || box?.internal_qr || 'SANOVA');
             return window.SanovaCodes
-                ? window.SanovaCodes.renderQrSvg(payload, { quietZone: 4 })
+                ? window.SanovaCodes.renderQrSvg(payload, { quietZone: 1 })
                 : '';
         }
 
         function buildRealBarcodeSvg(codeText, opts) {
             const txt = String(codeText || 'BOX-000');
-            return window.SanovaCodes
-                ? window.SanovaCodes.renderBarcodeSvg(txt, opts || { height: 42, quietModules: 10, showText: true })
-                : '';
+            if (!window.SanovaCodes) return '';
+            const svg = window.SanovaCodes.renderBarcodeSvg(txt, opts || { height: 54, quietModules: 4, showText: false });
+            return opts && opts.stretchFull
+                ? svg.replace('<svg ', '<svg preserveAspectRatio="none" ')
+                : svg;
         }
 
         function findSlotMeta(slotCode, boxFallback) {
@@ -1705,14 +1730,19 @@
             // =========================================================================
             if (appState.activeStep === 3) {
                 const boxes = rec.boxes || [];
-                const printedCnt = boxes.filter(b => b.printed).length;
-                const totalPcsAll = boxes.reduce((acc, b) => acc + Number(b.quantity || 0), 0);
-                const targetSlot = rec.suggested_slot || boxes[0]?.suggested_slot || '—';
+                const confirmedCnt = boxes.filter(b => Boolean(b.print_confirmed || b.printed)).length;
+                const sentCnt = boxes.filter(b => Boolean(b.print_sent || b.print_count > 0 || b.printed)).length;
+                const pctConfirmed = boxes.length > 0 ? Math.round((confirmedCnt / boxes.length) * 100) : 0;
+                const allConfirmed = boxes.length > 0 && confirmedCnt >= boxes.length;
+                const uniqueSlots = [...new Set(boxes.map(b => String(b.suggested_slot || rec.suggested_slot || '').trim().toUpperCase()).filter(Boolean))];
+                const targetSlotDisplay = uniqueSlots.length > 1 ? `${uniqueSlots.length} vị trí` : (uniqueSlots[0] || rec.suggested_slot || '—');
                 if (appState.step3LabelIdx >= boxes.length) appState.step3LabelIdx = Math.max(0, boxes.length - 1);
                 const curBox = boxes[appState.step3LabelIdx] || null;
-                const slotMeta = findSlotMeta(targetSlot, curBox);
+                const activeSlotCode = String(curBox?.suggested_slot || rec.suggested_slot || uniqueSlots[0] || '—').trim().toUpperCase();
+                const slotMeta = findSlotMeta(activeSlotCode, curBox);
+                const boxesInCurSlot = boxes.filter(b => String(b.suggested_slot || rec.suggested_slot || '').trim().toUpperCase() === activeSlotCode);
+                const pcsInCurSlot = boxesInCurSlot.reduce((acc, b) => acc + Number(b.quantity || 0), 0);
                 const dateOnly = String(rec.created_at || '').split(' ')[0] || '—';
-                const activeSlotCode = curBox?.suggested_slot || targetSlot;
 
                 body.innerHTML = `
                     <div class="step-card-head">
@@ -1729,16 +1759,17 @@
                             <div class="sm-val">${fmtInt(boxes.length)}</div>
                         </div>
                         <div class="stat-mini">
-                            <div class="sm-lbl">Đã in</div>
-                            <div class="sm-val">${fmtInt(printedCnt)}/${fmtInt(boxes.length)}</div>
+                            <div class="sm-lbl">Đã xác nhận in</div>
+                            <div class="sm-val" style="color:${allConfirmed ? '#066e56' : '#0f172a'};">${fmtInt(confirmedCnt)}/${fmtInt(boxes.length)}</div>
                         </div>
                         <div class="stat-mini">
                             <div class="sm-lbl">Vị trí đích</div>
-                            <div class="sm-val" style="font-size:15px;">${esc(targetSlot)}</div>
+                            <div class="sm-val" style="font-size:15px;">${esc(targetSlotDisplay)}</div>
                         </div>
                     </div>
 
                     <div class="fb-note" style="margin-top:0;margin-bottom:10px;">
+                        <span>ⓘ</span>
                         <span>Mỗi Box có một mã định danh duy nhất.</span>
                     </div>
 
@@ -1754,21 +1785,24 @@
                                 </div>
                                 <div class="lbl-info-col">
                                     <div class="lbl-sku">${esc((curBox.product_name || curBox.sku || '').toUpperCase())}</div>
-                                    <div class="lbl-box-id">${esc(curBox.box_id)}${curBox.printed ? ' · ✓ Đã in' : ''}</div>
+                                    <div class="lbl-box-id">${esc(curBox.box_id)}</div>
                                     <div class="lbl-qty">${fmtInt(curBox.quantity)} PCS · Box ${pad2(appState.step3LabelIdx + 1)}/${pad2(boxes.length)}</div>
                                     <div class="lbl-date">Ngày nhập: ${esc(dateOnly)}</div>
                                 </div>
                             </div>
-                            <div class="lbl-barcode-wrap">${buildRealBarcodeSvg(curBox.barcode || curBox.box_id, { height: 42, quietModules: 6, showText: true })}</div>
+                            <div class="lbl-barcode-wrap">
+                                ${buildRealBarcodeSvg(curBox.barcode || curBox.box_id, { height: 56, quietModules: 2, showText: false, stretchFull: true })}
+                                <div class="lbl-barcode-text">${esc(curBox.barcode || curBox.box_id)}</div>
+                            </div>
                         </div>
 
-                        <div class="lbl-nav-row">
+                        <div style="display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:10px;">
                             <div class="lbl-pager">
                                 <button type="button" onclick="step3SwitchLabel(-1)" ${appState.step3LabelIdx <= 0 ? 'disabled' : ''}>‹</button>
                                 <span class="lbl-pill">Tem ${pad2(appState.step3LabelIdx + 1)}/${pad2(boxes.length)}</span>
                                 <button type="button" onclick="step3SwitchLabel(1)" ${appState.step3LabelIdx >= boxes.length - 1 ? 'disabled' : ''}>›</button>
                             </div>
-                            <span>QR / Code 128</span>
+                            <span style="font-size:11px;color:#64748b;font-weight:600;">QR / Code 128</span>
                         </div>
 
                         <div class="step3-slot-card">
@@ -1778,24 +1812,44 @@
                                     <span>Vị trí lưu trữ đích</span>
                                     <span class="step3-slot-code">${esc(activeSlotCode)}</span>
                                 </div>
-                                <span class="step3-slot-pill">Đã phân bổ</span>
+                                <span class="step3-slot-pill">${uniqueSlots.length > 1 ? `${boxesInCurSlot.length}/${boxes.length} Box` : 'Đã phân bổ'}</span>
                             </div>
                             <div class="step3-slot-meta">${esc(slotMeta.warehouse_name)} · ${esc(slotMeta.zone_name)} · Kệ ${esc(slotMeta.rack_id)} · Tầng ${pad2(slotMeta.floor_no)}</div>
-                            <div class="step3-slot-est">Dự kiến lưu trữ: ${fmtInt(boxes.length)} Box / ${fmtInt(totalPcsAll)} PCS</div>
+                            <div class="step3-slot-est">Dự kiến: ${fmtInt(boxesInCurSlot.length)} Box / ${fmtInt(pcsInCurSlot)} PCS</div>
                         </div>
                     ` : `<div class="empty-state" style="padding:18px;">Chưa sinh tem Box. Vui lòng hoàn tất Bước 2 trước.</div>`}
 
-                    <div class="step3-note-banner">
-                        Kiểm tra vị trí đích, in đủ tem và dán đúng mã cho từng Box. Quét QR/Barcode để tra cứu Box. In lại tem không tạo Box mới hoặc thay đổi tồn kho.
+                    <div style="background:#ffffff;border:1px solid var(--border);border-radius:13px;padding:12px 14px;margin-bottom:10px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap;">
+                            <div style="display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;color:${allConfirmed ? '#065f46' : '#0f172a'};">
+                                <span style="width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:${allConfirmed ? '#16a34a' : '#f59e0b'};color:#fff;">${allConfirmed ? '✓' : '!'}</span>
+                                <span>${allConfirmed ? `Đã xác nhận in đủ ${fmtInt(confirmedCnt)}/${fmtInt(boxes.length)} tem` : `Đã gửi lệnh in ${fmtInt(sentCnt)}/${fmtInt(boxes.length)} · Xác nhận in ${fmtInt(confirmedCnt)}/${fmtInt(boxes.length)}`}</span>
+                            </div>
+                            <button type="button" onclick="openLabelListModal()" style="border:none;background:none;color:#066e56;font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;">Xem danh sách tem</button>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                            <div class="slot-bar-track" style="flex:1;margin:0;height:8px;"><div class="slot-bar-fill" style="width:${pctConfirmed}%;background:${allConfirmed ? '#16a34a' : '#0f9d76'};"></div></div>
+                            <span style="font-size:12px;font-weight:800;color:#0f172a;min-width:34px;text-align:right;">${pctConfirmed}%</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <button type="button" class="btn-soft" style="height:38px;justify-content:center;" onclick="printQrLabels(false)" ${!curBox ? 'disabled' : ''}>🖨 ${allConfirmed ? 'In lại tem hiện tại' : 'In tem hiện tại'}</button>
+                            <button type="button" class="btn-soft" style="height:38px;justify-content:center;" onclick="printQrLabels(true)" ${!boxes.length ? 'disabled' : ''}>🖨 ${allConfirmed ? 'In lại tất cả tem' : 'In tất cả tem'}</button>
+                        </div>
+                        ${!allConfirmed && boxes.length ? `
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                                <button type="button" class="btn-soft" style="height:36px;justify-content:center;border-color:#a7f3d0;background:#ecfdf5;color:#065f46;" onclick="confirmPrintedLabels(false)" ${!curBox || curBox.print_confirmed || curBox.printed ? 'disabled' : ''}>✓ Xác nhận in tem này</button>
+                                <button type="button" class="btn-soft" style="height:36px;justify-content:center;border-color:#066e56;background:#e6f5ef;color:#065f46;" onclick="confirmPrintedLabels(true)">✓ Xác nhận in đủ ${fmtInt(boxes.length)} tem</button>
+                            </div>
+                        ` : ''}
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                        <button type="button" class="btn-soft" style="height:40px;justify-content:center;" onclick="printQrLabels(false)" ${!curBox ? 'disabled' : ''}>🖨 In tem hiện tại</button>
-                        <button type="button" class="btn-soft" style="height:40px;justify-content:center;" onclick="printQrLabels(true)" ${!boxes.length ? 'disabled' : ''}>🖨 In tất cả tem</button>
+                    <div style="font-size:11.5px;color:#64748b;font-weight:500;margin-bottom:11px;display:flex;align-items:center;gap:6px;">
+                        <span>ⓘ</span>
+                        <span>Dán đúng tem lên từng Box. In lại không tạo Box mới hoặc thay đổi tồn kho.</span>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                        <button type="button" class="btn-soft" style="height:42px;justify-content:center;" onclick="setActiveStep(2)">Đổi vị trí</button>
+                    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;">
+                        <button type="button" class="btn-soft" style="height:42px;justify-content:center;" onclick="setActiveStep(2)">↻ Đổi vị trí</button>
                         <button type="button" class="btn-primary-full" style="height:42px;" onclick="setActiveStep(4)" ${!boxes.length ? 'disabled' : ''}>
                             <span>Sang kiểm tra &amp; lên kệ →</span>
                         </button>
@@ -1805,7 +1859,7 @@
             }
 
             // =========================================================================
-            // BƯỚC 4/4: KIỂM TRA LẠI VÀ XÁC NHẬN LÊN KỆ (MẪU 5)
+            // BƯỚC 4/4: KIỂM TRA LẠI VÀ XÁC NHẬN LÊN KỆ (HỖ TRỢ ĐA VỊ TRÍ)
             // =========================================================================
             const boxes = rec.boxes || [];
             const waiting = boxes.filter(b => !b.shelf_position_id && b.box_status !== 'Hư hỏng / Cách ly');
@@ -1813,11 +1867,16 @@
             const totalPcs = boxes.reduce((a, b) => a + Number(b.quantity || 0), 0);
             const placedPcs = placed.reduce((a, b) => a + Number(b.quantity || 0), 0);
             const pctDone = boxes.length > 0 ? Math.round((placed.length / boxes.length) * 100) : 0;
-            const targetSlot = rec.suggested_slot || boxes[0]?.suggested_slot || boxes[0]?.shelf_position_id || '—';
-            const slotMeta = findSlotMeta(targetSlot, boxes[0]);
-            const slotVerified = Boolean(rec.slot_qr_verified);
+            const uniqueSlots = [...new Set(boxes.map(b => String(b.suggested_slot || rec.suggested_slot || b.shelf_position_id || '').trim().toUpperCase()).filter(Boolean))];
+            if (!uniqueSlots.length && rec.suggested_slot) uniqueSlots.push(String(rec.suggested_slot).trim().toUpperCase());
+            const verifiedSet = new Set((rec.verified_slots || []).map(x => String(x).trim().toUpperCase()));
+            if (rec.slot_qr_verified && uniqueSlots.length === 1) verifiedSet.add(uniqueSlots[0]);
+            const allSlotsVerified = uniqueSlots.length > 0 && uniqueSlots.every(sc => verifiedSet.has(sc));
+            const nextUnverifiedSlot = uniqueSlots.find(sc => !verifiedSet.has(sc)) || uniqueSlots[0] || '—';
+            const targetSlot = uniqueSlots.join(', ') || '—';
+            const slotMeta = findSlotMeta(uniqueSlots[0] || targetSlot, boxes[0]);
             const allPlaced = boxes.length > 0 && waiting.length === 0;
-            const canSubmit = slotVerified && allPlaced && appState.step4FinalConfirm;
+            const canSubmit = allSlotsVerified && allPlaced && appState.step4FinalConfirm;
 
             body.innerHTML = `
                 <div class="step-card-head">
@@ -1834,13 +1893,24 @@
                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                         </div>
                         <div>
-                            <div style="font-size:11px;color:#475569;font-weight:600;">Vị trí đích đã xác nhận</div>
-                            <div style="font-size:18px;font-weight:800;color:#066e56;line-height:1.2;">${esc(targetSlot)}</div>
-                            <div style="font-size:11px;color:#047857;font-weight:600;">${esc(slotMeta.warehouse_name)} / Kệ ${esc(slotMeta.rack_id)} / Tầng ${pad2(slotMeta.floor_no)}</div>
+                            <div style="font-size:11px;color:#475569;font-weight:600;">${uniqueSlots.length > 1 ? `Phân bổ ${uniqueSlots.length} vị trí đích` : 'Vị trí đích đã xác nhận'}</div>
+                            <div style="font-size:17px;font-weight:800;color:#066e56;line-height:1.25;">${esc(targetSlot)}</div>
+                            <div style="font-size:11px;color:#047857;font-weight:600;">${uniqueSlots.length > 1 ? 'Quét xác nhận QR từng vị trí trước khi quét Box của vị trí đó' : `${esc(slotMeta.warehouse_name)} / Kệ ${esc(slotMeta.rack_id)} / Tầng ${pad2(slotMeta.floor_no)}`}</div>
                         </div>
                     </div>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#066e56" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 </div>
+
+                ${uniqueSlots.length > 1 ? `
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                        ${uniqueSlots.map(sc => {
+                            const isV = verifiedSet.has(sc);
+                            const grp = boxes.filter(b => String(b.suggested_slot || '').toUpperCase() === sc);
+                            const grpDone = grp.filter(b => b.shelf_position_id).length;
+                            return `<span style="padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid ${isV ? '#86efac' : '#fde68a'};background:${isV ? '#ecfdf5' : '#fffbeb'};color:${isV ? '#065f46' : '#92400e'};">${isV ? '✓' : '○'} ${esc(sc)} (${grpDone}/${grp.length} Box)</span>`;
+                        }).join('')}
+                    </div>
+                ` : ''}
 
                 <div class="stat-grid-3">
                     <div class="stat-mini">
@@ -1863,9 +1933,9 @@
                 <div class="sec-lbl">Tiến độ kiểm tra Box</div>
                 <div class="slot-bar-track" style="margin:4px 0 8px;"><div class="slot-bar-fill" style="width:${pctDone}%;"></div></div>
 
-                ${!slotVerified ? `
+                ${!allSlotsVerified ? `
                     <div class="scan-quick-row" style="margin-bottom:6px;">
-                        <input class="scan-quick-inp" id="inpQuickScanSlot" type="text" placeholder="Bước 4a: Quét QR vị trí đích (${esc(targetSlot)}) rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanSlotQrInput();}" />
+                        <input class="scan-quick-inp" id="inpQuickScanSlot" type="text" placeholder="Bước 4a: Quét QR vị trí đích (${esc(nextUnverifiedSlot)}) rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanSlotQrInput();}" />
                         <button type="button" class="btn-soft" style="height:34px;" onclick="scanSlotQrInput()">Xác nhận vị trí</button>
                     </div>
                 ` : ''}
@@ -1878,20 +1948,22 @@
                 ` : ''}
 
                 <div class="check-line" onclick="toggleSlotQrVerified()">
-                    <span class="check-circle ${slotVerified ? 'checked' : ''}">${slotVerified ? '✓' : ''}</span>
-                    <span>${slotVerified ? `Đã quét đúng mã vị trí ${esc(targetSlot)}` : `Chưa quét đối chiếu QR vị trí kệ ${esc(targetSlot)}`}</span>
+                    <span class="check-circle ${allSlotsVerified ? 'checked' : ''}">${allSlotsVerified ? '✓' : ''}</span>
+                    <span>${allSlotsVerified ? `Đã quét đối chiếu đủ QR vị trí (${esc(targetSlot)})` : `Chưa quét đối chiếu QR vị trí ${esc(nextUnverifiedSlot)}`}</span>
                 </div>
 
                 <div class="box-check-list">
                     ${boxes.map(b => {
                         const isP = Boolean(b.shelf_position_id);
+                        const bSlot = String(b.suggested_slot || uniqueSlots[0] || targetSlot).toUpperCase();
+                        const bSlotOk = verifiedSet.has(bSlot);
                         return `
                             <div class="box-check-row ${isP ? 'placed' : ''}" onclick="${isP ? '' : `confirmSingleBoxPlaced('${esc(b.box_id)}')`}">
                                 <div style="display:flex;align-items:center;gap:9px;min-width:0;">
                                     <span class="check-circle ${isP ? 'checked' : ''}">${isP ? '✓' : ''}</span>
                                     <div style="min-width:0;">
                                         <div style="font-weight:800;color:#0f172a;">${esc(b.box_id)}</div>
-                                        <div style="font-size:11px;color:#64748b;">${esc(b.product_name || b.sku)} · ${fmtInt(b.quantity)} PCS · Đích: ${esc(b.suggested_slot || targetSlot)}</div>
+                                        <div style="font-size:11px;color:#64748b;">${esc(b.product_name || b.sku)} · ${fmtInt(b.quantity)} PCS · Đích: <strong>${esc(bSlot)}</strong>${!isP && !bSlotOk ? ' (chưa quét QR vị trí)' : ''}</div>
                                     </div>
                                 </div>
                                 <span class="box-st-pill ${isP ? 'done' : 'wait'}">${isP ? '✓ Đã kiểm tra' : 'Chờ kiểm tra'}</span>
@@ -2148,18 +2220,18 @@
             const toPrint = printAll ? boxes : [curBox];
             const dateOnly = String(rec.created_at || '').split(' ')[0] || '—';
 
-            // Ghi nhận đã in (KHÔNG tạo Box mới)
+            // Gửi lệnh in (phân biệt rõ với Xác nhận đã in thực tế — KHÔNG tạo Box mới)
             try {
                 await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/labels/print`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(printAll ? { all: true } : { box_id: curBox.box_id })
+                    body: JSON.stringify(printAll ? { all: true, action: 'send_print' } : { box_id: curBox.box_id, action: 'send_print' })
                 });
             } catch (_) {}
 
             const win = window.open('', '_blank', 'width=820,height=660');
             if (!win) {
-                showToast('Đã ghi nhận trạng thái in. (Trình duyệt đang chặn popup in)', false);
+                showToast('Đã gửi lệnh in (Trình duyệt đang chặn popup). Hãy bấm "Xác nhận in" sau khi in xong.', false);
                 await loadInboundData(rec.id, 3);
                 return;
             }
@@ -2222,6 +2294,54 @@
             renderRightStepperAndPanel();
         }
 
+        async function confirmPrintedLabels(confirmAll = true, specificBoxId = '') {
+            const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
+            const boxes = rec?.boxes || [];
+            if (!rec || !boxes.length) return;
+            const targetId = specificBoxId || (boxes[appState.step3LabelIdx] || boxes[0])?.box_id || '';
+            try {
+                const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/labels/print`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(confirmAll ? { all: true, action: 'confirm_printed' } : { box_id: targetId, action: 'confirm_printed' })
+                });
+                if (!res.ok) return showToast('Không thể xác nhận đã in tem.', true);
+                showToast(confirmAll ? `✓ Đã xác nhận in đủ ${boxes.length}/${boxes.length} tem Box.` : `✓ Đã xác nhận in tem ${targetId}.`);
+                await loadInboundData(rec.id, 3);
+                if (document.getElementById('labelListModal')?.classList.contains('open')) openLabelListModal();
+            } catch (_) {
+                showToast('Mất kết nối mạng khi xác nhận đã in tem.', true);
+            }
+        }
+
+        function openLabelListModal() {
+            const rec = appState.receipts.find(r => r.id === appState.activeReceiptId);
+            const boxes = rec?.boxes || [];
+            const body = document.getElementById('labelListModalBody');
+            if (!body) return;
+            body.innerHTML = boxes.map((b, i) => {
+                const isConf = Boolean(b.print_confirmed || b.printed);
+                const isSent = Boolean(b.print_sent || b.print_count > 0);
+                const stBadge = isConf
+                    ? '<span class="box-st-pill done">✓ Đã xác nhận in</span>'
+                    : (isSent ? '<span class="box-st-pill wait">Đã gửi lệnh in</span>' : '<span class="box-st-pill wait" style="background:#f1f5f9;color:#475569;">Chưa in</span>');
+                return `
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;">
+                        <div>
+                            <div style="font-size:12.5px;font-weight:800;color:#0f172a;">${pad2(i + 1)}. ${esc(b.box_id)}</div>
+                            <div style="font-size:11px;color:#64748b;">${esc(b.product_name || b.sku)} · ${fmtInt(b.quantity)} PCS · Đích: <strong>${esc(b.suggested_slot || rec.suggested_slot || '—')}</strong></div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            ${stBadge}
+                            ${!isConf ? `<button type="button" class="btn-soft" style="height:28px;padding:0 9px;font-size:11px;" onclick="confirmPrintedLabels(false, '${esc(b.box_id)}')">✓ Xác nhận</button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('labelListModal').classList.add('open');
+        }
+        function closeLabelListModal() { document.getElementById('labelListModal')?.classList.remove('open'); }
+
         async function scanSlotQrInput() {
             const inp = document.getElementById('inpQuickScanSlot');
             const raw = (inp?.value || '').trim().toUpperCase().replace(/^LOC:[A-Z0-9-]+:/, '').replace(/^LOC:/, '');
@@ -2234,8 +2354,18 @@
                 return showToast(`Quét sai vị trí (${raw}) — vị trí đích của phiếu là ${[...expectedSlots].join(', ')}!`, true);
             }
             if (inp) inp.value = '';
-            if (!rec.slot_qr_verified) await toggleSlotQrVerified();
-            showToast(`✓ Đã quét đúng mã vị trí ${raw}. Tiếp tục quét từng Box lên kệ.`);
+            try {
+                const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/placements`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ verify_slot_only: true, verified_slot: raw, slot_qr_verified: true })
+                });
+                if (!res.ok) return showToast('Không thể xác nhận QR vị trí.', true);
+                showToast(`✓ Đã quét đúng mã vị trí ${raw}. Tiếp tục quét các Box phân bổ cho vị trí ${raw}.`);
+                await loadInboundData(rec.id, 4);
+            } catch (_) {
+                showToast('Mất kết nối mạng khi xác nhận vị trí.', true);
+            }
         }
 
         async function confirmSingleBoxPlaced(boxIdOrQr) {
@@ -2247,7 +2377,13 @@
                 || String(b.internal_qr || '').toUpperCase() === String(boxIdOrQr).toUpperCase()
                 || String(b.barcode || '').toUpperCase() === String(boxIdOrQr).toUpperCase()
             );
-            const slotCode = (targetBox?.suggested_slot) || rec.suggested_slot || (rec.boxes || [])[0]?.suggested_slot || '';
+            const slotCode = String((targetBox?.suggested_slot) || rec.suggested_slot || (rec.boxes || [])[0]?.suggested_slot || '').trim().toUpperCase();
+            const uniqueSlots = [...new Set((rec.boxes || []).map(b => String(b.suggested_slot || rec.suggested_slot || '').toUpperCase()).filter(Boolean))];
+            const verifiedSet = new Set((rec.verified_slots || []).map(x => String(x).trim().toUpperCase()));
+            if (rec.slot_qr_verified && uniqueSlots.length <= 1 && slotCode) verifiedSet.add(slotCode);
+            if (slotCode && !verifiedSet.has(slotCode)) {
+                return showToast(`Vui lòng quét QR vị trí ${slotCode} (Bước 4a) trước khi quét Box thuộc vị trí này!`, true);
+            }
             appState.isBusy = true;
             try {
                 const res = await fetch(`/api/staff/inbound/${encodeURIComponent(rec.id)}/placements`, {
@@ -2256,7 +2392,8 @@
                     body: JSON.stringify({
                         box_qr: boxIdOrQr,
                         shelf_position_id: slotCode,
-                        slot_qr_verified: Boolean(rec.slot_qr_verified)
+                        slot_qr_verified: true,
+                        verified_slot: slotCode
                     })
                 });
                 const data = await res.json().catch(() => ({}));

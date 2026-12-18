@@ -1,5 +1,25 @@
 [
   {
+    "id": "NOTI-20261218031153-D6F1",
+    "group": "security",
+    "severity": "critical",
+    "severity_label": "Khẩn cấp / Nghiêm trọng",
+    "title": "[Cao] Sử dụng phiên đã bị thu hồi",
+    "message": "staffC: Phát hiện yêu cầu tới /api/staff/inbound dùng phiên đã thu hồi của staffC",
+    "account": "staffC",
+    "reason": "Phát hiện yêu cầu tới /api/staff/inbound dùng phiên đã thu hồi của staffC",
+    "impact": "",
+    "target_url": "/admin/security?tab=alerts",
+    "created_at": "2026-12-18 03:11:53",
+    "created_at_iso": "2026-12-18T03:11:53.683980+00:00",
+    "last_occurred_at": "2026-12-18 03:11:53",
+    "occurrence_count": 1,
+    "recipient": "ALL_ADMINS",
+    "read_by": [],
+    "dedup_key": "",
+    "mandatory": true
+  },
+  {
     "id": "NOTI-20261215161203-8C4F",
     "group": "security",
     "severity": "critical",
