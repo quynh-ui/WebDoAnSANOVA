@@ -981,24 +981,28 @@
             const pkgs = ord.packages || [];
             document.getElementById('labelModalSub').textContent = `Tổng ${pkgs.length} kiện cho đơn ${ord.order_code} · Mã vận đơn từ ĐVVC · In lại không tạo kiện mới`;
             document.getElementById('labelCardsWrap').innerHTML = pkgs.map((pk, idx) => {
-                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(pk.qr_payload || pk.package_id, { quietZone: 4 }) : '';
-                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(pk.barcode || pk.package_id, { height: 48, showText: true }) : '';
+                const codeVal = pk.barcode || pk.package_id;
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(pk.package_id, { quietZone: 1 }).replace('<svg ', '<svg style="width:138px;height:138px;display:block;" ') : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(codeVal, { height: 54, quietModules: 2, showText: false }).replace('<svg ', '<svg preserveAspectRatio="none" style="width:100%;height:58px;display:block;" ') : '';
                 return `
-                    <div class="label-card">
-                        <div class="label-head">SANOVA WMS — TEM KIỆN HÀNG (${idx + 1}/${pkgs.length})</div>
-                        <div class="label-mid">
-                            <div style="width:110px;height:110px;border:1px solid #e2e8f0;border-radius:8px;padding:3px;flex-shrink:0;">${qrSvg}</div>
-                            <div style="font-size:12.5px;line-height:1.6;">
-                                <div style="font-size:14.5px;font-weight:800;">${esc(ord.product_title)} (${esc(ord.qty_summary)})</div>
-                                <div><strong>Mã kiện nội bộ:</strong> ${esc(pk.package_id)}</div>
-                                <div><strong>Mã đơn / Phiếu:</strong> ${esc(ord.order_code)} (${esc(ord.id)})</div>
-                                <div><strong>ĐVVC / Vận đơn:</strong> ${esc(ord.carrier)} · ${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ đồng bộ'}</div>
-                                <div><strong>Khối lượng kiện:</strong> ${pk.weight_kg} kg · Lần in: ${pk.printed_count || 1}</div>
-                            </div>
-                            <button type="button" class="btn-soft" style="margin-left:auto;align-self:flex-start;" onclick="printPkgLabels(${idx})">🖨 In kiện này</button>
+                    <div class="label-card" style="border:1.5px dashed #10b981;border-radius:14px;padding:14px 16px;background:#fff;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:7px;margin-bottom:12px;">
+                            <span style="font-size:14px;font-weight:800;color:#066e56;letter-spacing:0.4px;">SANOVA WMS · TEM KIỆN (${idx + 1}/${pkgs.length})</span>
+                            <button type="button" class="btn-soft" style="height:28px;padding:0 10px;font-size:11.5px;" onclick="printPkgLabels(${idx})">🖨 In kiện này</button>
                         </div>
-                        <div style="text-align:center;border-top:1px dashed #e2e8f0;padding-top:8px;">
-                            <div style="max-width:420px;margin:0 auto;">${barSvg}</div>
+                        <div style="display:flex;gap:18px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 12px;">
+                            <div style="width:138px;height:138px;flex-shrink:0;background:#fff;">${qrSvg}</div>
+                            <div style="font-size:12.5px;line-height:1.55;text-align:left;">
+                                <div style="font-size:16px;font-weight:800;color:#0f172a;">${esc(ord.product_title)} (${esc(ord.qty_summary)})</div>
+                                <div style="font-size:14.5px;font-weight:800;color:#066e56;margin-top:2px;">${esc(pk.package_id)}</div>
+                                <div><strong>Đơn / Phiếu:</strong> ${esc(ord.order_code)} (${esc(ord.id)})</div>
+                                <div><strong>ĐVVC:</strong> ${esc(ord.carrier)} · ${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ đồng bộ'}</div>
+                                <div style="color:#64748b;">Khối lượng: ${pk.weight_kg} kg · Lần in: ${pk.printed_count || 1}</div>
+                            </div>
+                        </div>
+                        <div style="width:100%;text-align:center;">
+                            ${barSvg}
+                            <div style="font-family:monospace;font-size:14px;font-weight:800;letter-spacing:0.8px;color:#0f172a;margin-top:4px;">${esc(codeVal)}</div>
                         </div>
                     </div>
                 `;
@@ -1012,29 +1016,43 @@
             const idxs = targetIdx === 'ALL' ? pkgs.map((_, i) => i) : [targetIdx];
             const blocks = idxs.map(i => {
                 const pk = pkgs[i];
-                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(pk.qr_payload || pk.package_id, { quietZone: 4 }) : '';
-                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(pk.barcode || pk.package_id, { height: 50, showText: true }) : '';
+                const codeVal = pk.barcode || pk.package_id;
+                const qrSvg = window.SanovaCodes ? window.SanovaCodes.renderQrSvg(pk.package_id, { quietZone: 1 }).replace('<svg ', '<svg style="width:138px;height:138px;display:block;" ') : '';
+                const barSvg = window.SanovaCodes ? window.SanovaCodes.renderBarcodeSvg(codeVal, { height: 54, quietModules: 2, showText: false }).replace('<svg ', '<svg preserveAspectRatio="none" style="width:100%;height:58px;display:block;" ') : '';
                 return `
-                    <div style="border:1.5px solid #0f172a;border-radius:10px;padding:12px 14px;margin-bottom:14px;page-break-inside:avoid;font-family:Arial,sans-serif;">
-                        <div style="text-align:center;font-weight:800;font-size:15px;color:#065f46;border-bottom:1px solid #cbd5e1;padding-bottom:6px;margin-bottom:10px;">SANOVA WMS — TEM KIỆN HÀNG (${i + 1}/${pkgs.length})</div>
-                        <div style="display:flex;gap:14px;align-items:center;margin-bottom:10px;">
-                            <div style="width:108px;height:108px;flex-shrink:0;">${qrSvg}</div>
-                            <div style="font-size:12px;line-height:1.6;">
-                                <div style="font-size:14px;font-weight:800;">${esc(ord.product_title)} (${esc(ord.qty_summary)})</div>
-                                <div><b>Mã kiện:</b> ${esc(pk.package_id)}</div>
-                                <div><b>Đơn hàng:</b> ${esc(ord.order_code)} · <b>Phiếu:</b> ${esc(ord.id)}</div>
-                                <div><b>ĐVVC:</b> ${esc(ord.carrier)}</div>
-                                <div><b>Mã vận đơn:</b> ${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ đồng bộ ĐVVC'}</div>
-                                <div><b>Khối lượng:</b> ${pk.weight_kg} kg</div>
+                    <div class="lbl">
+                        <div class="top"><span class="tb">SANOVA WMS</span><span class="tt">TEM KIỆN HÀNG (${i + 1}/${pkgs.length})</span></div>
+                        <div class="mid">
+                            <div class="qr">${qrSvg}</div>
+                            <div class="info">
+                                <div class="sku">${esc(ord.product_title)} (${esc(ord.qty_summary)})</div>
+                                <div class="pid">${esc(pk.package_id)}</div>
+                                <div class="dt">Đơn: <b>${esc(ord.order_code)}</b> · Phiếu: ${esc(ord.id)}</div>
+                                <div class="dt">ĐVVC: ${esc(ord.carrier)} · ${ord.tracking_code ? esc(ord.tracking_code) : 'Chờ vận đơn'}</div>
+                                <div class="dt">Khối lượng: ${pk.weight_kg} kg</div>
                             </div>
                         </div>
-                        <div style="text-align:center;border-top:1px dashed #cbd5e1;padding-top:8px;"><div style="max-width:420px;margin:0 auto;">${barSvg}</div></div>
+                        <div class="bc">
+                            ${barSvg}
+                            <div class="bc-txt">${esc(codeVal)}</div>
+                        </div>
                     </div>
                 `;
             }).join('');
-            const w = window.open('', '_blank', 'width=680,height=780');
+            const w = window.open('', '_blank', 'width=820,height=680');
             if (!w) return showToast('Trình duyệt chặn cửa sổ in tem.', 'err');
-            w.document.write(`<!doctype html><html><head><title>In tem kiện ${esc(ord.id)}</title></head><body style="padding:16px;">${blocks}<script>window.onload=function(){window.print();};<\/script></body></html>`);
+            w.document.write(`<!doctype html><html><head><title>In tem kiện ${esc(ord.id)}</title><style>
+                @page{size:A4;margin:10mm;}*{box-sizing:border-box;}
+                body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start;align-content:start;background:#fff;color:#0f172a;}
+                .lbl{border:1.5px dashed #10b981;border-radius:14px;padding:14px 16px;page-break-inside:avoid;break-inside:avoid;background:#fff;}
+                .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:7px;margin-bottom:12px;}
+                .tb{font-size:13.5px;font-weight:800;color:#066e56;}.tt{font-size:10px;font-weight:700;color:#475569;}
+                .mid{display:flex;gap:14px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 12px;}
+                .qr{width:138px;height:138px;flex-shrink:0;}.info{min-width:0;text-align:left;}
+                .sku{font-size:15px;font-weight:800;line-height:1.2;}.pid{font-size:13.5px;font-weight:800;color:#066e56;margin-top:4px;}
+                .dt{font-size:11.5px;color:#334155;margin-top:3px;}
+                .bc{width:100%;text-align:center;}.bc-txt{font-family:monospace;font-size:13px;font-weight:800;letter-spacing:0.8px;margin-top:4px;}
+            </style></head><body>${blocks}<script>window.onload=function(){setTimeout(function(){window.print();},150);};<\/script></body></html>`);
             w.document.close();
         }
 

@@ -1,5 +1,13 @@
 [
   {
+    "ts": "2026-12-18T05:13:19.787820+00:00",
+    "ms": 27,
+    "status": 200,
+    "outcome": "success",
+    "method": "GET",
+    "path": "/api/scanner/sessions/active"
+  },
+  {
     "ts": "2026-12-18T04:51:26.547159+00:00",
     "ms": 66,
     "status": 200,
@@ -11990,13 +11998,5 @@
     "outcome": "success",
     "method": "GET",
     "path": "/api/dispatcher/dashboard"
-  },
-  {
-    "ts": "2026-12-14T00:53:18.874159+00:00",
-    "ms": 15,
-    "status": 200,
-    "outcome": "success",
-    "method": "GET",
-    "path": "/api/auth/me"
   }
 ]

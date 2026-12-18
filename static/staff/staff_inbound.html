@@ -2239,37 +2239,43 @@
                 <html><head><title>Tem Box SANOVA · ${esc(rec.id)}</title>
                 <style>
                     @page{size:A4;margin:10mm;}
-                    body{font-family:'Be Vietnam Pro',Arial,sans-serif;padding:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;background:#fff;color:#0f172a;}
-                    .lbl{border:1.5px dashed #066e56;border-radius:12px;padding:12px;page-break-inside:avoid;background:#fff;}
-                    .top{display:flex;justify-content:space-between;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;font-size:11px;font-weight:800;color:#066e56;}
-                    .mid{display:flex;gap:12px;align-items:center;margin-bottom:8px;}
-                    .qr{width:128px;height:128px;flex-shrink:0;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:4px;box-sizing:border-box;}
-                    .qr svg{width:100%;height:100%;display:block;}
-                    .bc{margin-top:6px;background:#fff;}
-                    .bc svg{width:100%;height:46px;display:block;}
-                    .slot{background:#e3f4ec;border-radius:8px;padding:8px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
-                    .slot b{font-size:18px;color:#066e56;display:block;margin:2px 0;}
+                    *{box-sizing:border-box;}
+                    body{font-family:'Be Vietnam Pro',Arial,sans-serif;margin:0;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start;align-content:start;background:#fff;color:#0f172a;}
+                    .lbl{border:1.5px dashed #10b981;border-radius:14px;padding:14px 16px;page-break-inside:avoid;break-inside:avoid;background:#fff;}
+                    .top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2ebe7;padding-bottom:7px;margin-bottom:12px;}
+                    .top-brand{font-size:13.5px;font-weight:800;color:#066e56;letter-spacing:0.4px;}
+                    .top-type{font-size:10px;font-weight:700;color:#475569;letter-spacing:0.4px;}
+                    .mid{display:flex;gap:14px;align-items:center;justify-content:center;width:fit-content;max-width:100%;margin:0 auto 12px;}
+                    .qr{width:138px;height:138px;flex-shrink:0;background:#fff;}
+                    .qr svg{width:138px;height:138px;display:block;}
+                    .info{min-width:0;text-align:left;}
+                    .info-sku{font-size:17px;font-weight:800;color:#0f172a;line-height:1.15;}
+                    .info-bid{font-size:14px;font-weight:800;color:#066e56;margin-top:4px;word-break:break-word;}
+                    .info-qty{font-size:13.5px;font-weight:800;color:#0f172a;margin-top:4px;}
+                    .info-dt{font-size:12px;font-weight:600;color:#64748b;margin-top:3px;}
+                    .bc{margin-top:6px;width:100%;background:#fff;text-align:center;}
+                    .bc svg{width:100%;height:58px;display:block;}
+                    .bc-txt{font-family:monospace;font-size:13px;font-weight:800;letter-spacing:0.8px;color:#0f172a;margin-top:4px;text-align:center;}
                 </style></head><body>
                 ${toPrint.map((b, i) => {
                     const sm = findSlotMeta(b.suggested_slot || rec.suggested_slot, b);
                     const idxGlobal = boxes.findIndex(x => x.box_id === b.box_id);
+                    const codeVal = b.barcode || b.box_id;
                     return `
                         <div class="lbl">
-                            <div class="top"><span>SANOVA WMS</span><span style="color:#64748b;">NHÃN QUẢN LÝ NỘI BỘ</span></div>
+                            <div class="top"><span class="top-brand">SANOVA WMS</span><span class="top-type">NHÃN QUẢN LÝ NỘI BỘ</span></div>
                             <div class="mid">
                                 <div class="qr">${buildRealQrSvg(b, rec, sm)}</div>
-                                <div style="flex:1;min-width:0;font-size:12px;">
-                                    <div style="font-size:15px;font-weight:800;">${esc((b.product_name || b.sku).toUpperCase())}</div>
-                                    <div style="color:#066e56;font-weight:800;">${esc(b.box_id)}</div>
-                                    <div><strong>${fmtInt(b.quantity)} PCS</strong> · Box ${pad2((idxGlobal >= 0 ? idxGlobal : i) + 1)}/${pad2(boxes.length)}</div>
-                                    <div style="font-size:10.5px;color:#64748b;">Ngày nhập: ${esc(dateOnly)}</div>
-                                    <div class="bc">${buildRealBarcodeSvg(b.barcode || b.box_id, { height: 42, quietModules: 10, showText: true })}</div>
+                                <div class="info">
+                                    <div class="info-sku">${esc((b.product_name || b.sku).toUpperCase())}</div>
+                                    <div class="info-bid">${esc(b.box_id)}</div>
+                                    <div class="info-qty">${fmtInt(b.quantity)} PCS · Box ${pad2((idxGlobal >= 0 ? idxGlobal : i) + 1)}/${pad2(boxes.length)}</div>
+                                    <div class="info-dt">Ngày nhập: ${esc(dateOnly)}</div>
                                 </div>
                             </div>
-                            <div class="slot">
-                                <small style="color:#475569;font-weight:700;">VỊ TRÍ LƯU TRỮ ĐÍCH</small>
-                                <b>${esc(b.suggested_slot || rec.suggested_slot || '—')}</b>
-                                <small style="color:#047857;">${esc(sm.warehouse_name)} · Kệ ${esc(sm.rack_id)} · Tầng ${pad2(sm.floor_no)}</small>
+                            <div class="bc">
+                                ${buildRealBarcodeSvg(codeVal, { height: 54, quietModules: 2, showText: false, stretchFull: true })}
+                                <div class="bc-txt">${esc(codeVal)}</div>
                             </div>
                         </div>
                     `;
