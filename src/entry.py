@@ -732,13 +732,8 @@ async def db_get_json(env, store_key, default):
 
 async def db_set_json(env, store_key, value):
     serialized = json.dumps(value, ensure_ascii=False)
-    await env.DATABASE.prepare(
-        """
-        INSERT INTO json_store (store_key, payload)
-        VALUES (?, ?)
-        ON CONFLICT(store_key) DO UPDATE SET payload = excluded.payload
-        """
-    ).bind(store_key, serialized).run()
+    from d1_relational_sync import d1_set_json
+    await d1_set_json(env.DATABASE, store_key, serialized)
 import base64
 
 R2_ALLOWED_PREFIXES = (
@@ -4421,10 +4416,14 @@ async def dispatch_legacy_api(env, request, path, method, qs=None):
     if resp_obj is None:
         return json_response({"success": False, "message": f"API endpoint not found: {path}"}, 404)
 
-    # 5. Ghi các key bị thay đổi về Cloudflare D1
+    # 5. Ghi các key bị thay đổi về Cloudflare D1 (đồng bộ bảng quan hệ theo batch)
     dirty = shim.vfs_get_dirty_items()
-    for dk, dv in dirty.items():
-        await db_set_json(env, dk, dv)
+    if dirty:
+        from d1_relational_sync import d1_set_json_many
+        await d1_set_json_many(
+            env.DATABASE,
+            {dk: json.dumps(dv, ensure_ascii=False) for dk, dv in dirty.items()},
+        )
 
     return Response(
         resp_obj.body,

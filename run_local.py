@@ -509,7 +509,18 @@ class LocalR2Storage:
 class LocalEnv:
     def __init__(self):
         self._is_local_dev = True
-        self.DATABASE = LocalJsonDatabase(BASE_DIR)
+        backend = os.environ.get("SANOVA_STORAGE_BACKEND", "sqlite").strip().lower()
+        if backend == "sqlite":
+            from sqlite_adapter import SQLiteDatabase
+            default_db = BASE_DIR / "data" / "sanova_cloud_candidate_v2.db"
+            db_path = os.environ.get("SANOVA_SQLITE_PATH", str(default_db))
+            self.DATABASE = SQLiteDatabase(db_path)
+            self._storage_backend = "sqlite"
+        elif backend == "json":
+            self.DATABASE = LocalJsonDatabase(BASE_DIR)
+            self._storage_backend = "json"
+        else:
+            raise ValueError("SANOVA_STORAGE_BACKEND must be 'sqlite' or 'json'")
         self.STORAGE = LocalR2Storage(BASE_DIR / ".wrangler" / "local_r2")
         self.ASSETS = LocalAssets(STATIC_DIR)
 
@@ -577,10 +588,15 @@ def proxy_to_worker(subpath):
 if __name__ == "__main__":
     host = os.environ.get("SANOVA_HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", os.environ.get("SANOVA_PORT", "5000")))
+    data_info = (
+        f"{_ENV.DATABASE.path} (SQLite)"
+        if getattr(_ENV, "_storage_backend", "sqlite") == "sqlite"
+        else f"{BASE_DIR} (*.json)"
+    )
     print("=" * 64)
     print(f"  SANOVA Unified Local Server (Flask -> src/ + static/)")
     print(f"  URL       : http://{host}:{port}")
-    print(f"  Data      : {BASE_DIR} (*.json)")
+    print(f"  Data      : {data_info}")
     print(f"  Shared src: {SRC_DIR} & {STATIC_DIR}")
     print("=" * 64)
     app.run(host=host, port=port, debug=True, threaded=True)

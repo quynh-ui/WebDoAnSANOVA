@@ -1,0 +1,32 @@
+# === Môi trường & Thư viện ===
+.venv/
+venv/
+node_modules/
+.wrangler/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# === Dữ liệu SQLite, SQL dump & Sao lưu (KHÔNG đẩy lên Git) ===
+data/
+backups/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sql
+
+# === Các gói migration/test từng phase & file nén ===
+SANOVA_SQLite_*/
+SANOVA_Cloud_D1_*/
+*.zip
+
+# === File sao lưu tạm trong quá trình nâng cấp ===
+src/*.before_*.py
+run_sqlite_test.py
+session
+*.tmp
+*.log

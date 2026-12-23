@@ -9,8 +9,11 @@ binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DATABASE"
-database_name = "sanova-db"
-database_id = "c1fd55cd-3dee-4b94-95a0-a11662c700ec"
+database_name = "sanova-db-v2"
+database_id = "cf57ab05-3d16-469b-853c-2ba52f97d274"
+# Bản D1 cũ (chỉ dùng để tham chiếu/rollback nếu cần):
+# database_name = "sanova-db"
+# database_id = "c1fd55cd-3dee-4b94-95a0-a11662c700ec"
 
 [[r2_buckets]]
 binding = "STORAGE"
