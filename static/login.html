@@ -514,7 +514,7 @@
                 });
                 const data = await res.json();
                 if (!res.ok || !data.success) {
-                    showError(data.message || 'Tên đăng nhập hoặc mật khẩu không chính xác.');
+                    showError(data.message || data.error || 'Tên đăng nhập hoặc mật khẩu không chính xác.');
                     passwordInput.value = '';
                     passwordInput.focus();
                     return;

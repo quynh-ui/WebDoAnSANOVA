@@ -19,6 +19,11 @@ import hashlib
 import json
 import re
 
+try:
+    from pyodide.ffi import to_js as _pyodide_to_js
+except Exception:
+    _pyodide_to_js = None
+
 import catalog_sql
 import fulfillment_sql
 import inventory_sql
@@ -340,6 +345,52 @@ async def _fetch_max_ops_node_key(d1):
         return 0
 
 
+def _prepare_d1_stmt(d1, sql, params):
+    """Tạo prepared statement an toàn tuyệt đối cho cả Pyodide (Cloudflare Workers)
+    và CPython: thay thế mọi tham số `None` thành literal `NULL` trực tiếp trong SQL
+    để tránh lỗi `D1_TYPE_ERROR: Type 'undefined' not supported` trên Pyodide."""
+    if not params:
+        return d1.prepare(sql)
+
+    has_none = any(p is None for p in params)
+    if not has_none:
+        return d1.prepare(sql).bind(*params)
+
+    # Thay chính xác từng placeholder `?` (ngoài chuỗi nháy đơn) ứng với param is None thành NULL
+    out_sql = []
+    bound = []
+    p_idx = 0
+    in_single = False
+    i = 0
+    n = len(sql)
+    while i < n:
+        ch = sql[i]
+        if ch == "'":
+            out_sql.append(ch)
+            if in_single and i + 1 < n and sql[i + 1] == "'":
+                out_sql.append("'")
+                i += 2
+                continue
+            in_single = not in_single
+        elif ch == "?" and not in_single and p_idx < len(params):
+            val = params[p_idx]
+            p_idx += 1
+            if val is None:
+                out_sql.append("NULL")
+            else:
+                out_sql.append("?")
+                bound.append(val)
+        else:
+            out_sql.append(ch)
+        i += 1
+
+    final_sql = "".join(out_sql)
+    st = d1.prepare(final_sql)
+    if bound:
+        st = st.bind(*bound)
+    return st
+
+
 async def _execute_statements(d1, statements):
     """Thực thi danh sách `(sql, params)` lên Cloudflare D1 bằng `batch()`."""
     if not statements:
@@ -348,18 +399,12 @@ async def _execute_statements(d1, statements):
     if has_batch:
         for i in range(0, len(statements), MAX_STMTS_PER_BATCH):
             chunk = statements[i : i + MAX_STMTS_PER_BATCH]
-            prepared = []
-            for sql, params in chunk:
-                st = d1.prepare(sql)
-                if params:
-                    st = st.bind(*params)
-                prepared.append(st)
-            await d1.batch(prepared)
+            prepared = [_prepare_d1_stmt(d1, sql, params) for sql, params in chunk]
+            batch_arg = _pyodide_to_js(prepared) if _pyodide_to_js is not None else prepared
+            await d1.batch(batch_arg)
     else:
         for sql, params in statements:
-            st = d1.prepare(sql)
-            if params:
-                st = st.bind(*params)
+            st = _prepare_d1_stmt(d1, sql, params)
             await st.run()
 
 

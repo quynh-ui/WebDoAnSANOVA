@@ -36,6 +36,8 @@ class _MockD1Stmt:
     def bind(self, *params):
         if len(params) > 100:
             raise AssertionError(f"Exceeded Cloudflare D1 100-param limit: {len(params)}")
+        if any(p is None for p in params):
+            raise AssertionError("D1_TYPE_ERROR (Pyodide): None passed to bind() instead of SQL NULL")
         return _MockD1Stmt(self.db, self.sql, params)
 
     async def all(self):
