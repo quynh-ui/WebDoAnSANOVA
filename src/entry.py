@@ -5740,6 +5740,11 @@ class Default(WorkerEntrypoint):
             if path in ("/admin/api/monitoring", "/admin/api/health", "/api/health"):
                 return
             st = int(status_code or 200)
+            dur = max(1, int(duration_ms or 1))
+            # Tiết kiệm quota Cloudflare D1: bỏ qua ghi telemetry với các GET thành công nhanh (<500ms),
+            # vẫn ghi đầy đủ mọi request ghi dữ liệu (POST/PUT/PATCH/DELETE), request lỗi (>=400) hoặc GET chậm (>=500ms).
+            if str(method or "").upper() in ("GET", "HEAD", "OPTIONS") and st < 400 and dur < 500:
+                return
             if st >= 500:
                 outcome = "server_error"
             elif st >= 400:
@@ -5753,14 +5758,14 @@ class Default(WorkerEntrypoint):
                 0,
                 {
                     "ts": datetime.now(timezone.utc).isoformat(),
-                    "ms": max(1, int(duration_ms)),
+                    "ms": dur,
                     "status": st,
                     "outcome": outcome,
                     "method": method,
                     "path": path,
                 },
             )
-            await db_set_json(self.env, "api_telemetry", recs[:1500])
+            await db_set_json(self.env, "api_telemetry", recs[:100])
         except Exception:
             pass
 
@@ -21099,21 +21104,41 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
             init_items = []
             raw_items_req = body.get("items") if isinstance(body.get("items"), list) and len(body.get("items")) > 0 else None
             if raw_items_req:
-                for it in raw_items_req:
+                for idx_it, it in enumerate(raw_items_req, start=1):
                     if not isinstance(it, dict):
                         continue
                     it_sku = str(it.get("sku") or "").strip().upper()
                     if not it_sku:
                         continue
+                    try:
+                        raw_exp_b = float(it.get("expected_boxes", 0))
+                    except (TypeError, ValueError):
+                        return json_response(
+                            {"success": False, "error": f"Không thể tạo phiếu bởi số hàng nhập ở dòng {idx_it} ({it_sku}) không hợp lệ. Vui lòng kiểm tra kỹ lại trước khi tạo phiếu."},
+                            400,
+                        )
+                    if raw_exp_b < 0:
+                        return json_response(
+                            {"success": False, "error": f"Không thể tạo phiếu bởi số hàng nhập ở dòng {idx_it} ({it_sku}) đang là số âm ({int(raw_exp_b) if raw_exp_b.is_integer() else raw_exp_b} Box). Vui lòng kiểm tra kỹ lại số lượng trước khi tạo phiếu!"},
+                            400,
+                        )
+                    if raw_exp_b <= 0 or not raw_exp_b.is_integer():
+                        return json_response(
+                            {"success": False, "error": f"Không thể tạo phiếu bởi số hàng nhập ở dòng {idx_it} ({it_sku}) phải là số nguyên lớn hơn 0. Vui lòng kiểm tra kỹ lại trước khi tạo phiếu!"},
+                            400,
+                        )
                     req_ppb = int(it.get("pcs_per_box") or 0)
                     prod_match = next((p for p in active_products if str(p.get("sku") or "").strip().upper() == it_sku), None)
                     grp_match = next((g for g in product_groups if g["sku"] == it_sku and (not req_ppb or g["pcs_per_box"] == req_ppb)), None)
                     ppb = req_ppb if req_ppb > 0 else ((grp_match or {}).get("pcs_per_box") or _parse_pack_pcs(prod_match or {}))
                     p_name = str(it.get("product_name") or (grp_match or {}).get("name") or (prod_match or {}).get("name") or it_sku).strip()
-                    exp_b = max(0, int(it.get("expected_boxes") or 0))
-                    exp_p = max(0, int(it.get("expected_pcs") or (exp_b * ppb)))
-                    if exp_b <= 0 and exp_p > 0:
-                        exp_b = max(1, (exp_p + ppb - 1) // ppb)
+                    exp_b = int(raw_exp_b)
+                    exp_p = int(it.get("expected_pcs") or (exp_b * ppb))
+                    if exp_p <= 0:
+                        return json_response(
+                            {"success": False, "error": f"Không thể tạo phiếu bởi tổng số lượng PCS ở dòng {idx_it} ({it_sku}) không hợp lệ (phải > 0). Vui lòng kiểm tra lại!"},
+                            400,
+                        )
                     detail_skus = it.get("detail_skus") if isinstance(it.get("detail_skus"), list) else ((grp_match or {}).get("sku_list") or [it_sku])
                     init_items.append({
                         "sku": it_sku,
@@ -21133,7 +21158,24 @@ async def _handle_staff_inbound_api(env, request, path: str, method: str):
                     })
             else:
                 init_sku = str(body.get("sku") or "").strip().upper()
-                init_exp_boxes = max(0, int(body.get("expected_boxes") or 0))
+                try:
+                    raw_single_b = float(body.get("expected_boxes", 0))
+                except (TypeError, ValueError):
+                    return json_response(
+                        {"success": False, "error": "Không thể tạo phiếu bởi số hàng nhập không hợp lệ. Vui lòng kiểm tra kỹ lại trước khi tạo phiếu!"},
+                        400,
+                    )
+                if raw_single_b < 0:
+                    return json_response(
+                        {"success": False, "error": f"Không thể tạo phiếu bởi số hàng nhập đang là số âm ({int(raw_single_b) if raw_single_b.is_integer() else raw_single_b} Box). Vui lòng kiểm tra kỹ lại số lượng trước khi tạo phiếu!"},
+                        400,
+                    )
+                if init_sku and (raw_single_b <= 0 or not raw_single_b.is_integer()):
+                    return json_response(
+                        {"success": False, "error": "Không thể tạo phiếu bởi số hàng nhập phải là số nguyên lớn hơn 0. Vui lòng kiểm tra kỹ lại trước khi tạo phiếu!"},
+                        400,
+                    )
+                init_exp_boxes = max(0, int(raw_single_b))
                 req_ppb = int(body.get("pcs_per_box") or 0)
                 req_name = str(body.get("product_name") or "").strip()
                 if init_sku:
@@ -23586,7 +23628,16 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                 box_code, scanned_slot = _parse_sanova_scan_input(raw_scan)
                 shelf_in = str(body.get("shelf_code") or scanned_slot or po.get("target_slot") or "").strip().upper()
                 pick_mode = str(body.get("pick_mode") or "PARTIAL_PCS").strip().upper()
-                req_pick_pcs = int(body.get("pick_pcs") or 0)
+                raw_pick_pcs = body.get("pick_pcs")
+                req_pick_pcs = 0
+                if raw_pick_pcs is not None and str(raw_pick_pcs).strip() != "":
+                    try:
+                        f_pick = float(raw_pick_pcs)
+                    except (TypeError, ValueError):
+                        return json_response({"success": False, "error": "Số lượng lấy (PCS) không hợp lệ. Vui lòng nhập số nguyên dương."}, 400)
+                    if not f_pick.is_integer():
+                        return json_response({"success": False, "error": "Số lượng lấy (PCS) phải là số nguyên dương."}, 400)
+                    req_pick_pcs = int(f_pick)
 
                 if not box_code:
                     return json_response({"success": False, "error": "Vui lòng quét mã QR / Barcode của Box."}, 400)
@@ -23676,11 +23727,22 @@ async def _handle_staff_picking_returns_api(env, request, path: str, method: str
                     except Exception:
                         pass
 
-                actual_pick = live_box_qty if pick_mode == "FULL_BOX" else req_pick_pcs
+                actual_pick = live_box_qty if (pick_mode == "FULL_BOX" and req_pick_pcs <= 0) else req_pick_pcs
                 if actual_pick <= 0:
                     return json_response({"success": False, "error": f"Box {bx['box_id']} đã hết tồn khả dụng (0 PCS) — không thể lấy hàng."}, 400)
                 if actual_pick > live_box_qty:
-                    return json_response({"success": False, "error": f"Báo thiếu hàng: Box {bx['box_id']} chỉ còn {live_box_qty} PCS, không đủ lấy {actual_pick} PCS."}, 400)
+                    over_pcs = actual_pick - live_box_qty
+                    return json_response(
+                        {
+                            "success": False,
+                            "code": "PICK_EXCEEDS_BOX_STOCK",
+                            "available_in_box": live_box_qty,
+                            "requested_pcs": actual_pick,
+                            "exceeded_pcs": over_pcs,
+                            "error": f"Không thể xác nhận lấy hàng vượt tồn kho! Box {bx['box_id']} hiện chỉ còn {live_box_qty} PCS, không thể lấy {actual_pick} PCS (vượt tồn {over_pcs} PCS). Giao dịch bị từ chối và tồn kho trong Box giữ nguyên.",
+                        },
+                        400,
+                    )
 
                 rem_after = live_box_qty - actual_pick
                 next_box_ver = live_box_ver + 1
@@ -30089,6 +30151,24 @@ async def _handle_dispatcher_picking_requests_api(env, request, path: str, metho
 
         # 2. POST /api/dispatcher/picking-requests/check-stock (Bước 2: Kiểm tra tồn khả dụng & đề xuất vị trí FEFO/FIFO)
         if path == "/api/dispatcher/picking-requests/check-stock" and method == "POST":
+            chk_order_code = str(body.get("order_code") or "").strip()
+            if chk_order_code:
+                chk_code_up = chk_order_code.upper()
+                for ex_p in picks:
+                    if ex_p.get("is_demo_seed") or str(ex_p.get("status") or "") == "Đã hủy":
+                        continue
+                    ex_codes = {str(ex_p.get("id") or "").strip().upper()}
+                    if ex_p.get("order_code"):
+                        ex_codes.add(str(ex_p.get("order_code")).strip().upper())
+                    for lc in (ex_p.get("linked_order_codes") or []):
+                        if lc:
+                            ex_codes.add(str(lc).strip().upper())
+                    if chk_code_up in ex_codes:
+                        return json_response({
+                            "success": False,
+                            "duplicate_blocked": True,
+                            "error": f"Không thể tạo yêu cầu lấy hàng: Mã phiếu nguồn '{chk_order_code}' đã tồn tại ở phiếu {ex_p.get('id')} (trạng thái: {ex_p.get('status')}). Vui lòng nhập mã khác không trùng lặp!",
+                        }, 409)
             items_req = body.get("items") or []
             combo_code_in = str(body.get("combo_code") or "").strip().upper()
             combo_packs_in = int(body.get("combo_packs") or 0)
@@ -30155,27 +30235,26 @@ async def _handle_dispatcher_picking_requests_api(env, request, path: str, metho
                 if ex_idem:
                     return json_response({"success": True, "ticket": _enrich_ticket(ex_idem), "message": f"Phiếu {ex_idem.get('id')} đã được ghi nhận trước đó."}, 200)
 
-            # TC20: Chống phân bổ trùng cùng (order_code + sku + item_kind) khi đã có phiếu đang hoạt động (trừ phiếu bổ sung có parent_pick_id)
+            # Chống tạo trùng mã phiếu nguồn (order_code) — không phân biệt hoa/thường (trừ phiếu đã hủy hoặc phiếu tách bổ sung có parent_pick_id)
             req_order_code = str(body.get("order_code") or "").strip()
             parent_pick_id = str(body.get("parent_pick_id") or "").strip()
             if req_order_code and not parent_pick_id:
+                req_code_up = req_order_code.upper()
                 for ex_p in picks:
-                    if ex_p.get("is_demo_seed") or str(ex_p.get("status") or "") in ("Đã hủy", "Đã lấy đủ", "Hoàn thành", "Hoàn tất"):
+                    if ex_p.get("is_demo_seed") or str(ex_p.get("status") or "") == "Đã hủy":
                         continue
-                    ex_orders = set(ex_p.get("linked_order_codes") or ([ex_p.get("order_code")] if ex_p.get("order_code") else []))
-                    if req_order_code not in ex_orders:
-                        continue
-                    ex_skus = {
-                        (str(xi.get("item_kind") or "RETAIL").upper(), str(xi.get("sku") or "").upper())
-                        for xi in (ex_p.get("items") or [])
-                    }
-                    for ri in ev["items"]:
-                        if (ri["item_kind"].upper(), ri["sku"].upper()) in ex_skus:
-                            return json_response({
-                                "success": False,
-                                "duplicate_blocked": True,
-                                "error": f"Nhu cầu {ri['sku']} của đơn {req_order_code} đã được phân bổ ở phiếu {ex_p.get('id')} (TC20).",
-                            }, 409)
+                    ex_codes = {str(ex_p.get("id") or "").strip().upper()}
+                    if ex_p.get("order_code"):
+                        ex_codes.add(str(ex_p.get("order_code")).strip().upper())
+                    for lc in (ex_p.get("linked_order_codes") or []):
+                        if lc:
+                            ex_codes.add(str(lc).strip().upper())
+                    if req_code_up in ex_codes:
+                        return json_response({
+                            "success": False,
+                            "duplicate_blocked": True,
+                            "error": f"Không thể tạo yêu cầu lấy hàng: Mã phiếu nguồn '{req_order_code}' đã tồn tại ở phiếu {ex_p.get('id')} (trạng thái: {ex_p.get('status')}). Vui lòng kiểm tra lại và nhập mã khác không trùng lặp!",
+                        }, 409)
 
             if mode_save == "ASSIGN" and ev["has_shortage"] and dispatch_mode != "PARTIAL_AVAILABLE":
                 return json_response({
@@ -30185,8 +30264,12 @@ async def _handle_dispatcher_picking_requests_api(env, request, path: str, metho
                 }, 400)
 
             real_only = [p for p in picks if not p.get("is_demo_seed")]
+            existing_ids = {str(p.get("id") or "").strip().upper() for p in real_only}
             seq = len([p for p in real_only if str(p.get("id") or "").startswith(f"PK-{d_slug}-")]) + 1
             new_id = f"PK-{d_slug}-{str(seq).zfill(3)}"
+            while new_id.upper() in existing_ids:
+                seq += 1
+                new_id = f"PK-{d_slug}-{str(seq).zfill(3)}"
             platform = str(body.get("platform") or "Shopee").strip()
             order_code = str(body.get("order_code") or f"SO-{d_slug}-{str(seq).zfill(3)}").strip()
             prio = str(body.get("priority") or "HIGH").strip().upper()

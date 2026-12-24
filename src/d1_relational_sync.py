@@ -299,12 +299,32 @@ def _record_module_sync(mod, raw, *, has_transfer_history=True, seq_starts=None)
     return recorder.statements
 
 
+# Ánh xạ chính xác các bảng con mà operations_sql.choose() có thể ghi cho từng source_key
+# Giúp tránh chạy 15 câu DELETE quét toàn bộ ops_nodes mỗi lần ghi 1 key (giảm ~8x D1 rows read).
+_OPS_TABLES_BY_KEY = {
+    "login_rate_limits": ("ops_login_rate_limits", "ops_other_objects"),
+    "audit_logs": ("ops_audit_events", "ops_audit_changes", "ops_other_objects"),
+    "reports_history": ("ops_report_runs", "ops_report_rows", "ops_other_objects"),
+    "system_settings": ("ops_settings_sections", "ops_backup_history", "ops_other_objects"),
+    "restore_history": ("ops_restore_history", "ops_other_objects"),
+    "staff_tasks": ("ops_staff_tasks", "ops_other_objects"),
+    "staff_transactions": ("ops_staff_transactions", "ops_other_objects"),
+    "security_alerts": ("ops_system_events", "ops_other_objects"),
+    "system_integrations_state": ("ops_system_events", "ops_other_objects"),
+    "api_telemetry": ("ops_system_events", "ops_other_objects"),
+    "system_incidents": ("ops_system_events", "ops_other_objects"),
+    "sessions": ("ops_auth_sessions", "ops_other_objects"),
+    **{k: ("ops_notifications", "ops_other_objects") for k in operations_sql.NOTIFICATIONS},
+}
+
+
 def _record_operations_sync(keys_payloads, next_node_key_start):
     """Chỉ rebuild đúng các `source_key` vừa thay đổi trong nhóm operations_sql."""
     recorder = _D1SQLRecorder(seq_starts={"ops_nodes": next_node_key_start})
     for key, payload_str in keys_payloads.items():
         h = hashlib.sha256(payload_str.encode("utf-8")).hexdigest()
-        for t in operations_sql.SPECS:
+        target_tables = _OPS_TABLES_BY_KEY.get(key, tuple(operations_sql.SPECS))
+        for t in target_tables:
             recorder.execute(
                 f"DELETE FROM {t} WHERE node_key IN (SELECT node_key FROM ops_nodes WHERE source_key=?)",
                 (key,),

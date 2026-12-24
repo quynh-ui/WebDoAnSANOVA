@@ -2480,8 +2480,12 @@
             box.innerHTML = draftReceiptRows.map((row, idx) => {
                 const prod = allGroups.find(p => p.group_key === row.group_key) || groups[0] || { pcs_per_box: 50, sku_count: 1, stock_boxes: 0 };
                 const ppb = Number(prod.pcs_per_box || 48);
-                const pcs = Math.max(0, Number(row.boxes || 0)) * ppb;
+                const rawBoxes = row.boxes;
+                const numBoxes = Number(rawBoxes);
+                const isValidBoxes = rawBoxes !== '' && rawBoxes !== null && Number.isFinite(numBoxes) && Number.isInteger(numBoxes) && numBoxes > 0;
+                const pcs = isValidBoxes ? numBoxes * ppb : 0;
                 const opts = groups.some(p => p.group_key === row.group_key) ? groups : [prod, ...groups];
+                const errStyle = isValidBoxes ? 'border:1px solid var(--border);' : 'border:1.5px solid #dc2626;background:#fef2f2;color:#b91c1c;';
                 return `
                     <div style="display:grid;grid-template-columns:1.65fr 64px 74px 72px 84px 30px;gap:6px;align-items:center;">
                         <select class="sel-filter" style="min-width:0;width:100%;" onchange="draftReceiptRows[${idx}].group_key=this.value;renderDraftItemRows()">
@@ -2489,8 +2493,8 @@
                         </select>
                         <div style="font-size:11.5px;font-weight:700;text-align:center;color:#475569;">${ppb}/Box</div>
                         <input type="text" value="${esc(row.batch_code || '')}" placeholder="Lô hàng" style="height:36px;border:1px solid var(--border);border-radius:8px;padding:0 7px;font-size:11.5px;font-weight:600;" oninput="draftReceiptRows[${idx}].batch_code=this.value" />
-                        <input type="number" min="1" value="${row.boxes}" style="height:36px;border:1px solid var(--border);border-radius:8px;padding:0 7px;font-weight:700;" oninput="draftReceiptRows[${idx}].boxes=Math.max(1,Number(this.value||1));updateDraftSummary()" />
-                        <div style="font-size:12px;font-weight:800;color:var(--brand);text-align:right;" id="draftRowPcs_${idx}">${fmtInt(pcs)} PCS</div>
+                        <input type="number" id="draftRowBoxes_${idx}" min="1" step="1" value="${esc(rawBoxes)}" style="height:36px;${errStyle}border-radius:8px;padding:0 7px;font-weight:700;" oninput="draftReceiptRows[${idx}].boxes=this.value;updateDraftSummary()" />
+                        <div style="font-size:12px;font-weight:800;color:${isValidBoxes ? 'var(--brand)' : '#dc2626'};text-align:right;" id="draftRowPcs_${idx}">${isValidBoxes ? `${fmtInt(pcs)} PCS` : 'Không hợp lệ'}</div>
                         <button type="button" class="btn-soft" style="padding:0;justify-content:center;" onclick="removeDraftItemRow(${idx})">✕</button>
                     </div>
                 `;
@@ -2516,12 +2520,28 @@
             draftReceiptRows.forEach((row, idx) => {
                 const prod = groups.find(p => p.group_key === row.group_key) || { pcs_per_box: 50 };
                 const ppb = Number(prod.pcs_per_box || 48);
-                const b = Math.max(1, Number(row.boxes || 1));
-                const pcs = b * ppb;
-                sumBoxes += b;
-                sumPcs += pcs;
+                const raw = row.boxes;
+                const b = Number(raw);
+                const valid = raw !== '' && raw !== null && Number.isFinite(b) && Number.isInteger(b) && b > 0;
+                const inpEl = document.getElementById(`draftRowBoxes_${idx}`);
+                if (inpEl) {
+                    inpEl.style.border = valid ? '1px solid var(--border)' : '1.5px solid #dc2626';
+                    inpEl.style.background = valid ? '' : '#fef2f2';
+                    inpEl.style.color = valid ? '' : '#b91c1c';
+                }
                 const rowEl = document.getElementById(`draftRowPcs_${idx}`);
-                if (rowEl) rowEl.textContent = `${fmtInt(pcs)} PCS`;
+                if (valid) {
+                    const pcs = b * ppb;
+                    sumBoxes += b;
+                    sumPcs += pcs;
+                    if (rowEl) {
+                        rowEl.textContent = `${fmtInt(pcs)} PCS`;
+                        rowEl.style.color = 'var(--brand)';
+                    }
+                } else if (rowEl) {
+                    rowEl.textContent = (raw !== '' && Number.isFinite(b) && b < 0) ? 'Số âm!' : 'Không hợp lệ';
+                    rowEl.style.color = '#dc2626';
+                }
             });
             document.getElementById('draftSumTypes').textContent = String(draftReceiptRows.length);
             document.getElementById('draftSumBoxes').textContent = fmtInt(sumBoxes);
@@ -2562,47 +2582,75 @@
             if (docInp) docInp.style.borderColor = docRef ? '' : '#dc2626';
 
             const groups = appState.productGroups;
-            const items = draftReceiptRows.map(row => {
+            const rowChecks = draftReceiptRows.map((row, idx) => {
                 const prod = groups.find(p => p.group_key === row.group_key) || { sku: 'GENTLEMENT', name: 'Gentlement', pcs_per_box: 50, sku_list: ['GENTLEMENT'], group_key: 'GENTLEMENT__50' };
                 const ppb = Number(prod.pcs_per_box || 48);
-                const expB = Number(row.boxes || 0);
+                const rawVal = String(row.boxes ?? '').trim();
+                const expB = Number(rawVal);
+                const isNegative = rawVal !== '' && Number.isFinite(expB) && expB < 0;
+                const isValid = rawVal !== '' && Number.isFinite(expB) && Number.isInteger(expB) && expB > 0;
                 return {
-                    sku: prod.sku,
-                    detail_skus: prod.sku_list || [prod.sku],
-                    group_key: prod.group_key,
-                    batch_code: (row.batch_code || '').trim().toUpperCase(),
-                    product_name: prod.name,
-                    pcs_per_box: ppb,
-                    expected_boxes: expB,
-                    expected_pcs: expB * ppb,
-                    received_boxes: expB,
-                    received_pcs: expB * ppb,
-                    damaged_pcs: 0,
-                    note: ''
+                    idx,
+                    rawVal,
+                    isNegative,
+                    isValid,
+                    item: {
+                        sku: prod.sku,
+                        detail_skus: prod.sku_list || [prod.sku],
+                        group_key: prod.group_key,
+                        batch_code: (row.batch_code || '').trim().toUpperCase(),
+                        product_name: prod.name,
+                        pcs_per_box: ppb,
+                        expected_boxes: expB,
+                        expected_pcs: expB * ppb,
+                        received_boxes: expB,
+                        received_pcs: expB * ppb,
+                        damaged_pcs: 0,
+                        note: ''
+                    }
                 };
             });
+            const items = rowChecks.map(rc => rc.item);
+            const negativeRows = rowChecks.filter(rc => rc.isNegative);
+            const invalidRows = rowChecks.filter(rc => !rc.isValid);
+
+            // Chặn & cảnh báo rõ ràng ngay khi có dòng nhập số âm để người dùng kiểm tra cẩn thận
+            if (negativeRows.length) {
+                const negDetails = negativeRows.map(rc =>
+                    `<div style="display:flex;align-items:flex-start;gap:7px;margin-top:6px;color:#b91c1c;font-weight:700;">` +
+                    `<span>✕</span><span>Dòng ${rc.idx + 1} (${esc(rc.item.product_name)} - ${esc(rc.item.sku)}): đang nhập <strong>${esc(rc.rawVal)} Box</strong> (số âm).</span></div>`
+                ).join('');
+                const warnHtml =
+                    `<div style="color:#991b1b;font-weight:700;margin-bottom:6px;">` +
+                    `Không thể tạo phiếu bởi số hàng nhập đang là số âm! Số lượng Box nhập kho bắt buộc phải là số nguyên lớn hơn 0.</div>` +
+                    `<div style="color:#475569;font-size:12px;margin-bottom:6px;">Vui lòng kiểm tra lại thật cẩn thận số lượng trên chứng từ (PO) và điều chỉnh các dòng bên dưới trước khi tạo phiếu:</div>` +
+                    negDetails;
+                return showCreateValidationModal(
+                    'Không thể tạo phiếu nhập kho',
+                    warnHtml,
+                    `draftRowBoxes_${negativeRows[0].idx}`
+                );
+            }
 
             const missingLines = [];
             const checkRow = (ok, label, detail) =>
                 `<div style="display:flex;align-items:flex-start;gap:7px;margin-bottom:5px;color:${ok ? '#065f46' : '#b91c1c'};font-weight:${ok ? '600' : '700'};">` +
                 `<span>${ok ? '✓' : '✕'}</span><span>${label}: ${detail}</span></div>`;
 
-            const invalidBoxRows = items
-                .map((it, idx) => (it.expected_boxes <= 0 || it.expected_pcs <= 0) ? (idx + 1) : null)
-                .filter(Boolean);
-
-            if (!supplier || !docRef || !items.length || invalidBoxRows.length) {
+            if (!supplier || !docRef || !items.length || invalidRows.length) {
                 missingLines.push(checkRow(Boolean(supplier), 'Nhà cung cấp (*)', supplier ? esc(supplier) : 'Chưa nhập'));
                 missingLines.push(checkRow(Boolean(docRef), 'Mã chứng từ (PO) (*)', docRef ? esc(docRef) : 'Chưa nhập'));
                 missingLines.push(checkRow(
-                    items.length > 0 && invalidBoxRows.length === 0,
+                    items.length > 0 && invalidRows.length === 0,
                     'Danh sách sản phẩm & số Box',
                     !items.length
                         ? 'Chưa có sản phẩm nào'
-                        : (invalidBoxRows.length ? `Dòng ${invalidBoxRows.join(', ')} có số Box chưa hợp lệ (phải > 0)` : `Đã đủ ${items.length} dòng hàng`)
+                        : (invalidRows.length
+                            ? `Không thể tạo phiếu bởi số hàng nhập ở dòng ${invalidRows.map(r => r.idx + 1).join(', ')} chưa hợp lệ (phải là số nguyên lớn hơn 0). Vui lòng kiểm tra lại cẩn thận!`
+                            : `Đã đủ ${items.length} dòng hàng`)
                 ));
-                const firstFocus = !supplier ? 'newSupplier' : (!docRef ? 'newDocRef' : '');
-                return showCreateValidationModal('Thiếu thông tin tạo phiếu nhập kho', missingLines.join(''), firstFocus);
+                const firstFocus = !supplier ? 'newSupplier' : (!docRef ? 'newDocRef' : (invalidRows.length ? `draftRowBoxes_${invalidRows[0].idx}` : ''));
+                return showCreateValidationModal('Không thể tạo phiếu nhập kho', missingLines.join(''), firstFocus);
             }
             appState.isBusy = true;
             try {

@@ -1010,21 +1010,75 @@
             renderWizard();
         }
 
+        function findDuplicateOrderCode(rawCode) {
+            const codeUp = String(rawCode || '').trim().toUpperCase();
+            if (!codeUp) return null;
+            const tickets = state.data?.tickets || [];
+            for (const tk of tickets) {
+                if (!tk || tk.status === 'Đã hủy') continue;
+                const codes = new Set();
+                if (tk.id) codes.add(String(tk.id).trim().toUpperCase());
+                if (tk.order_code) codes.add(String(tk.order_code).trim().toUpperCase());
+                (tk.linked_order_codes || []).forEach(c => {
+                    if (c) codes.add(String(c).trim().toUpperCase());
+                });
+                if (codes.has(codeUp)) return tk;
+            }
+            return null;
+        }
+
+        function generateUniqueOrderCode() {
+            const dPart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+            for (let i = 0; i < 50; i++) {
+                const candidate = `SO-${dPart}-${String(Math.floor(100 + Math.random() * 900))}`;
+                if (!findDuplicateOrderCode(candidate)) return candidate;
+            }
+            return `SO-${dPart}-${String(Date.now()).slice(-4)}`;
+        }
+
+        function onWizOrderCodeInput(val) {
+            state.wizOrderCode = val;
+            const inp = document.getElementById('wizOrderCodeInp');
+            const warnEl = document.getElementById('wizOrderCodeWarn');
+            const dup = findDuplicateOrderCode(val);
+            if (inp) {
+                inp.style.borderColor = dup ? '#dc2626' : '';
+                inp.style.background = dup ? '#fef2f2' : '';
+            }
+            if (warnEl) {
+                if (dup) {
+                    warnEl.style.display = 'block';
+                    warnEl.textContent = `⚠ Mã "${String(val).trim()}" đã tồn tại ở phiếu ${dup.id} (${dup.status}). Không thể tạo mã trùng nhau!`;
+                } else {
+                    warnEl.style.display = 'none';
+                    warnEl.textContent = '';
+                }
+            }
+        }
+
         async function goWizStep2() {
-            if (!String(state.wizOrderCode || '').trim()) {
+            const cleanCode = String(state.wizOrderCode || '').trim();
+            if (!cleanCode) {
                 return showToast('Vui lòng nhập Mã phiếu nguồn (Đơn hàng hoặc Phiếu PRE).', 'err');
+            }
+            const dupTk = findDuplicateOrderCode(cleanCode);
+            if (dupTk) {
+                onWizOrderCodeInput(cleanCode);
+                const inp = document.getElementById('wizOrderCodeInp');
+                if (inp) { inp.focus(); inp.select && inp.select(); }
+                return showToast(`Không thể tạo yêu cầu: Mã phiếu nguồn "${cleanCode}" đã tồn tại ở phiếu ${dupTk.id} (${dupTk.status}). Vui lòng nhập mã khác!`, 'err');
             }
             for (const it of state.wizItems) {
                 if (!Number.isInteger(Number(it.required_qty)) || Number(it.required_qty) <= 0) {
                     return showToast('Số lượng yêu cầu phải là số nguyên dương lớn hơn 0 (TC17).', 'err');
                 }
             }
-            let payload = { items: state.wizItems, warehouse_id: state.wizWarehouse };
+            let payload = { items: state.wizItems, warehouse_id: state.wizWarehouse, order_code: cleanCode };
             if (state.wizItems.length === 1 && state.wizItems[0].item_kind === 'PRE_COMPONENT' && state.wizItems[0].combo_code) {
                 payload = {
                     combo_code: state.wizItems[0].combo_code,
                     combo_packs: state.wizItems[0].required_qty,
-                    order_code: state.wizOrderCode,
+                    order_code: cleanCode,
                     warehouse_id: state.wizWarehouse,
                 };
             }
@@ -1033,7 +1087,18 @@
                 body: JSON.stringify(payload)
             });
             const d = await res.json();
-            if (!res.ok || !d.success) return showToast(d.error || 'Lỗi kiểm tra tồn.', 'err');
+            if (!res.ok || !d.success) {
+                if (d.duplicate_blocked) {
+                    const inp = document.getElementById('wizOrderCodeInp');
+                    if (inp) {
+                        inp.style.borderColor = '#dc2626';
+                        inp.style.background = '#fef2f2';
+                        inp.focus();
+                        inp.select && inp.select();
+                    }
+                }
+                return showToast(d.error || 'Lỗi kiểm tra tồn.', 'err');
+            }
             if (payload.combo_code && Array.isArray(d.items)) {
                 d._combo_code = payload.combo_code;
                 d._combo_packs = payload.combo_packs;
@@ -1083,9 +1148,10 @@
                         <div class="f-field">
                             <label style="display:flex;justify-content:space-between;align-items:center;">
                                 <span>Mã phiếu nguồn <span style="color:#dc2626;">*</span></span>
-                                <button type="button" class="link-btn" style="font-size:11px;" onclick="state.wizOrderCode='SO-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Math.floor(100+Math.random()*900));renderWizard();">Tự sinh mã</button>
+                                <button type="button" class="link-btn" style="font-size:11px;" onclick="state.wizOrderCode=generateUniqueOrderCode();renderWizard();">Tự sinh mã</button>
                             </label>
-                            <input type="text" id="wizOrderCodeInp" value="${esc(state.wizOrderCode)}" placeholder="VD: SO-20261214-301 hoặc PP-20261214-001" oninput="state.wizOrderCode=this.value" />
+                            <input type="text" id="wizOrderCodeInp" value="${esc(state.wizOrderCode)}" placeholder="VD: SO-20261214-301 hoặc PP-20261214-001" oninput="onWizOrderCodeInput(this.value)" />
+                            <div id="wizOrderCodeWarn" style="display:none;color:#dc2626;font-size:11.5px;font-weight:700;margin-top:4px;"></div>
                         </div>
                         <div class="f-field">
                             <label>Mức độ ưu tiên</label>
@@ -1281,7 +1347,16 @@
                 })
             });
             const d = await res.json();
-            if (!res.ok || !d.success) return showToast(d.error || 'Không thể tạo yêu cầu.', 'err');
+            if (!res.ok || !d.success) {
+                if (d.duplicate_blocked) {
+                    state.wizStep = 1;
+                    renderWizard();
+                    onWizOrderCodeInput(state.wizOrderCode);
+                    const inp = document.getElementById('wizOrderCodeInp');
+                    if (inp) { inp.focus(); inp.select && inp.select(); }
+                }
+                return showToast(d.error || 'Không thể tạo yêu cầu.', 'err');
+            }
             closeCreateWizard();
             showToast(d.message, 'ok');
             await loadAllData(d.ticket?.id || null);
