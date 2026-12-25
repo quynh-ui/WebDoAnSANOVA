@@ -5735,22 +5735,16 @@ class Default(WorkerEntrypoint):
                 pass
 
     async def _record_api_telemetry(self, method: str, path: str, status_code: int, duration_ms: int):
-        """Ghi nhận thời gian xử lý thực tế và kết quả phân loại (success / rejected / server_error) của từng API."""
+        """Ghi nhận lỗi máy chủ (>=500) vào api_telemetry để tiết kiệm quota ghi D1 và tăng tốc phản hồi API."""
         try:
             if path in ("/admin/api/monitoring", "/admin/api/health", "/api/health"):
                 return
             st = int(status_code or 200)
-            dur = max(1, int(duration_ms or 1))
-            # Tiết kiệm quota Cloudflare D1: bỏ qua ghi telemetry với các GET thành công nhanh (<500ms),
-            # vẫn ghi đầy đủ mọi request ghi dữ liệu (POST/PUT/PATCH/DELETE), request lỗi (>=400) hoặc GET chậm (>=500ms).
-            if str(method or "").upper() in ("GET", "HEAD", "OPTIONS") and st < 400 and dur < 500:
+            # Chỉ ghi xuống D1 khi thực sự có lỗi server (>=500); tránh ghi lại toàn bộ api_telemetry trên mọi request thường/chậm
+            if st < 500:
                 return
-            if st >= 500:
-                outcome = "server_error"
-            elif st >= 400:
-                outcome = "rejected"
-            else:
-                outcome = "success"
+            dur = max(1, int(duration_ms or 1))
+            outcome = "server_error"
             recs = await db_get_json(self.env, "api_telemetry", [])
             if not isinstance(recs, list):
                 recs = []
