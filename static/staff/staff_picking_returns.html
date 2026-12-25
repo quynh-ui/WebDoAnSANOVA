@@ -409,10 +409,9 @@
         <header class="top-header">
             <div class="title-row">
                 <h1 class="page-title">Lấy hàng &amp; Trả hàng</h1>
-                <span class="mode-pill" id="modeBadge">Dữ liệu minh họa</span>
+                <span class="mode-pill" id="modeBadge" style="display:none !important;">Dữ liệu minh họa</span>
             </div>
             <div class="header-right">
-                <span id="coordAssignBadge" style="display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:12px;font-weight:800;">📋 Nhiệm vụ do Điều phối giao</span>
                 <button type="button" class="btn-create" id="btnCreateTop" style="display:none;" onclick="openCreateModal()">+ Tạo phiếu trả hàng</button>
                 <a class="icon-bell" href="/staff/dashboard" title="Tổng quan & thông báo">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
@@ -701,13 +700,17 @@
             const coordBadge = document.getElementById('coordAssignBadge');
             if (tab === 'OUT') {
                 // Nhân viên kho KHÔNG được tự tạo phiếu lấy hàng chính thức (chỉ Điều phối giao)
-                btnCreate.style.display = prState.canCreatePicking ? 'inline-flex' : 'none';
-                btnCreate.textContent = '+ Giao phiếu lấy hàng';
-                coordBadge.style.display = prState.canCreatePicking ? 'none' : 'inline-flex';
+                if (btnCreate) {
+                    btnCreate.style.display = prState.canCreatePicking ? 'inline-flex' : 'none';
+                    btnCreate.textContent = '+ Giao phiếu lấy hàng';
+                }
+                if (coordBadge) coordBadge.style.display = prState.canCreatePicking ? 'none' : 'inline-flex';
             } else {
-                btnCreate.style.display = 'inline-flex';
-                btnCreate.textContent = '+ Tạo phiếu trả hàng (theo phiếu gốc)';
-                coordBadge.style.display = 'none';
+                if (btnCreate) {
+                    btnCreate.style.display = 'inline-flex';
+                    btnCreate.textContent = '+ Tạo phiếu trả hàng (theo phiếu gốc)';
+                }
+                if (coordBadge) coordBadge.style.display = 'none';
             }
             document.getElementById('kpiPendingLbl').textContent = tab === 'OUT' ? 'Chờ tiếp nhận' : 'Chờ xử lý';
             document.getElementById('kpiActiveLbl').textContent = tab === 'OUT' ? 'Đang lấy hàng' : 'Đang xử lý';

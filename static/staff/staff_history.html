@@ -43,7 +43,7 @@
 
         /* ================= 1. SIDEBAR ================= */
         .sidebar {
-            width: 260px;
+            width: 248px; min-width: 248px;
             height: 100vh;
             position: sticky;
             top: 0;
@@ -186,17 +186,22 @@
         /* ================= 5. MASTER-DETAIL SPLIT LAYOUT ================= */
         .split-workspace {
             display: grid;
-            grid-template-columns: 1.32fr 1fr;
+            grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
             gap: 16px;
             align-items: start;
+            width: 100%;
+            min-width: 0;
         }
-        @media (max-width: 1180px) { .split-workspace { grid-template-columns: 1fr; } }
+        @media (max-width: 1180px) { .split-workspace { grid-template-columns: minmax(0, 1fr); } }
 
         .panel-card {
             background: #ffffff;
             border: 1px solid var(--border);
             border-radius: 16px;
             padding: 18px 20px;
+            min-width: 0;
+            max-width: 100%;
+            overflow: hidden;
         }
 
         .panel-title-row {
@@ -235,32 +240,42 @@
         }
         .mode-tab.active { background: #063b2c; color: #ffffff; border-color: #063b2c; }
 
-        .tx-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .tx-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12.5px; }
+        .tx-table th:nth-child(1) { width: 32%; }
+        .tx-table th:nth-child(2) { width: 20%; }
+        .tx-table th:nth-child(3) { width: 20%; }
+        .tx-table th:nth-child(4) { width: 13%; }
+        .tx-table th:nth-child(5) { width: 15%; }
         .tx-table th {
             text-align: left;
-            padding: 9px 10px;
+            padding: 9px 8px;
             background: #f8fafc;
             color: #475569;
             font-weight: 700;
-            font-size: 11.5px;
+            font-size: 11px;
             text-transform: uppercase;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .tx-table td {
-            padding: 11px 10px;
+            padding: 10px 8px;
             border-bottom: 1px solid #f1f5f9;
             vertical-align: middle;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .tx-table tbody tr { cursor: pointer; transition: background 0.12s; }
         .tx-table tbody tr:hover { background: #f8fafc; }
         .tx-table tbody tr.selected-row { background: #ecfdf5; }
         .tx-table tbody tr.selected-row td:first-child { box-shadow: inset 3px 0 0 #0f766e; }
 
-        .tx-ref { font-weight: 800; color: #0f766e; font-size: 13px; }
-        .tx-time { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
-        .tx-obj { font-weight: 600; color: #0f172a; max-width: 180px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .tx-sub-tag { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+        .tx-ref { font-weight: 800; color: #0f766e; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .tx-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-obj { font-weight: 600; color: #0f172a; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tx-sub-tag { font-size: 11px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
         .status-pill {
             display: inline-flex; align-items: center; gap: 4px;
@@ -304,7 +319,20 @@
         .pg-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
         /* ================= 6. RIGHT DETAIL PANEL ================= */
-        .detail-sticky { position: sticky; top: 14px; }
+        .detail-sticky {
+            position: sticky;
+            top: 14px;
+            min-width: 0;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .detail-sticky * {
+            max-width: 100%;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+        .main-content { overflow-x: hidden !important; min-width: 0 !important; }
 
         .detail-meta-grid {
             display: grid;

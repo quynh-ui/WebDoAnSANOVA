@@ -692,6 +692,7 @@
         initUnifiedManagerWarehouseSelector();
         initUnifiedManagerBell();
         initUnifiedDispatcherBell();
+        initUnifiedStaffSidebar();
         initUnifiedStaffBell();
         if (global.SanovaI18n) global.SanovaI18n.translate();
     });
@@ -986,6 +987,161 @@
         global.refreshDispatcherNotifications = loadDispatcherBell;
         loadDispatcherBell();
         setInterval(loadDispatcherBell, 15000);
+    }
+
+    function initUnifiedStaffSidebar() {
+        const p = (global.location && global.location.pathname) || "";
+        const isRolePage = p.startsWith("/staff/") || p.startsWith("/manager") || p.startsWith("/dispatcher");
+        if (!isRolePage || p.startsWith("/staff/mobile-scanner")) return;
+        const aside = document.querySelector("aside.sidebar");
+        if (!aside || document.getElementById("sanovaUnifiedStaffSidebarStyle")) return;
+
+        // Đồng bộ 100% phần đầu sidebar (Logo SANOVA + role pill) cho Nhân viên kho và Quản lý kho
+        if (p.startsWith("/staff/") || p.startsWith("/manager")) {
+            const roleLabel = p.startsWith("/manager") ? "QUẢN LÝ KHO" : "NHÂN VIÊN KHO";
+            const oldBrand = aside.querySelector(".brand-header, .brand-wrap, .sb-brand");
+            if (oldBrand) {
+                oldBrand.className = "brand-wrap";
+                oldBrand.innerHTML = `<div class="brand-title">SANOVA</div><span class="role-pill">${roleLabel}</span>`;
+            }
+            aside.querySelectorAll(".nav-category").forEach(function (el) {
+                el.style.display = "none";
+            });
+        }
+
+        const st = document.createElement("style");
+        st.id = "sanovaUnifiedStaffSidebarStyle";
+        st.textContent = `
+            #modeBadge, .mode-pill, #dataModeBadge { display: none !important; }
+            aside.sidebar {
+                width: 248px !important;
+                min-width: 248px !important;
+                max-width: 248px !important;
+                flex: 0 0 248px !important;
+                height: 100vh !important;
+                min-height: 100vh !important;
+                position: sticky !important;
+                top: 0 !important;
+                background: #032e22 !important;
+                color: #d1fae5 !important;
+                padding: 20px 14px 16px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                box-sizing: border-box !important;
+                overflow-y: auto !important;
+            }
+            aside.sidebar .sidebar-top {
+                display: flex !important;
+                flex-direction: column !important;
+                flex: 1 !important;
+            }
+            aside.sidebar .brand-wrap,
+            aside.sidebar .sb-brand,
+            aside.sidebar .brand-header {
+                padding: 4px 10px 18px !important;
+                margin: 0 !important;
+                border: none !important;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-start !important;
+                gap: 6px !important;
+            }
+            aside.sidebar .brand-title,
+            aside.sidebar .sb-logo,
+            aside.sidebar .brand-name {
+                font-size: 23px !important;
+                font-weight: 800 !important;
+                letter-spacing: 0.6px !important;
+                color: #ffffff !important;
+                line-height: 1.1 !important;
+                margin: 0 !important;
+            }
+            aside.sidebar .role-pill,
+            aside.sidebar .sb-role-pill {
+                display: inline-flex !important;
+                align-items: center !important;
+                padding: 4px 11px !important;
+                border-radius: 999px !important;
+                background: rgba(255, 255, 255, 0.12) !important;
+                color: #d1fae5 !important;
+                font-size: 10.5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.5px !important;
+                text-transform: uppercase !important;
+                margin: 0 !important;
+            }
+            aside.sidebar .nav-list {
+                list-style: none !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                flex: 1 !important;
+            }
+            aside.sidebar .nav-item {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            aside.sidebar .nav-category {
+                font-size: 10.5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.6px !important;
+                padding: 10px 13px 4px !important;
+                color: rgba(209, 250, 229, 0.55) !important;
+            }
+            aside.sidebar .nav-link {
+                display: flex !important;
+                align-items: center !important;
+                gap: 11px !important;
+                padding: 10px 13px !important;
+                min-height: 40px !important;
+                border-radius: 10px !important;
+                font-size: 13.5px !important;
+                font-weight: 600 !important;
+                line-height: 1.3 !important;
+                color: #d1fae5 !important;
+                text-decoration: none !important;
+                box-sizing: border-box !important;
+            }
+            aside.sidebar .nav-title {
+                font-size: 13.5px !important;
+                font-weight: 600 !important;
+                line-height: 1.3 !important;
+            }
+            aside.sidebar .nav-link svg {
+                width: 17px !important;
+                height: 17px !important;
+                flex-shrink: 0 !important;
+            }
+            aside.sidebar .nav-link:hover {
+                background: rgba(255, 255, 255, 0.08) !important;
+                color: #ffffff !important;
+            }
+            aside.sidebar .nav-link.active {
+                background: #0c7c69 !important;
+                color: #ffffff !important;
+                font-weight: 700 !important;
+            }
+            aside.sidebar .sb-footer,
+            aside.sidebar .sidebar-footer {
+                border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+                padding: 12px 0 0 !important;
+                margin-top: 12px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4px !important;
+            }
+            aside.sidebar .nav-link.logout-link {
+                color: #fca5a5 !important;
+            }
+            aside.sidebar .nav-link.logout-link:hover {
+                background: rgba(239, 68, 68, 0.16) !important;
+                color: #fecaca !important;
+            }
+        `;
+        document.head.appendChild(st);
     }
 
     function initUnifiedStaffBell() {

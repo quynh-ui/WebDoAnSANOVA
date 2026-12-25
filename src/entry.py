@@ -11666,66 +11666,109 @@ def _sync_approval_tickets_from_operations(
                     ex_t["discrepancy_resolved"] = not has_discrepancy
                     synced_dirty = True
 
-    # 2. Đồng bộ phiếu Bàn giao từ packing_orders (trạng thái Chờ xác nhận bàn giao)
+    # 2. Đồng bộ phiếu Bàn giao từ packing_orders (cả trạng thái Chờ xác nhận bàn giao và Đã bàn giao chưa có quản lý xác nhận)
     for pkg in packing_orders or []:
-        hid = pkg.get("handover_id") or pkg.get("id")
-        h_status = pkg.get("handover_status") or pkg.get("status", "")
-        if not hid or h_status not in ("Chờ xác nhận bàn giao", "Chờ xác nhận", "Chờ duyệt"):
+        if not isinstance(pkg, dict) or pkg.get("is_demo_seed"):
             continue
-        if hid not in by_id:
-            order_codes = pkg.get("order_codes") or ([pkg.get("ref_code")] if pkg.get("ref_code") else [])
-            pkg_items = pkg.get("items") or []
+        raw_pkg_id = str(pkg.get("id") or "").strip()
+        hid = str(pkg.get("handover_id") or "").strip()
+        if not hid and raw_pkg_id:
+            hid = f"BG-{raw_pkg_id.replace('DG-', '')}" if raw_pkg_id.startswith("DG-") else raw_pkg_id
+        if not hid:
+            continue
+        pkg_status = str(pkg.get("status") or "").strip()
+        h_status = str(pkg.get("handover_status") or "").strip()
+        is_mgr_confirmed = bool(pkg.get("manager_confirmed")) or bool(pkg.get("approved_by")) or h_status in ("Đã xác nhận bàn giao", APPROVAL_STATUS_CONFIRMED)
+        is_pending_ho = (
+            h_status in ("Chờ xác nhận bàn giao", "Chờ xác nhận", "Chờ duyệt")
+            or (
+                pkg_status in ("Đã bàn giao", "Hoàn thành")
+                and not is_mgr_confirmed
+                and h_status not in (APPROVAL_STATUS_REJECTED, APPROVAL_STATUS_NEED_INFO)
+            )
+        )
+        is_confirmed_ho = pkg_status in ("Đã bàn giao", "Hoàn thành") and is_mgr_confirmed
+        if not is_pending_ho and not is_confirmed_ho:
+            continue
+
+        if hid not in by_id and raw_pkg_id not in by_id:
+            order_codes = (
+                pkg.get("order_codes")
+                or ([pkg.get("order_code")] if pkg.get("order_code") else [])
+                or ([pkg.get("ref_code")] if pkg.get("ref_code") else [])
+                or ([raw_pkg_id] if raw_pkg_id else [])
+            )
+            pkg_items = [it for it in (pkg.get("items") or []) if isinstance(it, dict)]
             packages = pkg.get("packages") or []
-            total_pcs = sum(int(i.get("packed_pcs") or i.get("pcs") or 0) for i in pkg_items)
+
+            def _pkg_item_pcs(it: dict) -> int:
+                direct = int(it.get("packed_pcs") or it.get("required_pcs") or it.get("checked_pcs") or it.get("pcs") or 0)
+                if direct > 0:
+                    return direct
+                packs = int(it.get("checked_packs") or it.get("required_packs") or it.get("combo_qty") or 0)
+                ppp = int(it.get("pcs_per_pack") or 1)
+                return packs * ppp
+
+            total_pcs = sum(_pkg_item_pcs(i) for i in pkg_items) or int(pkg.get("total_req_pcs") or pkg.get("total_pcs") or 0)
             total_pkg_count = len(packages) or int(pkg.get("package_count") or 1)
-            source_platform = (pkg.get("platform") or "").strip()  # Chỉ hiển thị khi nguồn có dữ liệu
+            source_platform = (pkg.get("platform") or "").strip()
+            actual_ho_pcs = int(pkg.get("actual_handover_pcs") or total_pcs)
+            sender_name = pkg.get("staff_name") or pkg.get("assignee") or "Nhân viên kho"
+            sent_time = pkg.get("handover_at") or pkg.get("submitted_at") or pkg.get("updated_at") or pkg.get("received_at") or ""
+            ticket_status = APPROVAL_STATUS_CONFIRMED if is_confirmed_ho else APPROVAL_STATUS_PENDING
 
             new_ho = {
                 "id": hid,
+                "packing_id": raw_pkg_id,
+                "is_demo_seed": False,
                 "category": "HANDOVER",
                 "category_label": "Bàn giao",
                 "warehouse_id": pkg.get("warehouse_id") or default_wh,
                 "warehouse_label": f"{pkg.get('warehouse_id') or default_wh} - {default_wh_name}",
                 "partner": source_platform if source_platform else (pkg.get("carrier") or "Đơn nội bộ"),
                 "platform": source_platform,
-                "platform_synced": bool(pkg.get("platform_synced", False)),
+                "platform_synced": bool(pkg.get("platform_synced", bool(source_platform))),
                 "order_codes": order_codes,
-                "qty_primary": f"{len(order_codes) or 1} đơn · {total_pcs} PCS",
+                "tracking_code": pkg.get("tracking_code") or "",
+                "qty_primary": f"{total_pkg_count} kiện · {total_pcs} PCS",
                 "package_count": total_pkg_count,
-                "packing_status": pkg.get("packing_status") or "Đã hoàn tất đóng gói",
+                "packing_status": pkg.get("packing_status") or ("Đã bàn giao vận chuyển" if pkg_status == "Đã bàn giao" else "Đã hoàn tất đóng gói"),
                 "expected_handover_pcs": total_pcs,
-                "actual_handover_pcs": int(pkg.get("actual_handover_pcs") or total_pcs),
+                "actual_handover_pcs": actual_ho_pcs,
                 "total_pcs": total_pcs,
                 "recipient_name": pkg.get("recipient_name") or pkg.get("carrier") or "",
                 "recipient_unit": pkg.get("carrier") or "",
-                "sender": pkg.get("staff_name") or "Nhân viên kho",
-                "sent_at": pkg.get("submitted_at") or pkg.get("updated_at") or "",
+                "sender": sender_name,
+                "sent_at": sent_time,
                 "deadline": pkg.get("deadline") or "",
-                "priority": pkg.get("priority") or "Bình thường",
-                "status": APPROVAL_STATUS_PENDING,
-                "discrepancy_status": "Không" if int(pkg.get("actual_handover_pcs") or total_pcs) == total_pcs else "Có chênh lệch",
-                "discrepancy_resolved": int(pkg.get("actual_handover_pcs") or total_pcs) == total_pcs,
-                "handover_result": "Khớp" if int(pkg.get("actual_handover_pcs") or total_pcs) == total_pcs else "Cần xử lý",
-                "notes": pkg.get("notes") or "Đã đối chiếu số kiện bàn giao",
+                "priority": pkg.get("priority_label") or pkg.get("priority") or "Bình thường",
+                "status": ticket_status,
+                "discrepancy_status": "Không" if actual_ho_pcs == total_pcs else "Có chênh lệch",
+                "discrepancy_resolved": actual_ho_pcs == total_pcs,
+                "handover_result": "Khớp" if actual_ho_pcs == total_pcs else "Cần xử lý",
+                "notes": pkg.get("notes") or f"Phiếu đóng gói {raw_pkg_id} ({pkg.get('qty_summary') or f'{total_pcs} PCS'}) đã bàn giao cho {pkg.get('carrier') or 'ĐVVC'}",
                 "items": [
                     {
                         "sku": it.get("sku"),
                         "product_name": it.get("product_name"),
-                        "pcs": int(it.get("packed_pcs") or it.get("pcs") or 0),
-                        "combo_qty": int(it.get("combo_qty") or 0),
+                        "pcs": _pkg_item_pcs(it),
+                        "combo_qty": int(it.get("checked_packs") or it.get("required_packs") or it.get("combo_qty") or 0),
                     }
                     for it in pkg_items
                 ],
                 "attachments": pkg.get("attachments") or [],
+                "stock_applied": is_confirmed_ho,
+                "processed_by": pkg.get("approved_by") or "",
+                "processed_at": pkg.get("approved_at") or "",
                 "version": 1,
                 "history": [
                     {
-                        "time": pkg.get("submitted_at") or pkg.get("updated_at") or "",
-                        "actor": pkg.get("staff_name") or "Nhân viên kho",
+                        "time": sent_time,
+                        "actor": sender_name,
                         "action": "Gửi phiếu bàn giao",
-                        "from_status": APPROVAL_STATUS_DRAFT,
-                        "to_status": APPROVAL_STATUS_PENDING,
-                        "reason": "Hoàn tất đóng gói và gửi phiếu bàn giao chờ Manager xác nhận",
+                        "from_status": "Chờ bàn giao",
+                        "to_status": ticket_status,
+                        "reason": f"Hoàn tất đóng gói & bàn giao {raw_pkg_id} ({pkg.get('carrier') or 'ĐVVC'}) chờ Quản lý xác nhận",
                     }
                 ],
             }
@@ -12811,10 +12854,19 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
 
                 elif target.get("category") == "HANDOVER":
                     # Chuyển từ trạng thái OUT sang Đã xuất (KHÔNG trừ tồn kho trên kệ lần thứ hai!)
+                    t_pkg_id = str(target.get("packing_id") or "").strip()
                     for pkg in packing_orders:
-                        if isinstance(pkg, dict) and (pkg.get("handover_id") or pkg.get("id")) == ticket_id:
+                        if not isinstance(pkg, dict):
+                            continue
+                        pid = str(pkg.get("id") or "").strip()
+                        hid = str(pkg.get("handover_id") or "").strip()
+                        bg_from_pid = f"BG-{pid.replace('DG-', '')}" if pid.startswith("DG-") else pid
+                        if ticket_id in (pid, hid, bg_from_pid) or (t_pkg_id and pid == t_pkg_id):
+                            pkg["handover_id"] = ticket_id
                             pkg["handover_status"] = "Đã xác nhận bàn giao"
                             pkg["status"] = "Đã bàn giao"
+                            pkg["manager_confirmed"] = True
+                            pkg["manager_sync_status"] = "Đã xác nhận bàn giao"
                             pkg["approved_by"] = actor_name
                             pkg["approved_at"] = now_str
                             pkg["manager_note"] = confirm_note
@@ -12911,9 +12963,18 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                             rec["manager_note"] = f"[{req_type_lbl}] {note}"
                     await db_set_json(env, "inbound_receipts", inbound_receipts)
                 elif target.get("category") == "HANDOVER":
+                    t_pkg_id = str(target.get("packing_id") or "").strip()
                     for pkg in packing_orders:
-                        if isinstance(pkg, dict) and (pkg.get("handover_id") or pkg.get("id")) == ticket_id:
+                        if not isinstance(pkg, dict):
+                            continue
+                        pid = str(pkg.get("id") or "").strip()
+                        hid = str(pkg.get("handover_id") or "").strip()
+                        bg_from_pid = f"BG-{pid.replace('DG-', '')}" if pid.startswith("DG-") else pid
+                        if ticket_id in (pid, hid, bg_from_pid) or (t_pkg_id and pid == t_pkg_id):
+                            pkg["handover_id"] = ticket_id
                             pkg["handover_status"] = APPROVAL_STATUS_NEED_INFO
+                            pkg["manager_confirmed"] = False
+                            pkg["manager_sync_status"] = "Cần bổ sung"
                             pkg["manager_note"] = note
                     await db_set_json(env, "packing_orders", packing_orders)
 
@@ -12995,9 +13056,18 @@ async def _handle_manager_approvals_api(env, request, path: str, method: str, qs
                             ticket_id, reason=reason, request=request,
                         )
                 elif target.get("category") == "HANDOVER":
+                    t_pkg_id = str(target.get("packing_id") or "").strip()
                     for pkg in packing_orders:
-                        if isinstance(pkg, dict) and (pkg.get("handover_id") or pkg.get("id")) == ticket_id:
+                        if not isinstance(pkg, dict):
+                            continue
+                        pid = str(pkg.get("id") or "").strip()
+                        hid = str(pkg.get("handover_id") or "").strip()
+                        bg_from_pid = f"BG-{pid.replace('DG-', '')}" if pid.startswith("DG-") else pid
+                        if ticket_id in (pid, hid, bg_from_pid) or (t_pkg_id and pid == t_pkg_id):
+                            pkg["handover_id"] = ticket_id
                             pkg["handover_status"] = APPROVAL_STATUS_REJECTED
+                            pkg["manager_confirmed"] = False
+                            pkg["manager_sync_status"] = "Từ chối bàn giao"
                             pkg["reject_reason"] = reason
                     await db_set_json(env, "packing_orders", packing_orders)
 
@@ -26305,17 +26375,20 @@ async def _handle_staff_packing_handover_api(env, request, path: str, method: st
                 if not recipient:
                     return json_response({"success": False, "error": "Bắt buộc nhập tên người nhận bàn giao thực tế (tài xế / nhân viên ĐVVC)."}, 400)
 
+                bg_id = f"BG-{dg_id.replace('DG-', '')}"
                 po["recipient_name"] = recipient
                 po["handover_at"] = now_str
+                po["handover_id"] = bg_id
+                po["handover_status"] = "Chờ xác nhận bàn giao"
+                po["manager_confirmed"] = False
                 po["status"] = "Đã bàn giao"
                 po["coordinator_status"] = "Đã bàn giao vận chuyển & xuất kho"
-                po["manager_sync_status"] = "Đã đồng bộ xuất kho & Duyệt bàn giao"
+                po["manager_sync_status"] = "Chờ quản lý xác nhận"
                 orders[idx_o] = po
                 await db_set_json(env, "packing_orders", orders)
 
                 # ĐỒNG BỘ TRỰC TIẾP SANG QUẢN LÝ KHO (warehouse_data + approvals_data + audit_logs) cho phiếu thật!
                 # Chỉ trừ tồn kho ĐÚNG 1 LẦN khi bàn giao thực tế ra khỏi kho (Combo PRE trừ pre_inventory, hàng lẻ trừ off_shelf_processing; KHÔNG trừ lại thành phần lẻ của Combo!)
-                bg_id = f"BG-{dg_id.replace('DG-', '')}"
                 if not po.get("is_demo_seed") and not po.get("inventory_deducted"):
                     wh_data = await db_get_json(env, "warehouse_data", {})
                     if not isinstance(wh_data, dict):

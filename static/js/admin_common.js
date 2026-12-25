@@ -314,5 +314,69 @@
         setInterval(syncNotis, 10000);
     }
 
-    document.addEventListener('DOMContentLoaded', upgradeHeaderBellLink);
+    function unifyAdminSidebar() {
+        if (document.getElementById('sanovaUnifiedAdminSidebarStyle')) return;
+        const st = document.createElement('style');
+        st.id = 'sanovaUnifiedAdminSidebarStyle';
+        st.textContent = `
+            aside.sidebar {
+                width: 248px !important;
+                min-width: 248px !important;
+                max-width: 248px !important;
+                flex: 0 0 248px !important;
+                padding: 20px 14px 16px !important;
+                box-sizing: border-box !important;
+            }
+            aside.sidebar .brand-header {
+                padding: 4px 10px 16px !important;
+            }
+            aside.sidebar .brand-name {
+                font-size: 23px !important;
+                font-weight: 800 !important;
+                letter-spacing: 0.6px !important;
+                line-height: 1.1 !important;
+            }
+            aside.sidebar .nav-category {
+                font-size: 10.5px !important;
+                font-weight: 700 !important;
+                letter-spacing: 0.6px !important;
+                padding: 10px 13px 4px !important;
+            }
+            aside.sidebar .nav-list {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 4px !important;
+            }
+            aside.sidebar .nav-link {
+                display: flex !important;
+                align-items: center !important;
+                gap: 11px !important;
+                padding: 10px 13px !important;
+                min-height: 40px !important;
+                border-radius: 10px !important;
+                font-size: 13.5px !important;
+                font-weight: 600 !important;
+                line-height: 1.3 !important;
+                box-sizing: border-box !important;
+            }
+            aside.sidebar .nav-link svg {
+                width: 17px !important;
+                height: 17px !important;
+                flex-shrink: 0 !important;
+            }
+            aside.sidebar .nav-link.active {
+                font-weight: 700 !important;
+            }
+            aside.sidebar .sidebar-footer {
+                padding: 12px 0 0 !important;
+                margin-top: 12px !important;
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        unifyAdminSidebar();
+        upgradeHeaderBellLink();
+    });
 })();

@@ -319,7 +319,7 @@
             <div>
                 <div class="title-row">
                     <h1 class="page-title">Yêu cầu lấy hàng</h1>
-                    <span class="mode-pill" id="modeBadge">Đang tải...</span>
+                    <span class="mode-pill" id="modeBadge" style="display:none !important;">Đang tải...</span>
                 </div>
                 <p class="page-sub" id="liveClockSub">Kiểm tra tồn khả dụng, đề xuất vị trí FEFO/FIFO và giao nhiệm vụ cho nhân viên kho</p>
             </div>
@@ -1446,6 +1446,8 @@
         function renderBellList() {
             const active = bellItems.filter(n => !n.read);
             const dot = document.getElementById('bellDot');
+            const el = document.getElementById('bellList');
+            if (!dot || !el) return;
             dot.textContent = active.length > 99 ? '99+' : String(active.length);
             dot.style.display = active.length > 0 ? 'flex' : 'none';
 
@@ -1455,7 +1457,6 @@
                 if (bellTab === 'WARN') return n.level === 'HIGH' || /thiếu|sai lệch|cảnh báo/i.test(text);
                 return true;
             });
-            const el = document.getElementById('bellList');
             if (!filtered.length) {
                 el.innerHTML = `<div style="text-align:center;color:#64748b;padding:20px;font-size:12px;">Không có thông báo mới chưa đọc.</div>`;
                 return;
@@ -1496,21 +1497,24 @@
                 bellItems = Array.isArray(d.notifications) ? d.notifications : [];
                 const unread = Number(d.unread_count || 0);
                 const dot = document.getElementById('bellDot');
-                dot.textContent = unread > 99 ? '99+' : String(unread);
-                dot.style.display = unread > 0 ? 'flex' : 'none';
+                if (dot) {
+                    dot.textContent = unread > 99 ? '99+' : String(unread);
+                    dot.style.display = unread > 0 ? 'flex' : 'none';
+                }
                 renderBellList();
             } catch (_) {}
         }
-        function toggleBell() { document.getElementById('bellPopover').classList.toggle('open'); }
+        function toggleBell() { document.getElementById('bellPopover')?.classList.toggle('open'); }
         async function markAllRead() {
             try { await fetch('/api/coordinator/notifications/read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (_) {}
             bellItems.forEach(x => { x.read = true; });
-            document.getElementById('bellDot').style.display = 'none';
+            const dot = document.getElementById('bellDot');
+            if (dot) dot.style.display = 'none';
             renderBellList();
-            document.getElementById('bellPopover').classList.remove('open');
+            document.getElementById('bellPopover')?.classList.remove('open');
         }
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.bell-wrap')) document.getElementById('bellPopover').classList.remove('open');
+            if (!e.target.closest('.bell-wrap')) document.getElementById('bellPopover')?.classList.remove('open');
         });
 
         loadAllData();

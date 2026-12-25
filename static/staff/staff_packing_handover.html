@@ -30,7 +30,7 @@
 
         /* SIDEBAR CHUẨN NHÂN VIÊN KHO */
         .sidebar {
-            width: 240px; min-height: 100vh; position: sticky; top: 0; height: 100vh;
+            width: 248px; min-width: 248px; min-height: 100vh; position: sticky; top: 0; height: 100vh;
             background: var(--sb-bg); color: #fff; display: flex; flex-direction: column;
             justify-content: space-between; padding: 20px 12px; flex-shrink: 0;
         }
@@ -206,6 +206,44 @@
             border-radius: 12px; overflow: hidden; border: 1.5px solid #a7f3d0; background: #0f172a;
         }
         #inlineCamBox video { width: 100% !important; max-height: 210px !important; object-fit: cover; display: block; }
+        .pk-cam-wrap { position: relative; display: inline-flex; }
+        .pk-cam-menu {
+            display: none; position: absolute; top: calc(100% + 6px); right: 0; width: 235px;
+            background: #ffffff; border: 1px solid #d5e5de; border-radius: 12px; padding: 6px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); z-index: 220; text-align: left;
+        }
+        .pk-cam-menu.open { display: flex; flex-direction: column; gap: 3px; }
+        .pk-cam-opt {
+            display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px;
+            border: none; background: transparent; border-radius: 8px; cursor: pointer;
+            text-align: left; transition: background 0.14s ease;
+        }
+        .pk-cam-opt:hover { background: #ecfdf5; }
+        .pk-cam-opt.active { background: #e6faef; }
+        .pk-cam-opt-ic {
+            width: 28px; height: 28px; border-radius: 7px; background: #d1fae5; color: #065f46;
+            display: inline-grid; place-items: center; flex-shrink: 0;
+        }
+        .pk-cam-opt-txt { display: flex; flex-direction: column; min-width: 0; }
+        .pk-cam-opt-txt strong { font-size: 12.5px; color: #0f172a; line-height: 1.25; }
+        .pk-cam-opt-txt span { font-size: 10.8px; color: #64748b; }
+        .pk-phone-box {
+            display: none; max-width: 440px; width: 100%; margin: 10px auto 0; padding: 11px 12px;
+            border-radius: 12px; background: #ffffff; border: 1px solid #cce3da; text-align: left;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        }
+        .pk-phone-box.open { display: block; }
+        .pk-phone-pair-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .pk-phone-qr { width: 104px; height: 104px; background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; padding: 5px; display: grid; place-items: center; flex-shrink: 0; }
+        .pk-phone-qr svg { width: 100%; height: 100%; display: block; }
+        .pk-phone-code { font-size: 19px; font-weight: 900; letter-spacing: 3px; color: #053829; margin: 2px 0; }
+        .pk-phone-bar {
+            margin-top: 8px; padding: 7px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 700;
+            display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .pk-phone-bar.connected { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .pk-phone-bar.waiting { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .pk-phone-bar.expired { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
         .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
         .stat-mini { background: #f2fbf7; border: 1px solid #cce8dc; border-radius: 12px; padding: 11px 13px; }
@@ -315,12 +353,11 @@
             <div>
                 <div class="title-row">
                     <h1 class="page-title">Đóng gói &amp; Bàn giao</h1>
-                    <span class="mode-pill" id="modeBadge">Dữ liệu minh họa · Sẵn sàng dữ liệu thật</span>
+                    <span class="mode-pill" id="modeBadge" style="display:none !important;">Dữ liệu minh họa · Sẵn sàng dữ liệu thật</span>
                 </div>
                 <p class="page-sub">Tiếp nhận nhiệm vụ từ Điều phối · Đồng bộ dữ liệu hai chiều với Quản lý kho &amp; Điều phối</p>
             </div>
             <div class="header-right">
-                <span class="coord-pill">📋 Tiếp nhận nhiệm vụ từ Điều phối</span>
                 <button type="button" class="btn-sync-green" id="btnSyncPacking" onclick="syncPackingData()">↻ Đồng bộ</button>
                 <a class="icon-bell" href="/staff/dashboard" title="Tổng quan &amp; thông báo">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
@@ -552,6 +589,8 @@
 
         function selectOrder(id) {
             stopCam();
+            pkScanPanelOpen = false;
+            pkActiveMethod = null;
             pkState.activeId = id;
             syncDrafts(getActiveOrder());
             renderOrdersTable();
@@ -564,6 +603,8 @@
                 return showToast('Phải hoàn tất Bước 3 (Tạo kiện & Xác nhận đóng kiện) trước khi sang Bước 4 Bàn giao.', 'warn');
             }
             stopCam();
+            pkScanPanelOpen = false;
+            pkActiveMethod = null;
             pkState.activeStep = st;
             renderWorkspace();
         }
@@ -728,10 +769,14 @@
                         <div class="scan-row">
                             <input id="inpItemScan" type="text" value="${esc(pkState.scanInput)}" placeholder="Quét mã Combo (CMB-...), mã Box hoặc SKU..." oninput="pkState.scanInput=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanItem();}" />
                             <input id="inpItemQty" type="number" min="1" value="${pkState.scanQty}" oninput="pkState.scanQty=Math.max(1,Number(this.value||1))" />
-                            <button type="button" class="btn-soft" onclick="toggleCam('ITEM')">📷 Camera</button>
+                            <div class="pk-cam-wrap">
+                                <button type="button" class="btn-soft" onclick="toggleCam('ITEM', event)">📷 Camera ▾</button>
+                                <div id="pkCamMenu" class="pk-cam-menu"></div>
+                            </div>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanItem()" ${isDone ? 'disabled' : ''}>✓ Đối chiếu</button>
                         </div>
                         <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:10px;align-items:center;"><span style="font-size:11px;color:#64748b;font-weight:700;">Mã cần đối chiếu:</span>${chips}</div>
+                        <div id="pkPhoneInlineBox" class="pk-phone-box"></div>
                         <div id="inlineCamBox"></div>
                     </div>
 
@@ -870,9 +915,13 @@
                         <div style="font-size:13.5px;font-weight:800;color:#0f172a;">Quét mã kiện (PKG-...) hoặc mã vận đơn để đối chiếu bàn giao</div>
                         <div class="scan-row" style="grid-template-columns:1fr auto auto;">
                             <input id="inpHandoverScan" type="text" value="${esc(pkState.handoverScan)}" placeholder="Quét mã kiện hoặc mã vận đơn..." oninput="pkState.handoverScan=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();submitScanHandover();}" />
-                            <button type="button" class="btn-soft" onclick="toggleCam('HANDOVER')">📷 Camera</button>
+                            <div class="pk-cam-wrap">
+                                <button type="button" class="btn-soft" onclick="toggleCam('HANDOVER', event)">📷 Camera ▾</button>
+                                <div id="pkCamMenu" class="pk-cam-menu"></div>
+                            </div>
                             <button type="button" class="btn-primary-full" style="width:auto;padding:0 16px;height:40px;" onclick="submitScanHandover()">✓ Quét kiện</button>
                         </div>
+                        <div id="pkPhoneInlineBox" class="pk-phone-box"></div>
                         <div id="inlineCamBox"></div>
                     </div>
                 ` : ''}
@@ -1115,8 +1164,176 @@
             closeIssueModal(); showToast(d.message, 'warn'); await loadAllData(ord.id);
         }
 
-        // COMPACT CAMERA (320px)
-        async function toggleCam(mode) {
+        // MENU DROPDOWN GỌN 3 PHƯƠNG THỨC QUÉT NGAY TẠI NÚT CAMERA
+        let pkScanPanelOpen = false;
+        let pkScanMode = 'ITEM';
+        let pkActiveMethod = null;
+        let pkPhoneSubBound = false;
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.pk-cam-wrap')) {
+                const menu = document.getElementById('pkCamMenu');
+                if (menu) menu.classList.remove('open');
+                pkScanPanelOpen = false;
+            }
+        });
+
+        function toggleCam(mode, ev) {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById('pkCamMenu');
+            if (!menu) return;
+            pkScanMode = mode || 'ITEM';
+            if (menu.classList.contains('open')) {
+                menu.classList.remove('open');
+                pkScanPanelOpen = false;
+                return;
+            }
+            menu.innerHTML = `
+                <button type="button" class="pk-cam-opt ${pkActiveMethod === 'camera' ? 'active' : ''}" onclick="selectPkScanMethod('camera')">
+                    <span class="pk-cam-opt-ic">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                    </span>
+                    <span class="pk-cam-opt-txt"><strong>Camera máy tính</strong><span>Webcam có sẵn / USB</span></span>
+                </button>
+                <button type="button" class="pk-cam-opt ${pkActiveMethod === 'phone' ? 'active' : ''}" onclick="selectPkScanMethod('phone')">
+                    <span class="pk-cam-opt-ic">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+                    </span>
+                    <span class="pk-cam-opt-txt"><strong>Quét bằng điện thoại</strong><span>Kết nối iPhone / Android</span></span>
+                </button>
+                <button type="button" class="pk-cam-opt ${pkActiveMethod === 'manual' ? 'active' : ''}" onclick="selectPkScanMethod('manual')">
+                    <span class="pk-cam-opt-ic" style="background:#f1f5f9;color:#334155;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M15 5v14M19 5v14M21 5v14"></path></svg>
+                    </span>
+                    <span class="pk-cam-opt-txt"><strong>Máy quét / Nhập mã</strong><span>USB, Bluetooth, thủ công</span></span>
+                </button>
+            `;
+            menu.classList.add('open');
+            pkScanPanelOpen = true;
+        }
+
+        function closePkPhoneBox() {
+            const box = document.getElementById('pkPhoneInlineBox');
+            if (box) { box.classList.remove('open'); box.innerHTML = ''; }
+            if (pkActiveMethod === 'phone') pkActiveMethod = null;
+        }
+
+        function focusPkScanInput() {
+            const inp = document.getElementById(pkScanMode === 'HANDOVER' ? 'inpHandoverScan' : 'inpItemScan');
+            if (inp) { inp.focus(); inp.select(); }
+        }
+
+        async function selectPkScanMethod(method) {
+            const menu = document.getElementById('pkCamMenu');
+            if (menu) menu.classList.remove('open');
+            pkScanPanelOpen = false;
+            pkActiveMethod = method;
+
+            const phoneBox = document.getElementById('pkPhoneInlineBox');
+            if (method !== 'phone' && phoneBox) {
+                phoneBox.classList.remove('open');
+                phoneBox.innerHTML = '';
+            }
+
+            if (method === 'camera') {
+                await startPkPcCam(pkScanMode);
+            } else {
+                await stopCam();
+                if (method === 'phone') {
+                    if (phoneBox) phoneBox.classList.add('open');
+                    await openPkPhoneScanner();
+                } else if (method === 'manual') {
+                    focusPkScanInput();
+                    showToast('✓ Sẵn sàng máy quét USB/Bluetooth hoặc nhập tay — chỉ cần bắn mã.', 'ok');
+                }
+            }
+        }
+
+        async function openPkPhoneScanner() {
+            const box = document.getElementById('pkPhoneInlineBox');
+            if (!box) return;
+            if (!window.SanovaPhoneScanner) {
+                box.innerHTML = '<div style="font-size:12px;color:#b91c1c;">Module kết nối điện thoại chưa sẵn sàng, vui lòng tải lại trang.</div>';
+                return;
+            }
+            if (!pkPhoneSubBound && typeof window.SanovaPhoneScanner.subscribe === 'function') {
+                pkPhoneSubBound = true;
+                window.SanovaPhoneScanner.subscribe(() => {
+                    if (pkActiveMethod === 'phone') renderPkPhoneBox();
+                });
+            }
+            box.innerHTML = '<div style="font-size:12px;color:#64748b;text-align:center;padding:8px;">Đang khởi tạo mã QR kết nối điện thoại...</div>';
+            const st = window.SanovaPhoneScanner.getState();
+            if (!st.session || st.session.status === 'expired') {
+                try { await window.SanovaPhoneScanner.createSession({}); } catch (_) {}
+            }
+            renderPkPhoneBox();
+        }
+
+        function renderPkPhoneBox() {
+            const box = document.getElementById('pkPhoneInlineBox');
+            if (!box || !window.SanovaPhoneScanner) return;
+            const s = (window.SanovaPhoneScanner.getState() || {}).session;
+            const closeBtn = '<button type="button" class="btn-soft" style="height:24px;padding:0 8px;font-size:11px;" onclick="closePkPhoneBox()">✕ Đóng</button>';
+            if (!s) {
+                box.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <strong style="font-size:12px;color:#053829;">Quét bằng điện thoại</strong>${closeBtn}
+                    </div>
+                    <div style="text-align:center;padding:6px;">
+                        <button type="button" class="btn-primary-full" style="width:auto;padding:0 14px;height:32px;font-size:12px;" onclick="openPkPhoneScanner()">Tạo mã QR kết nối</button>
+                    </div>`;
+                return;
+            }
+            const isConn = s.status === 'connected';
+            const isExp = s.status === 'expired' || (s.status === 'waiting' && Number(s.pair_remaining_seconds || 0) <= 0);
+            const stCls = isConn ? 'connected' : (isExp ? 'expired' : 'waiting');
+            const qrSvg = (window.SanovaCodes && typeof window.SanovaCodes.renderQrSvg === 'function')
+                ? window.SanovaCodes.renderQrSvg(s.pair_url, { quietModules: 2 })
+                : '<span style="font-size:11px;color:#64748b;">QR...</span>';
+
+            if (isConn) {
+                const remMin = Math.max(0, Math.floor(Number(s.session_remaining_seconds || 0) / 60));
+                const remTxt = remMin >= 60 ? `${Math.floor(remMin / 60)}h ${remMin % 60}p` : `${remMin} phút`;
+                box.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <strong style="font-size:12px;color:#053829;">📱 Quét bằng điện thoại</strong>${closeBtn}
+                    </div>
+                    <div class="pk-phone-bar connected" style="margin-top:0;">
+                        <span>● Đã kết nối (${esc(s.device_label || 'Mobile')}) · Còn ${remTxt}</span>
+                        <span>${Number(s.scanned_count || 0)} mã</span>
+                    </div>
+                    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-soft" style="height:28px;padding:0 9px;font-size:11px;" onclick="window.SanovaPhoneScanner.extendSession()">⏱ +8h</button>
+                        <button type="button" class="btn-soft" style="height:28px;padding:0 9px;font-size:11px;" onclick="window.SanovaPhoneScanner.createSession({force_new:true})">🔄 Đổi ĐT</button>
+                        <button type="button" class="btn-soft" style="height:28px;padding:0 9px;font-size:11px;color:#b91c1c;border-color:#fecaca;" onclick="window.SanovaPhoneScanner.disconnect()">Ngắt</button>
+                    </div>`;
+            } else {
+                box.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <strong style="font-size:12px;color:#053829;">📱 Kết nối điện thoại quét mã</strong>${closeBtn}
+                    </div>
+                    <div class="pk-phone-pair-row">
+                        <div class="pk-phone-qr">${qrSvg}</div>
+                        <div style="flex:1;min-width:150px;">
+                            <div style="font-size:11px;color:#64748b;font-weight:700;">Mã kết nối (1 lần)</div>
+                            <div class="pk-phone-code">${esc(s.pair_code_formatted || s.pair_code)}</div>
+                            <div style="font-size:11px;font-weight:700;color:${isExp ? '#dc2626' : '#066e56'};">
+                                ${isExp ? 'Đã hết hạn' : ('Hết hạn sau ' + window.SanovaPhoneScanner.formatMMSS(s.pair_remaining_seconds))}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pk-phone-bar ${stCls}">
+                        <span>${isExp ? '✕ Hết hạn' : '● Đang chờ quét...'}</span>
+                        <div style="display:flex;gap:5px;">
+                            <button type="button" class="btn-soft" style="height:26px;padding:0 8px;font-size:11px;" onclick="window.SanovaPhoneScanner.createSession({force_new:true})">↻ Mới</button>
+                            <button type="button" class="btn-soft" style="height:26px;padding:0 8px;font-size:11px;" onclick="window.SanovaPhoneScanner.copyPairUrl()">📋 Copy</button>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        async function startPkPcCam(mode) {
             if (pkState.camRunning) { await stopCam(); return; }
             if (typeof Html5Qrcode === 'undefined') return showToast('Trình duyệt chưa tải thư viện camera.', 'err');
             const el = document.getElementById('inlineCamBox');

@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js" defer></script>
     <style>
         :root {
             --sb-bg: #032e22;
@@ -583,7 +584,7 @@
             <div class="title-col">
                 <div class="title-row">
                     <h1 class="page-title">Nhập kho &amp; lưu trữ</h1>
-                    <span class="mode-badge" id="dataModeBadge">ⓘ Dữ liệu mẫu</span>
+                    <span class="mode-badge" id="dataModeBadge" style="display:none !important;">ⓘ Dữ liệu mẫu</span>
                 </div>
                 <p class="page-sub">Tiếp nhận, kiểm tra và lưu trữ hàng hóa</p>
             </div>
@@ -1935,17 +1936,19 @@
 
                 ${!allSlotsVerified ? `
                     <div class="scan-quick-row" style="margin-bottom:6px;">
-                        <input class="scan-quick-inp" id="inpQuickScanSlot" type="text" placeholder="Bước 4a: Quét QR vị trí đích (${esc(nextUnverifiedSlot)}) rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanSlotQrInput();}" />
+                        <input class="scan-quick-inp" id="inpQuickScanSlot" type="text" placeholder="Nhập mã vị trí đích (${esc(nextUnverifiedSlot)}) để kiểm tra rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanSlotQrInput();}" />
                         <button type="button" class="btn-soft" style="height:34px;" onclick="scanSlotQrInput()">Xác nhận vị trí</button>
                     </div>
                 ` : ''}
 
                 ${!allPlaced ? `
                     <div class="scan-quick-row">
-                        <input class="scan-quick-inp" id="inpQuickScanBox" type="text" placeholder="Bước 4b: Quét QR / Barcode từng Box rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanQuickBoxInput();}" />
+                        <input class="scan-quick-inp" id="inpQuickScanBox" type="text" placeholder="Quét QR / Barcode từng Box rồi Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();scanQuickBoxInput();}" />
+                        <button type="button" class="btn-soft" style="height:34px;padding:0 10px;" title="Quét bằng camera máy tính" onclick="toggleInboundCamera('inpQuickScanBox')">📷</button>
                         <button type="button" class="btn-soft" style="height:34px;" onclick="scanQuickBoxInput()">Quét Box</button>
                     </div>
                 ` : ''}
+                <div id="inboundCamBox"></div>
 
                 <div class="check-line" onclick="toggleSlotQrVerified()">
                     <span class="check-circle ${allSlotsVerified ? 'checked' : ''}">${allSlotsVerified ? '✓' : ''}</span>
@@ -2348,6 +2351,67 @@
         }
         function closeLabelListModal() { document.getElementById('labelListModal')?.classList.remove('open'); }
 
+        let _inbCamControls = null;
+        let _inbCamTargetId = '';
+
+        function _isPhoneScannerConnected() {
+            try {
+                const st = window.SanovaPhoneScanner && window.SanovaPhoneScanner.getState();
+                return Boolean(st && st.session && st.session.status === 'connected');
+            } catch (_) { return false; }
+        }
+
+        function stopInboundCamera() {
+            if (_inbCamControls && typeof _inbCamControls.stop === 'function') {
+                try { _inbCamControls.stop(); } catch (_) {}
+            }
+            _inbCamControls = null;
+            _inbCamTargetId = '';
+            const box = document.getElementById('inboundCamBox');
+            if (box) box.innerHTML = '';
+        }
+
+        async function toggleInboundCamera(targetInputId) {
+            const box = document.getElementById('inboundCamBox');
+            if (!box) return;
+            if (_inbCamControls && _inbCamTargetId === targetInputId) {
+                stopInboundCamera();
+                return;
+            }
+            stopInboundCamera();
+            _inbCamTargetId = targetInputId;
+            const titleTxt = targetInputId === 'inpQuickScanSlot' ? 'Camera máy tính · Quét QR vị trí đích' : 'Camera máy tính · Quét QR / Barcode Box';
+            box.innerHTML = `
+                <div style="margin:8px 0 10px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#0f172a;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 11px;background:#052e22;color:#ecfdf5;font-size:12px;font-weight:700;">
+                        <span>📷 ${titleTxt}</span>
+                        <button type="button" onclick="stopInboundCamera()" style="border:none;background:rgba(255,255,255,0.16);color:#fff;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;">✕ Tắt camera</button>
+                    </div>
+                    <video id="inboundCamVideo" autoplay muted playsinline style="width:100%;max-height:220px;object-fit:cover;display:block;background:#000;"></video>
+                    <div id="inboundCamHint" style="padding:6px 10px;font-size:11.5px;color:#cbd5e1;text-align:center;">Đưa mã QR / Barcode vào khung camera máy tính...</div>
+                </div>`;
+            try {
+                if (!window.ZXingBrowser || !window.ZXingBrowser.BrowserMultiFormatReader) {
+                    throw new Error('Thư viện đọc mã chưa tải xong, vui lòng thử lại sau 1 giây.');
+                }
+                const reader = new window.ZXingBrowser.BrowserMultiFormatReader();
+                const videoEl = document.getElementById('inboundCamVideo');
+                _inbCamControls = await reader.decodeFromVideoDevice(undefined, videoEl, (result) => {
+                    if (!result) return;
+                    const txt = String(result.getText ? result.getText() : (result.text || '')).trim();
+                    if (!txt) return;
+                    const inp = document.getElementById(targetInputId);
+                    if (inp) inp.value = txt;
+                    stopInboundCamera();
+                    if (targetInputId === 'inpQuickScanSlot') scanSlotQrInput();
+                    else scanQuickBoxInput();
+                });
+            } catch (err) {
+                const hint = document.getElementById('inboundCamHint');
+                if (hint) hint.innerHTML = `<span style="color:#fca5a5;">Không mở được camera máy tính (${esc(err && err.message ? err.message : 'kiểm tra quyền camera')}).</span>`;
+            }
+        }
+
         async function scanSlotQrInput() {
             const inp = document.getElementById('inpQuickScanSlot');
             const raw = (inp?.value || '').trim().toUpperCase().replace(/^LOC:[A-Z0-9-]+:/, '').replace(/^LOC:/, '');
@@ -2355,7 +2419,7 @@
             if (!rec) return;
             const expectedSlots = new Set((rec.boxes || []).map(b => String(b.suggested_slot || rec.suggested_slot || '').toUpperCase()).filter(Boolean));
             if (rec.suggested_slot) expectedSlots.add(String(rec.suggested_slot).toUpperCase());
-            if (!raw) return showToast('Vui lòng quét hoặc nhập mã QR vị trí đích.', true);
+            if (!raw) return showToast('Vui lòng nhập mã vị trí đích để xác nhận.', true);
             if (expectedSlots.size && !expectedSlots.has(raw)) {
                 return showToast(`Quét sai vị trí (${raw}) — vị trí đích của phiếu là ${[...expectedSlots].join(', ')}!`, true);
             }
@@ -2388,7 +2452,7 @@
             const verifiedSet = new Set((rec.verified_slots || []).map(x => String(x).trim().toUpperCase()));
             if (rec.slot_qr_verified && uniqueSlots.length <= 1 && slotCode) verifiedSet.add(slotCode);
             if (slotCode && !verifiedSet.has(slotCode)) {
-                return showToast(`Vui lòng quét QR vị trí ${slotCode} (Bước 4a) trước khi quét Box thuộc vị trí này!`, true);
+                return showToast(`Vui lòng quét QR vị trí ${slotCode} trước khi quét Box thuộc vị trí này!`, true);
             }
             appState.isBusy = true;
             try {
@@ -2420,7 +2484,12 @@
         function scanQuickBoxInput() {
             const inp = document.getElementById('inpQuickScanBox');
             const raw = (inp?.value || '').trim();
-            if (!raw) return showToast('Vui lòng nhập hoặc quét mã QR / Barcode Box.', true);
+            if (!raw) {
+                if (!_isPhoneScannerConnected()) {
+                    return toggleInboundCamera('inpQuickScanBox');
+                }
+                return showToast('Vui lòng nhập hoặc quét mã QR / Barcode Box.', true);
+            }
             const parsed = window.SanovaCodes ? window.SanovaCodes.parseScannedCode(raw) : { boxId: raw, slotCode: '' };
             if (inp) inp.value = '';
             confirmSingleBoxPlaced(parsed.boxId || raw);

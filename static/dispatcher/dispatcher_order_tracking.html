@@ -239,7 +239,7 @@
             <div>
                 <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                     <h1 class="page-title">Theo dõi xử lý đơn</h1>
-                    <span class="mode-pill" id="modeBadge">Đang tải...</span>
+                    <span class="mode-pill" id="modeBadge" style="display:none !important;">Đang tải...</span>
                 </div>
                 <p class="page-sub">Giám sát tiến độ từ tiếp nhận đến bàn giao vận chuyển · Đồng bộ 2 chiều từ phiếu nghiệp vụ kho</p>
             </div>
@@ -252,9 +252,9 @@
         <div class="filter-bar">
             <select class="ctrl" id="fltRange" onchange="onRangeChange()">
                 <option value="today">Hôm nay</option>
-                <option value="7d" selected>7 ngày gần nhất</option>
+                <option value="7d">7 ngày gần nhất</option>
                 <option value="14d">14 ngày gần nhất</option>
-                <option value="30d">30 ngày gần nhất</option>
+                <option value="30d" selected>30 ngày gần nhất</option>
                 <option value="custom">Tùy chọn ngày...</option>
             </select>
             <div id="customDates" style="display:none;gap:6px;align-items:center;">
