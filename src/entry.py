@@ -11350,16 +11350,24 @@ a{{display:inline-block;padding:10px 18px;border-radius:10px;background:#065f46;
             uname, _, err = await require_admin(self.env, request)
             if err:
                 return err
-            noti_id = path.rsplit("/", 1)[-1].strip()
+            noti_id = unquote(path.rsplit("/", 1)[-1]).strip()
             notis = await db_get_json(self.env, "admin_notifications", [])
+            if not isinstance(notis, list):
+                notis = []
             for n in notis:
-                if str(n.get("id")) == noti_id:
+                if isinstance(n, dict) and str(n.get("id") or "").strip() == noti_id:
                     rb = n.setdefault("read_by", [])
                     if uname not in rb:
                         rb.append(uname)
                     break
             await db_set_json(self.env, "admin_notifications", notis)
-            return json_response({"success": True})
+            unread_after = sum(
+                1 for n in notis
+                if isinstance(n, dict)
+                and str(n.get("recipient") or "ALL_ADMINS").strip() in ("", "ALL_ADMINS", "OPS_ADMINS", uname)
+                and uname not in (n.get("read_by") or [])
+            )
+            return json_response({"success": True, "unread_count": unread_after})
 
         if path == "/admin/api/notifications/read-all" and method == "POST":
             uname, _, err = await require_admin(self.env, request)
@@ -29332,12 +29340,23 @@ async def _handle_coordinator_notifications_api(env, request, path: str, method:
         if path == "/api/coordinator/notifications/read" and method == "POST":
             body = await read_json_body(request)
             only_id = str(body.get("id") or "").strip() if isinstance(body, dict) else ""
-            for n in notices:
+            matched = False
+            for idx, n in enumerate(notices):
                 if isinstance(n, dict):
-                    if not only_id or str(n.get("id") or "") == only_id:
+                    nid = str(n.get("id") or f"CN-{idx+1}").strip()
+                    if not n.get("id"):
+                        n["id"] = nid
+                    if not only_id or nid == only_id:
                         n["read"] = True
+                        matched = True
+            if only_id and not matched:
+                notices.append({"id": only_id, "read": True, "synthetic_read": True, "time": now_str})
             await db_set_json(env, "coordinator_notifications", notices)
-            return json_response({"success": True, "unread_count": sum(1 for n in notices if isinstance(n, dict) and not n.get("read"))})
+            unread_after = sum(
+                1 for n in notices
+                if isinstance(n, dict) and not n.get("synthetic_read") and not n.get("read")
+            )
+            return json_response({"success": True, "unread_count": unread_after})
 
         def _classify_fb(title_s: str, detail_s: str):
             low = f"{title_s} {detail_s}".lower()
@@ -29361,9 +29380,14 @@ async def _handle_coordinator_notifications_api(env, request, path: str, method:
                 return "Xác nhận lấy hàng", "Cập nhật số lượng thực lấy", "OK", "/dispatcher/picking-requests"
             return "Cập nhật nghiệp vụ kho", "Đồng bộ hệ thống", "INFO", "/dispatcher/order-tracking"
 
+        synthetic_read_ids = {
+            str(n.get("id") or "").strip()
+            for n in notices
+            if isinstance(n, dict) and n.get("synthetic_read") and n.get("read")
+        }
         items = []
         for idx, n in enumerate(notices):
-            if not isinstance(n, dict):
+            if not isinstance(n, dict) or n.get("synthetic_read"):
                 continue
             tid_u = str(n.get("ticket_id") or "").strip().upper()
             title_n = str(n.get("title") or "")
@@ -29399,8 +29423,9 @@ async def _handle_coordinator_notifications_api(env, request, path: str, method:
             pks = [x for x in (raw_pks if isinstance(raw_pks, list) else []) if isinstance(x, dict) and not _is_legacy_placeholder_picking(x)]
             for pk in pks:
                 if pk.get("status") in ("Thiếu hàng", "Có sai lệch"):
+                    syn_id = f"SYN-PK-{pk.get('id')}"
                     items.append({
-                        "id": f"SYN-PK-{pk.get('id')}",
+                        "id": syn_id,
                         "time": pk.get("requested_at") or now_str,
                         "actor": pk.get("assignee") or "Nhân viên kho",
                         "ticket_id": str(pk.get("id") or ""),
@@ -29409,8 +29434,8 @@ async def _handle_coordinator_notifications_api(env, request, path: str, method:
                         "title": f"Thiếu hàng trên phiếu {pk.get('id')} ({pk.get('product_name') or pk.get('sku')})",
                         "detail": pk.get("shortage_reason") or "Nhân viên kho báo thiếu hàng thực tế — cần Điều phối xử lý.",
                         "level": "HIGH",
-                        "url": "/dispatcher/picking-requests",
-                        "read": False,
+                        "url": f"/dispatcher/picking-requests?ticket={pk.get('id')}",
+                        "read": syn_id in synthetic_read_ids,
                     })
 
         pre_cnt = sum(1 for x in items if ("pre" in f"{x['event_type']} {x['title']}".lower() or "combo" in f"{x['event_type']} {x['title']}".lower()))

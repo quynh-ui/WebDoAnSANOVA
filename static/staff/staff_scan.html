@@ -1178,11 +1178,29 @@
             const body = document.getElementById('resultPanelBody');
 
             if (!data || data.entity_type === 'ERROR' || !data.success) {
+                // Phát âm thanh cảnh báo lỗi khi quét mã ngoài hệ thống (dùng cho cả máy quét chuyên dụng USB/Bluetooth & điện thoại)
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        const actx = new AudioCtx();
+                        [0, 0.16].forEach((delay) => {
+                            const osc = actx.createOscillator();
+                            const gain = actx.createGain();
+                            osc.type = 'sawtooth';
+                            osc.frequency.value = 260;
+                            gain.gain.value = 0.14;
+                            osc.connect(gain);
+                            gain.connect(actx.destination);
+                            osc.start(actx.currentTime + delay);
+                            osc.stop(actx.currentTime + delay + 0.12);
+                        });
+                    }
+                } catch (_) {}
                 const errCode = data?.error_code || 'NOT_FOUND';
                 const isWrongType = errCode === 'WRONG_CODE_TYPE';
-                const isNotFound = errCode === 'TC18_NOT_FOUND' || errCode === 'NOT_FOUND';
+                const isNotFound = errCode === 'TC18_NOT_FOUND' || errCode === 'NOT_FOUND' || errCode === 'FOREIGN_CODE_NOT_IN_SYSTEM';
                 badge.className = 'res-status-badge ' + (isWrongType ? 'rb-warn' : 'rb-err');
-                badge.textContent = isWrongType ? '⚠ Sai loại mã' : (errCode === 'INVALID_BARCODE' ? '⚠ Mã không hợp lệ' : (isNotFound ? '✕ Không tồn tại' : '✕ Lỗi hệ thống'));
+                badge.textContent = isWrongType ? '⚠ Sai loại mã' : (errCode === 'INVALID_BARCODE' ? '⚠ Mã không hợp lệ' : (isNotFound ? '⚠ Mã ngoài hệ thống' : '✕ Lỗi hệ thống'));
                 body.innerHTML = `
                     <div class="warn-stack">
                         <div class="warn-item ${isWrongType ? 'warn' : 'danger'}">

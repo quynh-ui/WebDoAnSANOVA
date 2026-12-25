@@ -447,24 +447,58 @@
         inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true }));
     }
 
+    function playPcAlertBeep() {
+        try {
+            const AudioCtx = global.AudioContext || global.webkitAudioContext;
+            if (!AudioCtx) return;
+            const actx = new AudioCtx();
+            [0, 0.16].forEach(function (delay) {
+                const osc = actx.createOscillator();
+                const gain = actx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.value = 260;
+                gain.gain.value = 0.14;
+                osc.connect(gain);
+                gain.connect(actx.destination);
+                osc.start(actx.currentTime + delay);
+                osc.stop(actx.currentTime + delay + 0.12);
+            });
+        } catch (_) {}
+    }
+
     async function dispatchEventToCurrentPage(ev) {
         if (!ev || !ev.id || state.handledEventIds.has(ev.id)) return;
         state.handledEventIds.add(ev.id);
 
         const codeToUse = ev.raw_code || ev.parsed_code || '';
         const displayCode = ev.parsed_code || codeToUse;
+        const isAlertEv = ev.result_level === 'error' || ev.result_level === 'warn' || ev.code_category === 'UNKNOWN';
 
         if (typeof global.onSanovaPhoneScan === 'function') {
+            if (isAlertEv) {
+                playPcAlertBeep();
+                showFloatingToast('⚠ ' + (ev.result_message || ('Mã ' + displayCode + ' không thuộc hệ thống SANOVA!')), 'error');
+            }
             try {
                 const res = await global.onSanovaPhoneScan(ev);
                 if (res && typeof res === 'object') {
                     await sendAck(ev.id, res.ok !== false, res.level || (res.ok === false ? 'error' : 'ok'), res.message || '');
                 } else {
-                    await sendAck(ev.id, true, 'ok', 'Đã tra cứu mã ' + displayCode);
+                    await sendAck(ev.id, !isAlertEv, isAlertEv ? 'error' : 'ok', isAlertEv ? (ev.result_message || 'Mã không thuộc hệ thống SANOVA') : ('Đã tra cứu mã ' + displayCode));
                 }
             } catch (e) {
                 await sendAck(ev.id, false, 'error', 'Lỗi xử lý trên máy tính');
             }
+            state.recentEvents.unshift(ev);
+            notifyListeners();
+            return;
+        }
+
+        // Ở các trang nghiệp vụ (Nhập kho, Lấy hàng, Đóng gói, Kiểm kê...): nếu là mã cảnh báo/lạ -> kêu bíp & hiện cảnh báo đỏ, KHÔNG điền mã lạ vào ô nghiệp vụ
+        if (isAlertEv) {
+            playPcAlertBeep();
+            showFloatingToast('⚠ ' + (ev.result_message || ('Mã ' + displayCode + ' không thuộc hệ thống SANOVA!')), 'error');
+            await sendAck(ev.id, false, ev.result_level || 'error', ev.result_message || 'Mã không thuộc hệ thống kho SANOVA.');
             state.recentEvents.unshift(ev);
             notifyListeners();
             return;
@@ -584,8 +618,8 @@
             if (document.visibilityState !== 'visible' && state.session.status === 'connected') return;
 
             try {
-                const url = '/api/scanner/sessions/' + encodeURIComponent(state.session.id) + '/poll?tab_id=' + encodeURIComponent(TAB_ID);
-                const res = await global.fetch(url);
+                const url = '/api/scanner/sessions/' + encodeURIComponent(state.session.id) + '/poll?tab_id=' + encodeURIComponent(TAB_ID) + '&_t=' + Date.now();
+                const res = await global.fetch(url, { cache: 'no-store' });
                 if (res.status === 401 || res.status === 404) {
                     stopTimers();
                     return;
@@ -662,7 +696,7 @@
 
     async function checkActiveSession() {
         try {
-            const res = await global.fetch('/api/scanner/sessions/active');
+            const res = await global.fetch('/api/scanner/sessions/active?_t=' + Date.now(), { cache: 'no-store' });
             if (!res.ok) return null;
             const data = await res.json();
             if (data.success && data.session && data.session.status === 'connected') {

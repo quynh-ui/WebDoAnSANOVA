@@ -698,11 +698,13 @@
 
     function initUnifiedDispatcherBell() {
         if (!global.location || !global.location.pathname.startsWith("/dispatcher")) return;
-        // Nếu trang đã có sẵn chuông thông báo (#bellPopover), không tạo trùng
-        if (document.getElementById("bellPopover") || document.getElementById("sanovaDispBellWrap")) return;
+        if (document.getElementById("sanovaDispBellWrap")) return;
 
-        const userPill = document.querySelector(".top-header .user-pill, .top-navbar .user-chip, .user-pill, .user-chip");
-        if (!userPill || !userPill.parentNode) return;
+        // Thay thế hoàn toàn các chuông cũ cục bộ (#bellPopover / .bell-wrap / #bellBtn) để ĐỒNG BỘ 100% trên cả 7 trang Điều phối
+        const legacyBellPopover = document.getElementById("bellPopover");
+        const legacyWrapper = legacyBellPopover ? legacyBellPopover.parentElement : null;
+        const userPill = document.querySelector(".top-header .user-pill, .top-navbar .user-chip, .user-pill, .user-chip, .profile-pill");
+        if (!legacyWrapper && (!userPill || !userPill.parentNode)) return;
 
         if (!document.getElementById("sanovaDispBellStyle")) {
             const st = document.createElement("style");
@@ -710,24 +712,38 @@
             st.textContent = `
                 .sanova-disp-bell-wrap { position: relative; display: inline-flex; align-items: center; }
                 .sanova-disp-bell-btn {
-                    width: 36px; height: 36px; border-radius: 10px;
+                    width: 38px; height: 38px; border-radius: 10px;
                     border: 1px solid #dfe8e4; background: #ffffff; color: #334155;
                     display: inline-grid; place-items: center; cursor: pointer; position: relative;
                 }
-                .sanova-disp-bell-btn:hover { border-color: #93d0be; background: #f8fbfa; }
+                .sanova-disp-bell-btn:hover { border-color: #10b981; color: #065f46; background: #f0fdf4; }
                 .sanova-disp-bell-dot {
                     position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px;
                     border-radius: 999px; background: #dc2626; color: #ffffff; font-size: 10px; font-weight: 800;
                     display: none; align-items: center; justify-content: center;
                 }
                 .sanova-disp-bell-pop {
-                    position: absolute; top: 44px; right: 0; width: 400px; max-width: 92vw; background: #ffffff;
+                    position: absolute; top: 46px; right: 0; width: 410px; max-width: 92vw; background: #ffffff;
                     border: 1px solid #dfe8e4; border-radius: 16px; box-shadow: 0 18px 44px rgba(15,23,42,0.18);
-                    display: none; z-index: 400; overflow: hidden; text-align: left;
+                    display: none; z-index: 900; overflow: hidden; text-align: left;
                 }
                 .sanova-disp-bell-pop.open { display: block; }
-                .sanova-disp-fb { display: flex; gap: 9px; align-items: flex-start; padding: 9px 10px; border-radius: 11px; background: #f8faf9; border: 1px solid #e2ece8; font-size: 12px; margin-bottom: 7px; }
+                .sanova-disp-fb {
+                    display: flex; gap: 9px; align-items: flex-start; padding: 10px 11px; border-radius: 11px;
+                    background: #ffffff; border: 1px solid #e2ece8; font-size: 12px; margin-bottom: 7px; cursor: pointer;
+                    transition: background 0.12s, border-color 0.12s;
+                }
+                .sanova-disp-fb:hover { background: #f8fafc; border-color: #cbd5e1; }
                 .sanova-disp-fb.unread { background: #f0fdf8; border-color: #bce5d5; }
+                .sanova-disp-modal-bg {
+                    position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none;
+                    align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+                }
+                .sanova-disp-modal-bg.open { display: flex; }
+                .sanova-disp-modal {
+                    background: #fff; border-radius: 16px; width: 460px; max-width: 95vw;
+                    box-shadow: 0 24px 60px rgba(15,23,42,0.28); overflow: hidden; border: 1px solid #e2e8f0;
+                }
             `;
             document.head.appendChild(st);
         }
@@ -736,32 +752,58 @@
         wrap.id = "sanovaDispBellWrap";
         wrap.className = "sanova-disp-bell-wrap";
         wrap.innerHTML = `
-            <button type="button" class="sanova-disp-bell-btn" id="sanovaDispBellBtn" title="Phản hồi tự động từ Nhân viên kho">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <button type="button" class="sanova-disp-bell-btn" id="sanovaDispBellBtn" title="Thông báo đồng bộ Điều phối">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                 <span class="sanova-disp-bell-dot" id="sanovaDispBellDot">0</span>
             </button>
             <div class="sanova-disp-bell-pop" id="sanovaDispBellPop">
-                <div style="padding:11px 14px;border-bottom:1px solid #e2ece8;display:flex;justify-content:space-between;align-items:center;">
+                <div style="padding:12px 14px;border-bottom:1px solid #e2ece8;display:flex;justify-content:space-between;align-items:center;gap:8px;">
                     <div>
-                        <strong style="font-size:13.5px;color:#053829;">🔔 Phản hồi từ Nhân viên kho</strong>
-                        <div style="font-size:11px;color:#64748b;">Cập nhật tự động 2 chiều toàn phân hệ Điều phối</div>
+                        <strong style="font-size:13.5px;color:#053829;">Thông báo Điều phối</strong>
+                        <span id="sanovaDispUnreadPill" style="margin-left:6px;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fef2f2;color:#dc2626;display:none;">0 chưa đọc</span>
                     </div>
-                    <button type="button" id="sanovaDispReadAllBtn" style="border:none;background:none;color:#066e56;font-size:11.5px;font-weight:700;cursor:pointer;">Đánh dấu đã đọc</button>
+                    <button type="button" id="sanovaDispReadAllBtn" style="border:none;background:none;color:#066e56;font-size:11.5px;font-weight:700;cursor:pointer;">Đánh dấu đã đọc tất cả</button>
                 </div>
-                <div id="sanovaDispBellTabs" style="display:flex;gap:5px;padding:8px 12px;background:#f8faf9;border-bottom:1px solid #e2ece8;">
-                    <button type="button" data-dtab="ALL" class="sanova-disp-tab active" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Tất cả</button>
-                    <button type="button" data-dtab="PRE" class="sanova-disp-tab" style="border:1px solid transparent;background:transparent;color:#64748b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">PRE / Combo</button>
-                    <button type="button" data-dtab="WARN" class="sanova-disp-tab" style="border:1px solid transparent;background:transparent;color:#64748b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Thiếu hàng / Cảnh báo</button>
+                <div id="sanovaDispBellTabs" style="display:flex;gap:6px;padding:8px 12px;background:#f8faf9;border-bottom:1px solid #e2ece8;">
+                    <button type="button" data-dtab="UNREAD" class="sanova-disp-tab active" style="border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Chưa đọc (0)</button>
+                    <button type="button" data-dtab="ALL" class="sanova-disp-tab" style="border:1px solid transparent;background:transparent;color:#64748b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Tất cả (0)</button>
+                    <button type="button" data-dtab="WARN" class="sanova-disp-tab" style="border:1px solid transparent;background:transparent;color:#64748b;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;">Cảnh báo</button>
                 </div>
-                <div id="sanovaDispBellList" style="max-height:340px;overflow-y:auto;padding:10px 11px;"></div>
+                <div id="sanovaDispBellList" style="max-height:350px;overflow-y:auto;padding:10px 11px;"></div>
                 <div style="padding:8px 14px;border-top:1px solid #e2ece8;background:#f8faf9;text-align:right;">
                     <a href="/dispatcher/reports" style="font-size:12px;font-weight:700;color:#066e56;text-decoration:none;">Xem toàn bộ lịch sử ›</a>
                 </div>
             </div>
         `;
 
-        // Đảm bảo userPill và chuông nằm chung cụm bên phải
-        if (userPill.parentNode.classList.contains("top-header") || userPill.parentNode.classList.contains("top-navbar")) {
+        // Modal xác nhận chi tiết & dẫn tới vị trí thông báo (giống hệt Admin)
+        let modalBg = document.getElementById("sanovaDispNotiModalBg");
+        if (!modalBg) {
+            modalBg = document.createElement("div");
+            modalBg.id = "sanovaDispNotiModalBg";
+            modalBg.className = "sanova-disp-modal-bg";
+            modalBg.innerHTML = `
+                <div class="sanova-disp-modal">
+                    <div style="padding:14px 18px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;">
+                        <strong id="sdmTitle" style="font-size:15px;color:#053829;">Chi tiết thông báo</strong>
+                        <button type="button" id="sdmCloseX" style="border:none;background:none;font-size:18px;color:#64748b;cursor:pointer;">✕</button>
+                    </div>
+                    <div style="padding:16px 18px;font-size:13px;line-height:1.6;color:#334155;">
+                        <div id="sdmMeta" style="font-size:11.5px;color:#64748b;margin-bottom:8px;"></div>
+                        <div id="sdmDetail" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:11px 13px;"></div>
+                    </div>
+                    <div style="padding:12px 18px;border-top:1px solid #e2e8f0;background:#f8fafc;display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="button" id="sdmCloseBtn" style="height:36px;padding:0 14px;border-radius:9px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-weight:700;cursor:pointer;">Đóng</button>
+                        <a href="/dispatcher/order-tracking" id="sdmGoBtn" style="height:36px;padding:0 16px;border-radius:9px;background:#066e56;color:#fff;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;">Đi tới vị trí xử lý →</a>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modalBg);
+        }
+
+        if (legacyWrapper && legacyWrapper.parentNode) {
+            legacyWrapper.parentNode.replaceChild(wrap, legacyWrapper);
+        } else if (userPill.parentNode.classList.contains("top-header") || userPill.parentNode.classList.contains("top-navbar")) {
             const group = document.createElement("div");
             group.style.cssText = "display:inline-flex;align-items:center;gap:8px;flex-shrink:0;";
             userPill.parentNode.insertBefore(group, userPill);
@@ -771,61 +813,122 @@
             userPill.parentNode.insertBefore(wrap, userPill);
         }
 
+        const SYNC_KEY = "sanova_disp_noti_sync_v2";
         const btn = document.getElementById("sanovaDispBellBtn");
         const pop = document.getElementById("sanovaDispBellPop");
         const dot = document.getElementById("sanovaDispBellDot");
+        const pill = document.getElementById("sanovaDispUnreadPill");
         const listEl = document.getElementById("sanovaDispBellList");
         const readBtn = document.getElementById("sanovaDispReadAllBtn");
+        const sdmGoBtn = document.getElementById("sdmGoBtn");
+        const sdmCloseBtn = document.getElementById("sdmCloseBtn");
+        const sdmCloseX = document.getElementById("sdmCloseX");
 
         const escHtml = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
         let _dispItems = [];
-        let _dispTab = "ALL";
+        let _dispTab = "UNREAD";
+        let _activeModalItem = null;
+        const _pendingDispReads = new Map();
+
+        function markDispReadServer(nid) {
+            if (!nid) return Promise.resolve();
+            if (_pendingDispReads.has(nid)) return _pendingDispReads.get(nid);
+            const p = global.fetch("/api/coordinator/notifications/read", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: nid }),
+                keepalive: true
+            })
+                .then((r) => r.json().catch(() => ({})))
+                .then(() => {
+                    try { localStorage.setItem(SYNC_KEY, `${nid}:${Date.now()}`); } catch (_) {}
+                })
+                .catch(() => {})
+                .finally(() => { _pendingDispReads.delete(nid); });
+            _pendingDispReads.set(nid, p);
+            return p;
+        }
+
+        function openDispDetailModal(fb) {
+            _activeModalItem = fb;
+            document.getElementById("sdmTitle").textContent = fb.title || fb.event_type || "Thông báo Điều phối";
+            document.getElementById("sdmMeta").textContent = `${fb.actor || "Hệ thống"} · ${fb.time || ""}${fb.ticket_id ? ` · Phiếu ${fb.ticket_id}` : ""}`;
+            document.getElementById("sdmDetail").textContent = fb.detail || fb.system_response || "Cập nhật nghiệp vụ kho.";
+            sdmGoBtn.setAttribute("href", fb.url || fb.href || "/dispatcher/order-tracking");
+            pop.classList.remove("open");
+            modalBg.classList.add("open");
+        }
+
+        function closeDispDetailModal() {
+            modalBg.classList.remove("open");
+        }
+        sdmCloseBtn.addEventListener("click", closeDispDetailModal);
+        sdmCloseX.addEventListener("click", closeDispDetailModal);
+        modalBg.addEventListener("click", function (e) { if (e.target === modalBg) closeDispDetailModal(); });
+
+        sdmGoBtn.addEventListener("click", async function (e) {
+            e.preventDefault();
+            const target = sdmGoBtn.getAttribute("href") || "/dispatcher/order-tracking";
+            if (_activeModalItem) {
+                if (!_activeModalItem.read) {
+                    _activeModalItem.read = true;
+                    renderDispItems();
+                }
+                await Promise.race([markDispReadServer(_activeModalItem.id), new Promise((r) => setTimeout(r, 650))]);
+            }
+            closeDispDetailModal();
+            global.location.href = target;
+        });
 
         function renderDispItems() {
-            const active = _dispItems.filter((fb) => !fb.read);
-            dot.textContent = active.length > 99 ? "99+" : String(active.length);
-            dot.style.display = active.length > 0 ? "flex" : "none";
+            const unreadCnt = _dispItems.filter((fb) => !fb.read).length;
+            dot.textContent = unreadCnt > 99 ? "99+" : String(unreadCnt);
+            dot.style.display = unreadCnt > 0 ? "flex" : "none";
+            if (pill) {
+                pill.textContent = `${unreadCnt} chưa đọc`;
+                pill.style.display = unreadCnt > 0 ? "inline-flex" : "none";
+            }
+            const tUnread = wrap.querySelector('[data-dtab="UNREAD"]');
+            const tAll = wrap.querySelector('[data-dtab="ALL"]');
+            if (tUnread) tUnread.textContent = `Chưa đọc (${unreadCnt})`;
+            if (tAll) tAll.textContent = `Tất cả (${_dispItems.length})`;
 
-            const filtered = active.filter((fb) => {
-                if (_dispTab === "PRE") return /pre|combo/i.test(`${fb.event_type || ""} ${fb.title || ""}`);
+            const filtered = _dispItems.filter((fb) => {
+                if (_dispTab === "UNREAD") return !fb.read;
                 if (_dispTab === "WARN") return fb.level === "HIGH" || /thiếu|sai lệch/i.test(`${fb.event_type || ""} ${fb.title || ""}`);
                 return true;
             });
             if (!filtered.length) {
-                listEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:22px;font-size:12px;">Không có thông báo mới chưa đọc.</div>';
+                listEl.innerHTML = `<div style="text-align:center;color:#64748b;padding:22px;font-size:12px;">${_dispTab === "UNREAD" ? "Bạn đã đọc tất cả thông báo." : "Chưa có thông báo nào."}</div>`;
                 return;
             }
-            listEl.innerHTML = filtered.slice(0, 15).map((fb) => {
+            listEl.innerHTML = filtered.slice(0, 20).map((fb) => {
                 const col = fb.level === "HIGH" ? "#dc2626" : (fb.level === "OK" ? "#059669" : "#2563eb");
-                const href = fb.url || fb.href || "/dispatcher/order-tracking";
                 return `
-                    <a href="${escHtml(href)}" data-nid="${escHtml(fb.id || "")}" class="sanova-disp-fb unread" style="text-decoration:none;color:inherit;cursor:pointer;">
-                        <span style="width:8px;height:8px;border-radius:50%;background:${col};margin-top:5px;flex-shrink:0;"></span>
+                    <div data-nid="${escHtml(fb.id || "")}" class="sanova-disp-fb ${!fb.read ? "unread" : ""}">
+                        <span style="width:8px;height:8px;border-radius:50%;background:${!fb.read ? col : "#cbd5e1"};margin-top:5px;flex-shrink:0;"></span>
                         <div style="min-width:0;flex:1;">
                             ${fb.event_type ? `<div style="font-size:10px;font-weight:800;color:#065f46;margin-bottom:2px;">${escHtml(fb.event_type)}</div>` : ""}
                             <div style="font-weight:700;color:#0f172a;">${escHtml(fb.title || "Cập nhật nghiệp vụ")}</div>
                             <div style="color:#475569;margin-top:2px;">${escHtml(fb.detail || "")}</div>
                             <div style="color:#94a3b8;font-size:10.5px;margin-top:2px;">${escHtml(fb.actor || "Hệ thống")} · ${escHtml(fb.time || "")}</div>
                         </div>
-                    </a>
+                    </div>
                 `;
             }).join("");
 
-            listEl.querySelectorAll("a.sanova-disp-fb").forEach((a) => {
-                a.addEventListener("click", async function (e) {
-                    e.preventDefault();
-                    const nid = a.getAttribute("data-nid");
-                    const target = a.getAttribute("href") || "/dispatcher/order-tracking";
+            listEl.querySelectorAll(".sanova-disp-fb").forEach((el) => {
+                el.addEventListener("click", function (e) {
+                    e.stopPropagation();
+                    const nid = el.getAttribute("data-nid");
                     const it = _dispItems.find((x) => String(x.id || "") === String(nid));
-                    if (it) it.read = true;
-                    renderDispItems();
-                    try {
-                        await global.fetch("/api/coordinator/notifications/read", {
-                            method: "POST", headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ id: nid }), keepalive: true
-                        });
-                    } catch (_) {}
-                    global.location.href = target;
+                    if (!it) return;
+                    if (!it.read) {
+                        it.read = true;
+                        renderDispItems();
+                        markDispReadServer(nid);
+                    }
+                    openDispDetailModal(it);
                 });
             });
         }
@@ -833,7 +936,7 @@
         wrap.querySelectorAll(".sanova-disp-tab").forEach((tb) => {
             tb.addEventListener("click", function (e) {
                 e.stopPropagation();
-                _dispTab = tb.getAttribute("data-dtab") || "ALL";
+                _dispTab = tb.getAttribute("data-dtab") || "UNREAD";
                 wrap.querySelectorAll(".sanova-disp-tab").forEach((x) => {
                     const act = x === tb;
                     x.style.background = act ? "#ecfdf5" : "transparent";
@@ -845,14 +948,12 @@
         });
 
         async function loadDispatcherBell() {
+            if (document.hidden) return;
             try {
-                const res = await global.fetch("/api/coordinator/notifications", { cache: "no-store" });
+                const res = await global.fetch("/api/coordinator/notifications?_t=" + Date.now(), { cache: "no-store" });
                 if (!res.ok) return;
                 const d = await res.json();
                 _dispItems = d.notifications || d.items || [];
-                const unread = Number(d.unread_count ?? _dispItems.filter((x) => !x.read).length);
-                dot.textContent = unread > 99 ? "99+" : String(unread);
-                dot.style.display = unread > 0 ? "flex" : "none";
                 renderDispItems();
             } catch (_) {}
         }
@@ -860,19 +961,31 @@
         btn.addEventListener("click", function (e) {
             e.stopPropagation();
             pop.classList.toggle("open");
+            if (pop.classList.contains("open")) loadDispatcherBell();
         });
         document.addEventListener("click", function (e) {
             if (!e.target.closest("#sanovaDispBellWrap")) pop.classList.remove("open");
         });
-        readBtn.addEventListener("click", async function () {
-            try { await global.fetch("/api/coordinator/notifications/read", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); } catch (_) {}
-            dot.style.display = "none";
-            listEl.querySelectorAll(".sanova-disp-fb.unread").forEach((el) => el.classList.remove("unread"));
+        readBtn.addEventListener("click", async function (e) {
+            e.stopPropagation();
+            _dispItems.forEach((x) => { x.read = true; });
+            renderDispItems();
+            try {
+                await global.fetch("/api/coordinator/notifications/read", {
+                    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+                });
+                try { localStorage.setItem(SYNC_KEY, `ALL:${Date.now()}`); } catch (_) {}
+            } catch (_) {}
             pop.classList.remove("open");
+        });
+
+        global.addEventListener("storage", function (e) {
+            if (e.key === SYNC_KEY) loadDispatcherBell();
         });
 
         global.refreshDispatcherNotifications = loadDispatcherBell;
         loadDispatcherBell();
+        setInterval(loadDispatcherBell, 15000);
     }
 
     function initUnifiedStaffBell() {

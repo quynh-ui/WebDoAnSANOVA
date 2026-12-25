@@ -318,15 +318,28 @@ async def _classify_and_validate_code(env, db_get_json, raw_code: str, session_r
         category = "UNKNOWN"
 
     # 2. Kiểm soát chặt loại mã theo bước nghiệp vụ đang mở trên máy tính
+    step_code = str(session_row.get("step_code") or "").upper()
+    allow_unknown_handover = (step_code == "HANDOVER_4" and category == "UNKNOWN" and bool(re.fullmatch(r"[A-Za-z0-9._-]{4,60}", parsed_code)))
+
+    # Chặn & cảnh báo ngay trên cả điện thoại và máy tính nếu mã lạ không thuộc hệ thống SANOVA
+    if category == "UNKNOWN" and not allow_unknown_handover:
+        return {
+            "valid": False,
+            "notify_pc": True,
+            "error_code": "FOREIGN_CODE_NOT_IN_SYSTEM",
+            "code_category": "UNKNOWN",
+            "parsed_code": parsed_code,
+            "level": "error",
+            "message": f"Cảnh báo: Mã '{parsed_code}' không thuộc hệ thống kho SANOVA! Vui lòng kiểm tra lại tem.",
+        }
+
     if "ANY" not in expected_types:
-        # Cho phép mã vận đơn tự do (UNKNOWN) ở bước Bàn giao (ORDER) nếu khớp định dạng mã kiện/vận đơn
-        step_code = str(session_row.get("step_code") or "").upper()
-        allow_unknown_handover = (step_code == "HANDOVER_4" and category == "UNKNOWN" and bool(re.fullmatch(r"[A-Za-z0-9._-]{4,60}", parsed_code)))
         if category not in expected_types and not allow_unknown_handover:
             expected_desc = _describe_expected_types(expected_types)
             actual_desc = CATEGORY_LABELS_VI.get(category, category)
             return {
                 "valid": False,
+                "notify_pc": True,
                 "error_code": "WRONG_CODE_FOR_STEP",
                 "code_category": category,
                 "parsed_code": parsed_code,
@@ -476,7 +489,7 @@ async def handle_scanner_api(
             else:
                 row = _row_to_dict(
                     await env.DATABASE.prepare(
-                        "SELECT * FROM scanner_sessions WHERE pair_code = ? AND status = 'waiting' ORDER BY created_at DESC LIMIT 1"
+                        "SELECT * FROM scanner_sessions WHERE pair_code = ? ORDER BY created_at DESC LIMIT 1"
                     ).bind(pair_code).first()
                 )
 
@@ -533,18 +546,22 @@ async def handle_scanner_api(
                 "last_seen_at": now_iso,
             })
 
-            await append_audit_log(
-                env,
-                row.get("staff_name") or row.get("staff_username"),
-                row.get("staff_username") or "staff",
-                "Thiết bị quét",
-                f"Kết nối điện thoại dùng chung cho ca làm việc ({dev_label[:40]})",
-                row["id"],
-                result="Thành công",
-                request=request,
-                http_status=200,
-                actor_role=row.get("staff_role") or "Nhân viên kho",
-            )
+            try:
+                await append_audit_log(
+                    env,
+                    row.get("staff_name") or row.get("staff_username"),
+                    row.get("staff_username") or "staff",
+                    "Thiết bị quét",
+                    f"Kết nối điện thoại dùng chung cho ca làm việc ({dev_label[:40]})",
+                    row["id"],
+                    result="Thành công",
+                    request=request,
+                    http_status=200,
+                    actor_role=row.get("staff_role") or "Nhân viên kho",
+                )
+            except Exception:
+                # Lỗi ghi nhật ký phụ không được làm hỏng phiên đã ghép nối thành công
+                pass
 
             return json_response({
                 "success": True,
@@ -678,7 +695,7 @@ async def handle_scanner_api(
                     }, 409)
 
             ev_id = f"SEV-{secrets.token_hex(5).upper()}"
-            ev_status = "pending" if checked.get("valid") else "rejected"
+            ev_status = "pending" if (checked.get("valid") or checked.get("notify_pc")) else "rejected"
 
             await env.DATABASE.prepare(
                 "INSERT INTO scanner_events "

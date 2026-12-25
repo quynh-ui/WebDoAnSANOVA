@@ -397,12 +397,13 @@
             try {
                 const res = await fetch('/api/scanner/pair', {
                     method: 'POST',
+                    cache: 'no-store',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                const data = await res.json();
+                const data = await res.json().catch(() => ({}));
                 if (!res.ok || !data.success) {
-                    showPairError(data.error || 'Không thể kết nối phiên làm việc.');
+                    showPairError(data.error || `Không thể kết nối phiên làm việc (HTTP ${res.status}).`);
                     setView('viewPair');
                     return false;
                 }
@@ -414,7 +415,11 @@
                 setFeedback('ok', 'Đã kết nối thành công. Đưa mã vào khung để quét.');
                 setView('viewScanner');
                 startHeartbeat();
-                await startCamera();
+                try {
+                    await startCamera();
+                } catch (_) {
+                    // Nếu trình duyệt di động chưa cấp quyền camera, vẫn giữ nguyên trạng thái đã kết nối
+                }
                 return true;
             } catch (_) {
                 showPairError('Không thể kết nối máy chủ SANOVA. Vui lòng kiểm tra mạng.');
@@ -437,7 +442,8 @@
         async function pollSessionStatus(showReconnectMsg = false) {
             if (!mState.deviceToken || !navigator.onLine) return false;
             try {
-                const res = await fetch('/api/scanner/mobile/status', {
+                const res = await fetch('/api/scanner/mobile/status?_t=' + Date.now(), {
+                    cache: 'no-store',
                     headers: { 'X-Scanner-Device-Token': mState.deviceToken }
                 });
                 const data = await res.json();

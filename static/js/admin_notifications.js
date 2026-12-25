@@ -307,11 +307,43 @@ document.addEventListener("DOMContentLoaded", function () {
         if (tabUnread) tabUnread.textContent = `Chưa đọc (${unreadCount})`;
     }
 
+    const ADMIN_READ_SYNC_KEY = "sanova_admin_noti_sync_v1";
+    const pendingReadRequests = new Map();
+    let activeDetailItem = null;
+
+    function markAdminNotiReadServer(id) {
+        if (!id) return Promise.resolve();
+        if (pendingReadRequests.has(id)) return pendingReadRequests.get(id);
+        const p = fetch(`/admin/api/notifications/read/${encodeURIComponent(id)}`, {
+            method: "POST",
+            credentials: "same-origin",
+            keepalive: true
+        })
+            .then(r => r.json().catch(() => ({})))
+            .then(data => {
+                if (data && typeof data.unread_count === "number" && unreadBadge) {
+                    if (data.unread_count > 0) {
+                        unreadBadge.style.display = "flex";
+                        unreadBadge.textContent = data.unread_count > 9 ? "9+" : data.unread_count;
+                    } else {
+                        unreadBadge.style.display = "none";
+                    }
+                }
+                try { localStorage.setItem(ADMIN_READ_SYNC_KEY, `${id}:${Date.now()}`); } catch (_) {}
+            })
+            .catch(() => {})
+            .finally(() => { pendingReadRequests.delete(id); });
+        pendingReadRequests.set(id, p);
+        return p;
+    }
+
     function openNotificationDetailModal(item) {
+        activeDetailItem = item;
         document.getElementById("ndTitle").textContent = item.title;
         document.getElementById("ndMessage").textContent = item.message;
         document.getElementById("ndTime").textContent = `${item.time_ago} (${item.created_at})`;
-        document.getElementById("ndGoTargetBtn").setAttribute("href", item.target_url || "/admin");
+        const goBtn = document.getElementById("ndGoTargetBtn");
+        goBtn.setAttribute("href", item.target_url || "/admin");
 
         const badgeEl = document.getElementById("ndSeverityBadge");
         badgeEl.textContent = item.severity_label || "Thông tin";
@@ -349,6 +381,26 @@ document.addEventListener("DOMContentLoaded", function () {
         detailBackdrop.classList.add("show");
     }
 
+    // Khi Admin bấm xác nhận "Đi tới mục xử lý" -> đảm bảo đã đánh dấu đọc & trừ số trước khi chuyển trang
+    const ndGoBtn = document.getElementById("ndGoTargetBtn");
+    if (ndGoBtn) {
+        ndGoBtn.addEventListener("click", async function (e) {
+            e.preventDefault();
+            const targetUrl = ndGoBtn.getAttribute("href") || "/admin";
+            if (activeDetailItem) {
+                if (!activeDetailItem.is_read) {
+                    activeDetailItem.is_read = true;
+                    updateCounters();
+                    renderNotificationList();
+                }
+                const req = markAdminNotiReadServer(activeDetailItem.id);
+                await Promise.race([req, new Promise(r => setTimeout(r, 650))]);
+            }
+            detailBackdrop.classList.remove("show");
+            window.location.href = targetUrl;
+        });
+    }
+
     function renderNotificationList() {
         if (!notiListContainer) return;
         const list = currentTab === "unread"
@@ -381,24 +433,26 @@ document.addEventListener("DOMContentLoaded", function () {
                 const item = cachedNotifications.find(n => n.id === id);
                 if (!item) return;
 
-                // Đánh dấu đã đọc -> loại khỏi tab Chưa đọc nhưng giữ trong tab Tất cả
+                // Đánh dấu đã đọc ngay -> tự động trừ số lượng thông báo mới & lưu xuống máy chủ
                 if (!item.is_read) {
                     item.is_read = true;
                     updateCounters();
                     renderNotificationList();
-                    fetch(`/admin/api/notifications/read/${id}`, { method: "POST" }).catch(() => {});
+                    markAdminNotiReadServer(id);
                 }
 
-                // Mở popup nội dung chi tiết & nút điều hướng xử lý
+                // Mở popup nội dung chi tiết & nút xác nhận dẫn tới vị trí thông báo
                 openNotificationDetailModal(item);
             });
         });
     }
 
     async function fetchNotifications() {
+        if (document.hidden) return;
         try {
-            const res = await fetch("/admin/api/notifications", {
+            const res = await fetch("/admin/api/notifications?_t=" + Date.now(), {
                 method: "GET",
+                cache: "no-store",
                 credentials: "same-origin",
                 headers: { "Accept": "application/json" }
             });
@@ -416,6 +470,11 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         } catch (err) {}
     }
+
+    window.addEventListener("storage", function (e) {
+        if (e.key === ADMIN_READ_SYNC_KEY) fetchNotifications();
+    });
+
     fetchNotifications();
-    setInterval(fetchNotifications, 8000);
+    setInterval(fetchNotifications, 15000);
 });
